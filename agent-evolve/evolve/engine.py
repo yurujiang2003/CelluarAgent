@@ -141,7 +141,7 @@ class EvolveEngine:
         self.loader.reload()
         return backup
 
-    def revert(self, proposal: dict, backup: dict):
+    def revert(self, proposal: dict, backup: dict, evaluation: dict | None = None):
         """Undo a previously applied proposal."""
         action = backup["action"]
         name = backup["skill_name"]
@@ -153,7 +153,7 @@ class EvolveEngine:
             skill_dir.mkdir(parents=True, exist_ok=True)
             (skill_dir / "SKILL.md").write_text(backup["old_content"])
 
-        self._log(proposal, "reverted")
+        self._log(proposal, "reverted", evaluation=evaluation)
         self.loader.reload()
         print(f"  Reverted: {action} '{name}'")
 
@@ -172,27 +172,66 @@ class EvolveEngine:
         """Returns 'kept' | 'reverted' | 'probation'."""
         if not validation_tasks:
             print("  No validation tasks — proposal enters probation.")
-            self._log(proposal, "probation")
+            self._log(proposal, "probation", evaluation={"mode": "probation"})
             return "probation"
 
         from agent.loop import AgentLoop
         agent = AgentLoop(skill_loader=self.loader)
 
         if score_fn is None:
-            score_fn = lambda t: 1.0 if "success" in t.final_response.lower() else 0.0
+            def score_fn(trace):
+                return 1.0 if "success" in trace.final_response.lower() else 0.0
 
-        new_scores = [score_fn(agent.run(t)) for t in validation_tasks]
+        per_task = []
+        new_scores: list[float] = []
+        for task in validation_tasks:
+            trace = agent.run(task)
+            score = float(score_fn(trace))
+            new_scores.append(score)
+
+            tool_error_count = sum(
+                1
+                for x in trace.tool_calls_log
+                if str(x.get("result_preview", "")).startswith("Error:")
+            )
+            per_task.append(
+                {
+                    "task": task,
+                    "success": bool(score >= 1.0),
+                    "tool_call_count": len(trace.tool_calls_log),
+                    "tool_error_count": tool_error_count,
+                    "final_response_preview": (trace.final_response or "")[:200],
+                    "max_turns_reached": (trace.final_response or "").strip() == "(max turns reached)",
+                }
+            )
+
         new_avg = sum(new_scores) / len(new_scores)
         baseline_avg = sum(baseline_scores) / len(baseline_scores) if baseline_scores else 0.0
 
         print(f"  Test — baseline: {baseline_avg:.3f}, new: {new_avg:.3f}")
 
+        evaluation = {
+            "mode": "validation",
+            "benchmark_accuracy": new_avg,
+            "baseline_avg": baseline_avg if baseline_scores else None,
+            "num_tasks": len(validation_tasks),
+            "per_task": per_task,
+            "metrics_guardrail_summary": {
+                "max_tool_error_count": max((x["tool_error_count"] for x in per_task), default=0),
+                "max_turns_reached_count": sum(1 for x in per_task if x["max_turns_reached"]),
+            },
+        }
+
         if new_avg > baseline_avg:
-            self._log(proposal, f"kept ({baseline_avg:.3f}→{new_avg:.3f})")
+            self._log(
+                proposal,
+                f"kept ({baseline_avg:.3f}→{new_avg:.3f})",
+                evaluation=evaluation,
+            )
             print(f"  KEPT (+{new_avg - baseline_avg:.3f})")
             return "kept"
 
-        self.revert(proposal, backup)
+        self.revert(proposal, backup, evaluation=evaluation)
         return "reverted"
 
     # =========================================================================
@@ -270,15 +309,24 @@ class EvolveEngine:
               f"[{proposal.get('phase')}] — {proposal.get('reason','')[:100]}")
         return proposal
 
-    def _log(self, proposal: dict, status: str):
+    def _log(self, proposal: dict, status: str, evaluation: dict | None = None):
         self.evolution_log.parent.mkdir(parents=True, exist_ok=True)
         ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         entry = (
-            f"\n### [{ts}] {proposal.get('action','?').upper()} "
-            f"— {proposal.get('skill_name','?')} ({status})\n\n"
-            f"- **Phase**: {proposal.get('phase','?')}\n"
-            f"- **Reason**: {proposal.get('reason','n/a')}\n"
-            f"- **Status**: {status}\n\n"
+            f"\n---\n"
+            f"timestamp: {ts}\n"
+            f"action: {proposal.get('action','?')}\n"
+            f"skill_name: {proposal.get('skill_name','?')}\n"
+            f"phase: {proposal.get('phase','?')}\n"
+            f"status: {status}\n"
+            f"reason: {proposal.get('reason','n/a')}\n"
         )
+
+        if evaluation is not None:
+            entry += f"evaluation: {json.dumps(evaluation, ensure_ascii=False)}\n"
+        else:
+            entry += "evaluation: null\n"
+
+        entry += "---\n"
         with open(self.evolution_log, "a") as f:
             f.write(entry)

@@ -11,7 +11,8 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 from agent.skills import SkillLoader
-from agent.tools import TOOL_DEFS, run_bash, run_read, run_write, run_edit
+from agent.tool_library import TOOL_DEFS
+from agent.tools import run_bash, run_read, run_write, run_edit
 
 load_dotenv(override=True)
 

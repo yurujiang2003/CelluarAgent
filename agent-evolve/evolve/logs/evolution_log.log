@@ -1,0 +1,6 @@
+# Evolution Log
+
+Log entries are appended as YAML-like blocks separated by `---`.
+Each block includes:
+- `timestamp`, `action`, `skill_name`, `phase`, `status`, `reason`
+- `evaluation` (may be null). When validation is available it contains benchmark accuracy and additional monitoring metrics.
