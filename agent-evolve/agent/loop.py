@@ -278,20 +278,13 @@ class AgentLoop:
             "skills_loaded": trace.skills_loaded,
         }
 
-        messages.append({
-            "role": "user",
-            "content": (
+        reflection = dict(seed)
+        for item in _VALUE_STEP_ORDER:
+            step_prompt = (
                 f"{_REFLECTION_PROMPT}\n\n"
                 "You must generate reflection step by step. "
                 "Objective items are pre-filled and immutable.\n\n"
                 f"Objective inputs (JSON):\n{json.dumps(objective, ensure_ascii=False, indent=2)}\n\n"
-                f"Current partial reflection (JSON):\n{json.dumps(seed, ensure_ascii=False, indent=2)}"
-            ),
-        })
-
-        reflection = dict(seed)
-        for item in _VALUE_STEP_ORDER:
-            step_prompt = (
                 f"Generate ONLY `{item}` now.\n"
                 "Use objective evidence first; avoid subjective scoring without evidence.\n\n"
                 f"Current partial reflection (JSON):\n{json.dumps(reflection, ensure_ascii=False, indent=2)}\n\n"
