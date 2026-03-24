@@ -14,6 +14,14 @@ _PHASES = {"sense", "world_model", "decide", "value"}
 _PHASE_STATUS = {"strong", "partial", "weak", "uncertain"}
 _GAP_TYPES = {"missing_skill", "misapplied_skill", "insufficient_observation", "uncertain"}
 _OUTCOME_SOURCES = {"benchmark", "verifier", "execution", "user_feedback", "self_assessed"}
+_SKILL_SCORE_LEVELS = {
+    0: "0-blocking",
+    2: "2-harmful",
+    4: "4-weak",
+    6: "6-moderate",
+    8: "8-strong",
+    10: "10-critical",
+}
 
 
 def _to_list(value: Any) -> list[str]:
@@ -57,6 +65,53 @@ def _normalize_uncertainty(raw: Any) -> list[dict[str, str]]:
         return out
     text = str(raw).strip()
     return [{"item": text, "reasoning": ""}] if text else []
+
+
+def _coerce_skill_score(value: Any) -> int:
+    try:
+        v = int(float(value))
+    except (TypeError, ValueError):
+        return 4
+    # snap to nearest bucket in {0,2,4,6,8,10}
+    buckets = [0, 2, 4, 6, 8, 10]
+    return min(buckets, key=lambda b: abs(b - v))
+
+
+def _normalize_skill_ratings(raw: Any, skills_loaded: list[str]) -> list[dict]:
+    ratings: list[dict] = []
+    if isinstance(raw, list):
+        for item in raw:
+            if not isinstance(item, dict):
+                continue
+            name = str(item.get("name", "")).strip()
+            if not name:
+                continue
+            score = _coerce_skill_score(item.get("score", 4))
+            level = str(item.get("level", _SKILL_SCORE_LEVELS[score])).strip()
+            ratings.append(
+                {
+                    "name": name,
+                    "score": score,
+                    "level": level if level else _SKILL_SCORE_LEVELS[score],
+                    "evidence": _to_list(item.get("evidence")),
+                    "reasoning": str(item.get("reasoning", "")).strip(),
+                }
+            )
+
+    # Backfill missing loaded skills with neutral rating.
+    existing = {r["name"] for r in ratings}
+    for skill in skills_loaded:
+        if skill and skill not in existing:
+            ratings.append(
+                {
+                    "name": skill,
+                    "score": 4,
+                    "level": _SKILL_SCORE_LEVELS[4],
+                    "evidence": [],
+                    "reasoning": "",
+                }
+            )
+    return ratings
 
 
 @dataclass
@@ -132,13 +187,37 @@ def normalize_reflection(raw: dict, *, trace_skills_loaded: list[str] | None = N
     helpful = _to_list(data.get("skills_helpful"))
     unhelpful = _to_list(data.get("skills_unhelpful"))
     misused = _to_list(data.get("skill_misused"))
-    if not misused:
-        # Backward compatibility with nested object format.
-        skill_effects_raw = data.get("skill_effects", {})
-        if isinstance(skill_effects_raw, dict):
-            helpful = helpful or _to_list(skill_effects_raw.get("helpful"))
-            unhelpful = unhelpful or _to_list(skill_effects_raw.get("unhelpful"))
-            misused = _to_list(skill_effects_raw.get("misused"))
+    skill_effects_raw = data.get("skill_effects", {})
+    if not isinstance(skill_effects_raw, dict):
+        skill_effects_raw = {}
+
+    ratings = _normalize_skill_ratings(skill_effects_raw.get("ratings"), skills_loaded)
+
+    # Backward compatibility for old format: convert helpful/unhelpful/misused into ratings if provided.
+    if not ratings and (helpful or unhelpful or misused):
+        for name in skills_loaded:
+            if name in misused:
+                score = 2
+            elif name in helpful:
+                score = 8
+            elif name in unhelpful:
+                score = 4
+            else:
+                score = 4
+            ratings.append(
+                {
+                    "name": name,
+                    "score": score,
+                    "level": _SKILL_SCORE_LEVELS[score],
+                    "evidence": [],
+                    "reasoning": "",
+                }
+            )
+
+    # Derive aliases for downstream components.
+    derived_helpful = [r["name"] for r in ratings if r["score"] >= 6]
+    derived_unhelpful = [r["name"] for r in ratings if r["score"] <= 4]
+    derived_misused = [r["name"] for r in ratings if r["score"] <= 2]
 
     # Capability gap layer
     gap_raw = data.get("capability_gap")
@@ -210,9 +289,7 @@ def normalize_reflection(raw: dict, *, trace_skills_loaded: list[str] | None = N
         },
         "skills_loaded": skills_loaded,
         "skill_effects": {
-            "helpful": helpful,
-            "unhelpful": unhelpful,
-            "misused": misused,
+            "ratings": ratings,
             "reasoning": str(
                 data.get("skill_effects", {}).get("reasoning", "")
                 if isinstance(data.get("skill_effects"), dict) else ""
@@ -234,7 +311,8 @@ def normalize_reflection(raw: dict, *, trace_skills_loaded: list[str] | None = N
     }
 
     # Convenience aliases for backward compatibility with existing evolve flow.
-    normalized["skills_helpful"] = normalized["skill_effects"]["helpful"]
-    normalized["skills_unhelpful"] = normalized["skill_effects"]["unhelpful"]
+    normalized["skills_helpful"] = derived_helpful
+    normalized["skills_unhelpful"] = derived_unhelpful
+    normalized["skill_misused"] = derived_misused
     return normalized
 

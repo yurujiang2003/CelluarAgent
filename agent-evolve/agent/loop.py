@@ -58,7 +58,7 @@ episode into evolution-ready structured evidence.
 Protocol (strict order):
 1) Record outcome using external signals first (benchmark/verifier/tests/user feedback),
    then execution signals, and only then self-assessment.
-2) Evaluate skill marginal effects (helpful/unhelpful/misused).
+2) Evaluate skill marginal effects using rating tiers (0/2/4/6/8/10).
 3) Diagnose capability gap with explicit gap_type.
 4) Provide one minimal counterfactual.
 5) Mark uncertainty and reflection_quality.
@@ -71,6 +71,13 @@ Rules:
 - A single episode should produce candidate conclusions, not hard mutation commands.
 - Distinguish "misapplied_skill" from "missing_skill".
 - Add `reasoning` under every major item and every SWDV phase.
+- Skill rating level guide (must be evidence-grounded):
+  - 0-blocking: skill use directly causes failure/regression or prevents task completion.
+  - 2-harmful: strong negative side effects, clearly degrades trajectory though not sole blocker.
+  - 4-weak: little or no measurable positive effect; mostly neutral or noisy.
+  - 6-moderate: noticeable positive effect on at least one key step, but not decisive.
+  - 8-strong: major positive contribution across multiple key steps.
+  - 10-critical: decisive enabler; without it the successful path is unlikely.
 
 Output ONLY a YAML block in this exact schema:
 
@@ -84,9 +91,12 @@ outcome:
 skills_loaded: []
 
 skill_effects:
-  helpful: []
-  unhelpful: []
-  misused: []
+  ratings:
+    - name: ""
+      score: <0|2|4|6|8|10>
+      level: <0-blocking|2-harmful|4-weak|6-moderate|8-strong|10-critical>
+      evidence: []
+      reasoning: ""
   reasoning: ""
 
 capability_gap:
@@ -150,10 +160,22 @@ _VALUE_STEP_ORDER = [
 _VALUE_STEP_PROMPTS = {
     "skill_effects": """Output ONLY YAML for this item:
 
+Rating guide:
+- 0-blocking: directly causes failure/regression or blocks completion.
+- 2-harmful: clear negative impact with strong side effects.
+- 4-weak: mostly neutral/minor effect, no clear positive lift.
+- 6-moderate: clear but limited positive contribution.
+- 8-strong: major positive contribution across key steps.
+- 10-critical: decisive enabler for success path.
+- Always align score and level; cite concrete evidence.
+
 skill_effects:
-  helpful: []
-  unhelpful: []
-  misused: []
+  ratings:
+    - name: ""
+      score: <0|2|4|6|8|10>
+      level: <0-blocking|2-harmful|4-weak|6-moderate|8-strong|10-critical>
+      evidence: []
+      reasoning: ""
   reasoning: ""
 """,
     "capability_gap": """Output ONLY YAML for this item:

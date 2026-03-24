@@ -23,6 +23,22 @@ Value is a post-episode reflection and attribution protocol. It does not directl
 7. Single-episode reflection is candidate evidence, not final mutation command.
 8. Distinguish missing skill from misapplied skill.
 
+## Skill Rating Guide
+
+When evaluating skill marginal contribution, use these evidence-grounded tiers:
+
+- `0-blocking`: skill usage directly causes failure/regression or blocks completion.
+- `2-harmful`: skill causes clear negative side effects and degrades trajectory.
+- `4-weak`: no clear positive lift; mostly neutral, noisy, or redundant.
+- `6-moderate`: clear positive contribution to at least one key step, but not decisive.
+- `8-strong`: major positive contribution across multiple key steps.
+- `10-critical`: decisive enabler; without it, success path is unlikely.
+
+Requirements:
+- Keep `score` and `level` consistent.
+- Attach concrete evidence for each rated skill item.
+- Prefer conservative ratings when evidence is limited.
+
 ## Protocol
 
 Follow this strict order after an episode:

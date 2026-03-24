@@ -296,11 +296,13 @@ class EvolveEngine:
 
             skill_effects = r.get("skill_effects", {})
             if isinstance(skill_effects, dict):
-                helpful = skill_effects.get("helpful", r.get("skills_helpful", []))
-                unhelpful = skill_effects.get("unhelpful", r.get("skills_unhelpful", []))
-                misused = skill_effects.get("misused", [])
+                ratings = skill_effects.get("ratings", [])
+                helpful = r.get("skills_helpful", [])
+                unhelpful = r.get("skills_unhelpful", [])
+                misused = r.get("skill_misused", [])
                 skill_reasoning = skill_effects.get("reasoning", "")
             else:
+                ratings = []
                 helpful = r.get("skills_helpful", [])
                 unhelpful = r.get("skills_unhelpful", [])
                 misused = []
@@ -327,6 +329,7 @@ class EvolveEngine:
                 f"  helpful: {helpful}\n"
                 f"  unhelpful: {unhelpful}\n"
                 f"  misused: {misused}\n"
+                f"  ratings: {ratings}\n"
                 f"  skill_reasoning: {skill_reasoning}\n"
                 f"  gap: {gap_text}"
             )
