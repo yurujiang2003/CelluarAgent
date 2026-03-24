@@ -11,8 +11,8 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 from agent.skills import SkillLoader
-from agent.tool_library import TOOL_DEFS
-from agent.tools import run_bash, run_read, run_write, run_edit
+from agent.value import normalize_reflection
+from environment import EnvironmentRuntime
 
 load_dotenv(override=True)
 
@@ -50,38 +50,171 @@ class EpisodeTrace:
 # ---------------------------------------------------------------------------
 
 _REFLECTION_PROMPT = """\
-The episode is now complete. Enter your Value phase.
+The episode is complete. Enter Value as a post-hoc reflector and attribution module.
 
-Review the full conversation above — everything you observed, reasoned, decided, \
-and executed — and produce a structured reflection.
+You are NOT a runtime scorer and NOT the action decider. Your job is to compress this
+episode into evolution-ready structured evidence.
 
-For each SWDV dimension, assess what went well and what went poorly:
-- **Sense**: Did you perceive the environment accurately? Did you miss information?
-- **World-Model**: Were your hypotheses correct? Did you update when evidence changed?
-- **Decide**: Were your action choices effective? Did fallback plans work?
-- **Value**: Was your previous reflection (if any) accurate?
+Protocol (strict order):
+1) Record outcome using external signals first (benchmark/verifier/tests/user feedback),
+   then execution signals, and only then self-assessment.
+2) Evaluate skill marginal effects (helpful/unhelpful/misused).
+3) Diagnose capability gap with explicit gap_type.
+4) Provide one minimal counterfactual.
+5) Mark uncertainty and reflection_quality.
+6) Put SWDV attribution at the end.
 
-Also assess which skills you loaded, which helped, and what capability gap remains.
+Rules:
+- Evidence first: every important conclusion should include concrete evidence.
+- Objective-first: use relatively objective external/execution signals to justify all indicators.
+- Do not overreach: if evidence is weak, use uncertain.
+- A single episode should produce candidate conclusions, not hard mutation commands.
+- Distinguish "misapplied_skill" from "missing_skill".
+- Add `reasoning` under every major item and every SWDV phase.
 
-Output ONLY a YAML block in this exact format (no other text):
+Output ONLY a YAML block in this exact schema:
 
 ```yaml
-outcome: <0.0-1.0>
-outcome_source: <external | execution | self_assessed>
+outcome:
+  success: <true|false>
+  score: <0.0-1.0>
+  source: <benchmark|verifier|execution|user_feedback|self_assessed>
+  evidence: []
+
+skills_loaded: []
+
+skill_effects:
+  helpful: []
+  unhelpful: []
+  misused: []
+  reasoning: ""
+
+capability_gap:
+  description: ""
+  phase: <sense|world_model|decide|value>
+  gap_type: <missing_skill|misapplied_skill|insufficient_observation|uncertain>
+  recurring_suspected: <true|false>
+  confidence: <0.0-1.0>
+  evidence: []
+  reasoning: ""
+
+counterfactual:
+  minimal_change: ""
+  target_phase: <sense|world_model|decide|value>
+  expected_effect: ""
+  confidence: <0.0-1.0>
+  reasoning: ""
+
+uncertainty:
+  - item: ""
+    reasoning: ""
+
+reflection_quality:
+  evidence_coverage: <0.0-1.0>
+  attribution_stability: <0.0-1.0>
+  likely_overreach: <true|false>
+  reasoning: ""
 
 swdv_attribution:
-  sense: "<what went well/poorly in observation>"
-  world_model: "<what went well/poorly in reasoning>"
-  decide: "<what went well/poorly in action selection>"
-  value: <null or assessment of previous reflection accuracy>
-
-skills_loaded: [<list of skill names loaded>]
-skills_helpful: [<subset that contributed positively>]
-skills_unhelpful: [<subset that did not help or hurt>]
-
-capability_gap: "<specific missing ability, or null>"
-capability_gap_phase: <sense | world_model | decide | value | null>
+  sense:
+    status: <strong|partial|weak|uncertain>
+    evidence: []
+    confidence: <0.0-1.0>
+    reasoning: ""
+  world_model:
+    status: <strong|partial|weak|uncertain>
+    evidence: []
+    confidence: <0.0-1.0>
+    reasoning: ""
+  decide:
+    status: <strong|partial|weak|uncertain>
+    evidence: []
+    confidence: <0.0-1.0>
+    reasoning: ""
+  value:
+    status: <strong|partial|weak|uncertain>
+    evidence: []
+    confidence: <0.0-1.0>
+    reasoning: ""
 ```"""
+
+_VALUE_STEP_ORDER = [
+    "skill_effects",
+    "capability_gap",
+    "counterfactual",
+    "uncertainty",
+    "reflection_quality",
+    "swdv_attribution",
+]
+
+_VALUE_STEP_PROMPTS = {
+    "skill_effects": """Output ONLY YAML for this item:
+
+skill_effects:
+  helpful: []
+  unhelpful: []
+  misused: []
+  reasoning: ""
+""",
+    "capability_gap": """Output ONLY YAML for this item:
+
+capability_gap:
+  description: ""
+  phase: <sense|world_model|decide|value>
+  gap_type: <missing_skill|misapplied_skill|insufficient_observation|uncertain>
+  recurring_suspected: <true|false>
+  confidence: <0.0-1.0>
+  evidence: []
+  reasoning: ""
+""",
+    "counterfactual": """Output ONLY YAML for this item:
+
+counterfactual:
+  minimal_change: ""
+  target_phase: <sense|world_model|decide|value>
+  expected_effect: ""
+  confidence: <0.0-1.0>
+  reasoning: ""
+""",
+    "uncertainty": """Output ONLY YAML for this item:
+
+uncertainty:
+  - item: ""
+    reasoning: ""
+""",
+    "reflection_quality": """Output ONLY YAML for this item:
+
+reflection_quality:
+  evidence_coverage: <0.0-1.0>
+  attribution_stability: <0.0-1.0>
+  likely_overreach: <true|false>
+  reasoning: ""
+""",
+    "swdv_attribution": """Output ONLY YAML for this item:
+
+swdv_attribution:
+  sense:
+    status: <strong|partial|weak|uncertain>
+    evidence: []
+    confidence: <0.0-1.0>
+    reasoning: ""
+  world_model:
+    status: <strong|partial|weak|uncertain>
+    evidence: []
+    confidence: <0.0-1.0>
+    reasoning: ""
+  decide:
+    status: <strong|partial|weak|uncertain>
+    evidence: []
+    confidence: <0.0-1.0>
+    reasoning: ""
+  value:
+    status: <strong|partial|weak|uncertain>
+    evidence: []
+    confidence: <0.0-1.0>
+    reasoning: ""
+""",
+}
 
 
 # ---------------------------------------------------------------------------
@@ -102,13 +235,15 @@ class AgentLoop:
     def __init__(
         self,
         skill_loader: SkillLoader | None = None,
+        environment_runtime: EnvironmentRuntime | None = None,
         reflection_dir: Path | None = None,
         extra_tools: list[dict] | None = None,
         max_turns: int = 50,
     ):
         self.loader = skill_loader or SkillLoader()
+        self.environment_runtime = environment_runtime or EnvironmentRuntime()
         self.reflection_dir = reflection_dir
-        self.tools = TOOL_DEFS + (extra_tools or [])
+        self.tools = self.environment_runtime.tool_defs + (extra_tools or [])
         self.max_turns = max_turns
         self._client: OpenAI | None = None
         self._episode_counter = 0
@@ -137,28 +272,100 @@ class AgentLoop:
         Returns the parsed reflection dict (also stored on trace.reflection).
         """
         messages = trace.messages
-        prompt = _REFLECTION_PROMPT
-        if outcome is not None:
-            prompt += f"\n\nExternal outcome signal: {outcome}"
+        objective = self._build_objective_value_inputs(trace, outcome)
+        seed = {
+            "outcome": objective["outcome"],
+            "skills_loaded": trace.skills_loaded,
+        }
 
-        messages.append({"role": "user", "content": prompt})
+        messages.append({
+            "role": "user",
+            "content": (
+                f"{_REFLECTION_PROMPT}\n\n"
+                "You must generate reflection step by step. "
+                "Objective items are pre-filled and immutable.\n\n"
+                f"Objective inputs (JSON):\n{json.dumps(objective, ensure_ascii=False, indent=2)}\n\n"
+                f"Current partial reflection (JSON):\n{json.dumps(seed, ensure_ascii=False, indent=2)}"
+            ),
+        })
 
-        response = self._get_client().chat.completions.create(
-            model=MODEL,
-            messages=[{"role": "system", "content": self.system_prompt}] + messages,
-            max_tokens=2000,
-        )
-        raw = response.choices[0].message.content or ""
-        messages.append({"role": "assistant", "content": raw})
+        reflection = dict(seed)
+        for item in _VALUE_STEP_ORDER:
+            step_prompt = (
+                f"Generate ONLY `{item}` now.\n"
+                "Use objective evidence first; avoid subjective scoring without evidence.\n\n"
+                f"Current partial reflection (JSON):\n{json.dumps(reflection, ensure_ascii=False, indent=2)}\n\n"
+                f"{_VALUE_STEP_PROMPTS[item]}"
+            )
+            messages.append({"role": "user", "content": step_prompt})
+            response = self._get_client().chat.completions.create(
+                model=MODEL,
+                messages=[{"role": "system", "content": self.system_prompt}] + messages,
+                max_tokens=2000,
+            )
+            raw = response.choices[0].message.content or ""
+            messages.append({"role": "assistant", "content": raw})
+            piece = _parse_reflection_yaml(raw)
+            if item in piece:
+                reflection[item] = piece[item]
+            elif isinstance(piece, dict) and len(piece) == 1:
+                # Allow model to return a one-key block with minor key mismatch.
+                only_key = next(iter(piece))
+                reflection[item] = piece[only_key]
 
-        reflection = _parse_reflection_yaml(raw)
-        if outcome is not None and "outcome" not in reflection:
-            reflection["outcome"] = outcome
-        reflection.setdefault("skills_loaded", trace.skills_loaded)
+        reflection = normalize_reflection(reflection, trace_skills_loaded=trace.skills_loaded)
 
         trace.reflection = reflection
         self._save_reflection(reflection)
         return reflection
+
+    def _build_objective_value_inputs(self, trace: EpisodeTrace, outcome: float | None) -> dict:
+        """Build objective evidence bundle for step-wise Value reflection."""
+        tool_calls = trace.tool_calls_log
+        tool_error_count = sum(
+            1 for x in tool_calls if str(x.get("result_preview", "")).startswith("Error:")
+        )
+        max_turns_reached = (trace.final_response or "").strip() == "(max turns reached)"
+
+        outcome_source = "execution"
+        score = 0.0
+        success = False
+        evidence = [
+            f"tool_call_count={len(tool_calls)}",
+            f"tool_error_count={tool_error_count}",
+            f"max_turns_reached={max_turns_reached}",
+        ]
+
+        if outcome is not None:
+            score = float(outcome)
+            success = score >= 0.5
+            outcome_source = "benchmark"
+            evidence.insert(0, f"external_outcome_signal={score:.4f}")
+        else:
+            if "success" in (trace.final_response or "").lower():
+                score = 1.0
+                success = True
+            elif tool_error_count == 0 and not max_turns_reached:
+                score = 0.6
+                success = True
+            else:
+                score = 0.2
+                success = False
+
+        return {
+            "outcome": {
+                "success": success,
+                "score": score,
+                "source": outcome_source,
+                "evidence": evidence,
+            },
+            "execution_snapshot": {
+                "final_response_preview": (trace.final_response or "")[:200],
+                "tool_call_count": len(tool_calls),
+                "tool_error_count": tool_error_count,
+                "max_turns_reached": max_turns_reached,
+            },
+        }
 
     def _save_reflection(self, reflection: dict):
         """Persist reflection to disk if reflection_dir is configured."""
@@ -191,20 +398,12 @@ class AgentLoop:
         return f"{soul_text}\n\nAvailable skills:\n{self.loader.get_descriptions()}"
 
     def _dispatch(self, name: str, arguments: dict) -> str:
-        handlers = {
-            "load_skill": lambda **kw: self.loader.get_content(kw["name"]),
-            "bash":       lambda **kw: run_bash(kw["command"]),
-            "read_file":  lambda **kw: run_read(kw["path"], kw.get("limit")),
-            "write_file": lambda **kw: run_write(kw["path"], kw["content"]),
-            "edit_file":  lambda **kw: run_edit(kw["path"], kw["old_text"], kw["new_text"]),
-        }
-        handler = handlers.get(name)
-        if not handler:
-            return f"Error: Unknown tool '{name}'"
-        try:
-            return handler(**arguments)
-        except Exception as e:
-            return f"Error: {e}"
+        if name == "load_skill":
+            try:
+                return self.loader.get_content(arguments["name"])
+            except Exception as e:
+                return f"Error: {e}"
+        return self.environment_runtime.dispatch(name, arguments)
 
     def _loop(
         self,

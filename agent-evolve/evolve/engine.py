@@ -74,8 +74,7 @@ class EvolveEngine:
             print("  No reflections available — skipping proposal.")
             return None
 
-        ref_text = self._format_reflections(refs)
-        inv_text = self._format_inventory()
+        structured_context = self._build_proposal_context(refs)
 
         system = (
             "You are the evolution engine of a self-evolving agent.\n"
@@ -86,11 +85,15 @@ class EvolveEngine:
             "- Actions: create | modify | delete | none.\n"
             "- Each skill needs a SWDV phase tag.\n"
             "- For create/modify, provide the FULL SKILL.md including YAML frontmatter.\n"
+            "- Treat reflections as evidence objects, not narrative notes.\n"
+            "- Use uncertainty/reflection_quality/confidence as reliability signals.\n"
+            "- Consume the full schema fields directly from JSON input.\n"
             '- If no change is needed respond with: {"action": "none"}\n'
         )
         user = (
-            f"Recent reflections ({len(refs)} episodes):\n{ref_text}\n\n"
-            f"Current skill library:\n{inv_text}\n\n"
+            "Full reflection schema payload (JSON):\n"
+            f"{json.dumps(structured_context, ensure_ascii=False, indent=2)}\n\n"
+            "Do not ignore any schema section unless it is empty.\n"
             "Propose exactly ONE change as a JSON object:\n"
             '{"action":"create|modify|delete|none",'
             '"skill_name":"...","phase":"...","reason":"...","content":"..."}\n'
@@ -272,14 +275,60 @@ class EvolveEngine:
         parts = []
         for r in refs:
             attr = r.get("swdv_attribution", {})
+            outcome = r.get("outcome", {})
+            if isinstance(outcome, dict):
+                outcome_score = outcome.get("score", "?")
+                outcome_success = outcome.get("success", "?")
+                outcome_source = outcome.get("source", "?")
+            else:
+                outcome_score = outcome
+                outcome_success = "?"
+                outcome_source = r.get("outcome_source", "?")
+
+            def _phase_line(phase: str) -> str:
+                phase_data = attr.get(phase, {})
+                if isinstance(phase_data, dict):
+                    status = phase_data.get("status", "n/a")
+                    evidence = phase_data.get("evidence", [])
+                    first_evidence = evidence[0] if isinstance(evidence, list) and evidence else "n/a"
+                    return f"{status} | {first_evidence}"
+                return str(phase_data)
+
+            skill_effects = r.get("skill_effects", {})
+            if isinstance(skill_effects, dict):
+                helpful = skill_effects.get("helpful", r.get("skills_helpful", []))
+                unhelpful = skill_effects.get("unhelpful", r.get("skills_unhelpful", []))
+                misused = skill_effects.get("misused", [])
+                skill_reasoning = skill_effects.get("reasoning", "")
+            else:
+                helpful = r.get("skills_helpful", [])
+                unhelpful = r.get("skills_unhelpful", [])
+                misused = []
+                skill_reasoning = ""
+
+            gap = r.get("capability_gap")
+            if isinstance(gap, dict):
+                gap_desc = gap.get("description", "")
+                gap_type = gap.get("gap_type", "uncertain")
+                gap_phase = gap.get("phase", "value")
+                gap_conf = gap.get("confidence", 0.0)
+                gap_reasoning = gap.get("reasoning", "")
+                gap_text = f"{gap_desc} ({gap_type}, phase={gap_phase}, conf={gap_conf}) | {gap_reasoning}"
+            else:
+                gap_text = str(gap)
+
             parts.append(
-                f"Episode {r.get('episode_id','?')} (outcome={r.get('outcome','?')}):\n"
-                f"  S: {attr.get('sense','n/a')}\n"
-                f"  W: {attr.get('world_model','n/a')}\n"
-                f"  D: {attr.get('decide','n/a')}\n"
-                f"  helpful: {r.get('skills_helpful',[])}\n"
-                f"  unhelpful: {r.get('skills_unhelpful',[])}\n"
-                f"  gap: {r.get('capability_gap')}"
+                f"Episode {r.get('episode_id','?')} "
+                f"(success={outcome_success}, score={outcome_score}, source={outcome_source}):\n"
+                f"  S: {_phase_line('sense')}\n"
+                f"  W: {_phase_line('world_model')}\n"
+                f"  D: {_phase_line('decide')}\n"
+                f"  V: {_phase_line('value')}\n"
+                f"  helpful: {helpful}\n"
+                f"  unhelpful: {unhelpful}\n"
+                f"  misused: {misused}\n"
+                f"  skill_reasoning: {skill_reasoning}\n"
+                f"  gap: {gap_text}"
             )
         return "\n\n".join(parts)
 
@@ -290,6 +339,39 @@ class EvolveEngine:
             desc = s["meta"].get("description", "")[:80]
             lines.append(f"  - {name} [{s['layer']}, {phase}]: {desc}")
         return "\n".join(lines) or "(empty)"
+
+    def _build_proposal_context(self, refs: list[dict]) -> dict:
+        """Build structured full-context payload for propose stage."""
+        inventory = []
+        for name, s in self.loader.skills.items():
+            inventory.append(
+                {
+                    "name": name,
+                    "layer": s.get("layer"),
+                    "phase": s.get("meta", {}).get("phase"),
+                    "description": s.get("meta", {}).get("description", ""),
+                    "path": s.get("path", ""),
+                }
+            )
+
+        # Keep all normalized fields and add a light episode-level index.
+        reflections_structured = []
+        for r in refs:
+            reflections_structured.append(
+                {
+                    "episode_id": r.get("episode_id"),
+                    "task_type": r.get("task_type"),
+                    "task_summary": r.get("task_summary"),
+                    "reflection": r,  # full object, including all nested items/reasoning/evidence
+                }
+            )
+
+        return {
+            "schema_version": "value-reflection-v2-structured",
+            "episodes_count": len(refs),
+            "reflections": reflections_structured,
+            "skills_inventory": inventory,
+        }
 
     @staticmethod
     def _parse_proposal(raw: str) -> dict | None:

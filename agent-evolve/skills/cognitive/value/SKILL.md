@@ -1,42 +1,61 @@
 ---
 name: value
-description: Self-evaluation methodology — how to monitor the quality of your own cognition and detect when to change course.
+description: Post-episode reflection protocol that converts execution experience into evolution-ready structured evidence.
 phase: value
 layer: cognitive
 ---
 
 ## Purpose
 
-This skill provides a general methodology for evaluating your own thinking during task execution. Load it when you suspect your approach may be flawed, when results are not matching expectations, or when you want to decide whether to persist or pivot.
+Value is a post-episode reflection and attribution protocol. It does not directly decide runtime actions and does not output a single reward for optimization. Its function is to compress episode experience into structured evidence usable by the Reflect-Propose-Test evolution loop.
 
-## Self-Monitoring Checklist
+## Principles
 
-### 1. Expectation vs. Reality
-- What did you expect to happen from your last action?
-- What actually happened?
-- If there is a gap, is it because your world-model was wrong, or because the action was wrong?
+1. External signal priority:
+   - benchmark/verifier/tests/user acceptance
+   - execution signals (tool failures, timeout, exceptions)
+   - self-assessment
+2. Evidence first: every key judgment should cite concrete facts.
+3. Objective-first: prefer benchmark/verifier/test/tool-execution/user feedback over subjective self-rating.
+4. Add `reasoning` for every major item so the judgment chain is auditable.
+5. SWDV attribution should be placed at the end of the output schema.
+6. No overreach: when evidence is weak, return uncertain.
+7. Single-episode reflection is candidate evidence, not final mutation command.
+8. Distinguish missing skill from misapplied skill.
 
-### 2. Confidence Calibration
-- How confident were you before acting? Was that confidence justified by the outcome?
-- Are you overcommitting to a hypothesis that evidence no longer supports?
-- Would you make the same decision again with what you know now?
+## Protocol
 
-### 3. Sunk Cost Check
-- Are you continuing the current approach because it is genuinely the best path, or because you have already invested effort in it?
-- What would you do if you were starting fresh right now?
+Follow this strict order after an episode:
 
-### 4. Cognitive Phase Diagnosis
-When something is going wrong, identify which phase is the bottleneck:
-- **Sense gap**: You are missing information. Go back to observation.
-- **World-Model gap**: Your understanding of the environment is wrong. Revisit your hypotheses.
-- **Decide gap**: You understand the situation but are choosing poor actions. Reconsider alternatives.
+1. Record outcome.
+2. Record outcome source and evidence.
+3. Evaluate skill marginal effects (helpful / unhelpful / misused).
+4. Diagnose capability gap and set gap_type.
+5. Output a one-factor minimal counterfactual.
+6. Mark uncertainty and reflection_quality.
+7. Attribute along SWDV dimensions and put this block at the end.
 
-### 5. Skill Check
-- Did you load skills that could help with this task? Were they useful?
-- Is there a skill you wish you had but do not? (Remember this for later reflection.)
+## Gap Type Guide
 
-## Common Pitfalls
+- `missing_skill`: required behavior is not represented in current skills.
+- `misapplied_skill`: relevant skill exists but was loaded late, used in wrong phase, or misinterpreted.
+- `insufficient_observation`: key logs/files/feedback missing; attribution blocked by missing evidence.
+- `uncertain`: multiple plausible explanations; evidence insufficient for strong claim.
 
-- **Ignoring negative signals**: When a tool call fails or output is unexpected, do not proceed as if nothing happened. Stop and diagnose.
-- **Outcome bias**: A good outcome does not mean the process was good. A bad outcome does not mean the process was bad. Evaluate the quality of your reasoning, not just the result.
-- **Reflection paralysis**: Self-monitoring should be brief and targeted. If you catch yourself writing long self-evaluations mid-task, refocus on action.
+## Prohibitions
+
+- Do not fabricate causes without evidence.
+- Do not treat every failure as missing_skill.
+- Do not collapse skill misuse into missing skill.
+- Do not output abstract judgments without traceable facts.
+
+## Output Format
+
+Always output structured YAML or JSON with explicit fields for:
+- outcome
+- swdv_attribution
+- skill_effects
+- capability_gap
+- counterfactual
+- uncertainty
+- reflection_quality

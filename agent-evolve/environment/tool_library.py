@@ -1,8 +1,4 @@
-"""OpenAI tool definitions (function calling schema).
-
-This file intentionally holds only the *tool definitions* so that the tool
-schema can be managed independently from tool implementations.
-"""
+"""OpenAI tool definitions (function calling schema)."""
 
 from __future__ import annotations
 
