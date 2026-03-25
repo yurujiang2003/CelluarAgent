@@ -6,3 +6,5 @@ __pycache__/
 .Python
 *.egg-info/
 .eggs/
+agent-evolve/monitor/raw_logs/
+.ipynb_checkpoints/

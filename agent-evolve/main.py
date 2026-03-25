@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import time
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -20,6 +21,7 @@ load_dotenv(override=True)
 PROJECT_ROOT = Path(__file__).resolve().parent
 REFLECTION_DIR = PROJECT_ROOT / "evolve" / "logs" / "reflections"
 EVOLUTION_LOG = PROJECT_ROOT / "evolve" / "logs" / "evolution_log.md"
+MONITOR_DIR = PROJECT_ROOT / "monitor" / "raw_logs"
 
 
 def repl():
@@ -48,9 +50,30 @@ def single_episode(task: str):
     print(f"\n--- Final Response ---\n{trace.final_response}")
 
 
-def auto_run(task: str, episodes: int, evolve_every: int):
+def auto_run(
+    task: str,
+    episodes: int,
+    evolve_every: int,
+    experiment: str | None = None,
+    save_messages: bool = False,
+):
     from agent import AgentLoop
     from evolve import EvolveEngine
+
+    recorder = None
+    if experiment:
+        from monitor.collector import ExperimentRecorder
+        recorder = ExperimentRecorder(
+            experiment_name=experiment,
+            base_dir=MONITOR_DIR,
+            config={
+                "task": task,
+                "episodes": episodes,
+                "evolve_every": evolve_every,
+                "model": os.getenv("MODEL_ID", "gpt-4o"),
+            },
+            save_messages=save_messages,
+        )
 
     agent = AgentLoop(reflection_dir=REFLECTION_DIR)
     engine = EvolveEngine(
@@ -60,21 +83,42 @@ def auto_run(task: str, episodes: int, evolve_every: int):
         k=evolve_every,
     )
 
+    if recorder:
+        recorder.snapshot_skills("initial", agent.loader.skills, seq=0)
+
     for ep in range(1, episodes + 1):
         print(f"\n{'=' * 60}\nEpisode {ep}/{episodes}\n{'=' * 60}")
 
+        ep_start = time.time()
         trace = agent.run(task)
         reflection = agent.reflect(trace)
+        ep_duration = time.time() - ep_start
+
         print(f"  Outcome: {reflection.get('outcome', '?')}")
+
+        if recorder:
+            recorder.record_episode(ep, trace.to_dict(), reflection, ep_duration)
 
         if ep % evolve_every == 0:
             print(f"\n--- Evolution Cycle (after episode {ep}) ---")
+            cycle_start = time.time()
             result = engine.cycle()
+            cycle_duration = time.time() - cycle_start
+
             print(f"  Result: {result['result']}")
             agent.reload()
 
+            if recorder:
+                recorder.record_evolve_cycle(ep, result, cycle_duration)
+                recorder.snapshot_skills(f"after_cycle_{ep:03d}", agent.loader.skills, seq=ep)
+
+    if recorder:
+        recorder.finalize()
+
     print(f"\n{'=' * 60}")
     print(f"Done. {episodes} episodes. Skills: {list(agent.loader.skills.keys())}")
+    if recorder:
+        print(f"Monitor logs → {recorder.run_dir}")
 
 
 def main():
@@ -83,10 +127,20 @@ def main():
     parser.add_argument("--evolve", action="store_true", help="Enable evolution")
     parser.add_argument("--episodes", type=int, default=10)
     parser.add_argument("--evolve-every", type=int, default=5)
+    parser.add_argument("-e", "--experiment", type=str, default=None,
+                        help="Experiment name (enables monitoring)")
+    parser.add_argument("--save-messages", action="store_true",
+                        help="Persist full message history per episode")
     args = parser.parse_args()
 
     if args.evolve:
-        auto_run(args.task or "Solve the given problem.", args.episodes, args.evolve_every)
+        auto_run(
+            args.task or "Solve the given problem.",
+            args.episodes,
+            args.evolve_every,
+            experiment=args.experiment,
+            save_messages=args.save_messages,
+        )
     elif args.task:
         single_episode(args.task)
     else:

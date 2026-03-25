@@ -1,3 +1,6 @@
 openai
 python-dotenv
 pyyaml
+pandas
+matplotlib
+jupyter

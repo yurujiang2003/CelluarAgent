@@ -1,0 +1,168 @@
+"""Layer 1 — ExperimentRecorder: passive, file-based data collection.
+
+Records episode traces, evolve cycle results, and skill snapshots to a
+structured directory under ``monitor/raw_logs/<experiment_name>/``.
+This module never imports from ``agent`` or ``evolve`` — it only receives
+plain dicts and writes JSON files.
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+
+def _json_dump(obj: Any, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, indent=2, ensure_ascii=False, default=str))
+
+
+def _git_hash() -> str:
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"],
+            stderr=subprocess.DEVNULL,
+        ).decode().strip()
+    except Exception:
+        return "unknown"
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+class ExperimentRecorder:
+    """Writes structured JSON files for one experiment run.
+
+    Parameters
+    ----------
+    experiment_name : str
+        Human-readable label (also used as the directory name).
+    base_dir : Path
+        Parent of ``<experiment_name>/`` (typically ``monitor/raw_logs``).
+    config : dict
+        Experiment hyper-params to persist in ``meta.json``.
+    save_messages : bool
+        If True, episode files include the full message history.
+    """
+
+    def __init__(
+        self,
+        experiment_name: str,
+        base_dir: Path,
+        config: dict,
+        save_messages: bool = False,
+    ):
+        self.name = experiment_name
+        self.run_dir = base_dir / experiment_name
+        self.save_messages = save_messages
+        self._cycle_counter = 0
+
+        self.run_dir.mkdir(parents=True, exist_ok=True)
+
+        self._meta = {
+            "experiment_name": experiment_name,
+            "config": config,
+            "model": os.getenv("MODEL_ID", "gpt-4o"),
+            "git_hash": _git_hash(),
+            "start_time": _now_iso(),
+            "end_time": None,
+        }
+        _json_dump(self._meta, self.run_dir / "meta.json")
+
+    # ------------------------------------------------------------------
+    # Episode recording
+    # ------------------------------------------------------------------
+
+    def record_episode(
+        self,
+        episode_id: int,
+        trace_dict: dict,
+        reflection: dict | None,
+        duration_sec: float,
+    ) -> Path:
+        """Persist one episode's data and return the written path."""
+        tool_calls = trace_dict.get("tool_calls_log", [])
+        tool_error_count = sum(
+            1 for t in tool_calls
+            if str(t.get("result_preview", "")).startswith("Error:")
+        )
+        final = trace_dict.get("final_response", "")
+
+        record: dict[str, Any] = {
+            "episode_id": episode_id,
+            "task": trace_dict.get("task", ""),
+            "timestamp": _now_iso(),
+            "duration_sec": round(duration_sec, 3),
+            "num_tool_calls": len(tool_calls),
+            "tool_error_count": tool_error_count,
+            "max_turns_reached": final.strip() == "(max turns reached)",
+            "skills_loaded": trace_dict.get("skills_loaded", []),
+            "final_response": final[:2000],
+            "reflection": reflection,
+        }
+
+        if self.save_messages:
+            record["messages"] = trace_dict.get("messages", [])
+
+        out = self.run_dir / "episodes" / f"episode_{episode_id:03d}.json"
+        _json_dump(record, out)
+        return out
+
+    # ------------------------------------------------------------------
+    # Evolve cycle recording
+    # ------------------------------------------------------------------
+
+    def record_evolve_cycle(
+        self,
+        after_episode: int,
+        result: dict,
+        duration_sec: float,
+    ) -> Path:
+        self._cycle_counter += 1
+        record = {
+            "cycle_id": self._cycle_counter,
+            "after_episode": after_episode,
+            "timestamp": _now_iso(),
+            "duration_sec": round(duration_sec, 3),
+            "proposal": result.get("proposal"),
+            "result": result.get("result"),
+        }
+        out = self.run_dir / "evolve_cycles" / f"cycle_{self._cycle_counter:03d}.json"
+        _json_dump(record, out)
+        return out
+
+    # ------------------------------------------------------------------
+    # Skill snapshots
+    # ------------------------------------------------------------------
+
+    def snapshot_skills(self, tag: str, skills: dict[str, dict], seq: int = 0) -> Path:
+        """Save a point-in-time inventory of the skill library.
+
+        ``skills`` should be ``skill_loader.skills`` — a dict mapping
+        skill name to its metadata dict.  ``seq`` is a sort-key prefix
+        so snapshots stay in chronological order.
+        """
+        inventory = {}
+        for name, s in skills.items():
+            inventory[name] = {
+                "layer": s.get("layer"),
+                "phase": s.get("meta", {}).get("phase"),
+                "description": s.get("meta", {}).get("description", ""),
+            }
+        filename = f"{seq:04d}_{tag}.json"
+        out = self.run_dir / "skill_snapshots" / filename
+        _json_dump(inventory, out)
+        return out
+
+    # ------------------------------------------------------------------
+    # Finalize
+    # ------------------------------------------------------------------
+
+    def finalize(self) -> None:
+        """Write end timestamp to meta.json."""
+        self._meta["end_time"] = _now_iso()
+        _json_dump(self._meta, self.run_dir / "meta.json")
