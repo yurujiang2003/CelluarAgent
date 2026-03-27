@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import time
 from pathlib import Path
 
@@ -45,8 +46,14 @@ def repl():
 
 def single_episode(task: str):
     from agent import AgentLoop
-    agent = AgentLoop()
-    trace = agent.run(task)
+    from agent.skills import SkillLoader
+    from environment.tasks import resolve_runtime_task
+
+    runtime_handler = resolve_runtime_task(task)
+    episode_task = runtime_handler.build_episode_task(1) if runtime_handler else task
+
+    agent = AgentLoop(skill_loader=SkillLoader(skills_dir=_SKILLS_DIR) if _SKILLS_DIR else None)
+    trace = agent.run(episode_task)
     print(f"\n--- Final Response ---\n{trace.final_response}")
 
 
@@ -56,8 +63,11 @@ def auto_run(
     evolve_every: int,
     experiment: str | None = None,
     save_messages: bool = False,
+    skills_dir: Path | None = None,
+    snapshot_skills_dir: Path | None = None,
 ):
     from agent import AgentLoop
+    from agent.skills import SkillLoader
     from evolve import EvolveEngine
     from environment.tasks import resolve_runtime_task
 
@@ -76,7 +86,8 @@ def auto_run(
             save_messages=save_messages,
         )
 
-    agent = AgentLoop(reflection_dir=REFLECTION_DIR)
+    loader = SkillLoader(skills_dir=skills_dir) if skills_dir else None
+    agent = AgentLoop(skill_loader=loader, reflection_dir=REFLECTION_DIR)
     engine = EvolveEngine(
         skill_loader=agent.loader,
         reflection_dir=REFLECTION_DIR,
@@ -114,7 +125,21 @@ def auto_run(
         if ep % evolve_every == 0:
             print(f"\n--- Evolution Cycle (after episode {ep}) ---")
             cycle_start = time.time()
-            result = engine.cycle()
+            # If the task handler provides a validation set + scorer, use it to keep/revert skill edits.
+            test_kwargs = {}
+            if runtime_handler and runtime_handler.build_validation_tasks and runtime_handler.score_trace:
+                val_tasks = runtime_handler.build_validation_tasks(ep)
+                # Baseline scores BEFORE applying proposal.
+                baseline_scores: list[float] = []
+                for t in val_tasks:
+                    baseline_scores.append(float(runtime_handler.score_trace(agent.run(t))))
+                test_kwargs = {
+                    "validation_tasks": val_tasks,
+                    "baseline_scores": baseline_scores,
+                    "score_fn": runtime_handler.score_trace,
+                }
+
+            result = engine.cycle(**test_kwargs)
             cycle_duration = time.time() - cycle_start
 
             print(f"  Result: {result['result']}")
@@ -126,6 +151,13 @@ def auto_run(
 
     if recorder:
         recorder.finalize()
+
+    if snapshot_skills_dir is not None:
+        snapshot_skills_dir.parent.mkdir(parents=True, exist_ok=True)
+        if snapshot_skills_dir.exists():
+            shutil.rmtree(snapshot_skills_dir)
+        shutil.copytree(agent.loader.skills_dir, snapshot_skills_dir)
+        print(f"Skills snapshot → {snapshot_skills_dir}")
 
     print(f"\n{'=' * 60}")
     print(f"Done. {episodes} episodes. Skills: {list(agent.loader.skills.keys())}")
@@ -143,7 +175,15 @@ def main():
                         help="Experiment name (enables monitoring)")
     parser.add_argument("--save-messages", action="store_true",
                         help="Persist full message history per episode")
+    parser.add_argument("--skills-dir", type=str, default=None,
+                        help="Load skills from this directory (useful for frozen eval).")
+    parser.add_argument("--snapshot-skills-dir", type=str, default=None,
+                        help="Copy the final skills directory to this path after the run.")
     args = parser.parse_args()
+
+    global _SKILLS_DIR
+    _SKILLS_DIR = Path(args.skills_dir).expanduser().resolve() if args.skills_dir else None
+    snapshot_dir = Path(args.snapshot_skills_dir).expanduser().resolve() if args.snapshot_skills_dir else None
 
     if args.evolve:
         auto_run(
@@ -152,11 +192,16 @@ def main():
             args.evolve_every,
             experiment=args.experiment,
             save_messages=args.save_messages,
+            skills_dir=_SKILLS_DIR,
+            snapshot_skills_dir=snapshot_dir,
         )
     elif args.task:
         single_episode(args.task)
     else:
         repl()
+
+
+_SKILLS_DIR: Path | None = None
 
 
 if __name__ == "__main__":

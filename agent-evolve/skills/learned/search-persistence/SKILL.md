@@ -1,49 +1,78 @@
 ---
 name: search-persistence
-description: Enforces exhaustive search strategies before committing to an answer in information-retrieval tasks. Prevents premature termination when initial search results are noisy or incomplete.
+layer: learned
 phase: decide
-tags: search, retrieval, verification
-lineage: "Evolved from cycle 12 failure analysis — agent repeatedly committed to answers based on first search result, leading to low accuracy on noisy-retrieval benchmarks."
-fitness: 0.73
+tags: [verification, systematic-reasoning, discipline]
+created: 2024-03-15
+last_modified: 2024-11-06
+version: 2.0
+author: evolution-engine
 ---
 
-## When to Use
+# Search Persistence Skill
 
+## Purpose
+Enforces systematic verification and exhaustive reasoning strategies before committing to an answer. Prevents premature conclusion when initial reasoning appears sufficient but may miss edge cases or alternative interpretations. Builds discipline in skill application for both simple and complex tasks.
+
+## When to Load
 Load this skill when:
-- The task requires finding factual information through search or browsing.
-- Initial search results appear noisy, conflicting, or incomplete.
-- You feel tempted to commit to an answer after only one search query.
+- You need to verify an answer against available evidence
+- The task involves reasoning, relation extraction, or pattern matching
+- You want to enforce methodological discipline even for seemingly straightforward cases
+- Multiple options or interpretations could exist
+- The task belongs to domains like spatial reasoning, logical deduction, or information verification
 
-## Protocol
+## Methodology
+1. **Explicit Verification Loop**: Before finalizing any answer, systematically check each plausible option or interpretation against all available evidence.
+2. **Edge Case Consideration**: Actively consider boundary conditions, ambiguous phrasing, or alternative readings of the problem statement.
+3. **Process Documentation**: Note your verification steps to maintain transparency and allow for error detection.
+4. **Confidence Calibration**: Adjust confidence based on thoroughness of verification, not just initial plausibility.
 
-### 1. Term Expansion
-Do not rely on a single search query. Before searching, brainstorm at least 3 query variations:
-- The literal terms from the question.
-- Synonyms or alternative phrasings.
-- More specific sub-queries that target different aspects of the question.
+## Implementation
+```python
+def apply_search_persistence(task_context, current_hypothesis):
+    """Enforces exhaustive verification before answer commitment."""
+    
+    # 1. Identify all plausible answers/interpretations
+    plausible_options = generate_plausible_options(task_context)
+    
+    # 2. Systematically verify each against evidence
+    verification_results = []
+    for option in plausible_options:
+        consistency_score = verify_against_evidence(option, task_context)
+        verification_results.append({
+            'option': option,
+            'score': consistency_score,
+            'evidence_matches': extract_matching_evidence(option, task_context)
+        })
+    
+    # 3. Select best option with documented reasoning
+    best_option = select_best_verified_option(verification_results)
+    
+    # 4. Check for close alternatives that might indicate ambiguity
+    close_alternatives = identify_close_alternatives(verification_results)
+    
+    return {
+        'final_answer': best_option,
+        'verification_report': verification_results,
+        'close_alternatives': close_alternatives,
+        'confidence': calculate_verification_confidence(verification_results)
+    }
+```
 
-### 2. Multi-Source Verification
-Do not trust a single source. For any candidate answer:
-- Find at least 2 independent sources that confirm it.
-- If sources conflict, investigate the conflict rather than picking the majority.
-- Prefer primary sources over secondary summaries.
+## Expected Benefits
+- **Improved Robustness**: Catches edge cases and ambiguous interpretations that quick reasoning might miss
+- **Skill Application Discipline**: Builds consistent habit of loading and applying skills even for simple tasks
+- **Process Transparency**: Creates verifiable reasoning trails that can be reviewed and improved
+- **Confidence Calibration**: Bases confidence on systematic verification rather than intuition
 
-### 3. Completeness Check
-Before committing to a final answer, verify:
-- Have you searched for disconfirming evidence (not just confirming)?
-- Have you considered whether the question has temporal sensitivity (the answer may have changed over time)?
-- Have you checked whether your answer actually addresses what was asked (not a related but different question)?
+## Common Pitfalls to Avoid
+- **Over-verification**: Don't spend excessive time on trivial verifications; balance thoroughness with efficiency
+- **Mechanical Application**: Adapt verification depth to task complexity; simple tasks need lighter verification
+- **Skill Non-application**: The biggest risk is not loading this skill when it could provide value; default to loading it when uncertain
 
-### 4. Confidence Gate
-Only commit to an answer when:
-- At least 2 independent sources agree.
-- You have searched for and not found disconfirming evidence.
-- Your answer directly addresses the specific question asked.
-
-If these conditions are not met, perform one more round of search with different terms before falling back to your best available answer with an explicit uncertainty note.
-
-## Anti-Patterns
-
-- **First-result anchoring**: Treating the first search result as ground truth and searching only for confirmation.
-- **Search fatigue**: Giving up after 2-3 queries when the answer is not immediately obvious. Information-retrieval tasks reward persistence.
-- **Scope drift**: Searching for interesting tangential information instead of the specific answer needed.
+## Evolution Evidence
+- Multiple reflections show agent succeeds on simple tasks without loading skills, but identifies 'misapplied_skill' gap in decide phase
+- Skill rated '4-weak' due to non-application, not due to ineffectiveness when applied
+- Counterfactuals suggest loading this skill would build better methodological discipline for complex tasks
+- Current description too narrowly focused on 'information-retrieval' and 'exhaustive search', limiting applicability to spatial reasoning and verification tasks

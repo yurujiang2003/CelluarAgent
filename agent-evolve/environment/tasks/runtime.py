@@ -22,6 +22,8 @@ class RuntimeTaskHandler:
     build_episode_task: Callable[[int], str]
     extract_outcome: Callable[[Any], float | None]
     format_episode_status: Callable[[Any], str | None]
+    build_validation_tasks: Callable[[int], list[str]] | None = None
+    score_trace: Callable[[Any], float] | None = None
 
 
 def _extract_last_step_result(trace: Any) -> dict[str, Any]:
@@ -46,6 +48,8 @@ def _resolve_stepgame(task: str) -> RuntimeTaskHandler | None:
 
     seed_base = int(os.getenv("STEPGAME_SEED", "0"))
     shuffle = os.getenv("STEPGAME_SHUFFLE", "1").strip().lower() not in {"0", "false", "no"}
+    val_split = os.getenv("STEPGAME_VAL_SPLIT", "validation")
+    val_tasks_n = int(os.getenv("STEPGAME_VAL_TASKS", "20"))
 
     def build_episode_task(ep_index_1_based: int) -> str:
         return build_single_episode_task_prompt(
@@ -58,6 +62,10 @@ def _resolve_stepgame(task: str) -> RuntimeTaskHandler | None:
         data = _extract_last_step_result(trace)
         return float(data.get("reward", 0.0) or 0.0)
 
+    def score_trace(trace: Any) -> float:
+        # For StepGame, reward is already a scalar accuracy signal.
+        return float(extract_outcome(trace) or 0.0)
+
     def format_episode_status(trace: Any) -> str | None:
         data = _extract_last_step_result(trace)
         if not data:
@@ -67,11 +75,25 @@ def _resolve_stepgame(task: str) -> RuntimeTaskHandler | None:
             f"correct={bool(data.get('correct', False))} pred={data.get('pred')} gold={data.get('gold')}"
         )
 
+    def build_validation_tasks(_: int) -> list[str]:
+        # Fixed validation set prompts to evaluate keep/revert decisions.
+        # Uses deterministic seeds so comparisons are meaningful.
+        return [
+            build_single_episode_task_prompt(
+                split=val_split,
+                seed=seed_base + 10_000 + i,
+                shuffle=False,
+            )
+            for i in range(val_tasks_n)
+        ]
+
     return RuntimeTaskHandler(
         name="stepgame",
         build_episode_task=build_episode_task,
         extract_outcome=extract_outcome,
         format_episode_status=format_episode_status,
+        build_validation_tasks=build_validation_tasks,
+        score_trace=score_trace,
     )
 
 
