@@ -59,6 +59,7 @@ def auto_run(
 ):
     from agent import AgentLoop
     from evolve import EvolveEngine
+    from environment.tasks import resolve_runtime_task
 
     recorder = None
     if experiment:
@@ -86,12 +87,23 @@ def auto_run(
     if recorder:
         recorder.snapshot_skills("initial", agent.loader.skills, seq=0)
 
+    runtime_handler = resolve_runtime_task(task)
+
     for ep in range(1, episodes + 1):
         print(f"\n{'=' * 60}\nEpisode {ep}/{episodes}\n{'=' * 60}")
 
         ep_start = time.time()
-        trace = agent.run(task)
-        reflection = agent.reflect(trace)
+        episode_task = runtime_handler.build_episode_task(ep) if runtime_handler else task
+
+        trace = agent.run(episode_task)
+        if runtime_handler:
+            outcome = runtime_handler.extract_outcome(trace)
+            reflection = agent.reflect(trace, outcome=outcome)
+            status_line = runtime_handler.format_episode_status(trace)
+            if status_line:
+                print(f"  {status_line}")
+        else:
+            reflection = agent.reflect(trace)
         ep_duration = time.time() - ep_start
 
         print(f"  Outcome: {reflection.get('outcome', '?')}")

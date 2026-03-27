@@ -13,7 +13,10 @@
     ├── main.py
     ├── requirements.txt
     ├── agent/                # Runtime (loop, tools, skill loader, soul.md)
+    ├── environment/           # Tool runtime + task environment adapters
+    ├── dataset/               # Local benchmark datasets (e.g., stepgame)
     ├── evolve/               # Evolution engine + logs
+    ├── example/               # End-to-end demos
     └── skills/               # Cognitive + learned skill files
 ```
 
@@ -33,9 +36,19 @@ main.py                  # Single entry point (REPL / single task / auto-evolve)
 │
 ├── agent/               # Runtime (no evolution awareness)
 │   ├── skills.py        # SkillLoader — two-layer skill injection
-│   ├── tools.py         # Tool implementations (bash, read, write, edit)
 │   ├── loop.py          # AgentLoop — run / reflect / chat / reload
 │   └── soul.md          # Layer 0 — always loaded, cognitive discipline
+│
+├── environment/         # Environment runtime and task adapters
+│   ├── tool_library.py  # Function schemas exposed to the model
+│   ├── tools.py         # Dispatch + permission policy
+│   └── tasks/           # Pluggable task environments (StepGame first)
+│       ├── base.py      # TaskEnvironment interface
+│       ├── registry.py  # Active task routing and adapter registry
+│       └── stepgame.py  # StepGame adapter
+│
+├── dataset/
+│   └── stepgame/        # train/validation/test JSONL files
 │
 ├── evolve/              # Evolution engine (no runtime awareness)
 │   ├── engine.py        # EvolveEngine class (reflect / propose / test / cycle)
@@ -52,6 +65,8 @@ main.py                  # Single entry point (REPL / single task / auto-evolve)
 ```
 
 The `agent/` and `evolve/` packages are fully decoupled. `main.py` is the only place that wires them together.
+
+The `environment/` package provides a reusable task-adapter layer. Runtime tool calling stays stable while individual tasks are implemented as adapters under `environment/tasks/`.
 
 ## The Three-Layer Skill Genome
 
@@ -77,12 +92,47 @@ Episode → Reflect → (accumulate K) → Propose → Apply → Test → Keep /
 - **Propose**: One of create / modify / delete on a learned skill, targeted at the weakest SWDV dimension.
 - **Test**: Validated against a held-out set (if available) or enters a probation period.
 
+## Environment & Tooling
+
+The runtime now supports two tool categories:
+
+- **Workspace tools**: `bash`, `read_file`, `write_file`, `edit_file`
+- **Task-environment tools**: `env_reset`, `env_observe`, `env_step`, `env_next`
+
+### Generic task tool contract
+
+The generic interface is designed for reuse across many benchmarks:
+
+- `env_reset(task, split, seed?, shuffle?, limit?)` → initialize session and return first observation
+- `env_observe()` → return current observation from active task
+- `env_step(answer=...)` → apply action and return transition/reward payload
+- `env_next()` → advance cursor and return next observation
+
+### Current adapter: StepGame
+
+`task="stepgame"` is implemented in `environment/tasks/stepgame.py`.
+
+- Observation includes: `story`, `question`, `options`, `k_hop`, `split`, `sample_index`
+- Action payload: `answer` (relation label)
+- Reward: `1.0` if predicted label equals gold label, else `0.0`
+
+Backward-compatible aliases are also exposed:
+`stepgame_reset`, `stepgame_observe`, `stepgame_step`, `stepgame_next`.
+
 ## Quick Start
 
 ```bash
 cd agent-evolve
 pip install -r requirements.txt
-cp .env.example .env   # set OPENAI_API_KEY (create .env if you have no example)
+
+# Set API keys (choose ONE provider; OpenAI is default)
+# Option A: export in your shell (recommended for quick start)
+export LLM_PROVIDER=openai
+export OPENAI_API_KEY="..."
+# export OPENAI_BASE_URL="..."   # optional: OpenAI-compatible endpoint/proxy
+
+# Option B: put env vars in a local `.env` file (loaded automatically)
+# (create agent-evolve/.env yourself; this repo may not ship .env.example)
 
 # Interactive agent (no evolution)
 python main.py
@@ -96,18 +146,146 @@ python main.py --evolve --episodes 20 --evolve-every 5 --task "..."
 
 Run all commands from **`agent-evolve/`** so imports and paths resolve correctly.
 
+## Full run guide (REPL / single / evolve / StepGame)
+
+### 1) Install
+
+```bash
+cd agent-evolve
+pip install -r requirements.txt
+```
+
+### 2) Pick an LLM provider
+
+This repo supports multiple providers via a unified interface (`agent/llm_provider.py`).
+Select one with `LLM_PROVIDER` and set its API key.
+
+- OpenAI (default):
+
+```bash
+export LLM_PROVIDER=openai
+export OPENAI_API_KEY="..."
+# Optional: OpenAI-compatible endpoint/proxy
+# export OPENAI_BASE_URL="https://your-endpoint/v1"
+```
+
+- OpenAI-compatible providers (e.g. DeepSeek / other gateways):
+  Keep `LLM_PROVIDER=openai`, set `OPENAI_BASE_URL` to the provider's OpenAI-compatible base URL
+  (usually ends with `/v1`), and use that provider's key in `OPENAI_API_KEY`.
+
+```bash
+export LLM_PROVIDER=openai
+export OPENAI_API_KEY="YOUR_PROVIDER_KEY"        # e.g. DeepSeek key
+export OPENAI_BASE_URL="https://.../v1"          # provider's OpenAI-compatible base url
+export MODEL_ID="provider-model-id"              # e.g. a DeepSeek model id
+```
+
+- Anthropic:
+
+```bash
+export LLM_PROVIDER=anthropic
+export ANTHROPIC_API_KEY="..."
+```
+
+- Gemini (`google-genai`):
+
+```bash
+export LLM_PROVIDER=gemini
+export GEMINI_API_KEY="..."   # or GOOGLE_API_KEY
+```
+
+Model selection is shared:
+
+```bash
+export MODEL_ID="gpt-4o"  # or an Anthropic/Gemini model id when using those providers
+```
+
+### 3) Run modes
+
+- REPL (no evolution):
+
+```bash
+python main.py
+```
+
+- Single episode (no evolution):
+
+```bash
+python main.py --task "Solve the given problem."
+```
+
+- Auto-run with evolution:
+
+```bash
+python main.py --evolve --episodes 20 --evolve-every 5 --task "Solve the given problem."
+```
+
+### 4) Run StepGame end-to-end (no extra scripts)
+
+StepGame is a tool-driven environment task (`env_reset/env_observe/env_step`) and is wired into auto-run.
+Just set `--task stepgame` (or `stepgame:<split>`).
+
+- Evolve on StepGame (validation split by default):
+
+```bash
+python main.py --evolve --episodes 20 --evolve-every 5 --task "stepgame"
+```
+
+- Choose split via suffix:
+
+```bash
+python main.py --evolve --episodes 20 --evolve-every 5 --task "stepgame:train"
+python main.py --evolve --episodes 20 --evolve-every 5 --task "stepgame:test"
+```
+
+- Control StepGame sampling (optional):
+
+```bash
+export STEPGAME_SPLIT=validation   # default: validation (used when task is exactly "stepgame")
+export STEPGAME_SEED=0             # default: 0
+export STEPGAME_SHUFFLE=1          # default: 1 (set 0/false/no to disable)
+```
+
+Alternatively, use the convenience wrapper:
+
+```bash
+TASK="stepgame" EPISODES=20 EVOLVE_EVERY=5 bash example/run_experiment.sh
+```
+
+### 5) Outputs / logs
+
+- Reflections: `agent-evolve/evolve/logs/reflections/episode_*.json`
+- Evolution log: `agent-evolve/evolve/logs/evolution_log.md`
+- Monitor runs (when using `--experiment` or wrapper): `agent-evolve/monitor/raw_logs/`
+
 ### Environment Variables
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `OPENAI_API_KEY` | (required) | OpenAI API key |
-| `OPENAI_BASE_URL` | — | Optional proxy / compatible endpoint |
-| `MODEL_ID` | `gpt-4o` | Model to use |
+| `LLM_PROVIDER` | `openai` | LLM backend: `openai` \| `anthropic` \| `gemini` |
+| `MODEL_ID` | `gpt-4o` | Model id for the selected provider |
+| `OPENAI_API_KEY` | — | OpenAI API key (when `LLM_PROVIDER=openai`) |
+| `OPENAI_BASE_URL` | — | Optional OpenAI-compatible endpoint/proxy |
+| `ANTHROPIC_API_KEY` | — | Anthropic API key (when `LLM_PROVIDER=anthropic`) |
+| `GEMINI_API_KEY` / `GOOGLE_API_KEY` | — | Gemini API key (when `LLM_PROVIDER=gemini`) |
 | `EVOLVE_K` | `5` | Reflection window size for evolution |
+| `STEPGAME_SPLIT` | `validation` | StepGame split when task is `stepgame` |
+| `STEPGAME_SEED` | `0` | StepGame shuffle seed |
+| `STEPGAME_SHUFFLE` | `1` | StepGame shuffle on/off |
 
 ## Documentation
 
 - **`docs/ARCHITECTURE_v2.md`** — full architecture narrative (v2).
+
+## Extending to New Tasks
+
+To add a new benchmark/task environment:
+
+1. Create an adapter class under `environment/tasks/` implementing `TaskEnvironment`.
+2. Register it in `environment/tasks/registry.py`.
+3. Add the new task name to `env_reset`'s `task` enum in `environment/tool_library.py` (recommended for tool schema clarity).
+
+No changes are required in `AgentLoop`; the agent continues interacting through the same `env_*` tools.
 
 ## Design Principles
 

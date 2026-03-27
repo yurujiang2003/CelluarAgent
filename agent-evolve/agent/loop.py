@@ -8,11 +8,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from dotenv import load_dotenv
-from openai import OpenAI
 
 from agent.skills import SkillLoader
 from agent.value_prompts import REFLECTION_PROMPT, VALUE_STEP_ORDER, VALUE_STEP_PROMPTS
 from agent.value import normalize_reflection
+from agent.llm_provider import ChatCompletionParams, BaseLLMProvider, get_llm_provider
 from environment import EnvironmentRuntime
 
 load_dotenv(override=True)
@@ -74,7 +74,7 @@ class AgentLoop:
         self.reflection_dir = reflection_dir
         self.tools = self.environment_runtime.tool_defs + (extra_tools or [])
         self.max_turns = max_turns
-        self._client: OpenAI | None = None
+        self._provider: BaseLLMProvider = get_llm_provider()
         self._episode_counter = 0
         self.system_prompt = self._build_system_prompt()
 
@@ -120,12 +120,15 @@ class AgentLoop:
                 f"{VALUE_STEP_PROMPTS[item]}"
             )
             messages.append({"role": "user", "content": step_prompt})
-            response = self._get_client().chat.completions.create(
-                model=MODEL,
-                messages=[{"role": "system", "content": self.system_prompt}] + messages,
-                max_tokens=2000,
+            resp = self._provider.chat_completions_create(
+                ChatCompletionParams(
+                    model=MODEL,
+                    messages=[{"role": "system", "content": self.system_prompt}] + messages,
+                    tools=None,
+                    max_tokens=2000,
+                )
             )
-            raw = response.choices[0].message.content or ""
+            raw = resp.message.content or ""
             messages.append({"role": "assistant", "content": raw})
             piece = _parse_reflection_yaml(raw)
             if item in piece:
@@ -206,14 +209,6 @@ class AgentLoop:
 
     # -- Internals ------------------------------------------------------------
 
-    def _get_client(self) -> OpenAI:
-        if self._client is None:
-            self._client = OpenAI(
-                api_key=os.getenv("OPENAI_API_KEY"),
-                base_url=os.getenv("OPENAI_BASE_URL"),
-            )
-        return self._client
-
     def _build_system_prompt(self) -> str:
         soul_path = AGENT_DIR / "soul.md"
         soul_text = soul_path.read_text() if soul_path.exists() else ""
@@ -234,14 +229,15 @@ class AgentLoop:
     ) -> str:
         """Core loop: call LLM, execute tools, repeat until done."""
         for _ in range(self.max_turns):
-            response = self._get_client().chat.completions.create(
-                model=MODEL,
-                messages=[{"role": "system", "content": self.system_prompt}] + messages,
-                tools=self.tools,
-                max_tokens=8000,
+            resp = self._provider.chat_completions_create(
+                ChatCompletionParams(
+                    model=MODEL,
+                    messages=[{"role": "system", "content": self.system_prompt}] + messages,
+                    tools=self.tools,
+                    max_tokens=8000,
+                )
             )
-            choice = response.choices[0]
-            msg = choice.message
+            msg = resp.message
 
             msg_dict: dict = {"role": "assistant", "content": msg.content or ""}
             if msg.tool_calls:
@@ -249,21 +245,21 @@ class AgentLoop:
                     {
                         "id": tc.id,
                         "type": "function",
-                        "function": {"name": tc.function.name, "arguments": tc.function.arguments},
+                        "function": {"name": tc.name, "arguments": tc.arguments_json},
                     }
                     for tc in msg.tool_calls
                 ]
             messages.append(msg_dict)
 
-            if choice.finish_reason != "tool_calls":
+            if resp.finish_reason != "tool_calls":
                 if trace:
                     trace.final_response = msg.content or ""
                 return msg.content or ""
 
             for tc in msg.tool_calls:
-                fn_name = tc.function.name
+                fn_name = tc.name
                 try:
-                    fn_args = json.loads(tc.function.arguments)
+                    fn_args = json.loads(tc.arguments_json)
                 except json.JSONDecodeError:
                     fn_args = {}
 

@@ -13,9 +13,9 @@ from datetime import datetime
 from pathlib import Path
 
 from dotenv import load_dotenv
-from openai import OpenAI
 
 from agent.skills import SkillLoader, PROJECT_ROOT
+from agent.llm_provider import ChatCompletionParams, BaseLLMProvider, get_llm_provider
 
 load_dotenv(override=True)
 
@@ -40,28 +40,23 @@ class EvolveEngine:
         self.reflection_dir = reflection_dir
         self.evolution_log = evolution_log
         self.k = k or EVOLVE_K
-        self._client: OpenAI | None = None
+        self._provider: BaseLLMProvider = get_llm_provider()
 
     # -- LLM helper -----------------------------------------------------------
 
-    def _get_client(self) -> OpenAI:
-        if self._client is None:
-            self._client = OpenAI(
-                api_key=os.getenv("OPENAI_API_KEY"),
-                base_url=os.getenv("OPENAI_BASE_URL"),
-            )
-        return self._client
-
     def _llm(self, system: str, user: str) -> str:
-        resp = self._get_client().chat.completions.create(
-            model=MODEL,
-            messages=[
-                {"role": "system", "content": system},
-                {"role": "user", "content": user},
-            ],
-            max_tokens=4000,
+        resp = self._provider.chat_completions_create(
+            ChatCompletionParams(
+                model=MODEL,
+                messages=[
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user},
+                ],
+                tools=None,
+                max_tokens=4000,
+            )
         )
-        return resp.choices[0].message.content or ""
+        return resp.message.content or ""
 
     # =========================================================================
     # Propose
