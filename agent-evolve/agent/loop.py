@@ -72,7 +72,8 @@ class AgentLoop:
         self.loader = skill_loader or SkillLoader()
         self.environment_runtime = environment_runtime or EnvironmentRuntime()
         self.reflection_dir = reflection_dir
-        self.tools = self.environment_runtime.tool_defs + (extra_tools or [])
+        self._extra_tools = extra_tools or []
+        self.tools = self.environment_runtime.tool_defs + self._extra_tools
         self.max_turns = max_turns
         self._provider: BaseLLMProvider = get_llm_provider()
         self._episode_counter = 0

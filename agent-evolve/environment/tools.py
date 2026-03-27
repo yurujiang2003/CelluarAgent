@@ -7,11 +7,11 @@ import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from environment.tool_library import TOOL_DEFS
+from environment.tool_library import COMMON_TOOL_DEFS
 from environment.tasks import TaskEnvironmentRegistry
+from environment.tasks.stepgame.tool_library import TOOL_DEFS as STEPGAME_TOOL_DEFS
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DATASET_ROOT = PROJECT_ROOT / "dataset"
 
 
 @dataclass
@@ -40,13 +40,17 @@ class EnvironmentConfig:
 class EnvironmentRuntime:
     """Encapsulates executable environment and tool permission policy."""
 
-    def __init__(self, config: EnvironmentConfig | None = None):
+    def __init__(self, config: EnvironmentConfig | None = None, *, active_task: str | None = None):
         self.config = config or EnvironmentConfig()
-        self.task_registry = TaskEnvironmentRegistry(dataset_root=DATASET_ROOT)
+        self.task_registry = TaskEnvironmentRegistry()
+        self.active_task = active_task
 
     @property
     def tool_defs(self) -> list[dict]:
-        return TOOL_DEFS
+        # Preference A: only inject tools for the active task.
+        if self.active_task == "stepgame":
+            return COMMON_TOOL_DEFS + STEPGAME_TOOL_DEFS
+        return COMMON_TOOL_DEFS
 
     def _safe_path(self, p: str) -> Path:
         path = (self.config.workspace_root / p).resolve()
@@ -177,7 +181,7 @@ def run_edit(path: str, old_text: str, new_text: str) -> str:
 
 
 __all__ = [
-    "TOOL_DEFS",
+    "COMMON_TOOL_DEFS",
     "EnvironmentConfig",
     "EnvironmentPermissions",
     "EnvironmentRuntime",

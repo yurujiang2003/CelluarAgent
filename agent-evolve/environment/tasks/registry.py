@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any, Callable
 
 from .base import TaskEnvironment
-from .stepgame import StepGameEnvironment
+from .stepgame.env import StepGameEnvironment
 
 TaskFactory = Callable[[], TaskEnvironment]
 
@@ -14,10 +13,9 @@ TaskFactory = Callable[[], TaskEnvironment]
 class TaskEnvironmentRegistry:
     """Creates task adapters and routes calls to the active task."""
 
-    def __init__(self, dataset_root: Path):
-        self.dataset_root = dataset_root
+    def __init__(self):
         self._factories: dict[str, TaskFactory] = {
-            "stepgame": lambda: StepGameEnvironment(self.dataset_root / "stepgame"),
+            "stepgame": lambda: StepGameEnvironment(),
         }
         self._instances: dict[str, TaskEnvironment] = {}
         self._active_task: str | None = None

@@ -11,7 +11,7 @@ import os
 from dataclasses import dataclass
 from typing import Any, Callable
 
-from .stepgame import build_single_episode_task_prompt
+from .stepgame.runtime import build_single_episode_task_prompt
 
 
 @dataclass

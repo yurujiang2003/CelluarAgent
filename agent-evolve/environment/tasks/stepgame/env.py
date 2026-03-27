@@ -1,4 +1,4 @@
-"""StepGame task environment adapter."""
+"""StepGame task environment adapter (isolated per-task package)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .base import TaskEnvironment
+from ..base import TaskEnvironment
 
 RELATIONS = [
     "left",
@@ -52,8 +52,9 @@ class _StepGameSession:
 class StepGameEnvironment(TaskEnvironment):
     """StepGame as a one-step-per-question environment."""
 
-    def __init__(self, dataset_root: Path):
-        self.dataset_root = dataset_root
+    def __init__(self, dataset_root: Path | None = None):
+        # Default data location: <this_package>/data/stepgame/<split>/stepgame_<split>.jsonl
+        self.dataset_root = dataset_root or (Path(__file__).resolve().parent / "data" / "stepgame")
         self._session: _StepGameSession | None = None
 
     def reset(
@@ -127,21 +128,5 @@ class StepGameEnvironment(TaskEnvironment):
         return self.observe()
 
 
-def build_single_episode_task_prompt(split: str, seed: int, shuffle: bool = True) -> str:
-    """Prompt template for one-question StepGame episodes via env tools."""
-    shuffle_str = "true" if shuffle else "false"
-    return (
-        "You will solve exactly ONE StepGame problem using tools.\n"
-        "Rules:\n"
-        "- Use the env_* tools only.\n"
-        "- Do NOT use bash/read/write/edit.\n"
-        "- After env_step(answer=...), stop and output ONLY the predicted label.\n"
-        "\n"
-        "Workflow:\n"
-        f"1) Call env_reset(task='stepgame', split='{split}', seed={seed}, shuffle={shuffle_str}, limit=1)\n"
-        "2) Call env_observe() to get story+question+options.\n"
-        "3) Decide one label from options.\n"
-        "4) Call env_step(answer=YOUR_LABEL).\n"
-        "5) Output ONLY YOUR_LABEL (lowercase).\n"
-    )
+__all__ = ["StepGameEnvironment", "RELATIONS"]
 

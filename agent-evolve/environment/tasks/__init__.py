@@ -3,7 +3,8 @@
 from .base import TaskEnvironment
 from .registry import TaskEnvironmentRegistry
 from .runtime import RuntimeTaskHandler, resolve_runtime_task
-from .stepgame import StepGameEnvironment, build_single_episode_task_prompt
+from .stepgame.env import StepGameEnvironment
+from .stepgame.runtime import build_single_episode_task_prompt
 
 __all__ = [
     "TaskEnvironment",

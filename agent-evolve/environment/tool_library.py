@@ -1,9 +1,13 @@
-"""OpenAI tool definitions (function calling schema)."""
+"""Common (task-agnostic) tool definitions (function calling schema).
+
+Task-specific tool schemas live under `environment/tasks/<task>/tool_library.py`.
+Preference A: only inject the current task's tool defs at runtime.
+"""
 
 from __future__ import annotations
 
 
-TOOL_DEFS = [
+COMMON_TOOL_DEFS = [
     {
         "type": "function",
         "function": {
@@ -71,128 +75,8 @@ TOOL_DEFS = [
             },
         },
     },
-    # ---------------------------------------------------------------------
-    # Generic task-environment tools
-    # ---------------------------------------------------------------------
-    {
-        "type": "function",
-        "function": {
-            "name": "env_reset",
-            "description": (
-                "Initialize a task environment session and return its first observation. "
-                "Use `task='stepgame'` for the current dataset adapter."
-            ),
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "task": {
-                        "type": "string",
-                        "description": "Task adapter name, e.g. stepgame.",
-                        "enum": ["stepgame"],
-                    },
-                    "split": {
-                        "type": "string",
-                        "description": "Dataset split: train | validation | test",
-                        "enum": ["train", "validation", "test"],
-                    },
-                    "seed": {"type": "integer", "description": "Random seed for shuffling (optional)."},
-                    "shuffle": {"type": "boolean", "description": "Shuffle sample order (default true)."},
-                    "limit": {
-                        "type": "integer",
-                        "description": "Optional max number of samples to load (for quick demos).",
-                    },
-                },
-                "required": ["task", "split"],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "env_observe",
-            "description": "Get current observation from active task environment.",
-            "parameters": {"type": "object", "properties": {}},
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "env_step",
-            "description": (
-                "Submit an action payload to active task environment. "
-                "For stepgame use the `answer` field."
-            ),
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "answer": {
-                        "type": "string",
-                        "description": (
-                            "One of: left, right, above, below, upper-left, upper-right, "
-                            "lower-left, lower-right"
-                        ),
-                    }
-                },
-                "required": ["answer"],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "env_next",
-            "description": "Advance active task environment cursor and return next observation.",
-            "parameters": {"type": "object", "properties": {}},
-        },
-    },
-    # Backward-compatible aliases for existing prompts/scripts.
-    {
-        "type": "function",
-        "function": {
-            "name": "stepgame_reset",
-            "description": "Alias of env_reset(task='stepgame', ...).",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "split": {"type": "string", "enum": ["train", "validation", "test"]},
-                    "seed": {"type": "integer"},
-                    "shuffle": {"type": "boolean"},
-                    "limit": {"type": "integer"},
-                },
-                "required": ["split"],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "stepgame_observe",
-            "description": "Alias of env_observe() for stepgame.",
-            "parameters": {"type": "object", "properties": {}},
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "stepgame_step",
-            "description": "Alias of env_step(answer=...) for stepgame.",
-            "parameters": {
-                "type": "object",
-                "properties": {"answer": {"type": "string"}},
-                "required": ["answer"],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "stepgame_next",
-            "description": "Alias of env_next() for stepgame.",
-            "parameters": {"type": "object", "properties": {}},
-        },
-    },
 ]
 
 
-__all__ = ["TOOL_DEFS"]
+__all__ = ["COMMON_TOOL_DEFS"]
 

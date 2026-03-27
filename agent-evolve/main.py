@@ -48,11 +48,16 @@ def single_episode(task: str):
     from agent import AgentLoop
     from agent.skills import SkillLoader
     from environment.tasks import resolve_runtime_task
+    from environment import EnvironmentRuntime
 
     runtime_handler = resolve_runtime_task(task)
     episode_task = runtime_handler.build_episode_task(1) if runtime_handler else task
 
-    agent = AgentLoop(skill_loader=SkillLoader(skills_dir=_SKILLS_DIR) if _SKILLS_DIR else None)
+    env_rt = EnvironmentRuntime(active_task=runtime_handler.name if runtime_handler else None)
+    agent = AgentLoop(
+        skill_loader=SkillLoader(skills_dir=_SKILLS_DIR) if _SKILLS_DIR else None,
+        environment_runtime=env_rt,
+    )
     trace = agent.run(episode_task)
     print(f"\n--- Final Response ---\n{trace.final_response}")
 
@@ -70,6 +75,7 @@ def auto_run(
     from agent.skills import SkillLoader
     from evolve import EvolveEngine
     from environment.tasks import resolve_runtime_task
+    from environment import EnvironmentRuntime
 
     recorder = None
     if experiment:
@@ -86,8 +92,10 @@ def auto_run(
             save_messages=save_messages,
         )
 
+    runtime_handler = resolve_runtime_task(task)
+    env_rt = EnvironmentRuntime(active_task=runtime_handler.name if runtime_handler else None)
     loader = SkillLoader(skills_dir=skills_dir) if skills_dir else None
-    agent = AgentLoop(skill_loader=loader, reflection_dir=REFLECTION_DIR)
+    agent = AgentLoop(skill_loader=loader, environment_runtime=env_rt, reflection_dir=REFLECTION_DIR)
     engine = EvolveEngine(
         skill_loader=agent.loader,
         reflection_dir=REFLECTION_DIR,
@@ -97,8 +105,6 @@ def auto_run(
 
     if recorder:
         recorder.snapshot_skills("initial", agent.loader.skills, seq=0)
-
-    runtime_handler = resolve_runtime_task(task)
 
     for ep in range(1, episodes + 1):
         print(f"\n{'=' * 60}\nEpisode {ep}/{episodes}\n{'=' * 60}")
