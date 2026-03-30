@@ -1,5 +1,9 @@
-"""Environment runtime and tool handlers."""
+"""Environment runtime and tool handlers.
 
+``EnvironmentRuntime`` merges common (task-agnostic) tools with the active
+task's tool schemas obtained from the registry — no per-task imports or
+if-else branches needed here.
+"""
 from __future__ import annotations
 
 import json
@@ -8,8 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from environment.tool_library import COMMON_TOOL_DEFS
-from environment.tasks import TaskEnvironmentRegistry
-from environment.tasks.stepgame.tool_library import TOOL_DEFS as STEPGAME_TOOL_DEFS
+from environment.tasks.registry import get_default_registry, TaskEnvironmentRegistry
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -38,19 +41,20 @@ class EnvironmentConfig:
 
 
 class EnvironmentRuntime:
-    """Encapsulates executable environment and tool permission policy."""
+    """Encapsulates executable environment and tool permission policy.
+
+    Tool schemas for the active task are looked up via the shared
+    ``TaskEnvironmentRegistry`` — no hardcoded per-task logic.
+    """
 
     def __init__(self, config: EnvironmentConfig | None = None, *, active_task: str | None = None):
         self.config = config or EnvironmentConfig()
-        self.task_registry = TaskEnvironmentRegistry()
+        self.task_registry: TaskEnvironmentRegistry = get_default_registry()
         self.active_task = active_task
 
     @property
     def tool_defs(self) -> list[dict]:
-        # Preference A: only inject tools for the active task.
-        if self.active_task == "stepgame":
-            return COMMON_TOOL_DEFS + STEPGAME_TOOL_DEFS
-        return COMMON_TOOL_DEFS
+        return COMMON_TOOL_DEFS + self.task_registry.tool_defs_for(self.active_task)
 
     def _safe_path(self, p: str) -> Path:
         path = (self.config.workspace_root / p).resolve()
@@ -113,44 +117,21 @@ class EnvironmentRuntime:
             return f"Error: {e}"
 
     def dispatch(self, name: str, arguments: dict) -> str:
+        """Route a tool call to the appropriate handler.
+
+        Common tools (bash, read, write, edit) are handled directly.
+        Generic ``env_*`` tools are forwarded to the task registry so
+        any registered environment can handle them without changes here.
+        """
         handlers = {
             "bash": lambda **kw: self.run_bash(kw["command"]),
             "read_file": lambda **kw: self.run_read(kw["path"], kw.get("limit")),
             "write_file": lambda **kw: self.run_write(kw["path"], kw["content"]),
             "edit_file": lambda **kw: self.run_edit(kw["path"], kw["old_text"], kw["new_text"]),
-            "env_reset": lambda **kw: json.dumps(
-                self.task_registry.reset(
-                    kw["task"],
-                    split=kw["split"],
-                    seed=kw.get("seed"),
-                    shuffle=kw.get("shuffle", True),
-                    limit=kw.get("limit"),
-                ),
-                ensure_ascii=False,
-            ),
+            "env_reset": lambda **kw: json.dumps(self.task_registry.reset(**kw), ensure_ascii=False),
             "env_observe": lambda **kw: json.dumps(self.task_registry.observe(), ensure_ascii=False),
-            "env_step": lambda **kw: json.dumps(
-                self.task_registry.step(answer=kw["answer"]),
-                ensure_ascii=False,
-            ),
+            "env_step": lambda **kw: json.dumps(self.task_registry.step(**kw), ensure_ascii=False),
             "env_next": lambda **kw: json.dumps(self.task_registry.next_sample(), ensure_ascii=False),
-            # backward-compatible aliases
-            "stepgame_reset": lambda **kw: json.dumps(
-                self.task_registry.reset(
-                    "stepgame",
-                    split=kw["split"],
-                    seed=kw.get("seed"),
-                    shuffle=kw.get("shuffle", True),
-                    limit=kw.get("limit"),
-                ),
-                ensure_ascii=False,
-            ),
-            "stepgame_observe": lambda **kw: json.dumps(self.task_registry.observe(), ensure_ascii=False),
-            "stepgame_step": lambda **kw: json.dumps(
-                self.task_registry.step(answer=kw["answer"]),
-                ensure_ascii=False,
-            ),
-            "stepgame_next": lambda **kw: json.dumps(self.task_registry.next_sample(), ensure_ascii=False),
         }
         handler = handlers.get(name)
         if not handler:
@@ -181,7 +162,6 @@ def run_edit(path: str, old_text: str, new_text: str) -> str:
 
 
 __all__ = [
-    "COMMON_TOOL_DEFS",
     "EnvironmentConfig",
     "EnvironmentPermissions",
     "EnvironmentRuntime",
@@ -190,4 +170,3 @@ __all__ = [
     "run_write",
     "run_edit",
 ]
-

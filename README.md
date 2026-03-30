@@ -8,15 +8,16 @@
 .
 ├── README.md                 # This file
 ├── docs/                     # Architecture & design notes
-│   └── ARCHITECTURE_v2.md
+│   ├── ARCHITECTURE_v2.md
+│   └── ENVIRONMENT.md        # How to add a new task environment
 └── agent-evolve/             # Runnable core (Python package + entrypoint)
     ├── main.py
     ├── requirements.txt
     ├── agent/                # Runtime (loop, tools, skill loader, soul.md)
-    ├── environment/           # Tool runtime + task environment adapters
-    ├── dataset/               # Local benchmark datasets (e.g., stepgame)
+    ├── environment/          # Tool runtime + pluggable task environments
     ├── evolve/               # Evolution engine + logs
-    ├── example/               # End-to-end demos
+    ├── example/              # Launch scripts (run_stepgame.sh, etc.)
+    ├── monitor/              # Experiment recording & offline analysis
     └── skills/               # Cognitive + learned skill files
 ```
 
@@ -37,22 +38,23 @@ main.py                  # Single entry point (REPL / single task / auto-evolve)
 ├── agent/               # Runtime (no evolution awareness)
 │   ├── skills.py        # SkillLoader — two-layer skill injection
 │   ├── loop.py          # AgentLoop — run / reflect / chat / reload
+│   ├── llm_provider.py  # Multi-provider LLM abstraction (OpenAI/Anthropic/Gemini)
 │   └── soul.md          # Layer 0 — always loaded, cognitive discipline
 │
-├── environment/         # Environment runtime and task adapters
-│   ├── tool_library.py  # Function schemas exposed to the model
-│   ├── tools.py         # Dispatch + permission policy
-│   └── tasks/           # Pluggable task environments (StepGame first)
-│       ├── base.py      # TaskEnvironment interface
-│       ├── registry.py  # Active task routing and adapter registry
-│       └── stepgame.py  # StepGame adapter
-│
-├── dataset/
-│   └── stepgame/        # train/validation/test JSONL files
+├── environment/         # Environment runtime and pluggable task adapters
+│   ├── tool_library.py  # Common (task-agnostic) tool schemas
+│   ├── tools.py         # EnvironmentRuntime — dispatch + permission policy
+│   └── tasks/           # Pluggable task environments
+│       ├── base.py      # TaskEnvironment abstract interface
+│       ├── registry.py  # Central registry (one register() call per task)
+│       ├── runtime.py   # RuntimeTaskHandler dataclass
+│       └── stepgame/    # StepGame package (env, tools, data, runtime)
 │
 ├── evolve/              # Evolution engine (no runtime awareness)
 │   ├── engine.py        # EvolveEngine class (reflect / propose / test / cycle)
 │   └── logs/            # Reflection logs + evolution changelog
+│
+├── monitor/             # Experiment recording & offline analysis
 │
 └── skills/
     ├── cognitive/       # Layer 1 — SWDV methodology (4 fixed files, on-demand)
@@ -64,9 +66,7 @@ main.py                  # Single entry point (REPL / single task / auto-evolve)
         └── ...
 ```
 
-The `agent/` and `evolve/` packages are fully decoupled. `main.py` is the only place that wires them together.
-
-The `environment/` package provides a reusable task-adapter layer. Runtime tool calling stays stable while individual tasks are implemented as adapters under `environment/tasks/`.
+The `agent/`, `evolve/`, and `environment/` packages are fully decoupled. `main.py` is the only place that wires them together. Each task environment is a self-contained package under `environment/tasks/` — see [`docs/ENVIRONMENT.md`](docs/ENVIRONMENT.md) for how to add a new one.
 
 ## The Three-Layer Skill Genome
 
@@ -110,14 +110,11 @@ The generic interface is designed for reuse across many benchmarks:
 
 ### Current adapter: StepGame
 
-`task="stepgame"` is implemented in `environment/tasks/stepgame.py`.
+`task="stepgame"` is implemented as a self-contained package at `environment/tasks/stepgame/`.
 
 - Observation includes: `story`, `question`, `options`, `k_hop`, `split`, `sample_index`
 - Action payload: `answer` (relation label)
 - Reward: `1.0` if predicted label equals gold label, else `0.0`
-
-Backward-compatible aliases are also exposed:
-`stepgame_reset`, `stepgame_observe`, `stepgame_step`, `stepgame_next`.
 
 ## Quick Start
 
@@ -249,7 +246,7 @@ export STEPGAME_SHUFFLE=1          # default: 1 (set 0/false/no to disable)
 Alternatively, use the convenience wrapper:
 
 ```bash
-TASK="stepgame" EPISODES=20 EVOLVE_EVERY=5 bash example/run_experiment.sh
+EPISODES=20 EVOLVE_EVERY=5 bash example/run_stepgame.sh
 ```
 
 ### 5) Outputs / logs
@@ -275,17 +272,19 @@ TASK="stepgame" EPISODES=20 EVOLVE_EVERY=5 bash example/run_experiment.sh
 
 ## Documentation
 
-- **`docs/ARCHITECTURE_v2.md`** — full architecture narrative (v2).
+- **[`docs/ARCHITECTURE_v2.md`](docs/ARCHITECTURE_v2.md)** — full architecture narrative (v2).
+- **[`docs/ENVIRONMENT.md`](docs/ENVIRONMENT.md)** — how to add a new task environment.
+- **[`agent-evolve/monitor/README.md`](agent-evolve/monitor/README.md)** — experiment monitoring & analysis.
 
-## Extending to New Tasks
+## Extending to New Task Environments
 
-To add a new benchmark/task environment:
+Adding a new benchmark requires **three steps** — no changes to `agent/`, `evolve/`, or `main.py`:
 
-1. Create an adapter class under `environment/tasks/` implementing `TaskEnvironment`.
-2. Register it in `environment/tasks/registry.py`.
-3. Add the new task name to `env_reset`'s `task` enum in `environment/tool_library.py` (recommended for tool schema clarity).
+1. Create a package `environment/tasks/<name>/` with `env.py`, `tool_library.py`, `runtime.py`, and `__init__.py` (exports a `register()` function).
+2. Add **one line** in `environment/tasks/registry.py::_auto_register`.
+3. Create `example/run_<name>.sh` (copy from `example/run_example.sh`).
 
-No changes are required in `AgentLoop`; the agent continues interacting through the same `env_*` tools.
+See **[`docs/ENVIRONMENT.md`](docs/ENVIRONMENT.md)** for a full step-by-step guide.
 
 ## Design Principles
 
