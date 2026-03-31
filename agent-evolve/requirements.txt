@@ -6,3 +6,5 @@ pyyaml
 pandas
 matplotlib
 jupyter
+datasets
+swebench

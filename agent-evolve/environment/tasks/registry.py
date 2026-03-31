@@ -44,6 +44,8 @@ class TaskEnvironmentRegistry:
         """
         from .stepgame import register as _register_stepgame
         _register_stepgame(self)
+        from .swebench import register as _register_swebench
+        _register_swebench(self)
 
     def register(
         self,

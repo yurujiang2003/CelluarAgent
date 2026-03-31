@@ -19,6 +19,7 @@ class RuntimeTaskHandler:
     format_episode_status: Callable[[Any], str | None]
     build_validation_tasks: Callable[[int], list[str]] | None = None
     score_trace: Callable[[Any], float] | None = None
+    build_evidence: Callable[[Any], list[str]] | None = None
 
 
 def resolve_runtime_task(task: str) -> RuntimeTaskHandler | None:
