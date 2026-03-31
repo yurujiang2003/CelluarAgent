@@ -94,15 +94,23 @@ class AgentLoop:
         self._loop(messages, trace)
         return trace
 
-    def reflect(self, trace: EpisodeTrace, outcome: float | None = None) -> dict:
+    def reflect(
+        self,
+        trace: EpisodeTrace,
+        outcome: float | None = None,
+        extra_evidence: list[str] | None = None,
+    ) -> dict:
         """Trigger the agent's Value phase at the end of an episode.
 
         Appends a reflection prompt to the existing conversation so the agent
         reflects with full context.  No tools — pure text.
-        Returns the parsed reflection dict (also stored on trace.reflection).
+
+        ``extra_evidence`` is an optional list of free-text evidence strings
+        (e.g. evaluation harness feedback) appended to the objective bundle
+        so the reflecting agent can reason about *why* an outcome occurred.
         """
         messages = trace.messages
-        objective = self._build_objective_value_inputs(trace, outcome)
+        objective = self._build_objective_value_inputs(trace, outcome, extra_evidence)
         seed = {
             "outcome": objective["outcome"],
             "skills_loaded": trace.skills_loaded,
@@ -145,7 +153,12 @@ class AgentLoop:
         self._save_reflection(reflection)
         return reflection
 
-    def _build_objective_value_inputs(self, trace: EpisodeTrace, outcome: float | None) -> dict:
+    def _build_objective_value_inputs(
+        self,
+        trace: EpisodeTrace,
+        outcome: float | None,
+        extra_evidence: list[str] | None = None,
+    ) -> dict:
         """Build objective evidence bundle for step-wise Value reflection."""
         tool_calls = trace.tool_calls_log
         tool_error_count = sum(
@@ -156,7 +169,7 @@ class AgentLoop:
         outcome_source = "execution"
         score = 0.0
         success = False
-        evidence = [
+        evidence: list[str] = [
             f"tool_call_count={len(tool_calls)}",
             f"tool_error_count={tool_error_count}",
             f"max_turns_reached={max_turns_reached}",
@@ -177,6 +190,9 @@ class AgentLoop:
             else:
                 score = 0.2
                 success = False
+
+        if extra_evidence:
+            evidence.extend(extra_evidence)
 
         return {
             "outcome": {

@@ -20,9 +20,16 @@ from dotenv import load_dotenv
 load_dotenv(override=True)
 
 PROJECT_ROOT = Path(__file__).resolve().parent
-REFLECTION_DIR = PROJECT_ROOT / "evolve" / "logs" / "reflections"
-EVOLUTION_LOG = PROJECT_ROOT / "evolve" / "logs" / "evolution_log.md"
+EVOLVE_LOGS_DIR = PROJECT_ROOT / "evolve" / "logs"
 MONITOR_DIR = PROJECT_ROOT / "monitor" / "raw_logs"
+
+
+def _resolve_experiment_paths(experiment: str | None) -> tuple[Path, Path]:
+    """Return (reflection_dir, evolution_log) isolated per experiment."""
+    if experiment:
+        base = EVOLVE_LOGS_DIR / experiment
+        return base / "reflections", base / "evolution_log.md"
+    return EVOLVE_LOGS_DIR / "reflections", EVOLVE_LOGS_DIR / "evolution_log.md"
 
 
 def repl():
@@ -44,7 +51,7 @@ def repl():
         print(f"\n{agent.chat(history)}\n")
 
 
-def single_episode(task: str):
+def single_episode(task: str, max_turns: int = 50):
     from agent import AgentLoop
     from agent.skills import SkillLoader
     from environment.tasks import resolve_runtime_task
@@ -57,6 +64,7 @@ def single_episode(task: str):
     agent = AgentLoop(
         skill_loader=SkillLoader(skills_dir=_SKILLS_DIR) if _SKILLS_DIR else None,
         environment_runtime=env_rt,
+        max_turns=max_turns,
     )
     trace = agent.run(episode_task)
     print(f"\n--- Final Response ---\n{trace.final_response}")
@@ -70,12 +78,15 @@ def auto_run(
     save_messages: bool = False,
     skills_dir: Path | None = None,
     snapshot_skills_dir: Path | None = None,
+    max_turns: int = 50,
 ):
     from agent import AgentLoop
     from agent.skills import SkillLoader
     from evolve import EvolveEngine
     from environment.tasks import resolve_runtime_task
     from environment import EnvironmentRuntime
+
+    reflection_dir, evolution_log = _resolve_experiment_paths(experiment)
 
     recorder = None
     if experiment:
@@ -88,6 +99,7 @@ def auto_run(
                 "episodes": episodes,
                 "evolve_every": evolve_every,
                 "model": os.getenv("MODEL_ID", "gpt-4o"),
+                "max_turns": max_turns,
             },
             save_messages=save_messages,
         )
@@ -95,13 +107,22 @@ def auto_run(
     runtime_handler = resolve_runtime_task(task)
     env_rt = EnvironmentRuntime(active_task=runtime_handler.name if runtime_handler else None)
     loader = SkillLoader(skills_dir=skills_dir) if skills_dir else None
-    agent = AgentLoop(skill_loader=loader, environment_runtime=env_rt, reflection_dir=REFLECTION_DIR)
+    agent = AgentLoop(
+        skill_loader=loader,
+        environment_runtime=env_rt,
+        reflection_dir=reflection_dir,
+        max_turns=max_turns,
+    )
     engine = EvolveEngine(
         skill_loader=agent.loader,
-        reflection_dir=REFLECTION_DIR,
-        evolution_log=EVOLUTION_LOG,
+        reflection_dir=reflection_dir,
+        evolution_log=evolution_log,
         k=evolve_every,
     )
+
+    print(f"  Reflections → {reflection_dir}")
+    print(f"  Evolution log → {evolution_log}")
+    print(f"  Max turns per episode: {max_turns}")
 
     if recorder:
         recorder.snapshot_skills("initial", agent.loader.skills, seq=0)
@@ -115,7 +136,11 @@ def auto_run(
         trace = agent.run(episode_task)
         if runtime_handler:
             outcome = runtime_handler.extract_outcome(trace)
-            reflection = agent.reflect(trace, outcome=outcome)
+            extra_evidence = (
+                runtime_handler.build_evidence(trace)
+                if runtime_handler.build_evidence else None
+            )
+            reflection = agent.reflect(trace, outcome=outcome, extra_evidence=extra_evidence)
             status_line = runtime_handler.format_episode_status(trace)
             if status_line:
                 print(f"  {status_line}")
@@ -131,11 +156,9 @@ def auto_run(
         if ep % evolve_every == 0:
             print(f"\n--- Evolution Cycle (after episode {ep}) ---")
             cycle_start = time.time()
-            # If the task handler provides a validation set + scorer, use it to keep/revert skill edits.
             test_kwargs = {}
             if runtime_handler and runtime_handler.build_validation_tasks and runtime_handler.score_trace:
                 val_tasks = runtime_handler.build_validation_tasks(ep)
-                # Baseline scores BEFORE applying proposal.
                 baseline_scores: list[float] = []
                 for t in val_tasks:
                     baseline_scores.append(float(runtime_handler.score_trace(agent.run(t))))
@@ -178,9 +201,11 @@ def main():
     parser.add_argument("--episodes", type=int, default=10)
     parser.add_argument("--evolve-every", type=int, default=5)
     parser.add_argument("-e", "--experiment", type=str, default=None,
-                        help="Experiment name (enables monitoring)")
+                        help="Experiment name (enables monitoring; isolates reflections)")
     parser.add_argument("--save-messages", action="store_true",
                         help="Persist full message history per episode")
+    parser.add_argument("--max-turns", type=int, default=50,
+                        help="Max tool-call turns per episode (default: 50)")
     parser.add_argument("--skills-dir", type=str, default=None,
                         help="Load skills from this directory (useful for frozen eval).")
     parser.add_argument("--snapshot-skills-dir", type=str, default=None,
@@ -200,9 +225,10 @@ def main():
             save_messages=args.save_messages,
             skills_dir=_SKILLS_DIR,
             snapshot_skills_dir=snapshot_dir,
+            max_turns=args.max_turns,
         )
     elif args.task:
-        single_episode(args.task)
+        single_episode(args.task, max_turns=args.max_turns)
     else:
         repl()
 

@@ -12,6 +12,7 @@ cd "$(dirname "$0")/.."
 EXPERIMENT="${EXPERIMENT:-stepgame_$(date +%Y%m%d_%H%M%S)}"
 EPISODES="${EPISODES:-10}"
 EVOLVE_EVERY="${EVOLVE_EVERY:-5}"
+MAX_TURNS="${MAX_TURNS:-50}"
 SAVE_MESSAGES="${SAVE_MESSAGES:-}"
 
 # ─── StepGame-specific knobs ──────────────────────────────────────────────────
@@ -38,6 +39,7 @@ CMD=(
     --task "stepgame"
     --episodes "$EPISODES"
     --evolve-every "$EVOLVE_EVERY"
+    --max-turns "$MAX_TURNS"
 )
 
 if [[ -n "$SAVE_MESSAGES" ]]; then
@@ -49,6 +51,7 @@ echo "  Experiment  : $EXPERIMENT"
 echo "  Task        : stepgame"
 echo "  Episodes    : $EPISODES"
 echo "  Evolve every: $EVOLVE_EVERY"
+echo "  Max turns   : $MAX_TURNS"
 echo "  LLM provider: ${LLM_PROVIDER}"
 [[ -n "${MODEL_ID:-}" ]] && echo "  Model ID    : ${MODEL_ID}"
 echo "  ── StepGame ──"
