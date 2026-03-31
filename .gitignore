@@ -8,3 +8,9 @@ __pycache__/
 .eggs/
 agent-evolve/monitor/raw_logs/
 .ipynb_checkpoints/
+*.log
+agent-evolve/evolve/logs/
+agent-evolve/monitor/raw_logs/
+agent-evolve/environment/tasks/swebench/artifacts/
+agent-evolve/swebench_artifacts/
+agent-evolve/skills/
