@@ -12,6 +12,8 @@ try:
 except ImportError:
     pd = None  # type: ignore[assignment]
 
+from monitor.loader import episode_skill_stats
+
 
 # =========================================================================
 # Per-episode helpers (operate on a single episode dict)
@@ -24,6 +26,7 @@ def episode_summary(ep: dict) -> dict:
     gap = ref.get("capability_gap", {})
     rq = ref.get("reflection_quality", {})
     swdv = ref.get("swdv_attribution", {})
+    sk = episode_skill_stats(ep)
 
     tool_calls = ep.get("num_tool_calls", 0)
     tool_errors = ep.get("tool_error_count", 0)
@@ -37,6 +40,11 @@ def episode_summary(ep: dict) -> dict:
         "max_turns_reached": ep.get("max_turns_reached", False),
         "skills_loaded": ep.get("skills_loaded", []),
         "skills_loaded_count": len(ep.get("skills_loaded", [])),
+        "load_skill_counts_by_name": sk["load_skill_counts_by_name"],
+        "skill_load_success_counts_by_name": sk["skill_load_success_counts_by_name"],
+        "num_unique_skills_loaded": sk["num_unique_skills_loaded"],
+        "total_load_skill_attempts": sk["total_load_skill_attempts"],
+        "total_skill_load_successes": sk["total_skill_load_successes"],
         "outcome_success": outcome.get("success"),
         "outcome_score": outcome.get("score"),
         "outcome_source": outcome.get("source"),

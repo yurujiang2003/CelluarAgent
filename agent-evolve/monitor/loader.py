@@ -19,6 +19,52 @@ def _load_json(path: Path) -> dict:
     return json.loads(path.read_text())
 
 
+def _episode_skill_stats(ep: dict) -> dict[str, Any]:
+    """Fill skill count fields; supports logs written before those fields existed."""
+    from collections import Counter
+
+    if ep.get("skill_load_success_counts_by_name") is not None:
+        attempt = ep.get("load_skill_counts_by_name") or {}
+        success = ep["skill_load_success_counts_by_name"]
+        return {
+            "load_skill_counts_by_name": attempt,
+            "skill_load_success_counts_by_name": success,
+            "num_unique_skills_loaded": ep.get("num_unique_skills_loaded", len(success)),
+            "total_load_skill_attempts": ep.get(
+                "total_load_skill_attempts", sum(attempt.values()) if attempt else sum(success.values())
+            ),
+            "total_skill_load_successes": ep.get("total_skill_load_successes", sum(success.values())),
+        }
+
+    skills_seq = ep.get("skills_loaded", [])
+    tool_calls = ep.get("tool_calls_log", [])
+    success = dict(sorted(Counter(str(x).strip() for x in skills_seq if str(x).strip()).items()))
+    attempt: Counter[str] = Counter()
+    for t in tool_calls:
+        if t.get("tool") != "load_skill":
+            continue
+        args = t.get("args") or {}
+        name = args.get("name") if isinstance(args, dict) else None
+        key = str(name).strip() if name else ""
+        attempt[key or "(unknown)"] += 1
+    attempt_dict = dict(sorted(attempt.items()))
+    if not attempt_dict and success:
+        # Legacy logs without tool_calls_log: cannot see failed retries; mirror successes.
+        attempt_dict = dict(success)
+    return {
+        "load_skill_counts_by_name": attempt_dict,
+        "skill_load_success_counts_by_name": success,
+        "num_unique_skills_loaded": len(success),
+        "total_load_skill_attempts": sum(attempt_dict.values()),
+        "total_skill_load_successes": len(skills_seq),
+    }
+
+
+def episode_skill_stats(ep: dict) -> dict[str, Any]:
+    """Per-episode skill load counts (works on new and legacy episode JSON)."""
+    return _episode_skill_stats(ep)
+
+
 class LogLoader:
     """Read-only view over one experiment's ``raw_logs/<name>/`` directory.
 
@@ -105,6 +151,7 @@ class LogLoader:
 
             swdv = ref.get("swdv_attribution", {})
             weakest = _weakest_phase(swdv)
+            sk = episode_skill_stats(ep)
 
             rows.append({
                 "episode_id": ep.get("episode_id"),
@@ -115,6 +162,11 @@ class LogLoader:
                 "max_turns_reached": ep.get("max_turns_reached", False),
                 "skills_loaded_count": len(ep.get("skills_loaded", [])),
                 "skills_loaded": ep.get("skills_loaded", []),
+                "load_skill_counts_by_name": sk["load_skill_counts_by_name"],
+                "skill_load_success_counts_by_name": sk["skill_load_success_counts_by_name"],
+                "num_unique_skills_loaded": sk["num_unique_skills_loaded"],
+                "total_load_skill_attempts": sk["total_load_skill_attempts"],
+                "total_skill_load_successes": sk["total_skill_load_successes"],
                 "outcome_success": outcome.get("success"),
                 "outcome_score": outcome.get("score"),
                 "outcome_source": outcome.get("source"),

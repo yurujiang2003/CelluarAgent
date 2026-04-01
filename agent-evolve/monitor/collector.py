@@ -11,6 +11,7 @@ import json
 import os
 import subprocess
 from datetime import datetime, timezone
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +33,25 @@ def _git_hash() -> str:
 
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _skill_load_success_counts(skills_loaded: list) -> dict[str, int]:
+    """Count successful ``load_skill`` results (order in trace.skills_loaded)."""
+    names = [str(x).strip() for x in skills_loaded if str(x).strip()]
+    return dict(sorted(Counter(names).items()))
+
+
+def _load_skill_attempt_counts(tool_calls_log: list) -> dict[str, int]:
+    """Count every ``load_skill`` tool invocation from the trace (incl. failures)."""
+    c: Counter[str] = Counter()
+    for t in tool_calls_log:
+        if t.get("tool") != "load_skill":
+            continue
+        args = t.get("args") or {}
+        name = args.get("name") if isinstance(args, dict) else None
+        key = str(name).strip() if name else ""
+        c[key or "(unknown)"] += 1
+    return dict(sorted(c.items()))
 
 
 class ExperimentRecorder:
@@ -91,6 +111,9 @@ class ExperimentRecorder:
             if str(t.get("result_preview", "")).startswith("Error:")
         )
         final = trace_dict.get("final_response", "")
+        skills_seq = trace_dict.get("skills_loaded", [])
+        success_counts = _skill_load_success_counts(skills_seq)
+        attempt_counts = _load_skill_attempt_counts(tool_calls)
 
         record: dict[str, Any] = {
             "episode_id": episode_id,
@@ -100,7 +123,13 @@ class ExperimentRecorder:
             "num_tool_calls": len(tool_calls),
             "tool_error_count": tool_error_count,
             "max_turns_reached": final.strip() == "(max turns reached)",
-            "skills_loaded": trace_dict.get("skills_loaded", []),
+            "skills_loaded": skills_seq,
+            # Per-skill counts: attempts = every load_skill call; successes = trace list only
+            "load_skill_counts_by_name": attempt_counts,
+            "skill_load_success_counts_by_name": success_counts,
+            "num_unique_skills_loaded": len(success_counts),
+            "total_load_skill_attempts": sum(attempt_counts.values()),
+            "total_skill_load_successes": len(skills_seq),
             "final_response": final[:2000],
             "reflection": reflection,
         }

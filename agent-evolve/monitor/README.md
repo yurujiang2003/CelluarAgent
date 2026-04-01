@@ -50,7 +50,7 @@ EXPERIMENT=my_first_run TASK="Solve the problem." EPISODES=10 \
 | File | Content | When |
 |------|---------|------|
 | `meta.json` | Model, config, git hash, timestamps | Run start/end |
-| `episodes/episode_NNN.json` | Trace summary, reflection, timing | After each episode |
+| `episodes/episode_NNN.json` | Trace summary, reflection, timing, per-skill `load_skill` counts | After each episode |
 | `evolve_cycles/cycle_NNN.json` | Proposal, result, timing | After each evolve cycle |
 | `skill_snapshots/*.json` | Skill inventory at that point | Before episode 1 + after each evolve cycle |
 
@@ -60,6 +60,8 @@ EXPERIMENT=my_first_run TASK="Solve the problem." EPISODES=10 \
 |------|---------|-------------|
 | `-e` / `--experiment` | None | Experiment name; enables monitoring when set |
 | `--save-messages` | off | Also persist the full message history per episode (large) |
+
+Each episode JSON includes **`load_skill_counts_by_name`** (every `load_skill` tool call, including failures) and **`skill_load_success_counts_by_name`** (successful loads only, from the trace list), plus **`total_load_skill_attempts`**, **`total_skill_load_successes`**, and **`num_unique_skills_loaded`**.
 
 ---
 
