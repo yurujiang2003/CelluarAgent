@@ -71,7 +71,7 @@ Before running SWE-Bench experiments:
 
 3. **Architecture**: SWE-Bench eval images are **x86_64**. On Apple Silicon, Docker Desktop with Rosetta emulation is required (enable in Docker Desktop > Settings > General > "Use Rosetta").
 
-4. **Disk space**: Each SWE-Bench Docker image is 1-3 GB. The first run for a given instance will pull the image automatically; subsequent runs reuse the cache.
+4. **Disk space**: Each SWE-Bench Docker image is 1-3 GB. On every ``reset()`` (before ``docker run`` pulls the next instance image), the environment **removes local images whose repository contains ``swebench/``** so only one eval image tends to stay on disk at a time. That trades **pull time** for **disk** — each episode may re-download a large image. The ``docker run`` step (including pull) is limited by **``SWEBENCH_PULL_TIMEOUT``** (seconds, default **3600**). Raise it if pulls are slow. To keep cached images between episodes, set ``SWEBENCH_PRUNE_IMAGES_BEFORE_RESET=0``.
 
 SWE-Bench datasets and Docker images are public -- no additional API keys beyond your LLM provider.
 

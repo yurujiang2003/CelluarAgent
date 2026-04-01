@@ -32,6 +32,68 @@ DATASET_MAPPING: dict[str, str] = {
 }
 
 
+def _prune_swebench_images_enabled() -> bool:
+    v = os.getenv("SWEBENCH_PRUNE_IMAGES_BEFORE_RESET", "1").strip().lower()
+    return v not in {"0", "false", "no", "off"}
+
+
+def prune_swebench_docker_images() -> None:
+    """Remove local images whose repository path contains ``swebench/``.
+
+    Intended to run before ``docker run`` pulls the next eval image so disk
+    does not accumulate one large image per instance. Failures (image still in
+    use, etc.) are logged at debug and ignored.
+
+    Disable with ``SWEBENCH_PRUNE_IMAGES_BEFORE_RESET=0``.
+    """
+    if not _prune_swebench_images_enabled():
+        return
+    try:
+        ls = subprocess.run(
+            [DOCKER_EXECUTABLE, "images", "--format", "{{.Repository}}:{{.Tag}}"],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+    except Exception as exc:
+        logger.warning("Could not list Docker images for SWE-Bench prune: %s", exc)
+        return
+    if ls.returncode != 0:
+        logger.warning(
+            "docker images failed (rc=%s): %s",
+            ls.returncode,
+            (ls.stderr or ls.stdout or "").strip()[:500],
+        )
+        return
+
+    refs: list[str] = []
+    for line in ls.stdout.splitlines():
+        ref = line.strip()
+        if not ref or "<none>" in ref:
+            continue
+        repo = ref.split(":", 1)[0] if ":" in ref else ref
+        if repo.startswith("swebench/") or "/swebench/" in repo:
+            refs.append(ref)
+
+    if not refs:
+        return
+
+    for ref in refs:
+        rm = subprocess.run(
+            [DOCKER_EXECUTABLE, "rmi", "-f", ref],
+            capture_output=True,
+            text=True,
+            timeout=600,
+            check=False,
+        )
+        if rm.returncode == 0:
+            logger.info("Pruned SWE-Bench image: %s", ref)
+        else:
+            msg = (rm.stderr or rm.stdout or "").strip()[:300]
+            logger.debug("Could not prune %s: %s", ref, msg)
+
+
 def get_swebench_docker_image_name(instance: dict) -> str:
     """Derive the Docker image name for a SWE-Bench instance.
 
@@ -56,7 +118,9 @@ class DockerSession:
     cwd: str = "/testbed"
     timeout: int = 60
     container_timeout: str = "2h"
-    pull_timeout: int = 300
+    pull_timeout: int = field(
+        default_factory=lambda: int(os.getenv("SWEBENCH_PULL_TIMEOUT", "3600"))
+    )
     env_vars: dict[str, str] = field(default_factory=lambda: {
         "PAGER": "cat",
         "MANPAGER": "cat",
@@ -79,10 +143,25 @@ class DockerSession:
             "sleep", self.container_timeout,
         ]
         logger.info("Starting container: %s", shlex.join(cmd))
-        result = subprocess.run(
-            cmd, capture_output=True, text=True,
-            timeout=self.pull_timeout, check=True,
-        )
+        try:
+            result = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=self.pull_timeout,
+                check=False,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError(
+                f"docker run timed out after {self.pull_timeout}s (image pull may need longer; "
+                f"set SWEBENCH_PULL_TIMEOUT). Command: {shlex.join(cmd)}"
+            ) from exc
+        if result.returncode != 0:
+            err = (result.stderr or result.stdout or "").strip()
+            tail = err[-4000:] if err else "(no docker output)"
+            raise RuntimeError(
+                f"docker run failed (exit {result.returncode}): {tail}\nCommand: {shlex.join(cmd)}"
+            )
         self.container_id = result.stdout.strip()
         logger.info("Container started: %s (%s)", name, self.container_id[:12])
         return self.container_id
@@ -124,11 +203,27 @@ class DockerSession:
             }
 
     def cleanup(self) -> None:
-        """Stop and remove the container (async, best-effort)."""
+        """Stop and remove the container (synchronous, best-effort).
+
+        Synchronous stop ensures the image is not still referenced when
+        :func:`prune_swebench_docker_images` runs on the next ``reset()``.
+        """
         if self.container_id is None:
             return
         cid = self.container_id
         self.container_id = None
-        cmd = f"(timeout 60 {DOCKER_EXECUTABLE} stop {cid} || {DOCKER_EXECUTABLE} rm -f {cid}) >/dev/null 2>&1 &"
-        subprocess.Popen(cmd, shell=True)
-        logger.info("Container cleanup initiated: %s", cid[:12])
+        subprocess.run(
+            [DOCKER_EXECUTABLE, "stop", "-t", "30", cid],
+            capture_output=True,
+            text=True,
+            timeout=90,
+            check=False,
+        )
+        subprocess.run(
+            [DOCKER_EXECUTABLE, "rm", "-f", cid],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+        logger.info("Container stopped and removed: %s", cid[:12])
