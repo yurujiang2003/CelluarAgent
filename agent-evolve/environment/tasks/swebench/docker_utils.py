@@ -12,6 +12,7 @@ import logging
 import os
 import shlex
 import subprocess
+import time
 import uuid
 from dataclasses import dataclass, field
 from typing import Any
@@ -94,6 +95,66 @@ def prune_swebench_docker_images() -> None:
             logger.debug("Could not prune %s: %s", ref, msg)
 
 
+def _docker_image_exists_locally(image: str) -> bool:
+    r = subprocess.run(
+        [DOCKER_EXECUTABLE, "image", "inspect", image],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    return r.returncode == 0
+
+
+def _docker_pull_with_retries(image: str, *, timeout_per_attempt: int) -> None:
+    """Pull *image* with retries (helps transient registry EOF / reset)."""
+    raw = os.getenv("SWEBENCH_DOCKER_PULL_RETRIES", "5").strip()
+    try:
+        max_attempts = max(1, int(raw))
+    except ValueError:
+        max_attempts = 5
+
+    last_tail = ""
+    for attempt in range(1, max_attempts + 1):
+        logger.info("docker pull %s (attempt %s/%s)", image, attempt, max_attempts)
+        try:
+            result = subprocess.run(
+                [DOCKER_EXECUTABLE, "pull", image],
+                capture_output=True,
+                text=True,
+                timeout=timeout_per_attempt,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            last_tail = f"timed out after {timeout_per_attempt}s"
+            if attempt >= max_attempts:
+                break
+        else:
+            if result.returncode == 0:
+                return
+            combined = (result.stderr or "") + "\n" + (result.stdout or "")
+            last_tail = combined.strip()[-2000:] or "(no docker output)"
+
+        if attempt < max_attempts:
+            delay = min(120, 5 * attempt)
+            logger.warning(
+                "docker pull failed; retrying in %ss (%s/%s)",
+                delay,
+                attempt,
+                max_attempts,
+            )
+            time.sleep(delay)
+
+    hint = (
+        "Registry errors (EOF, connection reset) usually mean Docker Hub is unreachable from your "
+        "network — try VPN, HTTP(S)_PROXY, or a registry mirror in Docker Engine settings."
+    )
+    raise RuntimeError(
+        f"docker pull failed after {max_attempts} attempts for {image!r}.\n"
+        f"Last output: {last_tail}\n{hint}"
+    )
+
+
 def get_swebench_docker_image_name(instance: dict) -> str:
     """Derive the Docker image name for a SWE-Bench instance.
 
@@ -133,6 +194,9 @@ class DockerSession:
 
     def start(self) -> str:
         """Start a detached container. Returns the container id."""
+        if not _docker_image_exists_locally(self.image):
+            _docker_pull_with_retries(self.image, timeout_per_attempt=self.pull_timeout)
+
         name = f"agent-evolve-swebench-{uuid.uuid4().hex[:8]}"
         cmd = [
             DOCKER_EXECUTABLE, "run", "-d",

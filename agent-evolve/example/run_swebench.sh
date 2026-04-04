@@ -15,8 +15,8 @@ cd "$(dirname "$0")/.."
 
 # ─── Experiment parameters ────────────────────────────────────────────────────
 EXPERIMENT="${EXPERIMENT:-swebench_$(date +%Y%m%d_%H%M%S)}"
-EPISODES="${EPISODES:-5}"
-EVOLVE_EVERY="${EVOLVE_EVERY:-1}"
+EPISODES="${EPISODES:-32}"
+EVOLVE_EVERY="${EVOLVE_EVERY:-4}"
 MAX_TURNS="${MAX_TURNS:-200}"
 SAVE_MESSAGES="${SAVE_MESSAGES:-}"
 
@@ -25,12 +25,18 @@ export SWEBENCH_SUBSET="${SWEBENCH_SUBSET:-lite}"
 export SWEBENCH_SPLIT="${SWEBENCH_SPLIT:-dev}"
 export SWEBENCH_TIMEOUT="${SWEBENCH_TIMEOUT:-60}"
 export SWEBENCH_CONTAINER_TIMEOUT="${SWEBENCH_CONTAINER_TIMEOUT:-2h}"
-
+export SWEBENCH_PRUNE_IMAGES_BEFORE_RESET="${SWEBENCH_PRUNE_IMAGES_BEFORE_RESET:-0}"
 # ─── LLM provider ────────────────────────────────────────────────────────────
 export LLM_PROVIDER="${LLM_PROVIDER:-openai}"
 export MODEL_ID="${MODEL_ID:-}"
 export OPENAI_API_KEY="${OPENAI_API_KEY:-}"
-export OPENAI_BASE_URL="${OPENAI_BASE_URL:-}"
+# Empty OPENAI_BASE_URL must not be exported: OpenAI SDK treats "" as the base URL and
+# httpx raises UnsupportedProtocol (missing http://). Unset means "use default API host".
+if [[ -n "${OPENAI_BASE_URL:-}" ]]; then
+  export OPENAI_BASE_URL
+else
+  unset OPENAI_BASE_URL 2>/dev/null || true
+fi
 export ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-}"
 export GEMINI_API_KEY="${GEMINI_API_KEY:-}"
 export GOOGLE_API_KEY="${GOOGLE_API_KEY:-}"
@@ -58,6 +64,11 @@ echo "  Evolve every      : $EVOLVE_EVERY"
 echo "  Max turns         : $MAX_TURNS"
 echo "  LLM provider      : ${LLM_PROVIDER}"
 [[ -n "${MODEL_ID:-}" ]] && echo "  Model ID          : ${MODEL_ID}"
+if [[ -n "${OPENAI_BASE_URL:-}" ]]; then
+  echo "  OpenAI base URL   : ${OPENAI_BASE_URL}"
+else
+  echo "  OpenAI base URL   : (unset — default api.openai.com; set OPENAI_BASE_URL for OpenRouter etc.)"
+fi
 echo "  ── SWE-Bench ──"
 echo "  Subset            : ${SWEBENCH_SUBSET}"
 echo "  Split             : ${SWEBENCH_SPLIT}"
