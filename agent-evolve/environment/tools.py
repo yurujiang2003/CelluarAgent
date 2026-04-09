@@ -3,6 +3,12 @@
 ``EnvironmentRuntime`` merges common (task-agnostic) tools with the active
 task's tool schemas obtained from the registry — no per-task imports or
 if-else branches needed here.
+
+Host-side tools (bash, read_file, write_file, edit_file) are **not** exposed
+by default.  Each task environment provides its own interaction tools
+(e.g. ``env_step`` for Docker-based execution).  The dispatch table still
+routes these names so that a task package can opt-in by including them in
+its own ``TOOL_DEFS``.
 """
 from __future__ import annotations
 
@@ -18,16 +24,6 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 @dataclass
-class EnvironmentPermissions:
-    """Permission controls for environment runtime."""
-
-    allow_bash: bool = True
-    allow_read: bool = True
-    allow_write: bool = True
-    allow_edit: bool = True
-
-
-@dataclass
 class EnvironmentConfig:
     """Runtime configuration for tool execution."""
 
@@ -37,7 +33,6 @@ class EnvironmentConfig:
     blocked_shell_substrings: list[str] = field(
         default_factory=lambda: ["rm -rf /", "sudo", "shutdown", "reboot", "> /dev/"]
     )
-    permissions: EnvironmentPermissions = field(default_factory=EnvironmentPermissions)
 
 
 class EnvironmentRuntime:
@@ -56,34 +51,31 @@ class EnvironmentRuntime:
     def tool_defs(self) -> list[dict]:
         return COMMON_TOOL_DEFS + self.task_registry.tool_defs_for(self.active_task)
 
+    # ------------------------------------------------------------------
+    # Host-side tool implementations (only reachable if a task explicitly
+    # includes bash / read_file / write_file / edit_file in its TOOL_DEFS).
+    # ------------------------------------------------------------------
+
     def _safe_path(self, p: str) -> Path:
         path = (self.config.workspace_root / p).resolve()
         if not path.is_relative_to(self.config.workspace_root):
             raise ValueError(f"Path escapes workspace: {p}")
         return path
 
-    def run_bash(self, command: str) -> str:
-        if not self.config.permissions.allow_bash:
-            return "Error: bash tool disabled by environment policy"
+    def _run_bash(self, command: str) -> str:
         if any(b in command for b in self.config.blocked_shell_substrings):
             return "Error: Dangerous command blocked"
         try:
             r = subprocess.run(
-                command,
-                shell=True,
-                cwd=self.config.workspace_root,
-                capture_output=True,
-                text=True,
-                timeout=self.config.shell_timeout_s,
+                command, shell=True, cwd=self.config.workspace_root,
+                capture_output=True, text=True, timeout=self.config.shell_timeout_s,
             )
             out = (r.stdout + r.stderr).strip()
             return out[: self.config.output_limit_chars] if out else "(no output)"
         except subprocess.TimeoutExpired:
             return f"Error: Timeout ({self.config.shell_timeout_s}s)"
 
-    def run_read(self, path: str, limit: int | None = None) -> str:
-        if not self.config.permissions.allow_read:
-            return "Error: read_file tool disabled by environment policy"
+    def _run_read(self, path: str, limit: int | None = None) -> str:
         try:
             lines = self._safe_path(path).read_text().splitlines()
             if limit and limit < len(lines):
@@ -92,9 +84,7 @@ class EnvironmentRuntime:
         except Exception as e:
             return f"Error: {e}"
 
-    def run_write(self, path: str, content: str) -> str:
-        if not self.config.permissions.allow_write:
-            return "Error: write_file tool disabled by environment policy"
+    def _run_write(self, path: str, content: str) -> str:
         try:
             fp = self._safe_path(path)
             fp.parent.mkdir(parents=True, exist_ok=True)
@@ -103,9 +93,7 @@ class EnvironmentRuntime:
         except Exception as e:
             return f"Error: {e}"
 
-    def run_edit(self, path: str, old_text: str, new_text: str) -> str:
-        if not self.config.permissions.allow_edit:
-            return "Error: edit_file tool disabled by environment policy"
+    def _run_edit(self, path: str, old_text: str, new_text: str) -> str:
         try:
             fp = self._safe_path(path)
             content = fp.read_text()
@@ -116,18 +104,22 @@ class EnvironmentRuntime:
         except Exception as e:
             return f"Error: {e}"
 
+    # ------------------------------------------------------------------
+    # Dispatch
+    # ------------------------------------------------------------------
+
     def dispatch(self, name: str, arguments: dict) -> str:
         """Route a tool call to the appropriate handler.
 
-        Common tools (bash, read, write, edit) are handled directly.
-        Generic ``env_*`` tools are forwarded to the task registry so
-        any registered environment can handle them without changes here.
+        Generic ``env_*`` tools are forwarded to the task registry.
+        Host-side tools (bash, read/write/edit) are kept in the dispatch
+        table so task packages that opt-in can still use them.
         """
         handlers = {
-            "bash": lambda **kw: self.run_bash(kw["command"]),
-            "read_file": lambda **kw: self.run_read(kw["path"], kw.get("limit")),
-            "write_file": lambda **kw: self.run_write(kw["path"], kw["content"]),
-            "edit_file": lambda **kw: self.run_edit(kw["path"], kw["old_text"], kw["new_text"]),
+            "bash": lambda **kw: self._run_bash(kw["command"]),
+            "read_file": lambda **kw: self._run_read(kw["path"], kw.get("limit")),
+            "write_file": lambda **kw: self._run_write(kw["path"], kw["content"]),
+            "edit_file": lambda **kw: self._run_edit(kw["path"], kw["old_text"], kw["new_text"]),
             "env_reset": lambda **kw: json.dumps(self.task_registry.reset(**kw), ensure_ascii=False),
             "env_observe": lambda **kw: json.dumps(self.task_registry.observe(), ensure_ascii=False),
             "env_step": lambda **kw: json.dumps(self.task_registry.step(**kw), ensure_ascii=False),
@@ -142,31 +134,7 @@ class EnvironmentRuntime:
             return f"Error: {e}"
 
 
-_DEFAULT_RUNTIME = EnvironmentRuntime()
-
-
-def run_bash(command: str) -> str:
-    return _DEFAULT_RUNTIME.run_bash(command)
-
-
-def run_read(path: str, limit: int | None = None) -> str:
-    return _DEFAULT_RUNTIME.run_read(path, limit)
-
-
-def run_write(path: str, content: str) -> str:
-    return _DEFAULT_RUNTIME.run_write(path, content)
-
-
-def run_edit(path: str, old_text: str, new_text: str) -> str:
-    return _DEFAULT_RUNTIME.run_edit(path, old_text, new_text)
-
-
 __all__ = [
     "EnvironmentConfig",
-    "EnvironmentPermissions",
     "EnvironmentRuntime",
-    "run_bash",
-    "run_read",
-    "run_write",
-    "run_edit",
 ]
