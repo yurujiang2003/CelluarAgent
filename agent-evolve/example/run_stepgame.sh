@@ -1,17 +1,21 @@
 #!/usr/bin/env bash
 # run_stepgame.sh — Run an evolve experiment on the StepGame environment.
 #
+# Evolution applies proposals without a validation benchmark (probation mode):
+# changes stay applied until you revert manually; see stepgame/runtime.py.
+#
 # Usage:
 #   bash example/run_stepgame.sh
-#   EPISODES=20 EVOLVE_EVERY=5 bash example/run_stepgame.sh
+#   EPISODES=100 EVOLVE_EVERY=10 bash example/run_stepgame.sh   # explicit (same as defaults)
+#   EPISODES=5 EVOLVE_EVERY=5 bash example/run_stepgame.sh       # quick smoke test
 #   STEPGAME_SPLIT=test STEPGAME_SEED=42 bash example/run_stepgame.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # ─── Experiment parameters ────────────────────────────────────────────────────
 EXPERIMENT="${EXPERIMENT:-stepgame_$(date +%Y%m%d_%H%M%S)}"
-EPISODES="${EPISODES:-10}"
-EVOLVE_EVERY="${EVOLVE_EVERY:-5}"
+EPISODES="${EPISODES:-100}"
+EVOLVE_EVERY="${EVOLVE_EVERY:-10}"
 MAX_TURNS="${MAX_TURNS:-50}"
 SAVE_MESSAGES="${SAVE_MESSAGES:-}"
 
@@ -19,8 +23,6 @@ SAVE_MESSAGES="${SAVE_MESSAGES:-}"
 export STEPGAME_SPLIT="${STEPGAME_SPLIT:-validation}"
 export STEPGAME_SEED="${STEPGAME_SEED:-0}"
 export STEPGAME_SHUFFLE="${STEPGAME_SHUFFLE:-1}"
-export STEPGAME_VAL_SPLIT="${STEPGAME_VAL_SPLIT:-validation}"
-export STEPGAME_VAL_TASKS="${STEPGAME_VAL_TASKS:-20}"
 
 # ─── LLM provider ────────────────────────────────────────────────────────────
 export LLM_PROVIDER="${LLM_PROVIDER:-openai}"
@@ -58,8 +60,6 @@ echo "  ── StepGame ──"
 echo "  Split       : ${STEPGAME_SPLIT}"
 echo "  Seed        : ${STEPGAME_SEED}"
 echo "  Shuffle     : ${STEPGAME_SHUFFLE}"
-echo "  Val split   : ${STEPGAME_VAL_SPLIT}"
-echo "  Val tasks   : ${STEPGAME_VAL_TASKS}"
 echo "══════════════════════════════════════════════════════════"
 echo ""
 

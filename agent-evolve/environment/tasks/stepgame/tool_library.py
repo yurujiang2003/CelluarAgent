@@ -58,7 +58,12 @@ TOOL_DEFS = [
         "type": "function",
         "function": {
             "name": "env_next",
-            "description": "Advance StepGame cursor and return next observation.",
+            "description": (
+                "Advance the in-session cursor to the next dataset row after the current "
+                "one is finished. Use only when env_reset loaded multiple samples "
+                "(omit limit=1 or set limit>1). Default episodes use limit=1 — do not call "
+                "after env_step; start a new AgentLoop episode with env_reset instead."
+            ),
             "parameters": {"type": "object", "properties": {}},
         },
     },

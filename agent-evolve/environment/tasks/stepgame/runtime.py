@@ -51,8 +51,6 @@ def resolve_stepgame(task: str) -> Any:
 
     seed_base = int(os.getenv("STEPGAME_SEED", "0"))
     shuffle = os.getenv("STEPGAME_SHUFFLE", "1").strip().lower() not in {"0", "false", "no"}
-    val_split = os.getenv("STEPGAME_VAL_SPLIT", "validation")
-    val_tasks_n = int(os.getenv("STEPGAME_VAL_TASKS", "20"))
 
     def build_episode_task(ep_index_1_based: int) -> str:
         return build_single_episode_task_prompt(
@@ -65,9 +63,6 @@ def resolve_stepgame(task: str) -> Any:
         data = _extract_last_step_result(trace)
         return float(data.get("reward", 0.0) or 0.0)
 
-    def score_trace(trace: Any) -> float:
-        return float(extract_outcome(trace) or 0.0)
-
     def format_episode_status(trace: Any) -> str | None:
         data = _extract_last_step_result(trace)
         if not data:
@@ -77,23 +72,17 @@ def resolve_stepgame(task: str) -> Any:
             f"correct={bool(data.get('correct', False))} pred={data.get('pred')} gold={data.get('gold')}"
         )
 
-    def build_validation_tasks(_: int) -> list[str]:
-        return [
-            build_single_episode_task_prompt(
-                split=val_split,
-                seed=seed_base + 10_000 + i,
-                shuffle=False,
-            )
-            for i in range(val_tasks_n)
-        ]
+    # No build_validation_tasks / score_trace: EvolveEngine.test() spins a fresh
+    # AgentLoop without EnvironmentRuntime(active_task=...), so env_* tools would
+    # be missing and validation scores would be wrong. Omitting hooks makes
+    # main.py skip validation kwargs → proposals enter probation (apply sticks
+    # until manually reviewed). Re-enable when test() shares the same env runtime.
 
     return RuntimeTaskHandler(
         name="stepgame",
         build_episode_task=build_episode_task,
         extract_outcome=extract_outcome,
         format_episode_status=format_episode_status,
-        build_validation_tasks=build_validation_tasks,
-        score_trace=score_trace,
     )
 
 
