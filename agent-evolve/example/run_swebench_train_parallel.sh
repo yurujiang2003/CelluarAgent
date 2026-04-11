@@ -1,26 +1,40 @@
 #!/usr/bin/env bash
-# run_swebench.sh — Run an evolve experiment on SWE-Bench.
+# run_swebench_train_parallel.sh — Parallel training experiment on SWE-Bench.
+#
+# Same as run_swebench_train.sh but runs episodes within each evolve cycle
+# concurrently using --parallel-episodes.
+#
+# 100 episodes, evolve every 5, 5 episodes run in parallel per cycle.
 #
 # Prerequisites:
 #   - Docker must be installed and running
-#   - For offline mode (recommended): run the preparation scripts first:
-#       python environment/tasks/swebench/scripts/prepare_swebench_dataset.py --subset lite --sample-size 100
+#   - Prepare local data first:
+#       python environment/tasks/swebench/scripts/prepare_swebench_dataset.py
 #       python environment/tasks/swebench/scripts/pull_swebench_images.py --dataset-path environment/tasks/swebench/data/
-#   - For online mode: HuggingFace `datasets` package installed (pip install datasets)
 #
 # Usage:
-#   bash example/run_swebench.sh                                    # offline (if data/ exists)
-#   SWEBENCH_OFFLINE=0 bash example/run_swebench.sh                 # force online
-#   EPISODES=5 EVOLVE_EVERY=5 bash example/run_swebench.sh
-#   SWEBENCH_SUBSET=verified SWEBENCH_SPLIT=test bash example/run_swebench.sh
+#   bash example/run_swebench_train_parallel.sh
+#   PARALLEL=3 bash example/run_swebench_train_parallel.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# ─── Normalize proxy env vars (httpx requires scheme) ─────────────────────────
+for _var in http_proxy https_proxy all_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY; do
+  _val="${!_var:-}"
+  [[ -z "$_val" ]] && continue
+  if [[ "$_val" == socks://* ]]; then
+    export "$_var"="socks5://${_val#socks://}"
+  elif [[ "$_val" != *://* ]] && [[ "$_val" =~ ^[^/[:space:]]+:[0-9]+$ ]]; then
+    export "$_var"="http://${_val}"
+  fi
+done
+
 # ─── Experiment parameters ────────────────────────────────────────────────────
-EXPERIMENT="${EXPERIMENT:-swebench_$(date +%Y%m%d_%H%M%S)}"
-EPISODES="${EPISODES:-32}"
-EVOLVE_EVERY="${EVOLVE_EVERY:-4}"
+EXPERIMENT="${EXPERIMENT:-swebench_par_$(date +%Y%m%d_%H%M%S)}"
+EPISODES="${EPISODES:-100}"
+EVOLVE_EVERY="${EVOLVE_EVERY:-5}"
 MAX_TURNS="${MAX_TURNS:-200}"
+PARALLEL="${PARALLEL:-${EVOLVE_EVERY}}"
 SAVE_MESSAGES="${SAVE_MESSAGES:-}"
 
 # ─── Local dataset auto-detection ─────────────────────────────────────────────
@@ -45,8 +59,6 @@ export SWEBENCH_PRUNE_IMAGES_BEFORE_RESET="${SWEBENCH_PRUNE_IMAGES_BEFORE_RESET:
 export LLM_PROVIDER="${LLM_PROVIDER:-openai}"
 export MODEL_ID="${MODEL_ID:-}"
 export OPENAI_API_KEY="${OPENAI_API_KEY:-}"
-# Empty OPENAI_BASE_URL must not be exported: OpenAI SDK treats "" as the base URL and
-# httpx raises UnsupportedProtocol (missing http://). Unset means "use default API host".
 if [[ -n "${OPENAI_BASE_URL:-}" ]]; then
   export OPENAI_BASE_URL
 else
@@ -65,6 +77,7 @@ CMD=(
     --episodes "$EPISODES"
     --evolve-every "$EVOLVE_EVERY"
     --max-turns "$MAX_TURNS"
+    --parallel-episodes "$PARALLEL"
 )
 
 if [[ -n "$SAVE_MESSAGES" ]]; then
@@ -76,6 +89,7 @@ echo "  Experiment        : $EXPERIMENT"
 echo "  Task              : swebench"
 echo "  Episodes          : $EPISODES"
 echo "  Evolve every      : $EVOLVE_EVERY"
+echo "  Parallel workers  : $PARALLEL"
 echo "  Max turns         : $MAX_TURNS"
 echo "  LLM provider      : ${LLM_PROVIDER}"
 [[ -n "${MODEL_ID:-}" ]] && echo "  Model ID          : ${MODEL_ID}"

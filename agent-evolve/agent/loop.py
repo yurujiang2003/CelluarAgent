@@ -68,6 +68,8 @@ class AgentLoop:
         reflection_dir: Path | None = None,
         extra_tools: list[dict] | None = None,
         max_turns: int = 50,
+        verbose: bool = True,
+        on_tool_call: "Callable[[int, str], None] | None" = None,
     ):
         self.loader = skill_loader or SkillLoader()
         self.environment_runtime = environment_runtime or EnvironmentRuntime()
@@ -75,6 +77,8 @@ class AgentLoop:
         self._extra_tools = extra_tools or []
         self.tools = self.environment_runtime.tool_defs + self._extra_tools
         self.max_turns = max_turns
+        self.verbose = verbose
+        self.on_tool_call = on_tool_call
         self._provider: BaseLLMProvider = get_llm_provider()
         self._episode_counter = 0
         self.system_prompt = self._build_system_prompt()
@@ -218,7 +222,8 @@ class AgentLoop:
         self.reflection_dir.mkdir(parents=True, exist_ok=True)
         out = self.reflection_dir / f"episode_{self._episode_counter:03d}.json"
         out.write_text(json.dumps(reflection, indent=2, ensure_ascii=False))
-        print(f"  Reflection saved → {out.name}")
+        if self.verbose:
+            print(f"  Reflection saved → {out.name}")
 
     def chat(self, history: list[dict]) -> str:
         """Run one turn of interactive REPL (no trace tracking)."""
@@ -281,7 +286,10 @@ class AgentLoop:
                     fn_args = {}
 
                 result = self._dispatch(fn_name, fn_args)
-                print(f"  > {fn_name}: {str(result)[:200]}")
+                if self.verbose:
+                    print(f"  > {fn_name}: {str(result)[:200]}")
+                if self.on_tool_call is not None and trace is not None:
+                    self.on_tool_call(len(trace.tool_calls_log) + 1, fn_name)
 
                 if trace:
                     trace.tool_calls_log.append({

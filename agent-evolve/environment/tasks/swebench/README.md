@@ -102,7 +102,10 @@ python environment/tasks/swebench/scripts/pull_swebench_images.py \
     --prepare-eval-images
 
 # Step 3: Run (auto-detects local dataset and enables offline mode)
-bash example/run_swebench.sh
+bash example/run_swebench_train.sh
+
+# Or run with parallel episodes (5 at a time, matching evolve_every):
+bash example/run_swebench_train_parallel.sh
 ```
 
 This writes `train_instances.jsonl`, `test_instances.jsonl`, and `manifest.json`. When **train and test use the same** `(subset, split)`, one random permutation splits the pool so **IDs never overlap** (e.g. 100 + 100 from Lite requires at least 200 instances in that split). When they use **different** sources, each side is sampled independently.
@@ -126,13 +129,13 @@ on demand.
 cd agent-evolve
 
 # Use the convenience script:
-SWEBENCH_OFFLINE=0 bash example/run_swebench.sh
+SWEBENCH_OFFLINE=0 bash example/run_swebench_train.sh
 
 # Override parameters via environment variables:
-EPISODES=3 EVOLVE_EVERY=3 SWEBENCH_OFFLINE=0 bash example/run_swebench.sh
+EPISODES=3 EVOLVE_EVERY=3 SWEBENCH_OFFLINE=0 bash example/run_swebench_train.sh
 
 # Use a different subset or split:
-SWEBENCH_SUBSET=verified SWEBENCH_SPLIT=test SWEBENCH_OFFLINE=0 bash example/run_swebench.sh
+SWEBENCH_SUBSET=verified SWEBENCH_SPLIT=test SWEBENCH_OFFLINE=0 bash example/run_swebench_train.sh
 ```
 
 Or call `main.py` directly:
