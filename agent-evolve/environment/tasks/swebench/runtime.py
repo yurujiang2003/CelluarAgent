@@ -12,11 +12,18 @@ logger = logging.getLogger(__name__)
 
 
 def _load_instance(subset: str, split: str, index: int) -> dict[str, Any]:
-    """Load a single instance from the HuggingFace dataset (cached)."""
-    from datasets import load_dataset  # type: ignore[import-untyped]
+    """Load a single instance, preferring a local JSONL when available."""
+    local_dir = os.getenv("SWEBENCH_LOCAL_DATASET", "").strip()
+    if local_dir:
+        from .env import _load_local_jsonl
 
-    dataset_path = DATASET_MAPPING.get(subset, subset)
-    instances = list(load_dataset(dataset_path, split=split))
+        instances = _load_local_jsonl(local_dir)
+    else:
+        from datasets import load_dataset  # type: ignore[import-untyped]
+
+        dataset_path = DATASET_MAPPING.get(subset, subset)
+        instances = list(load_dataset(dataset_path, split=split))
+
     if index < 0 or index >= len(instances):
         raise IndexError(f"index {index} out of range ({len(instances)} instances)")
     return instances[index]

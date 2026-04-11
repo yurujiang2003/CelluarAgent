@@ -12,5 +12,6 @@ agent-evolve/monitor/raw_logs/
 agent-evolve/evolve/logs/
 agent-evolve/monitor/raw_logs/
 agent-evolve/environment/tasks/swebench/artifacts/
+agent-evolve/environment/tasks/swebench/data/
 agent-evolve/swebench_artifacts/
 agent-evolve/skills/

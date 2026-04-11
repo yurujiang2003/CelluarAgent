@@ -8,8 +8,10 @@ episode as done.
 """
 from __future__ import annotations
 
+import json
 import logging
 import os
+from pathlib import Path
 from typing import Any
 
 from ..base import TaskEnvironment
@@ -25,6 +27,35 @@ logger = logging.getLogger(__name__)
 # Module-level store so the runtime evaluator can access the full patch
 # (the trace's result_preview is truncated to 500 chars).
 _LAST_SUBMISSIONS: dict[str, str] = {}
+
+_local_dataset_cache: list[dict[str, Any]] | None = None
+
+
+def _load_local_jsonl(local_dir: str) -> list[dict[str, Any]]:
+    """Load instances from a local ``train_instances.jsonl`` file.
+
+    The result is cached at module level so repeated calls (from env.py and
+    runtime.py) don't re-read from disk.
+    """
+    global _local_dataset_cache
+    if _local_dataset_cache is not None:
+        return _local_dataset_cache
+
+    jsonl_path = Path(local_dir) / "train_instances.jsonl"
+    if not jsonl_path.exists():
+        raise FileNotFoundError(
+            f"Local dataset not found at {jsonl_path}. "
+            "Run environment/tasks/swebench/scripts/prepare_swebench_dataset.py first, or unset SWEBENCH_LOCAL_DATASET."
+        )
+    instances: list[dict[str, Any]] = []
+    with open(jsonl_path) as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                instances.append(json.loads(line))
+    logger.info("Loaded %d instances from local dataset %s", len(instances), jsonl_path)
+    _local_dataset_cache = instances
+    return instances
 
 
 class SWEBenchEnvironment(TaskEnvironment):
@@ -45,11 +76,15 @@ class SWEBenchEnvironment(TaskEnvironment):
     def _load_dataset(self, subset: str, split: str) -> list[dict[str, Any]]:
         cache_key = f"{subset}::{split}"
         if cache_key not in self._dataset_cache:
-            from datasets import load_dataset  # type: ignore[import-untyped]
+            local_dir = os.getenv("SWEBENCH_LOCAL_DATASET", "").strip()
+            if local_dir:
+                self._dataset_cache[cache_key] = _load_local_jsonl(local_dir)
+            else:
+                from datasets import load_dataset  # type: ignore[import-untyped]
 
-            dataset_path = DATASET_MAPPING.get(subset, subset)
-            logger.info("Loading SWE-Bench dataset %s split=%s ...", dataset_path, split)
-            self._dataset_cache[cache_key] = list(load_dataset(dataset_path, split=split))
+                dataset_path = DATASET_MAPPING.get(subset, subset)
+                logger.info("Loading SWE-Bench dataset %s split=%s ...", dataset_path, split)
+                self._dataset_cache[cache_key] = list(load_dataset(dataset_path, split=split))
             logger.info("Loaded %d instances.", len(self._dataset_cache[cache_key]))
         return self._dataset_cache[cache_key]
 

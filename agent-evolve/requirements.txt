@@ -7,4 +7,5 @@ pandas
 matplotlib
 jupyter
 datasets
+socksio
 swebench

@@ -72,6 +72,7 @@ def evaluate_single_patch(
         }) + "\n"
     )
 
+    cache_level = os.getenv("SWEBENCH_EVAL_CACHE_LEVEL", "instance")
     tmp_work = Path(tempfile.mkdtemp(prefix="swebench_eval_"))
 
     try:
@@ -83,6 +84,7 @@ def evaluate_single_patch(
             "--instance_ids", instance_id,
             "--max_workers", "1",
             "--run_id", run_id,
+            "--cache_level", cache_level,
         ]
 
         print(f"  [Eval] Running SWE-Bench harness for {instance_id} (this may take a few minutes) ...")

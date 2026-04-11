@@ -33,7 +33,15 @@ DATASET_MAPPING: dict[str, str] = {
 }
 
 
+def _is_offline() -> bool:
+    """Return True when SWEBENCH_OFFLINE is set, meaning no network pulls."""
+    v = os.getenv("SWEBENCH_OFFLINE", "0").strip().lower()
+    return v not in {"0", "false", "no", "off", ""}
+
+
 def _prune_swebench_images_enabled() -> bool:
+    if _is_offline():
+        return False
     v = os.getenv("SWEBENCH_PRUNE_IMAGES_BEFORE_RESET", "1").strip().lower()
     return v not in {"0", "false", "no", "off"}
 
@@ -195,6 +203,11 @@ class DockerSession:
     def start(self) -> str:
         """Start a detached container. Returns the container id."""
         if not _docker_image_exists_locally(self.image):
+            if _is_offline():
+                raise RuntimeError(
+                    f"Image {self.image!r} not found locally and SWEBENCH_OFFLINE=1. "
+                    "Run environment/tasks/swebench/scripts/pull_swebench_images.py first, or unset SWEBENCH_OFFLINE."
+                )
             _docker_pull_with_retries(self.image, timeout_per_attempt=self.pull_timeout)
 
         name = f"agent-evolve-swebench-{uuid.uuid4().hex[:8]}"
