@@ -39,6 +39,35 @@ def is_evaluation_enabled() -> bool:
     return os.getenv("SWEBENCH_EVALUATE", "1").strip().lower() not in {"0", "false", "no"}
 
 
+def _resolve_eval_split(instance_id: str, subset: str, caller_split: str) -> str:
+    """Determine the correct split for the harness.
+
+    The SWE-Bench harness loads the dataset from HuggingFace and checks that
+    the instance_id exists in the requested split.  The ``dev`` split of most
+    subsets is tiny (e.g. Lite has only 23 instances) while the bulk of
+    instances live in ``test``.  When the caller's split doesn't contain
+    the instance, fall back to ``test``.
+    """
+    eval_split = os.getenv("SWEBENCH_EVAL_SPLIT", "").strip()
+    if eval_split:
+        return eval_split
+
+    if caller_split == "test":
+        return "test"
+
+    try:
+        from datasets import load_dataset  # type: ignore[import-untyped]
+        dataset_path = DATASET_MAPPING.get(subset, subset)
+        ds = load_dataset(dataset_path, split=caller_split)
+        ids = {row["instance_id"] for row in ds}
+        if instance_id in ids:
+            return caller_split
+    except Exception:
+        pass
+
+    return "test"
+
+
 def evaluate_single_patch(
     instance_id: str,
     model_patch: str,
@@ -55,6 +84,7 @@ def evaluate_single_patch(
         return _build_result(instance_id, resolved=False, detail="empty patch")
 
     dataset_name = DATASET_MAPPING.get(subset, subset)
+    split = _resolve_eval_split(instance_id, subset, split)
     run_id = f"agent_evolve_eval_{instance_id}"
 
     inst_dir = _artifacts_dir() / instance_id

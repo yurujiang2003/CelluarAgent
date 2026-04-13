@@ -79,11 +79,21 @@ class EvolveEngine:
             "- Only change learned skills, not cognitive skills.\n"
             "- Actions: create | modify | delete | none.\n"
             "- Each skill needs a SWDV phase tag.\n"
-            "- For create/modify, provide the FULL SKILL.md including YAML frontmatter.\n"
+            "- For create/modify, provide the FULL SKILL.md content.\n"
             "- Treat reflections as evidence objects, not narrative notes.\n"
             "- Use uncertainty/reflection_quality/confidence as reliability signals.\n"
             "- Consume the full schema fields directly from JSON input.\n"
-            '- If no change is needed respond with: {"action": "none"}\n'
+            '- If no change is needed respond with: {"action": "none"}\n\n'
+            "SKILL.md format (MUST follow exactly):\n"
+            "  The YAML frontmatter between --- delimiters MUST contain ONLY these fields:\n"
+            "    name: <short-kebab-case-name>\n"
+            "    description: <ONE sentence, max 120 chars — this is shown in the agent's system prompt>\n"
+            "    phase: <sense|world_model|decide|value>\n"
+            "  Do NOT put checklist, heuristics, examples, or any other fields in frontmatter.\n"
+            "  ALL actionable content (methodology, checklists, heuristics, examples) goes in\n"
+            "  the markdown body AFTER the closing ---. The agent loads the body via load_skill;\n"
+            "  frontmatter fields other than name/description/phase are never seen by the agent.\n"
+            "  Keep the body concise: aim for 40-80 lines of focused, actionable guidance.\n"
         )
         user = (
             "Full reflection schema payload (JSON):\n"

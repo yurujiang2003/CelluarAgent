@@ -48,9 +48,20 @@ if [[ -n "${SWEBENCH_LOCAL_DATASET:-}" ]] && [[ -z "${SWEBENCH_OFFLINE:-}" ]]; t
   export SWEBENCH_OFFLINE="1"
 fi
 
+# ─── Auto-detect subset/split from manifest ──────────────────────────────────
+_MANIFEST="${LOCAL_DATA_DIR}/manifest.json"
+if [[ -z "${SWEBENCH_SUBSET:-}" ]] && [[ -f "$_MANIFEST" ]]; then
+  _auto_subset=$(python3 -c "import json; m=json.load(open('$_MANIFEST')); print(m.get('train',{}).get('subset','lite'))" 2>/dev/null || true)
+  [[ -n "$_auto_subset" ]] && SWEBENCH_SUBSET="$_auto_subset"
+fi
+if [[ -z "${SWEBENCH_SPLIT:-}" ]] && [[ -f "$_MANIFEST" ]]; then
+  _auto_split=$(python3 -c "import json; m=json.load(open('$_MANIFEST')); print(m.get('train',{}).get('split','test'))" 2>/dev/null || true)
+  [[ -n "$_auto_split" ]] && SWEBENCH_SPLIT="$_auto_split"
+fi
+
 # ─── SWE-Bench-specific knobs ────────────────────────────────────────────────
 export SWEBENCH_SUBSET="${SWEBENCH_SUBSET:-lite}"
-export SWEBENCH_SPLIT="${SWEBENCH_SPLIT:-dev}"
+export SWEBENCH_SPLIT="${SWEBENCH_SPLIT:-test}"
 export SWEBENCH_TIMEOUT="${SWEBENCH_TIMEOUT:-60}"
 export SWEBENCH_CONTAINER_TIMEOUT="${SWEBENCH_CONTAINER_TIMEOUT:-2h}"
 export SWEBENCH_OFFLINE="${SWEBENCH_OFFLINE:-0}"

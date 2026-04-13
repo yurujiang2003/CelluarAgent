@@ -165,6 +165,83 @@ def _run_episode_isolated(
     }
 
 
+def _run_episode_eval_only(
+    task_name: str,
+    ep: int,
+    skills_dir: Path | None,
+    max_turns: int,
+    status_queue: Any = None,
+) -> dict[str, Any]:
+    """Run a single episode for evaluation only (no reflection, no file writes).
+
+    Like ``_run_episode_isolated`` but skips reflection and does not need
+    a reflection_dir.  Returns outcome, status, and trace summary.
+    """
+    import io
+    from agent import AgentLoop
+    from agent.skills import SkillLoader
+    from environment.tasks import resolve_runtime_task
+    from environment import EnvironmentRuntime
+
+    def _on_tool_call(turn: int, fn_name: str) -> None:
+        if status_queue is not None:
+            status_queue.put((ep, turn, fn_name, "tool"))
+
+    runtime_handler = resolve_runtime_task(task_name)
+    env_rt = EnvironmentRuntime(active_task=runtime_handler.name if runtime_handler else None)
+    loader = SkillLoader(skills_dir=skills_dir) if skills_dir else None
+    agent = AgentLoop(
+        skill_loader=loader,
+        environment_runtime=env_rt,
+        reflection_dir=None,
+        max_turns=max_turns,
+        verbose=False,
+        on_tool_call=_on_tool_call,
+    )
+
+    _real_stdout = sys.stdout
+    sys.stdout = io.StringIO()
+
+    if status_queue is not None:
+        status_queue.put((ep, 0, "-", "started"))
+
+    ep_start = time.time()
+    episode_task = runtime_handler.build_episode_task(ep) if runtime_handler else task_name
+
+    try:
+        trace = agent.run(episode_task)
+
+        if status_queue is not None:
+            status_queue.put((ep, len(trace.tool_calls_log), "-", "evaluating"))
+
+        outcome: float | None = None
+        status_line: str | None = None
+        if runtime_handler:
+            outcome = runtime_handler.extract_outcome(trace)
+            status_line = runtime_handler.format_episode_status(trace)
+        else:
+            outcome = 1.0 if "success" in (trace.final_response or "").lower() else 0.0
+    finally:
+        sys.stdout = _real_stdout
+
+    ep_duration = time.time() - ep_start
+    tool_log = trace.tool_calls_log
+    last_tool = tool_log[-1]["tool"] if tool_log else "-"
+
+    if status_queue is not None:
+        status_queue.put((ep, len(tool_log), last_tool, "done"))
+
+    return {
+        "ep": ep,
+        "outcome": float(outcome) if outcome is not None else 0.0,
+        "duration": ep_duration,
+        "status_line": status_line,
+        "tool_calls": len(tool_log),
+        "last_tool": last_tool,
+        "trace_dict": trace.to_dict(),
+    }
+
+
 class _LiveDashboard:
     """Renders a live multi-line status table for parallel workers.
 
@@ -468,10 +545,193 @@ def auto_run(
         print(f"Monitor logs → {recorder.run_dir}")
 
 
+def eval_run(
+    task: str,
+    episodes: int,
+    experiment: str | None = None,
+    skills_dir: Path | None = None,
+    max_turns: int = 50,
+    parallel_episodes: int = 1,
+):
+    """Evaluation-only run: execute episodes with frozen skills, no reflection or evolution.
+
+    Each episode runs the agent, evaluates the result via the harness, and
+    records the outcome.  Skills are never modified.
+    """
+    import json as _json
+    from environment.tasks import resolve_runtime_task
+
+    use_parallel = parallel_episodes > 1
+    runtime_handler = resolve_runtime_task(task)
+
+    recorder = None
+    if experiment:
+        from monitor.collector import ExperimentRecorder
+        recorder = ExperimentRecorder(
+            experiment_name=experiment,
+            base_dir=MONITOR_DIR,
+            config={
+                "task": task,
+                "mode": "eval",
+                "episodes": episodes,
+                "model": os.getenv("MODEL_ID", "gpt-4o"),
+                "max_turns": max_turns,
+                "parallel_episodes": parallel_episodes,
+            },
+        )
+
+    print(f"  Mode: evaluation only (no reflection, no evolution)")
+    print(f"  Episodes: {episodes}")
+    print(f"  Skills dir: {skills_dir or '(default)'}")
+    print(f"  Max turns: {max_turns}")
+    if use_parallel:
+        print(f"  Parallel workers: {parallel_episodes}")
+
+    all_results: list[dict] = []
+    batch_size = parallel_episodes if use_parallel else 1
+    total_start = time.time()
+
+    for batch_start_ep in range(1, episodes + 1, batch_size):
+        batch_eps = list(range(batch_start_ep, min(batch_start_ep + batch_size, episodes + 1)))
+        n = len(batch_eps)
+
+        if use_parallel and n > 1:
+            print(f"\n{'=' * 60}")
+            print(f"Eval batch — episodes {batch_eps[0]}–{batch_eps[-1]} ({n} workers)")
+            print(f"{'=' * 60}")
+
+            _manager = multiprocessing.Manager()
+            status_queue = _manager.Queue()
+            dashboard = _LiveDashboard(batch_eps)
+            stop_event = threading.Event()
+            display_thread = threading.Thread(
+                target=dashboard.drain_queue,
+                args=(status_queue, stop_event),
+                daemon=True,
+            )
+            display_thread.start()
+
+            b_start = time.time()
+            futures_map: dict[Any, int] = {}
+            with ProcessPoolExecutor(max_workers=n) as pool:
+                for b_ep in batch_eps:
+                    fut = pool.submit(
+                        _run_episode_eval_only,
+                        task_name=task,
+                        ep=b_ep,
+                        skills_dir=skills_dir,
+                        max_turns=max_turns,
+                        status_queue=status_queue,
+                    )
+                    futures_map[fut] = b_ep
+
+                results_by_ep: dict[int, dict] = {}
+                for fut in as_completed(futures_map):
+                    res = fut.result()
+                    results_by_ep[res["ep"]] = res
+
+            stop_event.set()
+            display_thread.join(timeout=1.0)
+            dashboard.finalize()
+
+            b_duration = time.time() - b_start
+            print(f"\n  Results:")
+            for b_ep in batch_eps:
+                res = results_by_ep[b_ep]
+                all_results.append(res)
+                score = res["outcome"]
+                tc = res["tool_calls"]
+                dur = res["duration"]
+                status = res.get("status_line") or ""
+                if "score=" in status:
+                    status = status[status.rindex("score="):]
+                print(f"    ep {b_ep:>3d}  {dur:>5.0f}s  {tc:>3d} calls  score={score:.1f}  {status}")
+                if recorder:
+                    recorder.record_episode(b_ep, res["trace_dict"], None, res["duration"])
+            print(f"  Batch: {n} episodes in {b_duration:.0f}s")
+
+        else:
+            # Sequential eval for single episode
+            for b_ep in batch_eps:
+                print(f"\n{'=' * 60}")
+                print(f"Eval episode {b_ep}/{episodes}")
+                print(f"{'=' * 60}")
+
+                res = _run_episode_eval_only(
+                    task_name=task,
+                    ep=b_ep,
+                    skills_dir=skills_dir,
+                    max_turns=max_turns,
+                )
+                all_results.append(res)
+                score = res["outcome"]
+                tc = res["tool_calls"]
+                dur = res["duration"]
+                status = res.get("status_line") or ""
+                print(f"  {dur:.0f}s  {tc} calls  score={score:.1f}  {status}")
+                if recorder:
+                    recorder.record_episode(b_ep, res["trace_dict"], None, res["duration"])
+
+    if recorder:
+        recorder.finalize()
+
+    # ── Summary ──────────────────────────────────────────────────────────
+    total_duration = time.time() - total_start
+    scores = [r["outcome"] for r in all_results]
+    resolved = sum(1 for s in scores if s >= 1.0)
+    has_patch = sum(1 for s in scores if 0.0 < s < 1.0)
+    no_patch = sum(1 for s in scores if s == 0.0)
+    avg_score = sum(scores) / len(scores) if scores else 0.0
+
+    summary_path = None
+    if experiment:
+        summary = {
+            "experiment": experiment,
+            "mode": "eval",
+            "episodes": len(scores),
+            "resolved": resolved,
+            "has_patch_only": has_patch,
+            "no_patch": no_patch,
+            "avg_score": round(avg_score, 4),
+            "total_duration_sec": round(total_duration, 1),
+            "per_episode": [
+                {
+                    "ep": r["ep"],
+                    "outcome": r["outcome"],
+                    "duration": round(r["duration"], 1),
+                    "tool_calls": r["tool_calls"],
+                    "status_line": r.get("status_line"),
+                }
+                for r in all_results
+            ],
+        }
+        summary_path = MONITOR_DIR / experiment / "eval_summary.json"
+        summary_path.parent.mkdir(parents=True, exist_ok=True)
+        summary_path.write_text(_json.dumps(summary, indent=2, ensure_ascii=False))
+
+    print(f"\n{'=' * 60}")
+    print(f"  EVALUATION RESULTS")
+    print(f"{'=' * 60}")
+    print(f"  Total episodes    : {len(scores)}")
+    print(f"  Resolved  (1.0)   : {resolved}  ({resolved/len(scores)*100:.0f}%)" if scores else "")
+    print(f"  Patch only (0.1)  : {has_patch}")
+    print(f"  No patch  (0.0)   : {no_patch}")
+    print(f"  Avg score         : {avg_score:.3f}")
+    print(f"  Wall time         : {total_duration:.0f}s")
+    if summary_path:
+        print(f"  Summary           : {summary_path}")
+    if recorder:
+        print(f"  Logs              : {recorder.run_dir}")
+    print(f"{'=' * 60}")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Self-Evolving Agent — Skill is All You Need")
     parser.add_argument("--task", type=str, default=None, help="Task string")
     parser.add_argument("--evolve", action="store_true", help="Enable evolution")
+    parser.add_argument("--eval", action="store_true",
+                        help="Evaluation-only mode: run episodes with frozen skills, "
+                             "no reflection or evolution. Reports aggregate scores.")
     parser.add_argument("--episodes", type=int, default=10)
     parser.add_argument("--evolve-every", type=int, default=5)
     parser.add_argument("-e", "--experiment", type=str, default=None,
@@ -493,7 +753,16 @@ def main():
     _SKILLS_DIR = Path(args.skills_dir).expanduser().resolve() if args.skills_dir else None
     snapshot_dir = Path(args.snapshot_skills_dir).expanduser().resolve() if args.snapshot_skills_dir else None
 
-    if args.evolve:
+    if args.eval:
+        eval_run(
+            args.task or "swebench",
+            args.episodes,
+            experiment=args.experiment,
+            skills_dir=_SKILLS_DIR,
+            max_turns=args.max_turns,
+            parallel_episodes=args.parallel_episodes,
+        )
+    elif args.evolve:
         auto_run(
             args.task or "Solve the given problem.",
             args.episodes,

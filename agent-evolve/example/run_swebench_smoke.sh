@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# run_swebench_smoke.sh — Smoke test: 10 parallel episodes, 1 evolve cycle.
+#
+# Validates the full pipeline (dataset → docker → agent → eval → evolve)
+# with minimal cost. Check the output for "swebench_resolved=True" lines.
+#
+# Usage:
+#   bash example/run_swebench_smoke.sh
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# ─── Normalize proxy env vars ─────────────────────────────────────────────────
+for _var in http_proxy https_proxy all_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY; do
+  _val="${!_var:-}"
+  [[ -z "$_val" ]] && continue
+  if [[ "$_val" == socks://* ]]; then
+    export "$_var"="socks5://${_val#socks://}"
+  elif [[ "$_val" != *://* ]] && [[ "$_val" =~ ^[^/[:space:]]+:[0-9]+$ ]]; then
+    export "$_var"="http://${_val}"
+  fi
+done
+
+# ─── Fixed smoke-test parameters ─────────────────────────────────────────────
+EXPERIMENT="smoke_$(date +%Y%m%d_%H%M%S)"
+EPISODES=10
+EVOLVE_EVERY=10
+PARALLEL=10
+MAX_TURNS="${MAX_TURNS:-200}"
+
+# ─── Local dataset auto-detection ─────────────────────────────────────────────
+LOCAL_DATA_DIR="environment/tasks/swebench/data"
+if [[ -z "${SWEBENCH_LOCAL_DATASET:-}" ]] && [[ -f "${LOCAL_DATA_DIR}/train_instances.jsonl" ]]; then
+  export SWEBENCH_LOCAL_DATASET="${LOCAL_DATA_DIR}"
+  echo "Auto-detected local dataset at ${LOCAL_DATA_DIR}"
+fi
+if [[ -n "${SWEBENCH_LOCAL_DATASET:-}" ]] && [[ -z "${SWEBENCH_OFFLINE:-}" ]]; then
+  export SWEBENCH_OFFLINE="1"
+fi
+
+# ─── Auto-detect subset/split from manifest ──────────────────────────────────
+_MANIFEST="${LOCAL_DATA_DIR}/manifest.json"
+if [[ -z "${SWEBENCH_SUBSET:-}" ]] && [[ -f "$_MANIFEST" ]]; then
+  _auto_subset=$(python3 -c "import json; m=json.load(open('$_MANIFEST')); print(m.get('train',{}).get('subset','lite'))" 2>/dev/null || true)
+  [[ -n "$_auto_subset" ]] && SWEBENCH_SUBSET="$_auto_subset"
+fi
+if [[ -z "${SWEBENCH_SPLIT:-}" ]] && [[ -f "$_MANIFEST" ]]; then
+  _auto_split=$(python3 -c "import json; m=json.load(open('$_MANIFEST')); print(m.get('train',{}).get('split','test'))" 2>/dev/null || true)
+  [[ -n "$_auto_split" ]] && SWEBENCH_SPLIT="$_auto_split"
+fi
+
+export SWEBENCH_SUBSET="${SWEBENCH_SUBSET:-lite}"
+export SWEBENCH_SPLIT="${SWEBENCH_SPLIT:-test}"
+export SWEBENCH_TIMEOUT="${SWEBENCH_TIMEOUT:-60}"
+export SWEBENCH_CONTAINER_TIMEOUT="${SWEBENCH_CONTAINER_TIMEOUT:-2h}"
+export SWEBENCH_OFFLINE="${SWEBENCH_OFFLINE:-0}"
+export SWEBENCH_PRUNE_IMAGES_BEFORE_RESET="${SWEBENCH_PRUNE_IMAGES_BEFORE_RESET:-0}"
+
+# ─── LLM provider ────────────────────────────────────────────────────────────
+export LLM_PROVIDER="${LLM_PROVIDER:-openai}"
+export MODEL_ID="${MODEL_ID:-}"
+export OPENAI_API_KEY="${OPENAI_API_KEY:-}"
+if [[ -n "${OPENAI_BASE_URL:-}" ]]; then
+  export OPENAI_BASE_URL
+else
+  unset OPENAI_BASE_URL 2>/dev/null || true
+fi
+export ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-}"
+export GEMINI_API_KEY="${GEMINI_API_KEY:-}"
+export GOOGLE_API_KEY="${GOOGLE_API_KEY:-}"
+
+echo "══════════════════════════════════════════════════════════"
+echo "  SMOKE TEST"
+echo "  Experiment        : $EXPERIMENT"
+echo "  Episodes          : $EPISODES (parallel=$PARALLEL)"
+echo "  Evolve every      : $EVOLVE_EVERY"
+echo "  Subset/Split      : ${SWEBENCH_SUBSET}/${SWEBENCH_SPLIT}"
+echo "  Offline           : ${SWEBENCH_OFFLINE}"
+echo "  LLM               : ${LLM_PROVIDER} / ${MODEL_ID:-default}"
+echo "══════════════════════════════════════════════════════════"
+echo ""
+
+python main.py \
+  --evolve \
+  --experiment "$EXPERIMENT" \
+  --task "swebench" \
+  --episodes "$EPISODES" \
+  --evolve-every "$EVOLVE_EVERY" \
+  --max-turns "$MAX_TURNS" \
+  --parallel-episodes "$PARALLEL"
+
+# ─── Quick result summary ────────────────────────────────────────────────────
+echo ""
+echo "══════════════════════════════════════════════════════════"
+echo "  SMOKE TEST RESULTS"
+echo "══════════════════════════════════════════════════════════"
+
+LOG_DIR="monitor/raw_logs/${EXPERIMENT}/episodes"
+if [[ -d "$LOG_DIR" ]]; then
+  TOTAL=$(ls "$LOG_DIR"/episode_*.json 2>/dev/null | wc -l)
+  RESOLVED=$(grep -l "swebench_resolved=True" "$LOG_DIR"/episode_*.json 2>/dev/null | wc -l)
+  HAS_PATCH=$(grep -l "external_outcome_signal=0.1" "$LOG_DIR"/episode_*.json 2>/dev/null | wc -l)
+  NO_PATCH=$(grep -l "external_outcome_signal=0.0" "$LOG_DIR"/episode_*.json 2>/dev/null | wc -l)
+  HARNESS_FAIL=$(grep -l "harness failed" "$LOG_DIR"/episode_*.json 2>/dev/null | wc -l)
+
+  echo "  Total episodes    : $TOTAL"
+  echo "  Resolved (1.0)    : $RESOLVED"
+  echo "  Patch only (0.1)  : $HAS_PATCH"
+  echo "  No patch (0.0)    : $NO_PATCH"
+  echo "  Harness errors    : $HARNESS_FAIL"
+  echo ""
+
+  if [[ "$HARNESS_FAIL" -eq "$TOTAL" ]]; then
+    echo "  ⚠️  ALL episodes have harness errors — evaluation pipeline may still be broken!"
+  elif [[ "$RESOLVED" -gt 0 ]]; then
+    echo "  ✅ Evaluation pipeline working — $RESOLVED/$TOTAL resolved"
+  else
+    echo "  ⚠️  No resolved episodes, but harness ran without errors on $((TOTAL - HARNESS_FAIL)) episodes"
+  fi
+else
+  echo "  No episode logs found at $LOG_DIR"
+fi
+echo "══════════════════════════════════════════════════════════"
