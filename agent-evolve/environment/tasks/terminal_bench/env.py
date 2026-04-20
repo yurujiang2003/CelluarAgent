@@ -7,10 +7,12 @@ runs ``bash /tests/run-tests.sh`` and parses pytest output into a reward.
 """
 from __future__ import annotations
 
+import atexit
 import json
 import logging
 import os
 import re
+import weakref
 from pathlib import Path
 from typing import Any
 
@@ -124,6 +126,19 @@ class TerminalBenchEnvironment(TaskEnvironment):
         self._session: ComposeSession | None = None
         self._submitted: bool = False
         self._episode: int = 0
+        # Belt-and-suspenders cleanup: if the agent never calls submit and
+        # the runtime doesn't invoke close() explicitly, atexit still runs
+        # compose-down before the process exits. Uses a weakref so this
+        # registration doesn't extend the env's own lifetime.
+        self_ref = weakref.ref(self)
+        def _atexit_cleanup() -> None:
+            obj = self_ref()
+            if obj is not None:
+                try:
+                    obj.cleanup()
+                except Exception as exc:
+                    logger.debug("atexit cleanup failed: %s", exc)
+        atexit.register(_atexit_cleanup)
 
     # ------------------------------------------------------------------
     # Dataset helpers
