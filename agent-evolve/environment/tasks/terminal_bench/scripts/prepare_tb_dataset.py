@@ -89,8 +89,10 @@ def locate_registry(upstream_dir: Path) -> Path:
         ["git", "-C", str(upstream_dir), "fetch", "--depth", "1", "origin", "main"],
         check=True,
     )
+    # After a shallow fetch of a single branch, the canonical ref is FETCH_HEAD
+    # (origin/main is not created when the initial clone targeted a different branch).
     result = subprocess.run(
-        ["git", "-C", str(upstream_dir), "show", "origin/main:registry.json"],
+        ["git", "-C", str(upstream_dir), "show", "FETCH_HEAD:registry.json"],
         capture_output=True, text=True, check=True,
     )
     out = upstream_dir / "registry.json"
