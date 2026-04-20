@@ -46,6 +46,8 @@ class TaskEnvironmentRegistry:
         _register_stepgame(self)
         from .swebench import register as _register_swebench
         _register_swebench(self)
+        from .terminal_bench import register as _register_terminal_bench
+        _register_terminal_bench(self)
 
     def register(
         self,

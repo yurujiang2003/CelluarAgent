@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# run_terminal_bench.sh — Run an evolve experiment on terminal-bench.
+#
+# Prerequisites:
+#   - Docker (with docker compose) must be installed and running
+#   - Prepare the v0.1.1 dataset first:
+#       python environment/tasks/terminal_bench/scripts/prepare_tb_dataset.py
+#
+# Usage:
+#   bash example/run_terminal_bench.sh
+#   TB_TASK_ID=hello-world EPISODES=1 EVOLVE_EVERY=1 MAX_TURNS=20 bash example/run_terminal_bench.sh
+#   TB_SUBSET=core-v0.1.1 bash example/run_terminal_bench.sh
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# ─── Experiment parameters ────────────────────────────────────────────────────
+EXPERIMENT="${EXPERIMENT:-terminal_bench_$(date +%Y%m%d_%H%M%S)}"
+EPISODES="${EPISODES:-8}"
+EVOLVE_EVERY="${EVOLVE_EVERY:-4}"
+MAX_TURNS="${MAX_TURNS:-60}"
+SAVE_MESSAGES="${SAVE_MESSAGES:-}"
+
+# ─── Local dataset auto-detection ─────────────────────────────────────────────
+LOCAL_DATA_DIR="environment/tasks/terminal_bench/data"
+if [[ -z "${TB_LOCAL_DATASET:-}" ]] && [[ -f "${LOCAL_DATA_DIR}/train_instances.jsonl" ]]; then
+  export TB_LOCAL_DATASET="${LOCAL_DATA_DIR}"
+  echo "Auto-detected local terminal-bench dataset at ${LOCAL_DATA_DIR}"
+fi
+
+if [[ ! -f "${TB_LOCAL_DATASET:-${LOCAL_DATA_DIR}}/train_instances.jsonl" ]]; then
+  echo "ERROR: terminal-bench dataset not prepared."
+  echo "  Run: python environment/tasks/terminal_bench/scripts/prepare_tb_dataset.py"
+  exit 1
+fi
+
+# ─── Terminal-Bench-specific knobs ───────────────────────────────────────────
+export TB_SUBSET="${TB_SUBSET:-core-v0.1.1}"
+export TB_TASK_ID="${TB_TASK_ID:-}"
+export TB_TIMEOUT="${TB_TIMEOUT:-60}"
+export TB_BUILD_TIMEOUT="${TB_BUILD_TIMEOUT:-600}"
+
+TASK_ARG="terminal_bench"
+if [[ -n "${TB_TASK_ID}" ]]; then
+  TASK_ARG="terminal_bench:${TB_TASK_ID}"
+fi
+
+# ─── LLM provider ────────────────────────────────────────────────────────────
+export LLM_PROVIDER="${LLM_PROVIDER:-openai}"
+export MODEL_ID="${MODEL_ID:-}"
+export OPENAI_API_KEY="${OPENAI_API_KEY:-}"
+if [[ -n "${OPENAI_BASE_URL:-}" ]]; then
+  export OPENAI_BASE_URL
+else
+  unset OPENAI_BASE_URL 2>/dev/null || true
+fi
+export ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-}"
+export GEMINI_API_KEY="${GEMINI_API_KEY:-}"
+export GOOGLE_API_KEY="${GOOGLE_API_KEY:-}"
+
+# ─── Build command ────────────────────────────────────────────────────────────
+CMD=(
+    python main.py
+    --evolve
+    --experiment "$EXPERIMENT"
+    --task "$TASK_ARG"
+    --episodes "$EPISODES"
+    --evolve-every "$EVOLVE_EVERY"
+    --max-turns "$MAX_TURNS"
+)
+
+if [[ -n "$SAVE_MESSAGES" ]]; then
+    CMD+=(--save-messages)
+fi
+
+echo "══════════════════════════════════════════════════════════"
+echo "  Experiment        : $EXPERIMENT"
+echo "  Task              : $TASK_ARG"
+echo "  Episodes          : $EPISODES"
+echo "  Evolve every      : $EVOLVE_EVERY"
+echo "  Max turns         : $MAX_TURNS"
+echo "  LLM provider      : ${LLM_PROVIDER}"
+[[ -n "${MODEL_ID:-}" ]] && echo "  Model ID          : ${MODEL_ID}"
+if [[ -n "${OPENAI_BASE_URL:-}" ]]; then
+  echo "  OpenAI base URL   : ${OPENAI_BASE_URL}"
+else
+  echo "  OpenAI base URL   : (unset — default api.openai.com)"
+fi
+echo "  ── Terminal-Bench ──"
+echo "  Subset            : ${TB_SUBSET}"
+[[ -n "${TB_TASK_ID}" ]] && echo "  Pinned task_id    : ${TB_TASK_ID}"
+echo "  Local dataset     : ${TB_LOCAL_DATASET}"
+echo "  Exec timeout      : ${TB_TIMEOUT}s"
+echo "  Build timeout     : ${TB_BUILD_TIMEOUT}s"
+echo "══════════════════════════════════════════════════════════"
+echo ""
+
+"${CMD[@]}"
