@@ -19,6 +19,7 @@ import argparse
 import json
 import logging
 import os
+import random
 import shutil
 import subprocess
 import sys
@@ -74,17 +75,16 @@ def ensure_upstream(upstream_dir: Path, *, repo: str, branch: str) -> str:
 
 
 def locate_registry(upstream_dir: Path) -> Path:
-    """The registry lives on ``main``; the dataset branch does not carry it.
+    """Pull ``registry.json`` fresh from ``origin/main`` every call.
 
-    We look for ``registry.json`` at the repo root (main) OR — if we cloned a
-    dataset branch — we fall back to fetching ``main``'s registry.json via
-    ``git cat-file``.
+    registry.json lives on main; the dataset branches don't carry it. We write
+    a copy into ``upstream_dir/registry.json`` so downstream can read it as a
+    regular file, but we never trust an on-disk copy from a previous run —
+    task_id_subset for a pinned version is stable, but if upstream ever bumps
+    anything (new version, renamed task) a cached copy would silently serve
+    stale data. Fetch + git-show is tiny and effectively free.
     """
-    direct = upstream_dir / "registry.json"
-    if direct.exists():
-        return direct
-
-    logger.info("registry.json not on current branch; fetching from origin/main")
+    logger.info("Fetching registry.json fresh from origin/main")
     subprocess.run(
         ["git", "-C", str(upstream_dir), "fetch", "--depth", "1", "origin", "main"],
         check=True,
@@ -162,6 +162,7 @@ def prepare(
     tasks_out: Path,
     data_out: Path,
     test_split: int,
+    seed: int,
 ) -> None:
     data_out.mkdir(parents=True, exist_ok=True)
     tasks_out.mkdir(parents=True, exist_ok=True)
@@ -229,13 +230,26 @@ def prepare(
             "skip_reason": None,
         })
 
-    # Deterministic split: last `test_split` rows → test, rest → train.
+    # Seeded shuffle → disjoint split. Matches swebench prepare convention
+    # (prepare_swebench_dataset.py): reproducible, auditable, no overlap.
     test_split = max(0, min(test_split, len(accepted)))
-    train = accepted[: len(accepted) - test_split]
-    test = accepted[len(accepted) - test_split:]
+    rng = random.Random(seed)
+    order = list(range(len(accepted)))
+    rng.shuffle(order)
+    train_idx = order[: len(accepted) - test_split]
+    test_idx = order[len(accepted) - test_split:]
+    train = [accepted[i] for i in train_idx]
+    test = [accepted[i] for i in test_idx]
 
     _write_jsonl(data_out / "train_instances.jsonl", train)
     _write_jsonl(data_out / "test_instances.jsonl", test)
+
+    train_ids = [row["task_id"] for row in train]
+    test_ids = [row["task_id"] for row in test]
+    # Assert-level safety net: sets MUST be disjoint by construction.
+    overlap = set(train_ids) & set(test_ids)
+    if overlap:
+        raise RuntimeError(f"train/test overlap detected (bug): {sorted(overlap)}")
 
     manifest = {
         "subset": f"core-v{version}",
@@ -245,14 +259,23 @@ def prepare(
         "registry_dataset_path": dataset_path,
         "count_accepted": len(accepted),
         "count_skipped": len(skipped),
+        "split": {
+            "seed": seed,
+            "scheme": "seeded_shuffle_disjoint",
+            "train_size": len(train),
+            "test_size": len(test),
+            "same_pool_disjoint": True,
+            "train_ids": train_ids,
+            "test_ids": test_ids,
+        },
         "skipped": skipped,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     (data_out / "manifest.json").write_text(json.dumps(manifest, indent=2))
 
     logger.info(
-        "done — accepted=%d (train=%d test=%d) skipped=%d → %s",
-        len(accepted), len(train), len(test), len(skipped), data_out,
+        "done — accepted=%d (train=%d test=%d) skipped=%d seed=%d → %s",
+        len(accepted), len(train), len(test), len(skipped), seed, data_out,
     )
 
 
@@ -272,6 +295,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--data-out", default=str(MODULE_DIR / "data"))
     parser.add_argument("--test-split", type=int, default=20,
                         help="Number of tasks to reserve as test split.")
+    parser.add_argument("--seed", type=int, default=42,
+                        help="Random seed for the train/test shuffle (default 42).")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -283,6 +308,7 @@ def main(argv: list[str] | None = None) -> int:
         tasks_out=Path(args.tasks_out),
         data_out=Path(args.data_out),
         test_split=args.test_split,
+        seed=args.seed,
     )
     return 0
 

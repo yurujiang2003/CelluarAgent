@@ -105,17 +105,32 @@ class ComposeSession:
         if not compose_file.exists():
             raise FileNotFoundError(f"docker-compose.yaml missing at {compose_file}")
 
-        up_cmd = self._compose_cmd(["up", "-d", "--build"])
-        logger.info("[%s] compose up: %s", self.task_id, shlex.join(up_cmd))
-        result = self._run(up_cmd, timeout=self.build_timeout)
-        if result.returncode != 0:
-            raise RuntimeError(
-                f"docker compose up failed (rc={result.returncode}): "
-                f"{(result.stderr or result.stdout or '').strip()[-2000:]}"
-            )
+        # Any failure from this point on — build error, partial service-up,
+        # missing container, docker cp error — must tear down whatever state
+        # compose already registered. Otherwise re-runs accumulate zombies.
+        try:
+            up_cmd = self._compose_cmd(["up", "-d", "--build"])
+            logger.info("[%s] compose up: %s", self.task_id, shlex.join(up_cmd))
+            result = self._run(up_cmd, timeout=self.build_timeout)
+            if result.returncode != 0:
+                raise RuntimeError(
+                    f"docker compose up failed (rc={result.returncode}): "
+                    f"{(result.stderr or result.stdout or '').strip()[-2000:]}"
+                )
 
-        self.container_id = self._resolve_client_cid()
-        self._copy_tests_into_container()
+            self.container_id = self._resolve_client_cid()
+            self._copy_tests_into_container()
+        except Exception:
+            logger.warning(
+                "[%s] start() failed after project=%s was registered; rolling back",
+                self.task_id, self.prefix,
+            )
+            try:
+                self.cleanup()
+            except Exception as rollback_exc:
+                logger.debug("rollback cleanup also failed: %s", rollback_exc)
+            raise
+
         logger.info("[%s] container=%s prefix=%s", self.task_id, self.container_id[:12], self.prefix)
         return self.container_id
 
