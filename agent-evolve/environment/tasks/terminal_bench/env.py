@@ -36,13 +36,28 @@ _PYTEST_SUMMARY = re.compile(
     r"=+\s*((?:\d+\s+(?:passed|failed|errors?|skipped|xfailed|xpassed|warnings?|deselected)[,\s]*)+)"
     r"(?:in\s+[\d.]+\s*s)?\s*=+",
 )
-_COUNT_PATTERN = re.compile(r"(\d+)\s+(passed|failed|error|errors|skipped)")
+_COUNT_PATTERN = re.compile(r"(\d+)\s+(passed|failed|error|errors|skipped|xfailed|xpassed)")
 
 # Module-level store so runtime.py can access the last submit result
 # (trace.result_preview is truncated to 500 chars).
 _LAST_SUBMISSIONS: dict[str, dict[str, Any]] = {}
 
 _dataset_cache: list[dict[str, Any]] | None = None
+
+# One module-level atexit handler over a weak set of envs; avoids accumulating
+# per-instance callbacks in atexit's registry across many env constructions.
+_LIVE_ENVS: "weakref.WeakSet[TerminalBenchEnvironment]" = weakref.WeakSet()
+
+
+def _cleanup_all_envs() -> None:
+    for env in list(_LIVE_ENVS):
+        try:
+            env.cleanup()
+        except Exception as exc:
+            logger.debug("atexit cleanup failed: %s", exc)
+
+
+atexit.register(_cleanup_all_envs)
 
 
 def _resolve_data_dir() -> Path:
@@ -90,7 +105,8 @@ def _parse_pytest_output(output: str) -> dict[str, int]:
     fooled by nested runs that print their own summary.
     """
     clean = _ANSI.sub("", output or "")
-    counts = {"passed": 0, "failed": 0, "errors": 0, "skipped": 0}
+    counts = {"passed": 0, "failed": 0, "errors": 0, "skipped": 0,
+              "xfailed": 0, "xpassed": 0}
 
     matches = _PYTEST_SUMMARY.findall(clean)
     if matches:
@@ -108,8 +124,13 @@ def _parse_pytest_output(output: str) -> dict[str, int]:
             counts["errors"] = max(counts["errors"], n_int)
         elif kind == "skipped":
             counts["skipped"] = max(counts["skipped"], n_int)
+        elif kind == "xfailed":
+            counts["xfailed"] = max(counts["xfailed"], n_int)
+        elif kind == "xpassed":
+            counts["xpassed"] = max(counts["xpassed"], n_int)
 
-    counts["total"] = counts["passed"] + counts["failed"] + counts["errors"] + counts["skipped"]
+    counts["total"] = (counts["passed"] + counts["failed"] + counts["errors"]
+                       + counts["skipped"] + counts["xfailed"] + counts["xpassed"])
     # Explicit zero-test signal so downstream can distinguish "tests ran but
     # all passed" (reward=1.0) from "pytest ran but collected nothing".
     counts["no_tests_ran"] = int(counts["total"] == 0)
@@ -126,19 +147,11 @@ class TerminalBenchEnvironment(TaskEnvironment):
         self._session: ComposeSession | None = None
         self._submitted: bool = False
         self._episode: int = 0
-        # Belt-and-suspenders cleanup: if the agent never calls submit and
-        # the runtime doesn't invoke close() explicitly, atexit still runs
-        # compose-down before the process exits. Uses a weakref so this
-        # registration doesn't extend the env's own lifetime.
-        self_ref = weakref.ref(self)
-        def _atexit_cleanup() -> None:
-            obj = self_ref()
-            if obj is not None:
-                try:
-                    obj.cleanup()
-                except Exception as exc:
-                    logger.debug("atexit cleanup failed: %s", exc)
-        atexit.register(_atexit_cleanup)
+        # Module-level atexit (_cleanup_all_envs above) iterates this weak set
+        # at process exit, so no-submit paths still tear down their compose
+        # stacks without extending per-instance lifetime or leaking callback
+        # slots if many envs are constructed.
+        _LIVE_ENVS.add(self)
 
     # ------------------------------------------------------------------
     # Dataset helpers
@@ -264,12 +277,19 @@ class TerminalBenchEnvironment(TaskEnvironment):
         returncode = int(result.get("returncode", -1))
 
         counts = _parse_pytest_output(output)
+        # Reward semantics (matches pytest's exit-code convention):
+        #   - returncode==0 required (no test failure, no collection error)
+        #   - no failed / errors / xpassed (xpassed = expected-failure that
+        #     unexpectedly PASSED → should fail the suite per pytest defaults)
+        #   - at least one real passing signal (passed or xfailed). This allows
+        #     an xfail-only suite to score 1.0, matching pytest rc=0.
         reward = (
             1.0
             if (
                 counts["failed"] == 0
                 and counts["errors"] == 0
-                and counts["passed"] >= 1
+                and counts["xpassed"] == 0
+                and (counts["passed"] >= 1 or counts["xfailed"] >= 1)
                 and returncode == 0
             )
             else 0.0

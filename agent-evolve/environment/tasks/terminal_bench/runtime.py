@@ -15,6 +15,8 @@ logger = logging.getLogger(__name__)
 def _load_instance_by_index(ep: int) -> dict[str, Any]:
     from .env import _load_dataset
 
+    if ep < 1:
+        raise ValueError(f"episode index must be >= 1, got {ep}")
     rows = _load_dataset()
     if not rows:
         raise RuntimeError("No terminal-bench instances — run prepare_tb_dataset.py first.")
