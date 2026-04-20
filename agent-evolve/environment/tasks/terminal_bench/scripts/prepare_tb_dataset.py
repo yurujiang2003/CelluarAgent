@@ -131,6 +131,11 @@ def classify_skip(task_id: str, meta: dict[str, Any], compose_text: str) -> str 
         return "interactive_tmux"
     if task_id.startswith("play-zork"):
         return "interactive_tmux"
+    # Same-shell tests require persistent agent-side shell state, which our
+    # stateless `docker compose exec` cannot provide. Skip in Phase-1; revisit
+    # when a persistent-session model lands.
+    if bool(meta.get("run_tests_in_same_shell")):
+        return "same_shell_required"
     return None
 
 

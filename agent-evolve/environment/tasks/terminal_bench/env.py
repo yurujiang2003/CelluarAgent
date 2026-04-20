@@ -81,12 +81,20 @@ def _resolve_task_dir(instance: dict[str, Any]) -> Path:
 
 
 def _parse_pytest_output(output: str) -> dict[str, int]:
-    """Parse pytest summary counts from combined stdout/stderr."""
+    """Parse pytest summary counts from combined stdout/stderr.
+
+    Uses the *last* summary line (most recent / outermost run) when multiple
+    are present — matches pytest's own exit-code semantics and avoids being
+    fooled by nested runs that print their own summary.
+    """
     clean = _ANSI.sub("", output or "")
     counts = {"passed": 0, "failed": 0, "errors": 0, "skipped": 0}
 
-    match = _PYTEST_SUMMARY.search(clean)
-    region = match.group(1) if match else clean
+    matches = _PYTEST_SUMMARY.findall(clean)
+    if matches:
+        region = matches[-1]
+    else:
+        region = clean
 
     for n, kind in _COUNT_PATTERN.findall(region):
         n_int = int(n)
@@ -100,6 +108,9 @@ def _parse_pytest_output(output: str) -> dict[str, int]:
             counts["skipped"] = max(counts["skipped"], n_int)
 
     counts["total"] = counts["passed"] + counts["failed"] + counts["errors"] + counts["skipped"]
+    # Explicit zero-test signal so downstream can distinguish "tests ran but
+    # all passed" (reward=1.0) from "pytest ran but collected nothing".
+    counts["no_tests_ran"] = int(counts["total"] == 0)
     return counts
 
 
@@ -282,12 +293,19 @@ class TerminalBenchEnvironment(TaskEnvironment):
         counts: dict[str, int],
         reward: float,
     ) -> None:
+        # Key on the ComposeSession prefix (carries per-episode UUID) rather
+        # than episode-index alone, so concurrent runs can't clobber each other.
+        session_key = self._session.prefix if self._session else f"ep-{self._episode}"
         try:
-            out_dir = MODULE_DIR / "artifacts" / task_id / str(self._episode)
+            out_dir = MODULE_DIR / "artifacts" / task_id / session_key
             out_dir.mkdir(parents=True, exist_ok=True)
             (out_dir / "pytest.log").write_text(output)
             (out_dir / "result.json").write_text(
-                json.dumps({"task_id": task_id, "reward": reward, **counts}, indent=2)
+                json.dumps(
+                    {"task_id": task_id, "episode": self._episode,
+                     "session": session_key, "reward": reward, **counts},
+                    indent=2,
+                )
             )
         except Exception as exc:
             logger.debug("persist_artifact failed for %s: %s", task_id, exc)

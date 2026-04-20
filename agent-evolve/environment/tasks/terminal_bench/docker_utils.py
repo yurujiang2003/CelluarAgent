@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import shlex
 import subprocess
 import uuid
@@ -85,8 +86,15 @@ class ComposeSession:
 
         Returns the client container id.
         """
-        self.prefix = f"agent-evolve-tb-{self.task_id.replace('_', '-')}-{uuid.uuid4().hex[:8]}"
-        host_logs = self.host_artifacts_dir / self.task_id / str(self.episode) / "logs"
+        # Docker Compose project names allow only [a-z0-9_-]; 8 v0.1.1 tasks have
+        # dotted IDs (.easy/.hard) which would fail `compose -p`. Collapse any
+        # non-conforming char to '-', lowercase for safety.
+        safe_id = re.sub(r"[^a-z0-9_-]", "-", self.task_id.lower()).strip("-") or "task"
+        suffix = uuid.uuid4().hex[:8]
+        self.prefix = f"agent-evolve-tb-{safe_id}-{suffix}"
+        # Keyed by prefix (which carries the per-episode UUID) so concurrent
+        # runs on the same task can't clobber each other's on-disk artifacts.
+        host_logs = self.host_artifacts_dir / self.task_id / self.prefix / "logs"
         self.env = build_t_bench_env_vars(
             task_id=self.task_id,
             prefix=self.prefix,
