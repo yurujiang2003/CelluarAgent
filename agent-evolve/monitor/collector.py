@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 from datetime import datetime, timezone
 from collections import Counter
@@ -186,6 +187,29 @@ class ExperimentRecorder:
         out = self.run_dir / "skill_snapshots" / filename
         _json_dump(inventory, out)
         return out
+
+    def snapshot_skill_files(self, source_skills_dir: Path, tag: str, seq: int = 0) -> Path:
+        """Copy the entire skills directory tree (all files, e.g. every ``SKILL.md``).
+
+        Stored under ``skill_files/<seq>_<tag>/`` mirroring the source layout.
+        """
+        dest = self.run_dir / "skill_files" / f"{seq:04d}_{tag}"
+        source_skills_dir = source_skills_dir.resolve()
+
+        if not source_skills_dir.exists():
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.mkdir(parents=True, exist_ok=True)
+            marker = dest / "_SOURCE_MISSING.txt"
+            marker.write_text(
+                f"skills_dir did not exist at snapshot time:\n{source_skills_dir}\n",
+                encoding="utf-8",
+            )
+            return dest
+
+        if dest.exists():
+            shutil.rmtree(dest)
+        shutil.copytree(source_skills_dir, dest)
+        return dest
 
     # ------------------------------------------------------------------
     # Finalize

@@ -126,6 +126,7 @@ def auto_run(
 
     if recorder:
         recorder.snapshot_skills("initial", agent.loader.skills, seq=0)
+        recorder.snapshot_skill_files(agent.loader.skills_dir, "initial", seq=0)
 
     for ep in range(1, episodes + 1):
         print(f"\n{'=' * 60}\nEpisode {ep}/{episodes}\n{'=' * 60}")
@@ -177,6 +178,9 @@ def auto_run(
             if recorder:
                 recorder.record_evolve_cycle(ep, result, cycle_duration)
                 recorder.snapshot_skills(f"after_cycle_{ep:03d}", agent.loader.skills, seq=ep)
+                recorder.snapshot_skill_files(
+                    agent.loader.skills_dir, f"after_cycle_{ep:03d}", seq=ep
+                )
 
     if recorder:
         recorder.finalize()
