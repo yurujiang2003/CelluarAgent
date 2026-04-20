@@ -243,12 +243,15 @@ class ComposeSession:
                 f"mkdir {CONTAINER_TEST_DIR} failed: {(mk.stderr or mk.stdout or '').strip()}"
             )
 
-        self._docker_cp(run_tests_sh, f"{self.container_id}:{CONTAINER_TEST_DIR}/run-tests.sh")
-        self._docker_cp(Path(f"{tests_dir}/."), f"{self.container_id}:{CONTAINER_TEST_DIR}/")
+        self._docker_cp(str(run_tests_sh), f"{self.container_id}:{CONTAINER_TEST_DIR}/run-tests.sh")
+        # Trailing "/." copies the DIRECTORY CONTENTS into /tests/ rather than the
+        # dir itself; pathlib.Path would strip "/." during normalization, so pass
+        # a plain string here.
+        self._docker_cp(f"{tests_dir}/.", f"{self.container_id}:{CONTAINER_TEST_DIR}/")
 
     @staticmethod
-    def _docker_cp(src: Path, dst: str) -> None:
-        cmd = [DOCKER_EXECUTABLE, "cp", str(src), dst]
+    def _docker_cp(src: str, dst: str) -> None:
+        cmd = [DOCKER_EXECUTABLE, "cp", src, dst]
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=120, check=False)
         if result.returncode != 0:
             raise RuntimeError(
