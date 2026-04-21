@@ -28,6 +28,30 @@ logger = logging.getLogger(__name__)
 MODULE_DIR = Path(__file__).resolve().parent
 DEFAULT_DATA_DIR = MODULE_DIR / "data"
 
+# Per-step output cap. Unbounded outputs (`apt-get install`, `cat /huge/file`,
+# training-loop logs) accumulate across ~100 turns and saturate the LLM
+# provider's input limit (OpenRouter GLM: 8 MB). Keep head + tail so the
+# agent still sees how a command started and how it ended.
+#
+# Override via env var ``TB_STEP_MAX_HEAD`` / ``TB_STEP_MAX_TAIL`` if needed.
+_STEP_MAX_HEAD = int(os.getenv("TB_STEP_MAX_HEAD", "2000"))
+_STEP_MAX_TAIL = int(os.getenv("TB_STEP_MAX_TAIL", "6000"))
+
+
+def _truncate_step_output(raw: str) -> str:
+    """head + [truncated N chars] + tail, if raw exceeds head+tail limit."""
+    if not raw:
+        return raw
+    limit = _STEP_MAX_HEAD + _STEP_MAX_TAIL
+    if len(raw) <= limit:
+        return raw
+    dropped = len(raw) - limit
+    return (
+        raw[:_STEP_MAX_HEAD]
+        + f"\n...[truncated {dropped} chars — env_step output capped at {limit} chars]...\n"
+        + raw[-_STEP_MAX_TAIL:]
+    )
+
 # ANSI escape sequences from pytest's colored output — strip before regex.
 _ANSI = re.compile(r"\x1b\[[0-9;]*[mK]")
 
@@ -242,7 +266,7 @@ class TerminalBenchEnvironment(TaskEnvironment):
         return {
             "task": "terminal_bench",
             "task_id": self._instance.get("task_id", ""),
-            "output": result.get("output", ""),
+            "output": _truncate_step_output(result.get("output", "") or ""),
             "returncode": result.get("returncode", -1),
             "done": False,
         }
