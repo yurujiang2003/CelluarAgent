@@ -32,6 +32,22 @@ def _resolve_experiment_paths(experiment: str | None) -> tuple[Path, Path]:
     return EVOLVE_LOGS_DIR / "reflections", EVOLVE_LOGS_DIR / "evolution_log.md"
 
 
+def _max_numeric_suffix(directory: Path, glob_pattern: str) -> int:
+    """Largest integer N across files matching ``<prefix>_N.<ext>`` (e.g.
+    ``episode_007.json``) in ``directory``. Returns 0 if the directory is
+    missing or no files match. Used to make experiment runs restart-idempotent.
+    """
+    if not directory.exists():
+        return 0
+    best = 0
+    for p in directory.glob(glob_pattern):
+        try:
+            best = max(best, int(p.stem.split("_", 1)[1]))
+        except (IndexError, ValueError):
+            continue
+    return best
+
+
 def repl():
     from agent import AgentLoop
     agent = AgentLoop()
@@ -79,6 +95,7 @@ def auto_run(
     skills_dir: Path | None = None,
     snapshot_skills_dir: Path | None = None,
     max_turns: int = 50,
+    resume: bool = False,
 ):
     from agent import AgentLoop
     from agent.skills import SkillLoader
@@ -88,9 +105,33 @@ def auto_run(
 
     reflection_dir, evolution_log = _resolve_experiment_paths(experiment)
 
+    last_saved_ep = _max_numeric_suffix(reflection_dir, "episode_*.json")
+    if resume and last_saved_ep == 0:
+        raise SystemExit(
+            f"--resume: no saved reflections under {reflection_dir}. "
+            "Check --experiment for typos, or drop --resume to start fresh."
+        )
+    if resume and episodes <= last_saved_ep:
+        raise SystemExit(
+            f"--resume: --episodes={episodes} is not past the last saved "
+            f"episode ({last_saved_ep}). Raise --episodes or drop --resume."
+        )
+    if not resume and last_saved_ep > 0:
+        # Fail loud rather than silently partial-overwrite. Episode files up
+        # to ``episodes`` would be rewritten but anything past that would
+        # remain on disk, feeding stale entries to evolve's reflection reads.
+        raise SystemExit(
+            f"Experiment {experiment!r} already has {last_saved_ep} reflections "
+            f"under {reflection_dir}. Pass --resume to continue, pick a new "
+            f"--experiment, or remove the directory by hand if you want to overwrite."
+        )
+    start_episode = last_saved_ep + 1 if resume else 1
+
     recorder = None
     if experiment:
         from monitor.collector import ExperimentRecorder
+        cycles_dir = MONITOR_DIR / experiment / "evolve_cycles"
+        initial_cycle_id = _max_numeric_suffix(cycles_dir, "cycle_*.json") if resume else 0
         recorder = ExperimentRecorder(
             experiment_name=experiment,
             base_dir=MONITOR_DIR,
@@ -102,6 +143,12 @@ def auto_run(
                 "max_turns": max_turns,
             },
             save_messages=save_messages,
+            initial_cycle_id=initial_cycle_id,
+            resume=resume,
+            resume_info=(
+                {"last_saved_episode": last_saved_ep, "start_episode": start_episode}
+                if resume else None
+            ),
         )
 
     runtime_handler = resolve_runtime_task(task)
@@ -120,15 +167,20 @@ def auto_run(
         k=evolve_every,
     )
 
+    if resume:
+        print(f"  Resume: continuing from episode {start_episode} (last saved: {last_saved_ep}).")
+
     print(f"  Reflections → {reflection_dir}")
     print(f"  Evolution log → {evolution_log}")
     print(f"  Max turns per episode: {max_turns}")
 
-    if recorder:
+    # Skip the `initial` skill snapshot on resume so the original seq=0
+    # baseline isn't overwritten by the post-cycle skill state.
+    if recorder and start_episode == 1:
         recorder.snapshot_skills("initial", agent.loader.skills, seq=0)
         recorder.snapshot_skill_files(agent.loader.skills_dir, "initial", seq=0)
 
-    for ep in range(1, episodes + 1):
+    for ep in range(start_episode, episodes + 1):
         print(f"\n{'=' * 60}\nEpisode {ep}/{episodes}\n{'=' * 60}")
 
         ep_start = time.time()
@@ -141,12 +193,12 @@ def auto_run(
                 runtime_handler.build_evidence(trace)
                 if runtime_handler.build_evidence else None
             )
-            reflection = agent.reflect(trace, outcome=outcome, extra_evidence=extra_evidence)
+            reflection = agent.reflect(trace, outcome=outcome, extra_evidence=extra_evidence, episode_id=ep)
             status_line = runtime_handler.format_episode_status(trace)
             if status_line:
                 print(f"  {status_line}")
         else:
-            reflection = agent.reflect(trace)
+            reflection = agent.reflect(trace, episode_id=ep)
         ep_duration = time.time() - ep_start
 
         print(f"  Outcome: {reflection.get('outcome', '?')}")
@@ -214,6 +266,10 @@ def main():
                         help="Load skills from this directory (useful for frozen eval).")
     parser.add_argument("--snapshot-skills-dir", type=str, default=None,
                         help="Copy the final skills directory to this path after the run.")
+    parser.add_argument("--resume", action="store_true",
+                        help="Continue an existing experiment from the episode after the "
+                             "last saved reflection. Errors if the experiment has no "
+                             "prior reflections or --episodes is not past what's saved.")
     args = parser.parse_args()
 
     global _SKILLS_DIR
@@ -230,6 +286,7 @@ def main():
             skills_dir=_SKILLS_DIR,
             snapshot_skills_dir=snapshot_dir,
             max_turns=args.max_turns,
+            resume=args.resume,
         )
     elif args.task:
         single_episode(args.task, max_turns=args.max_turns)

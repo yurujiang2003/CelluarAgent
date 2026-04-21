@@ -19,6 +19,7 @@ EPISODES="${EPISODES:-8}"
 EVOLVE_EVERY="${EVOLVE_EVERY:-4}"
 MAX_TURNS="${MAX_TURNS:-60}"
 SAVE_MESSAGES="${SAVE_MESSAGES:-}"
+RESUME="${RESUME:-}"
 
 # ─── Local dataset auto-detection ─────────────────────────────────────────────
 LOCAL_DATA_DIR="environment/tasks/terminal_bench/data"
@@ -70,6 +71,10 @@ CMD=(
 
 if [[ -n "$SAVE_MESSAGES" ]]; then
     CMD+=(--save-messages)
+fi
+
+if [[ -n "$RESUME" ]]; then
+    CMD+=(--resume)
 fi
 
 echo "══════════════════════════════════════════════════════════"

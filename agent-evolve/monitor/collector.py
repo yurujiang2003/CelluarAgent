@@ -76,23 +76,47 @@ class ExperimentRecorder:
         base_dir: Path,
         config: dict,
         save_messages: bool = False,
+        initial_cycle_id: int = 0,
+        resume: bool = False,
+        resume_info: dict | None = None,
     ):
         self.name = experiment_name
         self.run_dir = base_dir / experiment_name
         self.save_messages = save_messages
-        self._cycle_counter = 0
+        # ``initial_cycle_id`` lets the caller seed the counter past cycles
+        # recorded in a prior run — keeps the recorder a passive sink and
+        # keeps recovery state the caller's concern.
+        self._cycle_counter = initial_cycle_id
 
         self.run_dir.mkdir(parents=True, exist_ok=True)
 
-        self._meta = {
-            "experiment_name": experiment_name,
-            "config": config,
-            "model": os.getenv("MODEL_ID", "gpt-4o"),
-            "git_hash": _git_hash(),
-            "start_time": _now_iso(),
-            "end_time": None,
-        }
-        _json_dump(self._meta, self.run_dir / "meta.json")
+        meta_path = self.run_dir / "meta.json"
+        if resume and meta_path.exists():
+            # Preserve the original run's start_time/git_hash/config, but
+            # record this restart (new config, new git_hash) under
+            # ``resume_events`` so invocation history is recoverable.
+            self._meta = json.loads(meta_path.read_text())
+            event = {
+                "at": _now_iso(),
+                "git_hash": _git_hash(),
+                "config": config,
+                "model": os.getenv("MODEL_ID", "gpt-4o"),
+            }
+            if resume_info:
+                event.update(resume_info)
+            self._meta.setdefault("resume_events", []).append(event)
+            _json_dump(self._meta, meta_path)
+        else:
+            # Fresh run: write new meta.
+            self._meta = {
+                "experiment_name": experiment_name,
+                "config": config,
+                "model": os.getenv("MODEL_ID", "gpt-4o"),
+                "git_hash": _git_hash(),
+                "start_time": _now_iso(),
+                "end_time": None,
+            }
+            _json_dump(self._meta, meta_path)
 
     # ------------------------------------------------------------------
     # Episode recording
