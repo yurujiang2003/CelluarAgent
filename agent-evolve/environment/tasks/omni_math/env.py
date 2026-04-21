@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import random
 import re
 from dataclasses import dataclass
@@ -130,6 +131,97 @@ def _normalize_answer(text: Any) -> str:
     return answer.casefold()
 
 
+def _strip_answer_wrappers(text: Any) -> str:
+    answer = _extract_final_answer(text)
+    answer = answer.strip().strip(".。")
+    answer = re.sub(r"^\$+|\$+$", "", answer)
+    answer = answer.replace(r"\left", "").replace(r"\right", "")
+    return answer.strip()
+
+
+def _drop_simple_lhs(text: str) -> str:
+    """Treat short assignment-style answers like x=2 as the value 2."""
+    stripped = text.strip()
+    if stripped.count("=") != 1:
+        return stripped
+    lhs, rhs = [part.strip() for part in stripped.split("=", 1)]
+    if re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]*", lhs):
+        return rhs
+    return stripped
+
+
+def _latex_to_plain_expr(text: str) -> str:
+    expr = _drop_simple_lhs(text)
+    expr = re.sub(r"\\(?:dfrac|tfrac|frac)\{([^{}]+)\}\{([^{}]+)\}", r"(\1)/(\2)", expr)
+    expr = re.sub(r"\\sqrt\{([^{}]+)\}", r"sqrt(\1)", expr)
+    expr = expr.replace("^", "**")
+    expr = expr.replace(r"\cdot", "*").replace(r"\times", "*")
+    expr = expr.replace(r"\pi", "pi")
+    expr = expr.replace("{", "(").replace("}", ")")
+    expr = re.sub(r"\\[a-zA-Z]+", "", expr)
+    return expr.strip()
+
+
+def _parse_float_answer(text: str) -> float | None:
+    expr = _latex_to_plain_expr(text)
+    expr = expr.replace(",", "")
+    if not re.fullmatch(r"[0-9eE+\-*/().\s]+", expr):
+        return None
+    try:
+        value = eval(expr, {"__builtins__": {}}, {})  # noqa: S307 - numeric-only regex above
+    except Exception:
+        return None
+    if isinstance(value, (int, float)) and math.isfinite(float(value)):
+        return float(value)
+    return None
+
+
+def _numeric_equivalent(pred: str, gold: str) -> bool:
+    pred_value = _parse_float_answer(pred)
+    gold_value = _parse_float_answer(gold)
+    if pred_value is None or gold_value is None:
+        return False
+    return math.isclose(pred_value, gold_value, rel_tol=1e-9, abs_tol=1e-9)
+
+
+def _sympy_equivalent(pred: str, gold: str) -> bool:
+    try:
+        from sympy import simplify  # type: ignore[import-not-found]
+        from sympy.parsing.sympy_parser import (  # type: ignore[import-not-found]
+            implicit_multiplication_application,
+            parse_expr,
+            standard_transformations,
+        )
+    except Exception:
+        return False
+
+    transformations = standard_transformations + (implicit_multiplication_application,)
+    try:
+        pred_expr = parse_expr(_latex_to_plain_expr(pred), transformations=transformations)
+        gold_expr = parse_expr(_latex_to_plain_expr(gold), transformations=transformations)
+    except Exception:
+        return False
+
+    try:
+        return bool(simplify(pred_expr - gold_expr) == 0)
+    except Exception:
+        return False
+
+
+def _answers_equivalent(pred: Any, gold: Any) -> tuple[bool, str]:
+    pred_text = _strip_answer_wrappers(pred)
+    gold_text = _strip_answer_wrappers(gold)
+    pred_norm = _normalize_answer(pred_text)
+    gold_norm = _normalize_answer(gold_text)
+    if pred_norm and pred_norm == gold_norm:
+        return True, "normalized_exact"
+    if _numeric_equivalent(pred_text, gold_text):
+        return True, "numeric_equivalent"
+    if _sympy_equivalent(pred_text, gold_text):
+        return True, "sympy_equivalent"
+    return False, "no_match"
+
+
 def _format_sample(row: dict[str, Any], idx: int) -> dict[str, Any]:
     problem = _first_present(row, ("problem", "question", "prompt"))
     answer = _first_present(row, ("answer", "target", "final_answer"))
@@ -229,16 +321,16 @@ class OmniMathEnvironment(TaskEnvironment):
             raise RuntimeError("Environment not initialized. Call env_reset().")
         sample = self._session.current()
         pred = _extract_final_answer(answer)
-        pred_norm = _normalize_answer(pred)
-        gold_norm = _normalize_answer(sample["gold_answer"])
-        reward = 1.0 if pred_norm and pred_norm == gold_norm else 0.0
+        correct, match_method = _answers_equivalent(pred, sample["gold_answer"])
+        reward = 1.0 if correct else 0.0
         out = {
             "task": "omni_math",
             "reward": reward,
             "done": True,
             "gold": sample["gold_answer"],
             "pred": pred,
-            "correct": bool(reward >= 1.0),
+            "correct": correct,
+            "match_method": match_method,
             "sample_index": self._session.idx,
             "split": self._session.split,
             "metadata": sample["metadata"],
