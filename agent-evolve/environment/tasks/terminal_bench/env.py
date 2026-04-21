@@ -66,7 +66,11 @@ _COUNT_PATTERN = re.compile(r"(\d+)\s+(passed|failed|error|errors|skipped|xfaile
 # (trace.result_preview is truncated to 500 chars).
 _LAST_SUBMISSIONS: dict[str, dict[str, Any]] = {}
 
-_dataset_cache: list[dict[str, Any]] | None = None
+# Cache key is (split, data_dir) so that flipping either TB_SPLIT or
+# TB_LOCAL_DATASET in a single process does not yield stale rows.
+_dataset_cache: dict[tuple[str, str], list[dict[str, Any]]] = {}
+
+_VALID_SPLITS = ("train", "test")
 
 # One module-level atexit handler over a weak set of envs; avoids accumulating
 # per-instance callbacks in atexit's registry across many env constructions.
@@ -90,12 +94,22 @@ def _resolve_data_dir() -> Path:
 
 
 def _load_dataset() -> list[dict[str, Any]]:
-    global _dataset_cache
-    if _dataset_cache is not None:
-        return _dataset_cache
+    """Load the active split (TB_SPLIT env var, default 'train').
 
+    Cache is keyed by split so a single process can, in principle, flip splits
+    without re-reading — but in practice one run pins one split via its env.
+    """
+    split = os.getenv("TB_SPLIT", "train").strip().lower()
+    if split not in _VALID_SPLITS:
+        raise ValueError(
+            f"TB_SPLIT must be one of {_VALID_SPLITS}, got {split!r}"
+        )
     data_dir = _resolve_data_dir()
-    jsonl = data_dir / "train_instances.jsonl"
+    cache_key = (split, str(data_dir))
+    if cache_key in _dataset_cache:
+        return _dataset_cache[cache_key]
+
+    jsonl = data_dir / f"{split}_instances.jsonl"
     if not jsonl.exists():
         raise FileNotFoundError(
             f"Local terminal-bench dataset missing at {jsonl}. "
@@ -108,8 +122,11 @@ def _load_dataset() -> list[dict[str, Any]]:
             line = line.strip()
             if line:
                 rows.append(json.loads(line))
-    logger.info("Loaded %d terminal-bench instances from %s", len(rows), jsonl)
-    _dataset_cache = rows
+    logger.info(
+        "Loaded %d terminal-bench instances (split=%s) from %s",
+        len(rows), split, jsonl,
+    )
+    _dataset_cache[cache_key] = rows
     return rows
 
 

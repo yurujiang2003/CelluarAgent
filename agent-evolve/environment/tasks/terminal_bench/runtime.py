@@ -87,15 +87,27 @@ def _extract_last_submit(trace: Any) -> dict[str, Any]:
     return {}
 
 
-def _recover_task_id(tool_log: list[dict]) -> str:
+def _recover_task_id(
+    tool_log: list[dict], *, allow_submission_fallback: bool = True
+) -> str:
+    """Recover the task_id for the current episode.
+
+    Preferred source is the agent's most recent ``env_reset`` call — that arg
+    is pinned by ``build_episode_task``'s prompt. Only fall back to the
+    ``_LAST_SUBMISSIONS`` store when we know a submission happened in THIS
+    episode (truncated ``_extract_last_submit`` payload); disable it for
+    no-submit paths to avoid bleeding the previous episode's id into this
+    episode's evidence.
+    """
     for tc in reversed(tool_log):
         if tc.get("tool") == "env_reset":
             args = tc.get("args", {})
             if isinstance(args, dict) and args.get("task_id"):
                 return str(args["task_id"])
-    from .env import _LAST_SUBMISSIONS
-    if _LAST_SUBMISSIONS:
-        return next(reversed(_LAST_SUBMISSIONS))
+    if allow_submission_fallback:
+        from .env import _LAST_SUBMISSIONS
+        if _LAST_SUBMISSIONS:
+            return next(reversed(_LAST_SUBMISSIONS))
     return ""
 
 
@@ -172,7 +184,17 @@ def resolve_terminal_bench(task_str: str) -> Any:
     def build_evidence(trace: Any) -> list[str]:
         data = _extract_last_submit(trace)
         if not data:
-            return ["tb_submission=none (agent did not call submit)"]
+            # No submit call. Scan env_reset args for the pinned task_id so
+            # the reflection for a no-submit failure still attributes the
+            # trace to a specific task. Cross-episode fallback to
+            # _LAST_SUBMISSIONS is disabled here — it would lie on any
+            # no-submit episode that follows a successful submission.
+            tool_log = getattr(trace, "tool_calls_log", []) or []
+            task_id = _recover_task_id(tool_log, allow_submission_fallback=False)
+            evidence = ["tb_submission=none (agent did not call submit)"]
+            if task_id:
+                evidence.insert(0, f"tb_task={task_id}")
+            return evidence
 
         task_id = data.get("task_id", "")
         counts = data.get("test_results") or {}

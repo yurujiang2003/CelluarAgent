@@ -20,16 +20,25 @@ EVOLVE_EVERY="${EVOLVE_EVERY:-4}"
 MAX_TURNS="${MAX_TURNS:-60}"
 SAVE_MESSAGES="${SAVE_MESSAGES:-}"
 RESUME="${RESUME:-}"
+SKILLS_DIR="${SKILLS_DIR:-}"
+SNAPSHOT_SKILLS_DIR="${SNAPSHOT_SKILLS_DIR:-}"
+
+# Dataset split (train|test) — env.py::_load_dataset reads this.
+export TB_SPLIT="${TB_SPLIT:-train}"
+if [[ "${TB_SPLIT}" != "train" && "${TB_SPLIT}" != "test" ]]; then
+  echo "ERROR: TB_SPLIT must be 'train' or 'test', got '${TB_SPLIT}'"
+  exit 2
+fi
 
 # ─── Local dataset auto-detection ─────────────────────────────────────────────
 LOCAL_DATA_DIR="environment/tasks/terminal_bench/data"
-if [[ -z "${TB_LOCAL_DATASET:-}" ]] && [[ -f "${LOCAL_DATA_DIR}/train_instances.jsonl" ]]; then
+if [[ -z "${TB_LOCAL_DATASET:-}" ]] && [[ -f "${LOCAL_DATA_DIR}/${TB_SPLIT}_instances.jsonl" ]]; then
   export TB_LOCAL_DATASET="${LOCAL_DATA_DIR}"
   echo "Auto-detected local terminal-bench dataset at ${LOCAL_DATA_DIR}"
 fi
 
-if [[ ! -f "${TB_LOCAL_DATASET:-${LOCAL_DATA_DIR}}/train_instances.jsonl" ]]; then
-  echo "ERROR: terminal-bench dataset not prepared."
+if [[ ! -f "${TB_LOCAL_DATASET:-${LOCAL_DATA_DIR}}/${TB_SPLIT}_instances.jsonl" ]]; then
+  echo "ERROR: terminal-bench split '${TB_SPLIT}' not prepared."
   echo "  Run: python environment/tasks/terminal_bench/scripts/prepare_tb_dataset.py"
   exit 1
 fi
@@ -77,6 +86,14 @@ if [[ -n "$RESUME" ]]; then
     CMD+=(--resume)
 fi
 
+if [[ -n "$SKILLS_DIR" ]]; then
+    CMD+=(--skills-dir "$SKILLS_DIR")
+fi
+
+if [[ -n "$SNAPSHOT_SKILLS_DIR" ]]; then
+    CMD+=(--snapshot-skills-dir "$SNAPSHOT_SKILLS_DIR")
+fi
+
 echo "══════════════════════════════════════════════════════════"
 echo "  Experiment        : $EXPERIMENT"
 echo "  Task              : $TASK_ARG"
@@ -92,10 +109,13 @@ else
 fi
 echo "  ── Terminal-Bench ──"
 echo "  Subset            : ${TB_SUBSET}"
+echo "  Split             : ${TB_SPLIT}"
 [[ -n "${TB_TASK_ID}" ]] && echo "  Pinned task_id    : ${TB_TASK_ID}"
 echo "  Local dataset     : ${TB_LOCAL_DATASET}"
 echo "  Exec timeout      : ${TB_TIMEOUT}s"
 echo "  Build timeout     : ${TB_BUILD_TIMEOUT}s"
+[[ -n "${SKILLS_DIR}" ]] && echo "  Skills dir        : ${SKILLS_DIR}"
+[[ -n "${SNAPSHOT_SKILLS_DIR}" ]] && echo "  Snapshot to       : ${SNAPSHOT_SKILLS_DIR}"
 echo "══════════════════════════════════════════════════════════"
 echo ""
 
