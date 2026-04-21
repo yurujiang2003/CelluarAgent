@@ -48,6 +48,8 @@ class TaskEnvironmentRegistry:
         _register_swebench(self)
         from .terminal_bench import register as _register_terminal_bench
         _register_terminal_bench(self)
+        from .CLWebBench import register as _register_clwebbench
+        _register_clwebbench(self)
 
     def register(
         self,
