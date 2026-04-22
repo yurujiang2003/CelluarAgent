@@ -131,6 +131,19 @@ class PullProgress:
     def _save(self) -> None:
         self.path.write_text(json.dumps(self.data, indent=2))
 
+    def verify_done_images(self) -> int:
+        """Re-check images marked 'done'; reset to 'pending' if missing locally."""
+        reset_count = 0
+        for image, status in list(self.data.items()):
+            if status != "done":
+                continue
+            if not image_exists_locally(image):
+                self.data[image] = "pending"
+                reset_count += 1
+        if reset_count:
+            self._save()
+        return reset_count
+
     def summary(self) -> dict[str, int]:
         counts: dict[str, int] = {}
         for s in self.data.values():
@@ -360,6 +373,10 @@ def main() -> None:
 
     progress_path = Path(args.progress_file) if args.progress_file else data_dir / "pull_progress.json"
     progress = PullProgress(progress_path)
+
+    stale = progress.verify_done_images()
+    if stale:
+        print(f"  Verified local images: {stale} marked 'done' but missing locally — reset to pending.")
 
     pull_all(
         instances,

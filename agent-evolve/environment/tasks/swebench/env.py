@@ -19,7 +19,6 @@ from .docker_utils import (
     DATASET_MAPPING,
     DockerSession,
     get_swebench_docker_image_name,
-    prune_swebench_docker_images,
 )
 
 logger = logging.getLogger(__name__)
@@ -125,7 +124,6 @@ class SWEBenchEnvironment(TaskEnvironment):
         **_kwargs: Any,
     ) -> dict[str, Any]:
         self.cleanup()
-        prune_swebench_docker_images()
 
         timeout = timeout or int(os.getenv("SWEBENCH_TIMEOUT", "60"))
         container_timeout = container_timeout or os.getenv("SWEBENCH_CONTAINER_TIMEOUT", "2h")

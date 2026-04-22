@@ -53,8 +53,6 @@ export SWEBENCH_SPLIT="${SWEBENCH_SPLIT:-test}"
 export SWEBENCH_TIMEOUT="${SWEBENCH_TIMEOUT:-60}"
 export SWEBENCH_CONTAINER_TIMEOUT="${SWEBENCH_CONTAINER_TIMEOUT:-2h}"
 export SWEBENCH_OFFLINE="${SWEBENCH_OFFLINE:-0}"
-export SWEBENCH_PRUNE_IMAGES_BEFORE_RESET="${SWEBENCH_PRUNE_IMAGES_BEFORE_RESET:-0}"
-
 # ─── LLM provider ────────────────────────────────────────────────────────────
 export LLM_PROVIDER="${LLM_PROVIDER:-openai}"
 export MODEL_ID="${MODEL_ID:-}"
@@ -79,7 +77,7 @@ echo "  LLM               : ${LLM_PROVIDER} / ${MODEL_ID:-default}"
 echo "══════════════════════════════════════════════════════════"
 echo ""
 
-python main.py \
+python swe_main.py \
   --evolve \
   --experiment "$EXPERIMENT" \
   --task "swebench" \

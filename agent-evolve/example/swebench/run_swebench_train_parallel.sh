@@ -36,6 +36,7 @@ EVOLVE_EVERY="${EVOLVE_EVERY:-5}"
 MAX_TURNS="${MAX_TURNS:-200}"
 PARALLEL="${PARALLEL:-${EVOLVE_EVERY}}"
 SAVE_MESSAGES="${SAVE_MESSAGES:-}"
+RESUME="${RESUME:-}"
 
 # ─── Local dataset auto-detection ─────────────────────────────────────────────
 LOCAL_DATA_DIR="environment/tasks/swebench/data"
@@ -65,7 +66,6 @@ export SWEBENCH_SPLIT="${SWEBENCH_SPLIT:-test}"
 export SWEBENCH_TIMEOUT="${SWEBENCH_TIMEOUT:-60}"
 export SWEBENCH_CONTAINER_TIMEOUT="${SWEBENCH_CONTAINER_TIMEOUT:-2h}"
 export SWEBENCH_OFFLINE="${SWEBENCH_OFFLINE:-0}"
-export SWEBENCH_PRUNE_IMAGES_BEFORE_RESET="${SWEBENCH_PRUNE_IMAGES_BEFORE_RESET:-0}"
 # ─── LLM provider ────────────────────────────────────────────────────────────
 export LLM_PROVIDER="${LLM_PROVIDER:-openai}"
 export MODEL_ID="${MODEL_ID:-}"
@@ -81,7 +81,7 @@ export GOOGLE_API_KEY="${GOOGLE_API_KEY:-}"
 
 # ─── Build command ────────────────────────────────────────────────────────────
 CMD=(
-    python main.py
+    python swe_main.py
     --evolve
     --experiment "$EXPERIMENT"
     --task "swebench"
@@ -93,6 +93,10 @@ CMD=(
 
 if [[ -n "$SAVE_MESSAGES" ]]; then
     CMD+=(--save-messages)
+fi
+
+if [[ -n "$RESUME" ]]; then
+    CMD+=(--resume)
 fi
 
 echo "══════════════════════════════════════════════════════════"

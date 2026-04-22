@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
-# run_swebench_eval.sh — Evaluation-only run on SWE-Bench test set.
+# run_swebench_eval_retry.sh — Re-evaluate infrastructure-failed episodes.
 #
-# Runs all test instances with the current (frozen) skill library.
-# No reflection, no evolution, no skill changes.
-# Outputs a summary with resolve rate + per-episode scores.
+# Reads retry_instances.jsonl (produced by collect_failed_episodes.py)
+# and re-runs evaluation on just those instances.
 #
-# Prerequisites:
-#   - Local dataset prepared (test_instances.jsonl must exist):
-#       python environment/tasks/swebench/scripts/prepare_swebench_dataset.py
-#   - Docker images pre-pulled:
-#       python environment/tasks/swebench/scripts/pull_swebench_images.py --dataset-path environment/tasks/swebench/data/
+# Workflow:
+#   1. Run the full eval:  bash example/run_swebench_eval.sh
+#   2. Collect failures:
+#        python environment/tasks/swebench/scripts/collect_failed_episodes.py \
+#            --experiment eval_20260415_164211
+#   3. Retry:  bash example/run_swebench_eval_retry.sh
 #
 # Usage:
-#   bash example/run_swebench_eval.sh
-#   PARALLEL=10 bash example/run_swebench_eval.sh
-#   SKILLS_DIR=path/to/skills bash example/run_swebench_eval.sh
+#   bash example/run_swebench_eval_retry.sh
+#   PARALLEL=5 bash example/run_swebench_eval_retry.sh
+#   RETRY_FILE=path/to/custom_retry.jsonl bash example/run_swebench_eval_retry.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -29,22 +29,28 @@ for _var in http_proxy https_proxy all_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY; d
   fi
 done
 
-# ─── Local dataset detection ─────────────────────────────────────────────────
+# ─── Locate retry file ──────────────────────────────────────────────────────
 LOCAL_DATA_DIR="environment/tasks/swebench/data"
-TEST_FILE="${LOCAL_DATA_DIR}/test_instances.jsonl"
+RETRY_FILE="${RETRY_FILE:-${LOCAL_DATA_DIR}/retry_instances.jsonl}"
 
-if [[ ! -f "$TEST_FILE" ]]; then
-  echo "ERROR: $TEST_FILE not found."
-  echo "Run: python environment/tasks/swebench/scripts/prepare_swebench_dataset.py"
+if [[ ! -f "$RETRY_FILE" ]]; then
+  echo "ERROR: $RETRY_FILE not found."
+  echo ""
+  echo "Generate it first:"
+  echo "  python environment/tasks/swebench/scripts/collect_failed_episodes.py \\"
+  echo "      --experiment <your_eval_experiment_name>"
   exit 1
 fi
 
-export SWEBENCH_LOCAL_DATASET="${LOCAL_DATA_DIR}"
-export SWEBENCH_DATASET_FILE="test_instances.jsonl"
-export SWEBENCH_OFFLINE="${SWEBENCH_OFFLINE:-1}"
+RETRY_COUNT=$(wc -l < "$RETRY_FILE" | tr -d ' ')
+if [[ "$RETRY_COUNT" -eq 0 ]]; then
+  echo "Retry file is empty — nothing to re-run."
+  exit 0
+fi
 
-# Count test instances for default episode count
-TEST_COUNT=$(wc -l < "$TEST_FILE" | tr -d ' ')
+export SWEBENCH_LOCAL_DATASET="${LOCAL_DATA_DIR}"
+export SWEBENCH_DATASET_FILE="retry_instances.jsonl"
+export SWEBENCH_OFFLINE="${SWEBENCH_OFFLINE:-1}"
 
 # ─── Auto-detect subset/split from manifest ──────────────────────────────────
 _MANIFEST="${LOCAL_DATA_DIR}/manifest.json"
@@ -58,17 +64,15 @@ if [[ -z "${SWEBENCH_SPLIT:-}" ]] && [[ -f "$_MANIFEST" ]]; then
 fi
 
 # ─── Parameters ──────────────────────────────────────────────────────────────
-EXPERIMENT="${EXPERIMENT:-eval_$(date +%Y%m%d_%H%M%S)}"
-EPISODES="${EPISODES:-${TEST_COUNT}}"
-PARALLEL="${PARALLEL:-10}"
+EXPERIMENT="${EXPERIMENT:-eval_retry_$(date +%Y%m%d_%H%M%S)}"
+EPISODES="${RETRY_COUNT}"
+PARALLEL="${PARALLEL:-${RETRY_COUNT}}"
 MAX_TURNS="${MAX_TURNS:-200}"
 
 export SWEBENCH_SUBSET="${SWEBENCH_SUBSET:-lite}"
 export SWEBENCH_SPLIT="${SWEBENCH_SPLIT:-test}"
 export SWEBENCH_TIMEOUT="${SWEBENCH_TIMEOUT:-60}"
 export SWEBENCH_CONTAINER_TIMEOUT="${SWEBENCH_CONTAINER_TIMEOUT:-2h}"
-export SWEBENCH_PRUNE_IMAGES_BEFORE_RESET="${SWEBENCH_PRUNE_IMAGES_BEFORE_RESET:-0}"
-
 # ─── LLM provider ────────────────────────────────────────────────────────────
 export LLM_PROVIDER="${LLM_PROVIDER:-openai}"
 export MODEL_ID="${MODEL_ID:-}"
@@ -89,24 +93,18 @@ if [[ -n "${SKILLS_DIR:-}" ]]; then
 fi
 
 echo "══════════════════════════════════════════════════════════"
-echo "  EVALUATION (frozen skills, no evolution)"
+echo "  RETRY EVALUATION (infrastructure-failed episodes)"
 echo "  Experiment        : $EXPERIMENT"
-echo "  Test instances    : $TEST_COUNT  (running first $EPISODES)"
+echo "  Retry instances   : $RETRY_COUNT  (from $RETRY_FILE)"
 echo "  Parallel workers  : $PARALLEL"
 echo "  Max turns         : $MAX_TURNS"
 echo "  Dataset file      : $SWEBENCH_DATASET_FILE"
 echo "  Subset/Split      : ${SWEBENCH_SUBSET}/${SWEBENCH_SPLIT}"
-echo "  Offline           : ${SWEBENCH_OFFLINE}"
 echo "  LLM               : ${LLM_PROVIDER} / ${MODEL_ID:-default}"
-if [[ -n "${SKILLS_DIR:-}" ]]; then
-  echo "  Skills dir        : ${SKILLS_DIR}"
-else
-  echo "  Skills dir        : (default — current learned skills)"
-fi
 echo "══════════════════════════════════════════════════════════"
 echo ""
 
-python main.py \
+python swe_main.py \
   --eval \
   --experiment "$EXPERIMENT" \
   --task "swebench" \
