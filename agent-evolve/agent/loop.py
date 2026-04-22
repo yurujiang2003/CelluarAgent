@@ -21,6 +21,19 @@ AGENT_DIR = Path(__file__).resolve().parent
 MODEL = os.getenv("MODEL_ID", "gpt-4o")
 
 
+def _scan_max_episode_id(reflection_dir: Path | None) -> int:
+    """Largest ``N`` across ``episode_NNN.json`` in *reflection_dir* (0 if none)."""
+    if reflection_dir is None or not reflection_dir.exists():
+        return 0
+    best = 0
+    for p in reflection_dir.glob("episode_*.json"):
+        try:
+            best = max(best, int(p.stem.split("_", 1)[1]))
+        except (IndexError, ValueError):
+            continue
+    return best
+
+
 # ---------------------------------------------------------------------------
 # Episode trace
 # ---------------------------------------------------------------------------
@@ -80,7 +93,12 @@ class AgentLoop:
         self.verbose = verbose
         self.on_tool_call = on_tool_call
         self._provider: BaseLLMProvider = get_llm_provider()
-        self._episode_counter = 0
+        # Seed the episode counter from any reflections already on disk so the
+        # ``reflect(..., episode_id=None)`` fallback path (used by ad-hoc
+        # callers that don't own an outer-loop ``ep``) doesn't overwrite
+        # existing episode_NNN.json on process restart. ``auto_run`` passes
+        # ``episode_id`` explicitly and doesn't depend on this.
+        self._episode_counter = _scan_max_episode_id(reflection_dir)
         self.system_prompt = self._build_system_prompt()
 
     def reload(self):
@@ -103,6 +121,7 @@ class AgentLoop:
         trace: EpisodeTrace,
         outcome: float | None = None,
         extra_evidence: list[str] | None = None,
+        episode_id: int | None = None,
     ) -> dict:
         """Trigger the agent's Value phase at the end of an episode.
 
@@ -154,7 +173,7 @@ class AgentLoop:
         reflection = normalize_reflection(reflection, trace_skills_loaded=trace.skills_loaded)
 
         trace.reflection = reflection
-        self._save_reflection(reflection)
+        self._save_reflection(reflection, episode_id=episode_id)
         return reflection
 
     def _build_objective_value_inputs(
@@ -213,14 +232,27 @@ class AgentLoop:
             },
         }
 
-    def _save_reflection(self, reflection: dict):
-        """Persist reflection to disk if reflection_dir is configured."""
+    def _save_reflection(self, reflection: dict, *, episode_id: int | None = None):
+        """Persist reflection to disk if reflection_dir is configured.
+
+        If ``episode_id`` is provided the caller owns the episode numbering
+        (the natural case during ``auto_run`` — the outer loop already tracks
+        ``ep``). Otherwise fall back to an internal counter for callers that
+        just want monotonic-within-process numbering (REPL / single-episode).
+        """
         if self.reflection_dir is None:
             return
-        self._episode_counter += 1
-        reflection["episode_id"] = self._episode_counter
+        if episode_id is None:
+            self._episode_counter += 1
+            episode_id = self._episode_counter
+        else:
+            # Keep the fallback counter monotonic even across mixed
+            # explicit/implicit callers so a later ``episode_id=None`` save
+            # does not rewind and overwrite earlier files.
+            self._episode_counter = max(self._episode_counter, episode_id)
+        reflection["episode_id"] = episode_id
         self.reflection_dir.mkdir(parents=True, exist_ok=True)
-        out = self.reflection_dir / f"episode_{self._episode_counter:03d}.json"
+        out = self.reflection_dir / f"episode_{episode_id:03d}.json"
         out.write_text(json.dumps(reflection, indent=2, ensure_ascii=False))
         if self.verbose:
             print(f"  Reflection saved → {out.name}")

@@ -46,6 +46,14 @@ class TaskEnvironmentRegistry:
         _register_stepgame(self)
         from .swebench import register as _register_swebench
         _register_swebench(self)
+        from .terminal_bench import register as _register_terminal_bench
+        _register_terminal_bench(self)
+        from .gpqa import register as _register_gpqa
+        _register_gpqa(self)
+        from .clwebbench import register as _register_clwebbench
+        _register_clwebbench(self)
+        from .omni_math import register as _register_omni_math
+        _register_omni_math(self)
 
     def register(
         self,

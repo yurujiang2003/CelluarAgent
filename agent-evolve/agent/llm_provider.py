@@ -8,9 +8,21 @@ providers (OpenAI/Anthropic/Gemini/...) can be selected via env vars.
 from __future__ import annotations
 
 import json
+import logging
 import os
+import time
 from dataclasses import dataclass
 from typing import Any, Literal
+
+logger = logging.getLogger(__name__)
+
+# Transient-failure retry defaults. In practice a multi-hour evolve loop with
+# 100-turn episodes makes ~1000s of LLM calls; even a 0.1% per-call failure
+# rate becomes a high cumulative probability of at least one flake. Retry
+# absorbs the common case (empty choices, transient 5xx, connection reset)
+# without asking the outer harness to care.
+_LLM_RETRY_ATTEMPTS = int(os.getenv("LLM_RETRY_ATTEMPTS", "3"))
+_LLM_RETRY_BASE_SLEEP = float(os.getenv("LLM_RETRY_BASE_SLEEP", "2.0"))
 
 
 @dataclass(frozen=True)
@@ -74,12 +86,35 @@ class OpenAIProvider(BaseLLMProvider):
         )
 
     def chat_completions_create(self, params: ChatCompletionParams) -> ChatCompletionResponse:
-        resp = self._client.chat.completions.create(
-            model=params.model,
-            messages=params.messages,
-            tools=params.tools,
-            max_tokens=params.max_tokens,
-        )
+        last_err: Exception | None = None
+        resp = None
+        for attempt in range(1, _LLM_RETRY_ATTEMPTS + 1):
+            try:
+                resp = self._client.chat.completions.create(
+                    model=params.model,
+                    messages=params.messages,
+                    tools=params.tools,
+                    max_tokens=params.max_tokens,
+                )
+                if resp is None or not getattr(resp, "choices", None):
+                    raise RuntimeError(
+                        f"empty response (choices={getattr(resp, 'choices', 'missing')})"
+                    )
+                break
+            except Exception as e:
+                last_err = e
+                if attempt >= _LLM_RETRY_ATTEMPTS:
+                    raise RuntimeError(
+                        f"LLM call failed after {attempt} attempts: {e}"
+                    ) from e
+                sleep_s = _LLM_RETRY_BASE_SLEEP * (2 ** (attempt - 1))
+                logger.warning(
+                    "LLM attempt %d/%d failed (%s); retrying in %.1fs",
+                    attempt, _LLM_RETRY_ATTEMPTS, e, sleep_s,
+                )
+                time.sleep(sleep_s)
+
+        assert resp is not None  # loop guarantees either resp set or raise
         choice = resp.choices[0]
         msg = choice.message
 

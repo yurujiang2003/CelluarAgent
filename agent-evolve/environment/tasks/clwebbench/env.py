@@ -1,0 +1,241 @@
+"""CLWebBench task environment adapter.
+
+This adapter keeps CLWebBench external to this repository and calls its
+native task registry/evaluators through a configurable local checkout path.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import random
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from ..base import TaskEnvironment
+
+DEFAULT_CLWEBBENCH_ROOT = Path("/Users/yurujiang/Desktop/CLWebBench")
+
+
+def _ensure_clwebbench_on_path(root: Path) -> None:
+    root = root.expanduser().resolve()
+    if not root.exists():
+        raise FileNotFoundError(
+            f"CLWebBench checkout not found: {root}. "
+            "Set CLWEBBENCH_ROOT to your local CLWebBench directory."
+        )
+    root_str = str(root)
+    if root_str not in sys.path:
+        sys.path.insert(0, root_str)
+
+
+def _parse_jsonish(answer: str | dict[str, Any]) -> dict[str, Any]:
+    if isinstance(answer, dict):
+        return answer
+    text = str(answer or "").strip()
+    if text.startswith("```"):
+        lines = text.splitlines()
+        if lines and lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        text = "\n".join(lines).strip()
+    return json.loads(text)
+
+
+def _task_to_dict(task: Any) -> dict[str, Any]:
+    return {
+        "task_id": task.task_id,
+        "env": task.env,
+        "variant": task.variant,
+        "instruction": task.instruction,
+        "start_url": task.start_url,
+        "difficulty": task.difficulty,
+        "eval_config": task.eval_config,
+        "eval": task.eval,
+        "setup_config": task.setup_config,
+    }
+
+
+def _shopping_action_hint() -> dict[str, Any]:
+    return {
+        "description": "Submit a JSON object describing the desired shopping state.",
+        "minimal_purchase_example": {
+            "items": [{"product_id": 4, "quantity": 1}],
+            "coupon_ids": [],
+            "followed_shop_ids": [],
+            "member_shop_ids": [],
+            "checkout_mode": "cart",
+        },
+        "other_supported_keys": [
+            "cart_items",
+            "wishlist_items",
+            "claimed_coupon_ids",
+            "order_history",
+            "last_order",
+            "after_sales_requests",
+        ],
+    }
+
+
+def _corpdesk_action_hint() -> dict[str, Any]:
+    return {
+        "description": "Submit a JSON object describing CorpDesk records/events to evaluate.",
+        "minimal_event_log_example": {
+            "event_log": [
+                {
+                    "event_type": "finish_task",
+                    "module": "Review",
+                    "payload_snapshot": {"submission_status": "complete"},
+                }
+            ]
+        },
+        "other_supported_keys": [
+            "requests",
+            "incidents",
+            "approvals",
+            "inventory",
+            "inventory_reservations",
+            "briefs",
+            "setup_config",
+            "virtual_now",
+        ],
+    }
+
+
+@dataclass
+class _CLWebBenchSession:
+    env_name: str
+    tasks: list[Any]
+    root: Path
+    idx: int = 0
+    reward_mode: str = "binary"
+
+    @property
+    def done(self) -> bool:
+        return self.idx >= len(self.tasks)
+
+    def current(self) -> Any:
+        if self.done:
+            raise IndexError("No current CLWebBench task. Call env_reset().")
+        return self.tasks[self.idx]
+
+
+class CLWebBenchEnvironment(TaskEnvironment):
+    """CLWebBench as a one-step state-submission environment."""
+
+    def __init__(self, clwebbench_root: Path | None = None):
+        self.root = clwebbench_root or Path(os.getenv("CLWEBBENCH_ROOT", DEFAULT_CLWEBBENCH_ROOT))
+        self._session: _CLWebBenchSession | None = None
+
+    def reset(
+        self,
+        *,
+        env: str = "shopping",
+        task_id: str | None = None,
+        seed: int | None = None,
+        shuffle: bool = True,
+        limit: int | None = None,
+        reward_mode: str = "binary",
+        clwebbench_root: str | None = None,
+    ) -> dict[str, Any]:
+        root = Path(clwebbench_root) if clwebbench_root else self.root
+        _ensure_clwebbench_on_path(root)
+
+        from cwb.tasks.registry import TaskRegistry  # type: ignore[import-not-found]
+
+        registry = TaskRegistry()
+        if task_id:
+            tasks = [registry.get(task_id)]
+            env_name = tasks[0].env
+        else:
+            env_name = env
+            tasks = registry.list_by_env(env_name)
+            if shuffle:
+                rng = random.Random(seed)
+                rng.shuffle(tasks)
+            if limit is not None:
+                tasks = tasks[:limit]
+
+        if not tasks:
+            raise RuntimeError(f"No CLWebBench tasks loaded for env={env!r}.")
+
+        self._session = _CLWebBenchSession(
+            env_name=env_name,
+            tasks=tasks,
+            root=root,
+            reward_mode=reward_mode,
+        )
+        return self.observe()
+
+    def observe(self) -> dict[str, Any]:
+        if self._session is None:
+            raise RuntimeError("Environment not initialized. Call env_reset().")
+        task = self._session.current()
+        action_hint = _shopping_action_hint() if task.env == "shopping" else _corpdesk_action_hint()
+        return {
+            "task": "clwebbench",
+            "env": task.env,
+            "sample_index": self._session.idx,
+            "task_config": _task_to_dict(task),
+            "action_format": action_hint,
+        }
+
+    def step(self, *, answer: str | dict[str, Any]) -> dict[str, Any]:
+        if self._session is None:
+            raise RuntimeError("Environment not initialized. Call env_reset().")
+        _ensure_clwebbench_on_path(self._session.root)
+        task = self._session.current()
+        payload = _parse_jsonish(answer)
+
+        if task.env == "shopping":
+            result = self._evaluate_shopping(task, payload)
+        elif task.env == "corpdesk":
+            result = self._evaluate_corpdesk(task, payload)
+        else:
+            raise ValueError(f"Unsupported CLWebBench env: {task.env}")
+
+        out = {
+            "task": "clwebbench",
+            "env": task.env,
+            "task_id": task.task_id,
+            "reward": float(result.score),
+            "done": bool(result.terminal),
+            "correct": bool(result.correct),
+            "details": result.details,
+            "matched_points": result.matched_points,
+            "total_points": result.total_points,
+            "sample_index": self._session.idx,
+        }
+        self._session.idx += 1
+        return out
+
+    def next_sample(self) -> dict[str, Any]:
+        if self._session is None:
+            raise RuntimeError("Environment not initialized. Call env_reset().")
+        if self._session.done:
+            raise IndexError("No next CLWebBench task. Call env_reset().")
+        return self.observe()
+
+    def _evaluate_shopping(self, task: Any, payload: dict[str, Any]) -> Any:
+        from cwb.evaluation.shopping import evaluate_shopping  # type: ignore[import-not-found]
+        from tests.task_audit import build_server_state  # type: ignore[import-not-found]
+
+        server_state = payload.get("server_state")
+        if server_state is None:
+            server_state = build_server_state(payload, variant=task.variant)
+        return evaluate_shopping(task, server_state, reward_mode=self._session.reward_mode)  # type: ignore[union-attr]
+
+    def _evaluate_corpdesk(self, task: Any, payload: dict[str, Any]) -> Any:
+        from cwb.evaluation.corpdesk import evaluate_corpdesk  # type: ignore[import-not-found]
+        from tests.corpdesk_task_audit import build_server_state  # type: ignore[import-not-found]
+
+        server_state = payload.get("server_state")
+        if server_state is None:
+            server_state = build_server_state(task.task_id, payload)
+        return evaluate_corpdesk(task, server_state, reward_mode=self._session.reward_mode)  # type: ignore[union-attr]
+
+
+__all__ = ["CLWebBenchEnvironment", "DEFAULT_CLWEBBENCH_ROOT"]

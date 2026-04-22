@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 from datetime import datetime, timezone
 from collections import Counter
@@ -75,23 +76,47 @@ class ExperimentRecorder:
         base_dir: Path,
         config: dict,
         save_messages: bool = False,
+        initial_cycle_id: int = 0,
+        resume: bool = False,
+        resume_info: dict | None = None,
     ):
         self.name = experiment_name
         self.run_dir = base_dir / experiment_name
         self.save_messages = save_messages
-        self._cycle_counter = 0
+        # ``initial_cycle_id`` lets the caller seed the counter past cycles
+        # recorded in a prior run — keeps the recorder a passive sink and
+        # keeps recovery state the caller's concern.
+        self._cycle_counter = initial_cycle_id
 
         self.run_dir.mkdir(parents=True, exist_ok=True)
 
-        self._meta = {
-            "experiment_name": experiment_name,
-            "config": config,
-            "model": os.getenv("MODEL_ID", "gpt-4o"),
-            "git_hash": _git_hash(),
-            "start_time": _now_iso(),
-            "end_time": None,
-        }
-        _json_dump(self._meta, self.run_dir / "meta.json")
+        meta_path = self.run_dir / "meta.json"
+        if resume and meta_path.exists():
+            # Preserve the original run's start_time/git_hash/config, but
+            # record this restart (new config, new git_hash) under
+            # ``resume_events`` so invocation history is recoverable.
+            self._meta = json.loads(meta_path.read_text())
+            event = {
+                "at": _now_iso(),
+                "git_hash": _git_hash(),
+                "config": config,
+                "model": os.getenv("MODEL_ID", "gpt-4o"),
+            }
+            if resume_info:
+                event.update(resume_info)
+            self._meta.setdefault("resume_events", []).append(event)
+            _json_dump(self._meta, meta_path)
+        else:
+            # Fresh run: write new meta.
+            self._meta = {
+                "experiment_name": experiment_name,
+                "config": config,
+                "model": os.getenv("MODEL_ID", "gpt-4o"),
+                "git_hash": _git_hash(),
+                "start_time": _now_iso(),
+                "end_time": None,
+            }
+            _json_dump(self._meta, meta_path)
 
     # ------------------------------------------------------------------
     # Episode recording
@@ -186,6 +211,29 @@ class ExperimentRecorder:
         out = self.run_dir / "skill_snapshots" / filename
         _json_dump(inventory, out)
         return out
+
+    def snapshot_skill_files(self, source_skills_dir: Path, tag: str, seq: int = 0) -> Path:
+        """Copy the entire skills directory tree (all files, e.g. every ``SKILL.md``).
+
+        Stored under ``skill_files/<seq>_<tag>/`` mirroring the source layout.
+        """
+        dest = self.run_dir / "skill_files" / f"{seq:04d}_{tag}"
+        source_skills_dir = source_skills_dir.resolve()
+
+        if not source_skills_dir.exists():
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.mkdir(parents=True, exist_ok=True)
+            marker = dest / "_SOURCE_MISSING.txt"
+            marker.write_text(
+                f"skills_dir did not exist at snapshot time:\n{source_skills_dir}\n",
+                encoding="utf-8",
+            )
+            return dest
+
+        if dest.exists():
+            shutil.rmtree(dest)
+        shutil.copytree(source_skills_dir, dest)
+        return dest
 
     # ------------------------------------------------------------------
     # Finalize

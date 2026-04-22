@@ -18,7 +18,8 @@ monitor/
 │       ├── meta.json
 │       ├── episodes/
 │       ├── evolve_cycles/
-│       └── skill_snapshots/
+│       ├── skill_snapshots/   # JSON inventory only
+│       └── skill_files/       # full copy of the skills dir (initial + after each evolve cycle)
 └── README.md               # this file
 ```
 
@@ -53,6 +54,13 @@ EXPERIMENT=my_first_run TASK="Solve the problem." EPISODES=10 \
 | `episodes/episode_NNN.json` | Trace summary, reflection, timing, per-skill `load_skill` counts | After each episode |
 | `evolve_cycles/cycle_NNN.json` | Proposal, result, timing | After each evolve cycle |
 | `skill_snapshots/*.json` | Skill inventory at that point | Before episode 1 + after each evolve cycle |
+| `skill_files/<seq>_*/` | Full tree copy of the skills directory (all `SKILL.md` and siblings) | Same times as snapshots |
+
+**How many skill snapshots?** One **initial** copy before episode 1, then one full copy **after each evolve cycle** (after `engine.cycle()` and `agent.reload()`). Evolve runs when `episode % evolve_every == 0`. So the number of distinct skill trees on disk is:
+
+`1 + ⌊episodes / evolve_every⌋`
+
+Example: `--episodes 100 --evolve-every 10` → cycles at episodes 10, 20, …, 100 (10 cycles) → **11** trees: `0000_initial` plus `0010_after_cycle_010` … `0100_after_cycle_100`. Each lives in its own folder under `skill_files/` and `skill_snapshots/`, so they stay isolated for diffing or restore.
 
 ### Flags
 
