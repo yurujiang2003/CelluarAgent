@@ -17,3 +17,4 @@ agent-evolve/swebench_artifacts/
 agent-evolve/environment/tasks/terminal_bench/artifacts/
 agent-evolve/environment/tasks/terminal_bench/data/
 agent-evolve/skills/
+.DS_Store
