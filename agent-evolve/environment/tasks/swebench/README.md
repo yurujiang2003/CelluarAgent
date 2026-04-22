@@ -19,7 +19,7 @@ environment/tasks/swebench/
 ### Data flow
 
 ```
-main.py  --task swebench
+swe_main.py  --task swebench
   │
   ├─ resolve_runtime_task("swebench")
   │     └─ runtime.py::resolve_swebench  →  RuntimeTaskHandler
@@ -102,7 +102,10 @@ python environment/tasks/swebench/scripts/pull_swebench_images.py \
     --prepare-eval-images
 
 # Step 3: Run (auto-detects local dataset and enables offline mode)
-bash example/run_swebench.sh
+bash example/run_swebench_train.sh
+
+# Or run with parallel episodes (5 at a time, matching evolve_every):
+bash example/run_swebench_train_parallel.sh
 ```
 
 This writes `train_instances.jsonl`, `test_instances.jsonl`, and `manifest.json`. When **train and test use the same** `(subset, split)`, one random permutation splits the pool so **IDs never overlap** (e.g. 100 + 100 from Lite requires at least 200 instances in that split). When they use **different** sources, each side is sampled independently.
@@ -126,27 +129,27 @@ on demand.
 cd agent-evolve
 
 # Use the convenience script:
-SWEBENCH_OFFLINE=0 bash example/run_swebench.sh
+SWEBENCH_OFFLINE=0 bash example/run_swebench_train.sh
 
 # Override parameters via environment variables:
-EPISODES=3 EVOLVE_EVERY=3 SWEBENCH_OFFLINE=0 bash example/run_swebench.sh
+EPISODES=3 EVOLVE_EVERY=3 SWEBENCH_OFFLINE=0 bash example/run_swebench_train.sh
 
 # Use a different subset or split:
-SWEBENCH_SUBSET=verified SWEBENCH_SPLIT=test SWEBENCH_OFFLINE=0 bash example/run_swebench.sh
+SWEBENCH_SUBSET=verified SWEBENCH_SPLIT=test SWEBENCH_OFFLINE=0 bash example/run_swebench_train.sh
 ```
 
-Or call `main.py` directly:
+Or call `swe_main.py` directly (parallel episodes and `--eval` are only in this entry):
 
 ```bash
 # Single episode (no evolve)
-python main.py --task swebench
+python swe_main.py --task swebench
 
 # With evolve
-python main.py --evolve --task swebench --episodes 5 --evolve-every 5 \
+python swe_main.py --evolve --task swebench --episodes 5 --evolve-every 5 \
     -e my_swebench_exp --max-turns 200
 
 # Specify subset via task string
-python main.py --task "swebench:verified"
+python swe_main.py --task "swebench:verified"
 ```
 
 ## Scoring
@@ -186,8 +189,6 @@ Set `SWEBENCH_EVALUATE=0` to disable harness evaluation (falls back to patch-exi
 | `SWEBENCH_EVAL_TIMEOUT` | `900` | Harness evaluation timeout in seconds |
 | `SWEBENCH_EVAL_CACHE_LEVEL` | `instance` | Harness `--cache_level` (none/base/env/instance). `instance` caches all images. |
 | `SWEBENCH_ARTIFACTS_DIR` | `(this package)/artifacts/` | Override artifact output directory |
-| `SWEBENCH_PRUNE_IMAGES_BEFORE_RESET` | `1` | Set to `0` to keep Docker images between episodes. Auto-disabled by `SWEBENCH_OFFLINE=1`. |
-
 ## Available Subsets
 
 | Short name | HuggingFace dataset | Instances | Notes |

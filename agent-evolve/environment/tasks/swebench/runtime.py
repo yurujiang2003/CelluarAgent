@@ -152,7 +152,7 @@ def resolve_swebench(task_str: str) -> Any:
     if raw.startswith("swebench:"):
         subset = raw.split(":", 1)[1].strip() or "lite"
 
-    split = os.getenv("SWEBENCH_SPLIT", "dev")
+    split = os.getenv("SWEBENCH_SPLIT", "test")
 
     _instance_cache: dict[int, dict[str, Any]] = {}
 

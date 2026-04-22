@@ -19,7 +19,6 @@ from .docker_utils import (
     DATASET_MAPPING,
     DockerSession,
     get_swebench_docker_image_name,
-    prune_swebench_docker_images,
 )
 
 logger = logging.getLogger(__name__)
@@ -28,24 +27,26 @@ logger = logging.getLogger(__name__)
 # (the trace's result_preview is truncated to 500 chars).
 _LAST_SUBMISSIONS: dict[str, str] = {}
 
-_local_dataset_cache: list[dict[str, Any]] | None = None
+_local_dataset_cache: dict[str, list[dict[str, Any]]] = {}
 
 
 def _load_local_jsonl(local_dir: str) -> list[dict[str, Any]]:
-    """Load instances from a local ``train_instances.jsonl`` file.
+    """Load instances from a local JSONL file.
 
-    The result is cached at module level so repeated calls (from env.py and
-    runtime.py) don't re-read from disk.
+    The filename is controlled by ``SWEBENCH_DATASET_FILE`` (default
+    ``train_instances.jsonl``).  Set to ``test_instances.jsonl`` for
+    eval-only runs.  Results are cached per filename.
     """
-    global _local_dataset_cache
-    if _local_dataset_cache is not None:
-        return _local_dataset_cache
+    filename = os.getenv("SWEBENCH_DATASET_FILE", "train_instances.jsonl")
+    if filename in _local_dataset_cache:
+        return _local_dataset_cache[filename]
 
-    jsonl_path = Path(local_dir) / "train_instances.jsonl"
+    jsonl_path = Path(local_dir) / filename
     if not jsonl_path.exists():
         raise FileNotFoundError(
             f"Local dataset not found at {jsonl_path}. "
-            "Run environment/tasks/swebench/scripts/prepare_swebench_dataset.py first, or unset SWEBENCH_LOCAL_DATASET."
+            "Run environment/tasks/swebench/scripts/prepare_swebench_dataset.py first, "
+            "or check SWEBENCH_DATASET_FILE / SWEBENCH_LOCAL_DATASET."
         )
     instances: list[dict[str, Any]] = []
     with open(jsonl_path) as f:
@@ -53,8 +54,8 @@ def _load_local_jsonl(local_dir: str) -> list[dict[str, Any]]:
             line = line.strip()
             if line:
                 instances.append(json.loads(line))
-    logger.info("Loaded %d instances from local dataset %s", len(instances), jsonl_path)
-    _local_dataset_cache = instances
+    logger.info("Loaded %d instances from %s", len(instances), jsonl_path)
+    _local_dataset_cache[filename] = instances
     return instances
 
 
@@ -123,7 +124,6 @@ class SWEBenchEnvironment(TaskEnvironment):
         **_kwargs: Any,
     ) -> dict[str, Any]:
         self.cleanup()
-        prune_swebench_docker_images()
 
         timeout = timeout or int(os.getenv("SWEBENCH_TIMEOUT", "60"))
         container_timeout = container_timeout or os.getenv("SWEBENCH_CONTAINER_TIMEOUT", "2h")
