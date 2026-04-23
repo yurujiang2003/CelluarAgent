@@ -49,6 +49,7 @@ def _load_rows(*, split: str, dataset: str, local_dataset: str | None) -> list[d
 
 def _default_rule_root() -> Path | None:
     candidates = [
+        str(PROJECT_ROOT / "environment/tasks/omni_math/rule_eval"),
         os.getenv("OMNI_MATH_RULE_ROOT"),
         str(PROJECT_ROOT.parent / "omni-math-rule"),
         "/tmp/omni-math-rule",
@@ -59,6 +60,8 @@ def _default_rule_root() -> Path | None:
         path = Path(candidate).expanduser()
         if (path / "evaluation/grader.py").exists():
             return path.resolve()
+        if (path / "grader.py").exists():
+            return path.resolve()
     return None
 
 
@@ -66,11 +69,13 @@ def _rule_dataset_dir(rule_root: Path | None) -> str | None:
     if rule_root is None:
         return None
     data_dir = rule_root / "evaluation/data/omni_math_rule"
+    if not data_dir.exists():
+        data_dir = rule_root / "data/omni_math_rule"
     return str(data_dir) if data_dir.exists() else None
 
 
 def _load_rule_math_equal(rule_root: Path):
-    eval_dir = rule_root / "evaluation"
+    eval_dir = rule_root / "evaluation" if (rule_root / "evaluation/grader.py").exists() else rule_root
     latex_dir = eval_dir / "latex2sympy"
     for path in (str(eval_dir), str(latex_dir)):
         if path not in sys.path:
@@ -265,14 +270,26 @@ def run_eval(args: argparse.Namespace) -> dict[str, Any]:
     provider = get_llm_provider()
     model = os.getenv("MODEL_ID", "gpt-4o")
     judge_model = args.judge_model
+    requested_eval_method = args.eval_method
+    active_eval_method = requested_eval_method
     rule_math_equal = None
     if args.eval_method == "rule":
         if rule_root is None:
-            raise SystemExit(
-                "Rule evaluation requested but omni-math-rule was not found. "
-                "Set OMNI_MATH_RULE_ROOT=/path/to/omni-math-rule."
-            )
-        rule_math_equal = _load_rule_math_equal(rule_root)
+            if args.allow_missing_rule_eval:
+                print(
+                    "WARNING: Rule evaluation requested but omni-math-rule was not found. "
+                    "Set OMNI_MATH_RULE_ROOT=/path/to/omni-math-rule. "
+                    "Proceeding with inference only.",
+                    flush=True,
+                )
+                active_eval_method = "none"
+            else:
+                raise SystemExit(
+                    "Rule evaluation requested but omni-math-rule was not found. "
+                    "Set OMNI_MATH_RULE_ROOT=/path/to/omni-math-rule."
+                )
+        else:
+            rule_math_equal = _load_rule_math_equal(rule_root)
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     inference_path = args.output_dir / "inference.jsonl"
@@ -346,7 +363,7 @@ def run_eval(args: argparse.Namespace) -> dict[str, Any]:
     eval_result = evaluate_inference_file(
         inference_path=inference_path,
         output_path=episodes_path,
-        eval_method=args.eval_method,
+        eval_method=active_eval_method,
         rule_math_equal=rule_math_equal,
         provider=provider,
         judge_model=judge_model,
@@ -356,7 +373,8 @@ def run_eval(args: argparse.Namespace) -> dict[str, Any]:
     )
     summary = {
         "mode": "direct_inference",
-        "eval_method": args.eval_method,
+        "eval_method": active_eval_method,
+        "requested_eval_method": requested_eval_method,
         "task": "omni_math",
         "model": model,
         "judge_model": judge_model,
@@ -507,6 +525,7 @@ def main() -> None:
     parser.add_argument("--judge-max-tokens", type=int, default=2048)
     parser.add_argument("--eval-method", choices=["none", "rule", "llm", "local"], default=os.getenv("OMNI_MATH_EVAL_METHOD", "rule"))
     parser.add_argument("--rule-eval-root", type=Path, default=os.getenv("OMNI_MATH_RULE_ROOT") or None)
+    parser.add_argument("--allow-missing-rule-eval", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--split", default=os.getenv("OMNI_MATH_SPLIT", DEFAULT_SPLIT))
     parser.add_argument("--seed", type=int, default=int(os.getenv("OMNI_MATH_SEED", "0")))
     parser.add_argument(
