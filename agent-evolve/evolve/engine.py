@@ -14,7 +14,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from agent.skills import SkillLoader, PROJECT_ROOT
+from agent.skills import SkillLoader
 from agent.llm_provider import ChatCompletionParams, BaseLLMProvider, get_llm_provider
 
 load_dotenv(override=True)
@@ -117,7 +117,7 @@ class EvolveEngine:
         action = proposal.get("action")
         name = proposal.get("skill_name", "")
         content = proposal.get("content", "")
-        skill_dir = PROJECT_ROOT / "skills" / "learned" / name
+        skill_dir = self.loader.skills_dir / "learned" / name
         backup = {"action": action, "skill_name": name, "old_content": None}
 
         if action == "create":
@@ -153,7 +153,7 @@ class EvolveEngine:
         """Undo a previously applied proposal."""
         action = backup["action"]
         name = backup["skill_name"]
-        skill_dir = PROJECT_ROOT / "skills" / "learned" / name
+        skill_dir = self.loader.skills_dir / "learned" / name
 
         if action == "create" and skill_dir.exists():
             shutil.rmtree(skill_dir)
