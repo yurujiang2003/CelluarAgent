@@ -1,0 +1,14 @@
+{
+  "cycle_id": 39,
+  "after_episode": 195,
+  "timestamp": "2026-04-22T18:20:02+00:00",
+  "duration_sec": 23.59,
+  "proposal": {
+    "action": "modify",
+    "skill_name": "difficulty-triage",
+    "phase": "sense",
+    "reason": "The difficulty-triage skill exists but has an empty description, which explains why it was never loaded across all 5 episodes. All 5 reflections consistently identified: (1) no difficulty assessment was performed during sense phase, (2) the counterfactual in every episode proposed loading difficulty-triage at sense phase to trigger conditional skill-loading for harder problems, (3) the sense phase was rated 'partial' specifically because no systematic difficulty classification occurred. Populating this skill's content directly addresses the most recurring, cross-episode gap signal in the reflection data.",
+    "content": "---\nname: difficulty-triage\nlayer: learned\nphase: sense\n---\n\n# Difficulty Triage\n\nAssess problem difficulty early in the sense phase to calibrate effort and conditionally trigger downstream skills.\n\n## Protocol\n\n1. **Observe metadata**: After env_observe(), extract problem type and difficulty rating from available metadata.\n2. **Classify difficulty**:\n   - **Trivial (difficulty < 2)**: Direct solve is appropriate. No additional skills needed.\n   - **Moderate (2 <= difficulty < 3)**: Load verify-before-submit before committing the answer. Consider structured reasoning.\n   - **Hard (difficulty >= 3)**: Load problem-solving-init for structured decomposition AND verify-before-submit for pre-submission checking.\n3. **Record triage decision**: Briefly note the difficulty classification and which skills (if any) will be loaded as a result.\n4. **Proceed**: Continue to world-model and decide phases with the triage outcome informing strategy.\n\n## Decision Rules\n\n| Difficulty Range | Skills to Load | Rationale |\n|-----------------|----------------|-----------|\n| < 2 | None | Baseline competency suffices; skill overhead is wasteful |\n| 2 - 2.9 | verify-before-submit | Computation errors become likely; verification is cheap insurance |\n| >= 3 | problem-solving-init, verify-before-submit | Multi-step reasoning and decomposition needed; verification essential |\n\n## Notes\n\n- If difficulty metadata is unavailable, estimate from problem structure (number of variables, operations, steps visible).\n- When in doubt, round difficulty UP — the cost of over-preparing is lower than the cost of under-preparing.\n- This skill is a gatekeeper: its output determines whether downstream learned skills activate."
+  },
+  "result": "probation"
+}

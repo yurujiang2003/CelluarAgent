@@ -85,17 +85,65 @@ class OpenAIProvider(BaseLLMProvider):
             base_url=os.getenv("OPENAI_BASE_URL"),
         )
 
+    @staticmethod
+    def _should_stream(params: ChatCompletionParams) -> bool:
+        if params.tools:
+            return False
+        flag = os.getenv("LLM_STREAM", "").strip().lower()
+        if flag in {"1", "true", "yes"}:
+            return True
+        if flag in {"0", "false", "no"}:
+            return False
+        base_url = os.getenv("OPENAI_BASE_URL", "")
+        return "openrouter.ai" in base_url
+
+    @staticmethod
+    def _openrouter_extra_body() -> dict[str, Any]:
+        extra: dict[str, Any] = {}
+        raw_extra = os.getenv("OPENAI_EXTRA_BODY", "").strip()
+        if raw_extra:
+            try:
+                extra.update(json.loads(raw_extra))
+            except Exception as exc:
+                logger.warning("Ignoring invalid OPENAI_EXTRA_BODY JSON: %s", exc)
+
+        reasoning: dict[str, Any] = {}
+        reasoning_max = os.getenv("OPENROUTER_REASONING_MAX_TOKENS", "").strip()
+        reasoning_effort = os.getenv("OPENROUTER_REASONING_EFFORT", "").strip()
+        reasoning_exclude = os.getenv("OPENROUTER_REASONING_EXCLUDE", "").strip().lower()
+
+        if reasoning_max:
+            try:
+                reasoning["max_tokens"] = int(reasoning_max)
+            except ValueError:
+                logger.warning("Ignoring invalid OPENROUTER_REASONING_MAX_TOKENS=%r", reasoning_max)
+        if reasoning_effort:
+            reasoning["effort"] = reasoning_effort
+        if reasoning_exclude in {"1", "true", "yes"}:
+            reasoning["exclude"] = True
+        elif reasoning_exclude in {"0", "false", "no"}:
+            reasoning["exclude"] = False
+
+        if reasoning:
+            extra["reasoning"] = reasoning
+        return extra
+
     def chat_completions_create(self, params: ChatCompletionParams) -> ChatCompletionResponse:
         last_err: Exception | None = None
         resp = None
         for attempt in range(1, _LLM_RETRY_ATTEMPTS + 1):
             try:
-                resp = self._client.chat.completions.create(
-                    model=params.model,
-                    messages=params.messages,
-                    tools=params.tools,
-                    max_tokens=params.max_tokens,
-                )
+                if self._should_stream(params):
+                    resp = self._stream_chat_completion(params)
+                else:
+                    extra_body = self._openrouter_extra_body()
+                    resp = self._client.chat.completions.create(
+                        model=params.model,
+                        messages=params.messages,
+                        tools=params.tools,
+                        max_tokens=params.max_tokens,
+                        **({"extra_body": extra_body} if extra_body else {}),
+                    )
                 if resp is None or not getattr(resp, "choices", None):
                     raise RuntimeError(
                         f"empty response (choices={getattr(resp, 'choices', 'missing')})"
@@ -134,6 +182,57 @@ class OpenAIProvider(BaseLLMProvider):
             finish_reason=getattr(choice, "finish_reason", None),
             raw=resp,
         )
+
+    def _stream_chat_completion(self, params: ChatCompletionParams) -> Any:
+        """Stream OpenAI-compatible responses and reassemble text content.
+
+        This is mainly useful for OpenRouter reasoning models whose non-stream
+        message.content can be empty while streamed delta.content contains the
+        visible answer.
+        """
+        extra_body = self._openrouter_extra_body()
+        stream = self._client.chat.completions.create(
+            model=params.model,
+            messages=params.messages,
+            tools=params.tools,
+            max_tokens=params.max_tokens,
+            stream=True,
+            stream_options={"include_usage": True},
+            **({"extra_body": extra_body} if extra_body else {}),
+        )
+        content_parts: list[str] = []
+        finish_reason: str | None = None
+        usage: Any = None
+        raw_chunks: list[Any] = []
+        for chunk in stream:
+            raw_chunks.append(chunk)
+            if getattr(chunk, "usage", None) is not None:
+                usage = chunk.usage
+            choices = getattr(chunk, "choices", None) or []
+            if not choices:
+                continue
+            choice = choices[0]
+            finish_reason = getattr(choice, "finish_reason", None) or finish_reason
+            delta = getattr(choice, "delta", None)
+            content = getattr(delta, "content", None) if delta is not None else None
+            if content:
+                content_parts.append(content)
+
+        message = type(
+            "_StreamMessage",
+            (),
+            {"content": "".join(content_parts), "tool_calls": None},
+        )()
+        choice = type(
+            "_StreamChoice",
+            (),
+            {"message": message, "finish_reason": finish_reason},
+        )()
+        return type(
+            "_StreamResponse",
+            (),
+            {"choices": [choice], "usage": usage, "raw_chunks": raw_chunks},
+        )()
 
 
 class AnthropicProvider(BaseLLMProvider):
@@ -453,4 +552,3 @@ __all__ = [
     "GeminiProvider",
     "get_llm_provider",
 ]
-

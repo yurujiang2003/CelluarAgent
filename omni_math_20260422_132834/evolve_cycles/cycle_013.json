@@ -1,0 +1,14 @@
+{
+  "cycle_id": 13,
+  "after_episode": 65,
+  "timestamp": "2026-04-22T15:19:44+00:00",
+  "duration_sec": 30.916,
+  "proposal": {
+    "action": "modify",
+    "skill_name": "difficulty-triage",
+    "phase": "sense",
+    "reason": "Across all 5 episodes, the difficulty-triage skill has an empty description, making it invisible to the agent during skill selection. Every reflection consistently identifies the value phase as weak/uncertain (confidence 0.3-0.6) because verify-before-submit is never loaded, and counterfactuals across episodes repeatedly recommend loading skills for harder problems via a sense-phase triage. The empty description is the root cause: the agent cannot use what it cannot understand. Populating this skill with a clear triage protocol will cascade improvements by triggering verify-before-submit and problem-solving-init for non-trivial problems.",
+    "content": "---\nname: difficulty-triage\nlayer: learned\nphase: sense\n---\n\n# Difficulty Triage\n\nAssess problem difficulty immediately after observation to determine whether skill loading is warranted before proceeding to solve.\n\n## When to Activate\n\nLoad this skill during the sense phase for EVERY problem, immediately after env_observe returns the problem statement.\n\n## Triage Protocol\n\n1. **Read the problem statement** returned by env_reset or env_observe.\n2. **Estimate difficulty** on a 1-5 scale based on:\n   - Number of distinct concepts or operations required\n   - Whether multi-step reasoning is needed (vs. single-step computation)\n   - Presence of unfamiliar or advanced domain terminology\n   - Whether the problem requires combining multiple sub-problems\n3. **Classify into a tier:**\n   - **Tier 1 (difficulty < 2):** Trivial — single-step, familiar operation. Skip skill loading. Solve directly.\n   - **Tier 2 (difficulty 2-3):** Moderate — multi-step but straightforward. Load `verify-before-submit` before answering.\n   - **Tier 3 (difficulty >= 3):** Hard — complex decomposition needed. Load BOTH `problem-solving-init` AND `verify-before-submit` before solving.\n\n## Output\n\nState your triage decision explicitly before proceeding:\n```\nTriage: Tier N (difficulty ~X.Y) → [no skills | verify-before-submit | problem-solving-init + verify-before-submit]\n```\n\n## Rationale\n\nTrivial problems (Tier 1) are solved efficiently without skill overhead. Moderate problems (Tier 2) benefit from pre-submission verification to catch computation errors. Hard problems (Tier 3) require structured decomposition before solving AND verification before submitting. This triage prevents both under-loading (missing skills on hard problems) and over-loading (wasting turns on easy problems).\n"
+  },
+  "result": "probation"
+}

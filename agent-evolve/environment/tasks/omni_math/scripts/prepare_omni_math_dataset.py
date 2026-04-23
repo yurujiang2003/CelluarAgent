@@ -173,7 +173,7 @@ def main() -> None:
 
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--train-size", type=int, default=200)
-    ap.add_argument("--test-size", type=int, default=50)
+    ap.add_argument("--test-size", type=int, default=100)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--dataset", default="KbsdJames/Omni-MATH")
     ap.add_argument("--source-split", default="test",

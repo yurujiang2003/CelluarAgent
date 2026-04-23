@@ -24,11 +24,15 @@ class SkillLoader:
         self.skills.clear()
         if not self.skills_dir.exists():
             return
-        for f in sorted(self.skills_dir.rglob("SKILL.md")):
+        for f in sorted(self.skills_dir.rglob("*.md")):
+            rel = f.relative_to(self.skills_dir)
+            if rel.parts and rel.parts[0] == "cognitive":
+                continue
             text = f.read_text()
             meta, body = self._parse_frontmatter(text)
-            name = meta.get("name", f.parent.name)
-            rel = f.relative_to(self.skills_dir)
+            name = meta.get("name") or self._default_skill_name(rel)
+            if name in self.skills:
+                name = self._dedupe_name(name, rel)
             layer = rel.parts[0] if rel.parts else "learned"
             self.skills[name] = {
                 "meta": meta,
@@ -36,6 +40,25 @@ class SkillLoader:
                 "path": str(f),
                 "layer": layer,
             }
+
+    @staticmethod
+    def _default_skill_name(rel: Path) -> str:
+        """Derive a stable skill name for markdown files without frontmatter."""
+        if rel.name == "SKILL.md" and len(rel.parts) >= 2:
+            return rel.parent.name
+        stem = rel.stem
+        if stem.upper() == "SKILL" and rel.parent.name:
+            return rel.parent.name
+        return stem
+
+    def _dedupe_name(self, name: str, rel: Path) -> str:
+        suffix = "-".join(part.removesuffix(".md") for part in rel.parts)
+        candidate = f"{name}@{suffix}"
+        i = 2
+        while candidate in self.skills:
+            candidate = f"{name}@{suffix}-{i}"
+            i += 1
+        return candidate
 
     @staticmethod
     def _parse_frontmatter(text: str) -> tuple[dict, str]:
@@ -72,6 +95,15 @@ class SkillLoader:
         if learned_lines:
             sections.append("  Learned:\n" + "\n".join(learned_lines))
         return "\n".join(sections) if sections else "(no skills available)"
+
+    def get_full_context(self, *, layer: str | None = None) -> str:
+        """Return full markdown bodies for preloading skills into the prompt."""
+        blocks: list[str] = []
+        for name, skill in self.skills.items():
+            if layer is not None and skill["layer"] != layer:
+                continue
+            blocks.append(f'<skill name="{name}" layer="{skill["layer"]}">\n{skill["body"]}\n</skill>')
+        return "\n\n".join(blocks) if blocks else "(no skills preloaded)"
 
     # -- Layer 2 ---------------------------------------------------------------
 

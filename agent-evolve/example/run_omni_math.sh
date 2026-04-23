@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 EXPERIMENT="${EXPERIMENT:-omni_math_$(date +%Y%m%d_%H%M%S)}"
-EPISODES="${EPISODES:-100}"
+EPISODES="${EPISODES:-10}"
 EVOLVE_EVERY="${EVOLVE_EVERY:-5}"
 MAX_TURNS="${MAX_TURNS:-20}"
 SAVE_MESSAGES="${SAVE_MESSAGES:-}"
@@ -18,10 +18,6 @@ SKILLS_DIR="${SKILLS_DIR:-}"
 SNAPSHOT_SKILLS_DIR="${SNAPSHOT_SKILLS_DIR:-}"
 
 export OMNI_MATH_SPLIT="${OMNI_MATH_SPLIT:-test}"
-if [[ "${OMNI_MATH_SPLIT}" != "train" && "${OMNI_MATH_SPLIT}" != "test" ]]; then
-  echo "ERROR: OMNI_MATH_SPLIT must be 'train' or 'test', got '${OMNI_MATH_SPLIT}'"
-  exit 2
-fi
 export OMNI_MATH_SEED="${OMNI_MATH_SEED:-0}"
 export OMNI_MATH_SHUFFLE="${OMNI_MATH_SHUFFLE:-1}"
 export OMNI_MATH_DATASET="${OMNI_MATH_DATASET:-KbsdJames/Omni-MATH}"

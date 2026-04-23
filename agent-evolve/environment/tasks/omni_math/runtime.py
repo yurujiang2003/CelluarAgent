@@ -41,9 +41,11 @@ def _extract_last_step_result(trace: Any) -> dict[str, Any]:
         if tc.get("tool") != "env_step":
             continue
         try:
-            return json.loads(tc.get("result_preview", "{}"))
+            data = json.loads(tc.get("result_preview", "{}"))
         except Exception:
-            return {}
+            continue
+        if isinstance(data, dict) and data.get("task") == "omni_math":
+            return data
     return {}
 
 

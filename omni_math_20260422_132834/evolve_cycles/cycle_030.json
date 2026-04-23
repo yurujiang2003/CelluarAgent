@@ -1,0 +1,14 @@
+{
+  "cycle_id": 30,
+  "after_episode": 150,
+  "timestamp": "2026-04-22T17:12:21+00:00",
+  "duration_sec": 26.678,
+  "proposal": {
+    "action": "modify",
+    "skill_name": "difficulty-triage",
+    "phase": "sense",
+    "reason": "The difficulty-triage skill exists but has an empty description, making it effectively unusable. Across all 5 episodes, reflections consistently identified this skill as the one that should have been loaded at the sense phase to classify problem difficulty and trigger appropriate skill-loading decisions. The value phase was also consistently rated weak/absent because verify-before-submit was never triggered — difficulty-triage would serve as the gatekeeper that determines when additional skills (problem-solving-init, verify-before-submit) are warranted. Populating the description will enable the agent to actually invoke this skill on future episodes.",
+    "content": "---\nname: difficulty-triage\nlayer: learned\nphase: sense\n---\n\n# Difficulty Triage\n\nAssess problem difficulty immediately after observation to calibrate effort and skill-loading strategy.\n\n## When to Use\nAlways invoke at the sense phase after env_observe, before proceeding to reasoning or action.\n\n## Protocol\n\n1. **Read problem metadata**: Extract difficulty score, domain, and subdomain from the observed problem statement.\n2. **Classify difficulty**:\n   - **Trivial (difficulty < 2)**: Proceed directly with minimal tool calls. No additional skill loading needed. Skip to env_step after computing answer.\n   - **Moderate (difficulty 2–4)**: Load `verify-before-submit` at the value phase. Perform computation, then verify before submitting.\n   - **Hard (difficulty >= 4)**: Load `problem-solving-init` at the decide phase AND `verify-before-submit` at the value phase. Decompose problem, plan action sequence with checkpoints, and verify before submitting.\n3. **Output triage decision**: Explicitly state the difficulty classification and which skills (if any) will be loaded for subsequent phases.\n\n## Decision Rules\n- When in doubt about difficulty, classify one level higher — over-preparation costs tokens but under-preparation costs correctness.\n- If the problem involves multi-step reasoning, algebraic manipulation beyond simple arithmetic, or any domain unfamiliarity, treat as moderate or higher.\n- Trivial classification should only be used when the answer is computable in a single arithmetic step with high confidence.\n\n## Rationale\nThis skill acts as the sense-phase gatekeeper for the learned skill pipeline. Without it, the agent has no structured mechanism to decide whether verification or structured problem-solving is needed, leading to either unnecessary overhead on easy problems or missing safeguards on hard ones."
+  },
+  "result": "probation"
+}

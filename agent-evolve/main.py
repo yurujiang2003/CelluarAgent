@@ -86,6 +86,84 @@ def single_episode(task: str, max_turns: int = 50):
     print(f"\n--- Final Response ---\n{trace.final_response}")
 
 
+def eval_run(
+    task: str,
+    episodes: int,
+    experiment: str | None = None,
+    skills_dir: Path | None = None,
+    max_turns: int = 50,
+):
+    """Run frozen-skill evaluation: no reflection, no evolution, no skill writes."""
+    from agent import AgentLoop
+    from agent.skills import SkillLoader
+    from environment.tasks import resolve_runtime_task
+    from environment import EnvironmentRuntime
+
+    runtime_handler = resolve_runtime_task(task)
+    env_rt = EnvironmentRuntime(active_task=runtime_handler.name if runtime_handler else None)
+    agent = AgentLoop(
+        skill_loader=SkillLoader(skills_dir=skills_dir) if skills_dir else None,
+        environment_runtime=env_rt,
+        max_turns=max_turns,
+        preload_skill_layer="learned" if skills_dir else None,
+    )
+
+    recorder = None
+    if experiment:
+        from monitor.collector import ExperimentRecorder
+        recorder = ExperimentRecorder(
+            experiment_name=experiment,
+            base_dir=MONITOR_DIR,
+            config={
+                "task": task,
+                "mode": "eval",
+                "episodes": episodes,
+                "model": os.getenv("MODEL_ID", "gpt-4o"),
+                "max_turns": max_turns,
+                "skills_dir": str(skills_dir) if skills_dir else None,
+            },
+        )
+
+    print("  Mode: eval only (frozen skills)")
+    print(f"  Episodes: {episodes}")
+    print(f"  Skills dir: {skills_dir or '(default)'}")
+    print(f"  Max turns per episode: {max_turns}")
+
+    scores: list[float] = []
+    for ep in range(1, episodes + 1):
+        print(f"\n{'=' * 60}\nEval episode {ep}/{episodes}\n{'=' * 60}")
+        ep_start = time.time()
+        episode_task = runtime_handler.build_episode_task(ep) if runtime_handler else task
+        trace = agent.run(episode_task)
+        outcome = runtime_handler.extract_outcome(trace) if runtime_handler else None
+        score = float(outcome or 0.0)
+        scores.append(score)
+
+        status_line = runtime_handler.format_episode_status(trace) if runtime_handler else None
+        if status_line:
+            print(f"  {status_line}")
+        print(f"  Score: {score:.4f}")
+
+        if recorder:
+            reflection_stub = {
+                "outcome": {
+                    "success": score >= 0.5,
+                    "score": score,
+                    "source": "benchmark",
+                },
+                "skills_loaded": trace.skills_loaded,
+                "mode": "eval",
+            }
+            recorder.record_episode(ep, trace.to_dict(), reflection_stub, time.time() - ep_start)
+
+    avg = sum(scores) / len(scores) if scores else 0.0
+    print(f"\n{'=' * 60}")
+    print(f"Eval done. Average score: {avg:.4f} ({sum(scores):.1f}/{len(scores)})")
+    if recorder:
+        recorder.finalize()
+        print(f"Monitor logs → {recorder.run_dir}")
+
+
 def auto_run(
     task: str,
     episodes: int,
@@ -254,6 +332,8 @@ def main():
     parser = argparse.ArgumentParser(description="Self-Evolving Agent — Skill is All You Need")
     parser.add_argument("--task", type=str, default=None, help="Task string")
     parser.add_argument("--evolve", action="store_true", help="Enable evolution")
+    parser.add_argument("--eval", action="store_true",
+                        help="Run frozen-skill evaluation without reflection or evolution")
     parser.add_argument("--episodes", type=int, default=10)
     parser.add_argument("--evolve-every", type=int, default=5)
     parser.add_argument("-e", "--experiment", type=str, default=None,
@@ -276,7 +356,15 @@ def main():
     _SKILLS_DIR = Path(args.skills_dir).expanduser().resolve() if args.skills_dir else None
     snapshot_dir = Path(args.snapshot_skills_dir).expanduser().resolve() if args.snapshot_skills_dir else None
 
-    if args.evolve:
+    if args.eval:
+        eval_run(
+            args.task or "Solve the given problem.",
+            args.episodes,
+            experiment=args.experiment,
+            skills_dir=_SKILLS_DIR,
+            max_turns=args.max_turns,
+        )
+    elif args.evolve:
         auto_run(
             args.task or "Solve the given problem.",
             args.episodes,
