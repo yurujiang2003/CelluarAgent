@@ -3,7 +3,7 @@
 #
 # Usage:
 #   bash example/run_omni_math_eval_snapshots.sh ../omni_math_20260422_132834/skill_files
-#   EPISODES=50 MAX_TOKENS=8192 bash example/run_omni_math_eval_snapshots.sh /abs/path/to/skill_files
+#   EPISODES=50 MAX_TOKENS=8192 PARALLEL_BATCH_SIZE=8 bash example/run_omni_math_eval_snapshots.sh /abs/path/to/skill_files
 #   SNAPSHOT_GLOB='00*_after_cycle_*' bash example/run_omni_math_eval_snapshots.sh ../run/skill_files
 #
 # Each subdirectory under skill_files is loaded as preloaded learned-skill
@@ -30,6 +30,7 @@ if [[ ! -d "$SNAPSHOT_ROOT" ]]; then
 fi
 
 EPISODES="${EPISODES:-50}"
+PARALLEL_BATCH_SIZE="${PARALLEL_BATCH_SIZE:-${OMNI_MATH_PARALLEL_BATCH_SIZE:-1}}"
 MAX_TOKENS="${MAX_TOKENS:-8192}"
 JUDGE_MODEL="${JUDGE_MODEL:-minimax/minimax-m2.7}"
 JUDGE_MAX_TOKENS="${JUDGE_MAX_TOKENS:-2048}"
@@ -47,6 +48,7 @@ export OMNI_MATH_SEED="${OMNI_MATH_SEED:-0}"
 export OMNI_MATH_SHUFFLE="${OMNI_MATH_SHUFFLE:-1}"
 export OMNI_MATH_DATASET="${OMNI_MATH_DATASET:-KbsdJames/Omni-MATH}"
 export OMNI_MATH_LOCAL_DATASET="${OMNI_MATH_LOCAL_DATASET:-}"
+export OMNI_MATH_PARALLEL_BATCH_SIZE="$PARALLEL_BATCH_SIZE"
 
 export LLM_PROVIDER="${LLM_PROVIDER:-openai}"
 export MODEL_ID="${MODEL_ID:-}"
@@ -86,6 +88,7 @@ echo "  Batch exp     : $BATCH_EXPERIMENT"
 echo "  Output root   : $OUTPUT_ROOT"
 echo "  Split         : $OMNI_MATH_SPLIT"
 echo "  Episodes      : $EPISODES"
+echo "  Parallel batch: $PARALLEL_BATCH_SIZE"
 echo "  Max tokens    : $MAX_TOKENS"
 echo "  Eval method   : $EVAL_METHOD"
 [[ -n "${OMNI_MATH_RULE_ROOT:-}" ]] && echo "  Rule root     : $OMNI_MATH_RULE_ROOT"
@@ -120,6 +123,7 @@ for snapshot in "${DIR_SNAPSHOTS[@]}"; do
         --skills-dir "$snapshot" \
         --output-dir "$OUTPUT_ROOT/$name" \
         --episodes "$EPISODES" \
+        --parallel-batch-size "$PARALLEL_BATCH_SIZE" \
         --max-tokens "$MAX_TOKENS" \
         --retry-max-tokens "$RETRY_MAX_TOKENS" \
         --eval-method "$EVAL_METHOD" \

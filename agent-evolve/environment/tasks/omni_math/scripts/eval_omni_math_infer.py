@@ -15,6 +15,7 @@ import re
 import sys
 import time
 import types
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -235,6 +236,81 @@ def _judge_equivalent(
     return bool(data.get("equivalent", False)), str(data.get("reason", "")), raw
 
 
+def _iter_chunks(items: list[Any], chunk_size: int) -> list[list[Any]]:
+    if chunk_size <= 1:
+        return [[item] for item in items]
+    return [items[i : i + chunk_size] for i in range(0, len(items), chunk_size)]
+
+
+def _run_inference_sample(
+    *,
+    ep: int,
+    total: int,
+    sample: dict[str, Any],
+    provider: Any,
+    model: str,
+    system_prompt: str,
+    max_tokens: int,
+    retry_empty: bool,
+    retry_max_tokens: int,
+    save_problems: bool,
+) -> tuple[dict[str, Any], list[str]]:
+    start = time.time()
+    resp = provider.chat_completions_create(
+        ChatCompletionParams(
+            model=model,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": _user_prompt(sample)},
+            ],
+            tools=None,
+            max_tokens=max_tokens,
+        )
+    )
+    raw_answer = resp.message.content or ""
+    retried_empty_answer = False
+    if not raw_answer.strip() and resp.finish_reason == "length" and retry_empty:
+        retried_empty_answer = True
+        resp = provider.chat_completions_create(
+            ChatCompletionParams(
+                model=model,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": _retry_user_prompt(sample)},
+                ],
+                tools=None,
+                max_tokens=retry_max_tokens,
+            )
+        )
+        raw_answer = resp.message.content or ""
+    pred = _extract_tagged_final_answer(raw_answer)
+    record = {
+        "episode_id": ep,
+        "id": sample["id"],
+        "timestamp": _now_iso(),
+        "duration_sec": round(time.time() - start, 3),
+        "metadata": sample["metadata"],
+        "problem": sample["problem"] if save_problems else None,
+        "gold": sample["gold_answer"],
+        "raw_answer": raw_answer,
+        "pred": pred,
+        "retried_empty_answer": retried_empty_answer,
+    }
+    output_lines = [
+        "\n--- LLM output ---",
+        f"[episode={ep}/{total} finish_reason={resp.finish_reason} chars={len(raw_answer)}]",
+    ]
+    if retried_empty_answer:
+        output_lines.append("[retried after empty length response]")
+    if not raw_answer.strip():
+        output_lines.append(
+            "[empty content: if finish_reason=length, increase MAX_TOKENS "
+            "or lower OPENROUTER_REASONING_MAX_TOKENS]"
+        )
+    output_lines.extend([raw_answer, "--- Parsed final answer ---", pred])
+    return record, output_lines
+
+
 def run_eval(args: argparse.Namespace) -> dict[str, Any]:
     try:
         from dotenv import load_dotenv
@@ -295,70 +371,57 @@ def run_eval(args: argparse.Namespace) -> dict[str, Any]:
     inference_path = args.output_dir / "inference.jsonl"
     episodes_path = args.output_dir / "episodes.jsonl"
     summary_path = args.output_dir / "summary.json"
+    parallel_batch_size = max(1, args.parallel_batch_size)
 
     total_start = time.time()
     with inference_path.open("w", encoding="utf-8") as f:
-        for ep, sample in enumerate(selected, start=1):
-            start = time.time()
-            resp = provider.chat_completions_create(
-                ChatCompletionParams(
-                    model=model,
-                    messages=[
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": _user_prompt(sample)},
-                    ],
-                    tools=None,
-                    max_tokens=args.max_tokens,
-                )
-            )
-            raw_answer = resp.message.content or ""
-            retried_empty_answer = False
-            if not raw_answer.strip() and resp.finish_reason == "length" and args.retry_empty:
-                retried_empty_answer = True
-                resp = provider.chat_completions_create(
-                    ChatCompletionParams(
+        for chunk in _iter_chunks(list(enumerate(selected, start=1)), parallel_batch_size):
+            if parallel_batch_size == 1:
+                results = [
+                    _run_inference_sample(
+                        ep=ep,
+                        total=len(selected),
+                        sample=sample,
+                        provider=provider,
                         model=model,
-                        messages=[
-                            {"role": "system", "content": system_prompt},
-                            {"role": "user", "content": _retry_user_prompt(sample)},
-                        ],
-                        tools=None,
-                        max_tokens=args.retry_max_tokens,
+                        system_prompt=system_prompt,
+                        max_tokens=args.max_tokens,
+                        retry_empty=args.retry_empty,
+                        retry_max_tokens=args.retry_max_tokens,
+                        save_problems=args.save_problems,
                     )
+                    for ep, sample in chunk
+                ]
+            else:
+                with ThreadPoolExecutor(max_workers=parallel_batch_size) as executor:
+                    futures = [
+                        executor.submit(
+                            _run_inference_sample,
+                            ep=ep,
+                            total=len(selected),
+                            sample=sample,
+                            provider=provider,
+                            model=model,
+                            system_prompt=system_prompt,
+                            max_tokens=args.max_tokens,
+                            retry_empty=args.retry_empty,
+                            retry_max_tokens=args.retry_max_tokens,
+                            save_problems=args.save_problems,
+                        )
+                        for ep, sample in chunk
+                    ]
+                    results = [future.result() for future in futures]
+
+            for record, output_lines in results:
+                if args.print_outputs:
+                    for line in output_lines:
+                        print(_clip_for_print(line, args.print_output_limit), flush=True)
+                f.write(json.dumps(record, ensure_ascii=False) + "\n")
+                print(
+                    f"ep {record['episode_id']:>3}/{len(selected)} "
+                    f"pred={record['pred']!r} gold={record['gold']!r}",
+                    flush=True,
                 )
-                raw_answer = resp.message.content or ""
-            pred = _extract_tagged_final_answer(raw_answer)
-            if args.print_outputs:
-                print("\n--- LLM output ---", flush=True)
-                print(f"[finish_reason={resp.finish_reason} chars={len(raw_answer)}]", flush=True)
-                if retried_empty_answer:
-                    print("[retried after empty length response]", flush=True)
-                if not raw_answer.strip():
-                    print(
-                        "[empty content: if finish_reason=length, increase MAX_TOKENS "
-                        "or lower OPENROUTER_REASONING_MAX_TOKENS]",
-                        flush=True,
-                    )
-                print(_clip_for_print(raw_answer, args.print_output_limit), flush=True)
-                print("--- Parsed final answer ---", flush=True)
-                print(pred, flush=True)
-            record = {
-                "episode_id": ep,
-                "id": sample["id"],
-                "timestamp": _now_iso(),
-                "duration_sec": round(time.time() - start, 3),
-                "metadata": sample["metadata"],
-                "problem": sample["problem"] if args.save_problems else None,
-                "gold": sample["gold_answer"],
-                "raw_answer": raw_answer,
-                "pred": pred,
-                "retried_empty_answer": retried_empty_answer,
-            }
-            f.write(json.dumps(record, ensure_ascii=False) + "\n")
-            print(
-                f"ep {ep:>3}/{len(selected)} pred={pred!r} gold={sample['gold_answer']!r}",
-                flush=True,
-            )
 
     eval_result = evaluate_inference_file(
         inference_path=inference_path,
@@ -368,6 +431,7 @@ def run_eval(args: argparse.Namespace) -> dict[str, Any]:
         provider=provider,
         judge_model=judge_model,
         judge_max_tokens=args.judge_max_tokens,
+        parallel_batch_size=parallel_batch_size,
         print_outputs=args.print_outputs,
         print_output_limit=args.print_output_limit,
     )
@@ -386,6 +450,7 @@ def run_eval(args: argparse.Namespace) -> dict[str, Any]:
         "skills_dir": str(skills_dir) if skills_dir else None,
         "learned_skills": learned_names,
         "episodes": len(selected),
+        "parallel_batch_size": parallel_batch_size,
         "evaluated": eval_result["evaluated"],
         "correct": eval_result["correct"],
         "accuracy": eval_result["accuracy"],
@@ -407,6 +472,88 @@ def run_eval(args: argparse.Namespace) -> dict[str, Any]:
     return summary
 
 
+def _evaluate_record(
+    *,
+    record: dict[str, Any],
+    eval_method: str,
+    rule_math_equal: Any,
+    provider: Any,
+    judge_model: str,
+    judge_max_tokens: int,
+) -> tuple[dict[str, Any], list[str]]:
+    pred = record.get("pred", "")
+    gold = record.get("gold", "")
+    problem = record.get("problem") or ""
+    local_correct, local_match_method = _answers_equivalent(pred, gold)
+    judge_error = ""
+    judge_reason = ""
+    judge_raw = ""
+    rule_error = ""
+    correct: bool | None = None
+    score: float | None = None
+    match_method = "not_evaluated"
+    output_lines: list[str] = []
+
+    if eval_method == "none":
+        pass
+    elif eval_method == "rule":
+        try:
+            correct = bool(rule_math_equal(pred, gold, timeout=True))
+            score = 1.0 if correct else 0.0
+            match_method = "omni_math_rule:math_equal"
+            output_lines.extend(
+                [
+                    "--- Rule eval output ---",
+                    f"prediction={pred!r}\nreference={gold!r}\nequivalent={correct}",
+                ]
+            )
+        except Exception as exc:
+            rule_error = str(exc)
+            correct = False
+            score = 0.0
+            match_method = "omni_math_rule:error"
+            output_lines.extend(["--- Rule eval error ---", rule_error])
+    elif eval_method == "llm":
+        try:
+            correct, judge_reason, judge_raw = _judge_equivalent(
+                provider,
+                judge_model=judge_model,
+                problem=problem,
+                pred=pred,
+                gold=gold,
+                max_tokens=judge_max_tokens,
+            )
+            score = 1.0 if correct else 0.0
+            match_method = f"judge:{judge_model}"
+            output_lines.extend(["--- Judge output ---", f"[chars={len(judge_raw)}]", judge_raw])
+        except Exception as exc:
+            judge_error = str(exc)
+            correct = False
+            score = 0.0
+            match_method = f"judge_error:{judge_model}"
+            output_lines.extend(["--- Judge error ---", judge_error])
+    else:
+        correct = local_correct
+        score = 1.0 if correct else 0.0
+        match_method = local_match_method
+
+    record.update(
+        {
+            "local_correct": local_correct,
+            "local_match_method": local_match_method,
+            "judge_model": judge_model if eval_method == "llm" else None,
+            "judge_reason": judge_reason,
+            "judge_raw": judge_raw,
+            "judge_error": judge_error,
+            "rule_error": rule_error,
+            "correct": correct,
+            "score": score,
+            "match_method": match_method,
+        }
+    )
+    return record, output_lines
+
+
 def evaluate_inference_file(
     *,
     inference_path: Path,
@@ -416,98 +563,57 @@ def evaluate_inference_file(
     provider: Any,
     judge_model: str,
     judge_max_tokens: int,
+    parallel_batch_size: int,
     print_outputs: bool,
     print_output_limit: int,
 ) -> dict[str, Any]:
     correct_count = 0
     evaluated_count = 0
 
-    with inference_path.open("r", encoding="utf-8") as src, output_path.open("w", encoding="utf-8") as dst:
-        for line in src:
-            if not line.strip():
-                continue
-            record = json.loads(line)
-            pred = record.get("pred", "")
-            gold = record.get("gold", "")
-            problem = record.get("problem") or ""
-            local_correct, local_match_method = _answers_equivalent(pred, gold)
-            judge_error = ""
-            judge_reason = ""
-            judge_raw = ""
-            rule_error = ""
-            correct: bool | None = None
-            score: float | None = None
-            match_method = "not_evaluated"
-
-            if eval_method == "none":
-                pass
-            elif eval_method == "rule":
-                try:
-                    correct = bool(rule_math_equal(pred, gold, timeout=True))
-                    score = 1.0 if correct else 0.0
-                    match_method = "omni_math_rule:math_equal"
-                    if print_outputs:
-                        print("--- Rule eval output ---", flush=True)
-                        print(
-                            f"prediction={pred!r}\nreference={gold!r}\nequivalent={correct}",
-                            flush=True,
-                        )
-                except Exception as exc:
-                    rule_error = str(exc)
-                    correct = False
-                    score = 0.0
-                    match_method = "omni_math_rule:error"
-                    if print_outputs:
-                        print("--- Rule eval error ---", flush=True)
-                        print(rule_error, flush=True)
-            elif eval_method == "llm":
-                try:
-                    correct, judge_reason, judge_raw = _judge_equivalent(
-                        provider,
+    records = [
+        json.loads(line)
+        for line in inference_path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    parallel_batch_size = max(1, parallel_batch_size)
+    with output_path.open("w", encoding="utf-8") as dst:
+        for chunk in _iter_chunks(records, parallel_batch_size):
+            if parallel_batch_size == 1:
+                results = [
+                    _evaluate_record(
+                        record=record,
+                        eval_method=eval_method,
+                        rule_math_equal=rule_math_equal,
+                        provider=provider,
                         judge_model=judge_model,
-                        problem=problem,
-                        pred=pred,
-                        gold=gold,
-                        max_tokens=judge_max_tokens,
+                        judge_max_tokens=judge_max_tokens,
                     )
-                    score = 1.0 if correct else 0.0
-                    match_method = f"judge:{judge_model}"
-                    if print_outputs:
-                        print("--- Judge output ---", flush=True)
-                        print(f"[chars={len(judge_raw)}]", flush=True)
-                        print(_clip_for_print(judge_raw, print_output_limit), flush=True)
-                except Exception as exc:
-                    judge_error = str(exc)
-                    correct = False
-                    score = 0.0
-                    match_method = f"judge_error:{judge_model}"
-                    if print_outputs:
-                        print("--- Judge error ---", flush=True)
-                        print(judge_error, flush=True)
+                    for record in chunk
+                ]
             else:
-                correct = local_correct
-                score = 1.0 if correct else 0.0
-                match_method = local_match_method
+                with ThreadPoolExecutor(max_workers=parallel_batch_size) as executor:
+                    futures = [
+                        executor.submit(
+                            _evaluate_record,
+                            record=record,
+                            eval_method=eval_method,
+                            rule_math_equal=rule_math_equal,
+                            provider=provider,
+                            judge_model=judge_model,
+                            judge_max_tokens=judge_max_tokens,
+                        )
+                        for record in chunk
+                    ]
+                    results = [future.result() for future in futures]
 
-            if correct is not None:
-                evaluated_count += 1
-                correct_count += int(correct)
-
-            record.update(
-                {
-                    "local_correct": local_correct,
-                    "local_match_method": local_match_method,
-                    "judge_model": judge_model if eval_method == "llm" else None,
-                    "judge_reason": judge_reason,
-                    "judge_raw": judge_raw,
-                    "judge_error": judge_error,
-                    "rule_error": rule_error,
-                    "correct": correct,
-                    "score": score,
-                    "match_method": match_method,
-                }
-            )
-            dst.write(json.dumps(record, ensure_ascii=False) + "\n")
+            for record, output_lines in results:
+                if record.get("correct") is not None:
+                    evaluated_count += 1
+                    correct_count += int(bool(record["correct"]))
+                if print_outputs:
+                    for line in output_lines:
+                        print(_clip_for_print(line, print_output_limit), flush=True)
+                dst.write(json.dumps(record, ensure_ascii=False) + "\n")
 
     accuracy = correct_count / evaluated_count if evaluated_count else None
     return {"evaluated": evaluated_count, "correct": correct_count, "accuracy": accuracy}
@@ -518,6 +624,12 @@ def main() -> None:
     parser.add_argument("--skills-dir", type=Path, default=None)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--episodes", type=int, default=50)
+    parser.add_argument(
+        "--parallel-batch-size",
+        type=int,
+        default=int(os.getenv("OMNI_MATH_PARALLEL_BATCH_SIZE", "1")),
+        help="Number of Omni-MATH samples to infer/evaluate concurrently. 1 keeps sequential behavior.",
+    )
     parser.add_argument("--max-tokens", type=int, default=8192)
     parser.add_argument("--retry-empty", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--retry-max-tokens", type=int, default=12000)
