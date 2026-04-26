@@ -48,6 +48,8 @@ class TaskEnvironmentRegistry:
         _register_swebench(self)
         from .terminal_bench import register as _register_terminal_bench
         _register_terminal_bench(self)
+        from .terminal_bench_2 import register as _register_terminal_bench_2
+        _register_terminal_bench_2(self)
         from .gpqa import register as _register_gpqa
         _register_gpqa(self)
         from .clwebbench import register as _register_clwebbench

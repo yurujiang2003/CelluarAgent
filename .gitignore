@@ -16,6 +16,8 @@ agent-evolve/environment/tasks/swebench/data/
 agent-evolve/swebench_artifacts/
 agent-evolve/environment/tasks/terminal_bench/artifacts/
 agent-evolve/environment/tasks/terminal_bench/data/
+agent-evolve/environment/tasks/terminal_bench_2/artifacts/
+agent-evolve/environment/tasks/terminal_bench_2/data/
 agent-evolve/environment/tasks/omni_math/dataset/
 agent-evolve/skills/
 .DS_Store
