@@ -8,10 +8,17 @@ manifest to ``data/``.
 
 Usage (from project root):
     python agent-evolve/environment/tasks/terminal_bench/scripts/prepare_tb_dataset.py
-    python ...prepare_tb_dataset.py --version 0.1.1 --test-split 20
+    python ...prepare_tb_dataset.py --version 0.1.1 --test-split 0
 
 The resulting ``data/train_instances.jsonl`` is picked up automatically by
 ``run_terminal_bench.sh`` via the ``TB_LOCAL_DATASET`` env var.
+
+Cross-distribution protocol (CelluarAgent project default):
+    TB-1 is used as the *train pool* — all 77 tasks go into
+    ``train_instances.jsonl`` and ``test_instances.jsonl`` is empty.
+    TB-2 (sister benchmark, ``terminal_bench_2/``) is the held-out *test pool*.
+    Default ``--test-split 0`` produces this layout. For paper-original
+    TB-1-internal split pass ``--test-split 20``.
 """
 from __future__ import annotations
 
@@ -293,8 +300,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--upstream-dir", default=str(MODULE_DIR / "artifacts" / "upstream"))
     parser.add_argument("--tasks-out", default=str(MODULE_DIR / "artifacts" / "tasks"))
     parser.add_argument("--data-out", default=str(MODULE_DIR / "data"))
-    parser.add_argument("--test-split", type=int, default=20,
-                        help="Number of tasks to reserve as test split.")
+    parser.add_argument("--test-split", type=int, default=0,
+                        help="Number of tasks reserved for held-out test split. "
+                             "Default 0 means ALL tasks go into train pool — this matches "
+                             "the cross-distribution protocol (TB-1 = train pool, paired "
+                             "with TB-2 as held-out test pool). For paper-original "
+                             "TB-1-internal split, pass a positive integer (e.g. 20).")
     parser.add_argument("--seed", type=int, default=42,
                         help="Random seed for the train/test shuffle (default 42).")
     args = parser.parse_args(argv)

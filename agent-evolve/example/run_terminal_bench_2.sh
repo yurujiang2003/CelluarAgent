@@ -32,7 +32,9 @@ SNAPSHOT_SKILLS_DIR="${SNAPSHOT_SKILLS_DIR:-}"
 EVAL="${EVAL:-}"
 
 # Dataset split (train|test|full) — env.py reads TB2_SPLIT.
-export TB2_SPLIT="${TB2_SPLIT:-train}"
+# Default 'test' matches cross-distribution protocol: TB-2 is held-out eval pool
+# (paired with TB-1 as train pool). For paper-original split, set TB2_SPLIT=train.
+export TB2_SPLIT="${TB2_SPLIT:-test}"
 if [[ "${TB2_SPLIT}" != "train" && "${TB2_SPLIT}" != "test" && "${TB2_SPLIT}" != "full" ]]; then
   echo "ERROR: TB2_SPLIT must be one of 'train', 'test', or 'full' — got '${TB2_SPLIT}'"
   exit 2

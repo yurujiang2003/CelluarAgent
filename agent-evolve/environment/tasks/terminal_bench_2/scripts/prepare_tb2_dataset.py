@@ -6,16 +6,23 @@ Fetches the upstream ``laude-institute/terminal-bench-2`` repo (no
 task), copies each accepted task dir into this package's ``artifacts/tasks/``,
 and writes JSONL + manifest under ``data/``.
 
-TB-2 is harder than TB-1 (SOTA ~82%, median ~42%), so we reserve a larger
-test split (default 30 of 89) to keep held-out evaluation statistically
-meaningful.
+Cross-distribution protocol (CelluarAgent project default):
+    TB-2 is used as the held-out *test pool* — all 88 accepted tasks go
+    into ``test_instances.jsonl`` and ``train_instances.jsonl`` is empty.
+    TB-1 (sister benchmark, ``terminal_bench/``) is the *train pool*.
+    Default ``--test-split -1`` (sentinel = all-to-test) produces this layout.
+
+For paper-original TB-2-internal split pass ``--test-split 30``. TB-2 is
+harder than TB-1 (SOTA ~82%, median ~42%), so a 30-of-88 held-out set is
+statistically meaningful.
 
 Usage (from project root):
     python agent-evolve/environment/tasks/terminal_bench_2/scripts/prepare_tb2_dataset.py
-    python ...prepare_tb2_dataset.py --test-split 30 --seed 42
+    python ...prepare_tb2_dataset.py --test-split -1 --seed 42
 
-The resulting ``data/train_instances.jsonl`` is picked up automatically by
-``run_terminal_bench_2.sh`` via the ``TB2_LOCAL_DATASET`` env var.
+The resulting ``data/test_instances.jsonl`` is picked up automatically by
+``run_terminal_bench_2.sh`` via the ``TB2_LOCAL_DATASET`` env var with
+``TB2_SPLIT=test``.
 """
 from __future__ import annotations
 
@@ -293,6 +300,10 @@ def prepare(
             "skip_reason": None,
         })
 
+    # Sentinel: -1 means all-to-test (cross-distribution mode where TB-2 is
+    # held-out eval pool and TB-1 is train pool — see module docstring).
+    if test_split < 0:
+        test_split = len(accepted)
     # Seeded shuffle → disjoint split. Mirrors TB-1 prepare exactly.
     test_split = max(0, min(test_split, len(accepted)))
     rng = random.Random(seed)
@@ -353,10 +364,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--tasks-out", default=str(MODULE_DIR / "artifacts" / "tasks"))
     parser.add_argument("--data-out", default=str(MODULE_DIR / "data"))
     parser.add_argument(
-        "--test-split", type=int, default=30,
-        help=("Number of tasks to reserve as test split. TB-2 is harder than TB-1 "
-              "(SOTA ~82%%, median ~42%%) so we default to a larger held-out set "
-              "(30 of 89) to keep evaluation statistically meaningful."),
+        "--test-split", type=int, default=-1,
+        help=("Number of tasks reserved for held-out test split. Default -1 "
+              "(sentinel) puts ALL tasks into TEST pool — this matches the "
+              "cross-distribution protocol (TB-2 = held-out test pool, paired "
+              "with TB-1 as train pool). For paper-original TB-2-internal split, "
+              "pass a positive integer (e.g. 30; TB-2 SOTA ~82%%, median ~42%%, "
+              "so 30-of-88 held-out is statistically meaningful)."),
     )
     parser.add_argument("--seed", type=int, default=42,
                         help="Random seed for the train/test shuffle (default 42).")
