@@ -246,7 +246,11 @@ def pull_all(
 # Eval image preparation
 # ---------------------------------------------------------------------------
 
-def prepare_eval_images(manifest: dict[str, Any]) -> None:
+def prepare_eval_images(
+    manifest: dict[str, Any],
+    *,
+    selected_keys: set[str] | None = None,
+) -> None:
     """Pre-build harness evaluation images via swebench.harness.prepare_images.
 
     Supports any number of top-level groups in the manifest (``train``,
@@ -281,12 +285,15 @@ def prepare_eval_images(manifest: dict[str, Any]) -> None:
         )
 
     # Collect every group with a dataset_path + instance_ids, skipping subset
-    # groups (val / ood_val) whose IDs are already in their parent.
+    # groups (val / ood_val) whose IDs are already in their parent unless the
+    # caller explicitly selected those files via --dataset-files.
     groups: list[tuple[str, str, list[str]]] = []
     for key, g in manifest.items():
         if not isinstance(g, dict):
             continue
-        if g.get("subset_of"):
+        if selected_keys is not None and key not in selected_keys:
+            continue
+        if g.get("subset_of") and (selected_keys is None or key not in selected_keys):
             continue
         dp = g.get("dataset_path")
         ids = list(g.get("instance_ids") or [])
@@ -327,6 +334,14 @@ def main() -> None:
         help="Path to directory containing train_instances.jsonl (and optional test_instances.jsonl). "
              "Default: <swebench>/data/",
     )
+    parser.add_argument(
+        "--dataset-files", nargs="+", default=None,
+        help=(
+            "Specific *_instances.jsonl files to pull images for. "
+            "Example: --dataset-files val_instances.jsonl ood_val_instances.jsonl. "
+            "Default: all known SWE-Bench split files under --dataset-path."
+        ),
+    )
     parser.add_argument("--workers", type=int, default=1, help="Parallel pull workers. Default: 1")
     parser.add_argument("--retries", type=int, default=5, help="Retries per image. Default: 5")
     parser.add_argument("--timeout", type=int, default=6000, help="Timeout per pull attempt (s). Default: 3600")
@@ -350,9 +365,23 @@ def main() -> None:
         "test_instances.jsonl",
         "ood_test_instances.jsonl",
     )
-    if not any((data_dir / f).exists() for f in known_files):
+    selected_files: list[str]
+    if args.dataset_files:
+        selected_files = []
+        for item in args.dataset_files:
+            selected_files.extend(part for part in item.split(",") if part)
+    else:
+        selected_files = [
+            "train_instances.jsonl",
+            "test_instances.jsonl",
+            "val_instances.jsonl",
+            "ood_test_instances.jsonl",
+            "ood_val_instances.jsonl",
+        ]
+
+    if not any((data_dir / f).exists() for f in selected_files):
         print(
-            f"ERROR: none of {known_files} found in {data_dir}.\n"
+            f"ERROR: none of {selected_files} found in {data_dir}.\n"
             "Run environment/tasks/swebench/scripts/prepare_swebench_dataset.py or "
             "resplit_swebench_dataset.py first.",
             file=sys.stderr,
@@ -370,17 +399,9 @@ def main() -> None:
                     rows.append(json.loads(line))
         return rows
 
-    # Pick up every top-level *_instances.jsonl the resplit/prepare scripts
-    # emit.  ``val`` / ``ood_val`` are strict subsets, so their rows are
-    # already covered by ``test`` / ``ood_test``; we still include them to
-    # stay robust when users curate those files by hand.
-    jsonl_files = [
-        "train_instances.jsonl",
-        "test_instances.jsonl",
-        "val_instances.jsonl",
-        "ood_test_instances.jsonl",
-        "ood_val_instances.jsonl",
-    ]
+    # Pick up every selected top-level *_instances.jsonl file.  By default we
+    # include all known split files; use --dataset-files to pull only a subset.
+    jsonl_files = selected_files
 
     loaded: dict[str, int] = {}
     by_id: dict[str, dict[str, Any]] = {}
@@ -421,7 +442,15 @@ def main() -> None:
                 manifest = json.loads(manifest_path.read_text())
             except Exception:
                 pass
-        prepare_eval_images(manifest)
+        selected_keys = {
+            fname.removesuffix("_instances.jsonl")
+            for fname in selected_files
+            if fname.endswith("_instances.jsonl")
+        }
+        prepare_eval_images(
+            manifest,
+            selected_keys=selected_keys if args.dataset_files else None,
+        )
 
 
 if __name__ == "__main__":
