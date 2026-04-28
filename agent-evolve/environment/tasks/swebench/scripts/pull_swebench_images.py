@@ -246,8 +246,19 @@ def pull_all(
 # Eval image preparation
 # ---------------------------------------------------------------------------
 
-def prepare_eval_images(manifest: dict[str, Any]) -> None:
-    """Pre-build harness evaluation images via swebench.harness.prepare_images."""
+def prepare_eval_images(
+    manifest: dict[str, Any],
+    *,
+    selected_keys: set[str] | None = None,
+) -> None:
+    """Pre-build harness evaluation images via swebench.harness.prepare_images.
+
+    Supports any number of top-level groups in the manifest (``train``,
+    ``test``, ``ood_test``, ...).  Groups that share the same
+    ``(dataset_path, split)`` are merged into one call to avoid redundant
+    dataset loads.  Subset groups (``val``, ``ood_val``) are skipped — their
+    IDs are already covered by the parent group.
+    """
     try:
         from swebench.harness import prepare_images  # type: ignore[import-untyped]
     except ImportError:
@@ -273,32 +284,40 @@ def prepare_eval_images(manifest: dict[str, Any]) -> None:
             open_file_limit=8192,
         )
 
-    train = manifest.get("train")
-    test = manifest.get("test")
-    if isinstance(train, dict) and train.get("dataset_path"):
-        tr_dp = train["dataset_path"]
-        tr_sp = train.get("split", "dev")
-        te = test if isinstance(test, dict) else {}
-        te_dp = te.get("dataset_path")
-        te_sp = te.get("split", "dev")
-        tr_ids = list(train.get("instance_ids") or [])
-        te_ids = list(te.get("instance_ids") or [])
+    # Collect every group with a dataset_path + instance_ids, skipping subset
+    # groups (val / ood_val) whose IDs are already in their parent unless the
+    # caller explicitly selected those files via --dataset-files.
+    groups: list[tuple[str, str, list[str]]] = []
+    for key, g in manifest.items():
+        if not isinstance(g, dict):
+            continue
+        if selected_keys is not None and key not in selected_keys:
+            continue
+        if g.get("subset_of") and (selected_keys is None or key not in selected_keys):
+            continue
+        dp = g.get("dataset_path")
+        ids = list(g.get("instance_ids") or [])
+        if not dp or not ids:
+            continue
+        sp = g.get("split", "test")
+        groups.append((dp, sp, ids))
 
-        if te_dp and tr_dp == te_dp and tr_sp == te_sp:
-            merged = list(dict.fromkeys(tr_ids + te_ids))
-            _run(tr_dp, tr_sp, merged)
-        else:
-            _run(tr_dp, tr_sp, tr_ids)
-            if te_dp:
-                _run(te_dp, te_sp, te_ids)
+    if not groups:
+        # Legacy single-split manifest.
+        dp = manifest.get("dataset_path", "princeton-nlp/SWE-bench_Lite")
+        sp = manifest.get("split", "test")
+        ids = list(manifest.get("sampled_ids") or [])
+        _run(dp, sp, ids)
         print("Evaluation image preparation complete.")
         return
 
-    # Legacy manifest (single split)
-    dataset_name = manifest.get("dataset_path", "princeton-nlp/SWE-bench_Lite")
-    split = manifest.get("split", "dev")
-    instance_ids = list(manifest.get("sampled_ids") or [])
-    _run(dataset_name, split, instance_ids)
+    # Merge groups that share the same (dataset_path, split).
+    merged: dict[tuple[str, str], list[str]] = {}
+    for dp, sp, ids in groups:
+        merged.setdefault((dp, sp), []).extend(ids)
+
+    for (dp, sp), ids in merged.items():
+        _run(dp, sp, ids)
     print("Evaluation image preparation complete.")
 
 
@@ -314,6 +333,14 @@ def main() -> None:
         "--dataset-path", type=str, default=None,
         help="Path to directory containing train_instances.jsonl (and optional test_instances.jsonl). "
              "Default: <swebench>/data/",
+    )
+    parser.add_argument(
+        "--dataset-files", nargs="+", default=None,
+        help=(
+            "Specific *_instances.jsonl files to pull images for. "
+            "Example: --dataset-files val_instances.jsonl ood_val_instances.jsonl. "
+            "Default: all known SWE-Bench split files under --dataset-path."
+        ),
     )
     parser.add_argument("--workers", type=int, default=1, help="Parallel pull workers. Default: 1")
     parser.add_argument("--retries", type=int, default=5, help="Retries per image. Default: 5")
@@ -331,13 +358,32 @@ def main() -> None:
     _docker_preflight()
 
     data_dir = Path(args.dataset_path) if args.dataset_path else DEFAULT_DATA_DIR
-    jsonl_path = data_dir / "train_instances.jsonl"
     manifest_path = data_dir / "manifest.json"
 
-    if not jsonl_path.exists():
+    known_files = (
+        "train_instances.jsonl",
+        "test_instances.jsonl",
+        "ood_test_instances.jsonl",
+    )
+    selected_files: list[str]
+    if args.dataset_files:
+        selected_files = []
+        for item in args.dataset_files:
+            selected_files.extend(part for part in item.split(",") if part)
+    else:
+        selected_files = [
+            "train_instances.jsonl",
+            "test_instances.jsonl",
+            "val_instances.jsonl",
+            "ood_test_instances.jsonl",
+            "ood_val_instances.jsonl",
+        ]
+
+    if not any((data_dir / f).exists() for f in selected_files):
         print(
-            f"ERROR: {jsonl_path} not found.\n"
-            "Run agent-evolve/environment/tasks/swebench/scripts/prepare_swebench_dataset.py first.",
+            f"ERROR: none of {selected_files} found in {data_dir}.\n"
+            "Run environment/tasks/swebench/scripts/prepare_swebench_dataset.py or "
+            "resplit_swebench_dataset.py first.",
             file=sys.stderr,
         )
         sys.exit(1)
@@ -353,20 +399,23 @@ def main() -> None:
                     rows.append(json.loads(line))
         return rows
 
-    train_rows = _load_jsonl(jsonl_path)
-    test_path = data_dir / "test_instances.jsonl"
-    test_rows = _load_jsonl(test_path)
+    # Pick up every selected top-level *_instances.jsonl file.  By default we
+    # include all known split files; use --dataset-files to pull only a subset.
+    jsonl_files = selected_files
 
+    loaded: dict[str, int] = {}
     by_id: dict[str, dict[str, Any]] = {}
-    for inst in train_rows + test_rows:
-        by_id[inst["instance_id"]] = inst
-    instances = list(by_id.values())
+    for fname in jsonl_files:
+        rows = _load_jsonl(data_dir / fname)
+        if rows:
+            loaded[fname] = len(rows)
+            for inst in rows:
+                by_id.setdefault(inst["instance_id"], inst)
 
-    print(f"Loaded {len(train_rows)} train rows from {jsonl_path}")
-    if test_rows:
-        print(f"Loaded {len(test_rows)} test rows from {test_path} ({len(instances)} unique instances for image pull)")
-    else:
-        print(f"Unique instances for image pull: {len(instances)}")
+    instances = list(by_id.values())
+    for fname, n in loaded.items():
+        print(f"Loaded {n:>4d} rows from {fname}")
+    print(f"Unique instances for image pull: {len(instances)}")
 
     unique_images = {get_image_name(inst) for inst in instances}
     print(f"Unique Docker images to pull: {len(unique_images)}")
@@ -393,7 +442,15 @@ def main() -> None:
                 manifest = json.loads(manifest_path.read_text())
             except Exception:
                 pass
-        prepare_eval_images(manifest)
+        selected_keys = {
+            fname.removesuffix("_instances.jsonl")
+            for fname in selected_files
+            if fname.endswith("_instances.jsonl")
+        }
+        prepare_eval_images(
+            manifest,
+            selected_keys=selected_keys if args.dataset_files else None,
+        )
 
 
 if __name__ == "__main__":

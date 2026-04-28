@@ -346,6 +346,8 @@ class AgentLoop:
 
                 messages.append({"role": "tool", "tool_call_id": tc.id, "content": str(result)})
 
+        if trace:
+            trace.final_response = "(max turns reached)"
         return "(max turns reached)"
 
 

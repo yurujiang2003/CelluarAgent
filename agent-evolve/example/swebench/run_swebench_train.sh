@@ -1,20 +1,25 @@
 #!/usr/bin/env bash
 # run_swebench_train.sh — Sequential training experiment on SWE-Bench.
 #
-# 100 episodes from the local dataset, evolve every 5 (no validation — probation mode).
+# Runs `EPISODES` episodes sequentially from the local train set, evolving
+# every `EVOLVE_EVERY`. No validation — probation mode.
 #
 # Prerequisites:
 #   - Docker must be installed and running
-#   - Prepare local data first:
-#       python environment/tasks/swebench/scripts/prepare_swebench_dataset.py
+#   - Prepare local data first (from agent-evolve/):
+#       python environment/tasks/swebench/scripts/resplit_swebench_dataset.py
 #       python environment/tasks/swebench/scripts/pull_swebench_images.py --dataset-path environment/tasks/swebench/data/
 #
 # Usage:
-#   bash example/run_swebench_train.sh
-#   EPISODES=20 bash example/run_swebench_train.sh
-#   RESUME=1 EXPERIMENT=<existing_name> bash example/run_swebench_train.sh
+#   bash example/swebench/run_swebench_train.sh
+#   EPISODES=20 bash example/swebench/run_swebench_train.sh
+#   RESUME=1 EXPERIMENT=<existing_name> bash example/swebench/run_swebench_train.sh
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
+
+# Harness reads HF cache for dataset metadata during eval — stay fully offline.
+export HF_HUB_OFFLINE=1
+export HF_DATASETS_OFFLINE=1
 
 # ─── Normalize proxy env vars (httpx requires scheme) ─────────────────────────
 for _var in http_proxy https_proxy all_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY; do
@@ -30,10 +35,22 @@ for _var in http_proxy https_proxy all_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY; d
 done
 
 # ─── Experiment parameters ────────────────────────────────────────────────────
-EXPERIMENT="${EXPERIMENT:-swebench_$(date +%Y%m%d_%H%M%S)}"
+if [[ -z "${MODEL_ID:-}" && -f ".env" ]]; then
+  _env_model_id=$(python3 -c 'from pathlib import Path
+for line in Path(".env").read_text().splitlines():
+    line = line.strip()
+    if line.startswith("MODEL_ID="):
+        print(line.split("=", 1)[1].strip().strip("\"").strip("'"'"'"))
+        break
+' 2>/dev/null || true)
+  [[ -n "$_env_model_id" ]] && MODEL_ID="$_env_model_id"
+fi
+export MODEL_ID="${MODEL_ID:-}"
+_MODEL_SLUG=$(python3 -c 'import re,sys; print(re.sub(r"[^A-Za-z0-9._-]+", "_", sys.argv[1] or "default").strip("_") or "default")' "${MODEL_ID:-default}")
+EXPERIMENT="${EXPERIMENT:-swebench_train_${_MODEL_SLUG}_$(date +%Y%m%d_%H%M%S)}"
 EPISODES="${EPISODES:-100}"
 EVOLVE_EVERY="${EVOLVE_EVERY:-5}"
-MAX_TURNS="${MAX_TURNS:-200}"
+MAX_TURNS="${MAX_TURNS:-50}"
 SAVE_MESSAGES="${SAVE_MESSAGES:-}"
 RESUME="${RESUME:-}"
 
@@ -67,7 +84,6 @@ export SWEBENCH_CONTAINER_TIMEOUT="${SWEBENCH_CONTAINER_TIMEOUT:-2h}"
 export SWEBENCH_OFFLINE="${SWEBENCH_OFFLINE:-0}"
 # ─── LLM provider ────────────────────────────────────────────────────────────
 export LLM_PROVIDER="${LLM_PROVIDER:-openai}"
-export MODEL_ID="${MODEL_ID:-}"
 export OPENAI_API_KEY="${OPENAI_API_KEY:-}"
 # Empty OPENAI_BASE_URL must not be exported: OpenAI SDK treats "" as the base URL and
 # httpx raises UnsupportedProtocol (missing http://). Unset means "use default API host".
@@ -82,7 +98,7 @@ export GOOGLE_API_KEY="${GOOGLE_API_KEY:-}"
 
 # ─── Build command ────────────────────────────────────────────────────────────
 CMD=(
-    python swe_main.py
+    python main.py
     --evolve
     --experiment "$EXPERIMENT"
     --task "swebench"
