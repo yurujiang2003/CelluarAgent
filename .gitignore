@@ -24,3 +24,5 @@ agent-evolve/skills/
 omni_*
 gepa
 textgrad
+# Baseline reproduction outputs (gepa_runs/, textgrad_runs/, reflexion_runs/, evoprompt_runs/)
+agent-evolve/*_runs/
