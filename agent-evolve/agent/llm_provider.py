@@ -25,6 +25,22 @@ _LLM_RETRY_ATTEMPTS = int(os.getenv("LLM_RETRY_ATTEMPTS", "3"))
 _LLM_RETRY_BASE_SLEEP = float(os.getenv("LLM_RETRY_BASE_SLEEP", "2.0"))
 
 
+def _reasoning_extra_body(model: str) -> dict[str, Any] | None:
+    """Return provider-specific reasoning controls for OpenAI-compatible APIs.
+
+    Default behavior is intentionally to send nothing.  This only disables
+    reasoning for models explicitly listed in LLM_REASONING_DISABLED_MODELS.
+    """
+    disabled_models = {
+        item.strip().lower()
+        for item in os.getenv("LLM_REASONING_DISABLED_MODELS", "").split(",")
+        if item.strip()
+    }
+    if model.strip().lower() in disabled_models:
+        return {"reasoning": {"enabled": False}}
+    return None
+
+
 @dataclass(frozen=True)
 class ToolCall:
     """Normalized tool call."""
@@ -90,12 +106,16 @@ class OpenAIProvider(BaseLLMProvider):
         resp = None
         for attempt in range(1, _LLM_RETRY_ATTEMPTS + 1):
             try:
-                resp = self._client.chat.completions.create(
-                    model=params.model,
-                    messages=params.messages,
-                    tools=params.tools,
-                    max_tokens=params.max_tokens,
-                )
+                request_kwargs: dict[str, Any] = {
+                    "model": params.model,
+                    "messages": params.messages,
+                    "tools": params.tools,
+                    "max_tokens": params.max_tokens,
+                }
+                extra_body = _reasoning_extra_body(params.model)
+                if extra_body:
+                    request_kwargs["extra_body"] = extra_body
+                resp = self._client.chat.completions.create(**request_kwargs)
                 if resp is None or not getattr(resp, "choices", None):
                     raise RuntimeError(
                         f"empty response (choices={getattr(resp, 'choices', 'missing')})"
