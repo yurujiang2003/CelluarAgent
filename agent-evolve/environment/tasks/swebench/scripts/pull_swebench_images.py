@@ -247,7 +247,14 @@ def pull_all(
 # ---------------------------------------------------------------------------
 
 def prepare_eval_images(manifest: dict[str, Any]) -> None:
-    """Pre-build harness evaluation images via swebench.harness.prepare_images."""
+    """Pre-build harness evaluation images via swebench.harness.prepare_images.
+
+    Supports any number of top-level groups in the manifest (``train``,
+    ``test``, ``ood_test``, ...).  Groups that share the same
+    ``(dataset_path, split)`` are merged into one call to avoid redundant
+    dataset loads.  Subset groups (``val``, ``ood_val``) are skipped — their
+    IDs are already covered by the parent group.
+    """
     try:
         from swebench.harness import prepare_images  # type: ignore[import-untyped]
     except ImportError:
@@ -273,32 +280,37 @@ def prepare_eval_images(manifest: dict[str, Any]) -> None:
             open_file_limit=8192,
         )
 
-    train = manifest.get("train")
-    test = manifest.get("test")
-    if isinstance(train, dict) and train.get("dataset_path"):
-        tr_dp = train["dataset_path"]
-        tr_sp = train.get("split", "dev")
-        te = test if isinstance(test, dict) else {}
-        te_dp = te.get("dataset_path")
-        te_sp = te.get("split", "dev")
-        tr_ids = list(train.get("instance_ids") or [])
-        te_ids = list(te.get("instance_ids") or [])
+    # Collect every group with a dataset_path + instance_ids, skipping subset
+    # groups (val / ood_val) whose IDs are already in their parent.
+    groups: list[tuple[str, str, list[str]]] = []
+    for key, g in manifest.items():
+        if not isinstance(g, dict):
+            continue
+        if g.get("subset_of"):
+            continue
+        dp = g.get("dataset_path")
+        ids = list(g.get("instance_ids") or [])
+        if not dp or not ids:
+            continue
+        sp = g.get("split", "test")
+        groups.append((dp, sp, ids))
 
-        if te_dp and tr_dp == te_dp and tr_sp == te_sp:
-            merged = list(dict.fromkeys(tr_ids + te_ids))
-            _run(tr_dp, tr_sp, merged)
-        else:
-            _run(tr_dp, tr_sp, tr_ids)
-            if te_dp:
-                _run(te_dp, te_sp, te_ids)
+    if not groups:
+        # Legacy single-split manifest.
+        dp = manifest.get("dataset_path", "princeton-nlp/SWE-bench_Lite")
+        sp = manifest.get("split", "test")
+        ids = list(manifest.get("sampled_ids") or [])
+        _run(dp, sp, ids)
         print("Evaluation image preparation complete.")
         return
 
-    # Legacy manifest (single split)
-    dataset_name = manifest.get("dataset_path", "princeton-nlp/SWE-bench_Lite")
-    split = manifest.get("split", "dev")
-    instance_ids = list(manifest.get("sampled_ids") or [])
-    _run(dataset_name, split, instance_ids)
+    # Merge groups that share the same (dataset_path, split).
+    merged: dict[tuple[str, str], list[str]] = {}
+    for dp, sp, ids in groups:
+        merged.setdefault((dp, sp), []).extend(ids)
+
+    for (dp, sp), ids in merged.items():
+        _run(dp, sp, ids)
     print("Evaluation image preparation complete.")
 
 
@@ -331,13 +343,18 @@ def main() -> None:
     _docker_preflight()
 
     data_dir = Path(args.dataset_path) if args.dataset_path else DEFAULT_DATA_DIR
-    jsonl_path = data_dir / "train_instances.jsonl"
     manifest_path = data_dir / "manifest.json"
 
-    if not jsonl_path.exists():
+    known_files = (
+        "train_instances.jsonl",
+        "test_instances.jsonl",
+        "ood_test_instances.jsonl",
+    )
+    if not any((data_dir / f).exists() for f in known_files):
         print(
-            f"ERROR: {jsonl_path} not found.\n"
-            "Run agent-evolve/environment/tasks/swebench/scripts/prepare_swebench_dataset.py first.",
+            f"ERROR: none of {known_files} found in {data_dir}.\n"
+            "Run environment/tasks/swebench/scripts/prepare_swebench_dataset.py or "
+            "resplit_swebench_dataset.py first.",
             file=sys.stderr,
         )
         sys.exit(1)
@@ -353,20 +370,31 @@ def main() -> None:
                     rows.append(json.loads(line))
         return rows
 
-    train_rows = _load_jsonl(jsonl_path)
-    test_path = data_dir / "test_instances.jsonl"
-    test_rows = _load_jsonl(test_path)
+    # Pick up every top-level *_instances.jsonl the resplit/prepare scripts
+    # emit.  ``val`` / ``ood_val`` are strict subsets, so their rows are
+    # already covered by ``test`` / ``ood_test``; we still include them to
+    # stay robust when users curate those files by hand.
+    jsonl_files = [
+        "train_instances.jsonl",
+        "test_instances.jsonl",
+        "val_instances.jsonl",
+        "ood_test_instances.jsonl",
+        "ood_val_instances.jsonl",
+    ]
 
+    loaded: dict[str, int] = {}
     by_id: dict[str, dict[str, Any]] = {}
-    for inst in train_rows + test_rows:
-        by_id[inst["instance_id"]] = inst
-    instances = list(by_id.values())
+    for fname in jsonl_files:
+        rows = _load_jsonl(data_dir / fname)
+        if rows:
+            loaded[fname] = len(rows)
+            for inst in rows:
+                by_id.setdefault(inst["instance_id"], inst)
 
-    print(f"Loaded {len(train_rows)} train rows from {jsonl_path}")
-    if test_rows:
-        print(f"Loaded {len(test_rows)} test rows from {test_path} ({len(instances)} unique instances for image pull)")
-    else:
-        print(f"Unique instances for image pull: {len(instances)}")
+    instances = list(by_id.values())
+    for fname, n in loaded.items():
+        print(f"Loaded {n:>4d} rows from {fname}")
+    print(f"Unique instances for image pull: {len(instances)}")
 
     unique_images = {get_image_name(inst) for inst in instances}
     print(f"Unique Docker images to pull: {len(unique_images)}")

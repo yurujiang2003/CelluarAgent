@@ -25,6 +25,22 @@ _LLM_RETRY_ATTEMPTS = int(os.getenv("LLM_RETRY_ATTEMPTS", "3"))
 _LLM_RETRY_BASE_SLEEP = float(os.getenv("LLM_RETRY_BASE_SLEEP", "2.0"))
 
 
+def _reasoning_extra_body(model: str) -> dict[str, Any] | None:
+    """Return provider-specific reasoning controls for OpenAI-compatible APIs.
+
+    Default behavior is intentionally to send nothing.  This only disables
+    reasoning for models explicitly listed in LLM_REASONING_DISABLED_MODELS.
+    """
+    disabled_models = {
+        item.strip().lower()
+        for item in os.getenv("LLM_REASONING_DISABLED_MODELS", "").split(",")
+        if item.strip()
+    }
+    if model.strip().lower() in disabled_models:
+        return {"reasoning": {"enabled": False}}
+    return None
+
+
 @dataclass(frozen=True)
 class ToolCall:
     """Normalized tool call."""
@@ -128,15 +144,31 @@ class OpenAIProvider(BaseLLMProvider):
             extra["reasoning"] = reasoning
         return extra
 
+    @classmethod
+    def _build_extra_body(cls, model: str) -> dict[str, Any]:
+        """Combine global OpenRouter reasoning controls with per-model overrides.
+
+        Model-level overrides from ``_reasoning_extra_body`` (e.g. the
+        ``LLM_REASONING_DISABLED_MODELS`` list) win over the global
+        ``OPENROUTER_REASONING_*`` settings.
+        """
+        extra = cls._openrouter_extra_body()
+        override = _reasoning_extra_body(model)
+        if override:
+            merged = dict(extra.get("reasoning") or {})
+            merged.update(override.get("reasoning") or {})
+            extra["reasoning"] = merged
+        return extra
+
     def chat_completions_create(self, params: ChatCompletionParams) -> ChatCompletionResponse:
         last_err: Exception | None = None
         resp = None
         for attempt in range(1, _LLM_RETRY_ATTEMPTS + 1):
             try:
+                extra_body = self._build_extra_body(params.model)
                 if self._should_stream(params):
-                    resp = self._stream_chat_completion(params)
+                    resp = self._stream_chat_completion(params, extra_body=extra_body)
                 else:
-                    extra_body = self._openrouter_extra_body()
                     resp = self._client.chat.completions.create(
                         model=params.model,
                         messages=params.messages,
@@ -183,14 +215,20 @@ class OpenAIProvider(BaseLLMProvider):
             raw=resp,
         )
 
-    def _stream_chat_completion(self, params: ChatCompletionParams) -> Any:
+    def _stream_chat_completion(
+        self,
+        params: ChatCompletionParams,
+        *,
+        extra_body: dict[str, Any] | None = None,
+    ) -> Any:
         """Stream OpenAI-compatible responses and reassemble text content.
 
         This is mainly useful for OpenRouter reasoning models whose non-stream
         message.content can be empty while streamed delta.content contains the
         visible answer.
         """
-        extra_body = self._openrouter_extra_body()
+        if extra_body is None:
+            extra_body = self._build_extra_body(params.model)
         stream = self._client.chat.completions.create(
             model=params.model,
             messages=params.messages,
