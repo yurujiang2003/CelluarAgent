@@ -171,7 +171,12 @@ def _parse_float_answer(text: str) -> float | None:
         value = eval(expr, {"__builtins__": {}}, {})  # noqa: S307 - numeric-only regex above
     except Exception:
         return None
-    if isinstance(value, (int, float)) and math.isfinite(float(value)):
+    if isinstance(value, (int, float)):
+        try:
+            value = float(value)
+        except OverflowError:
+            return None
+    if isinstance(value, float) and math.isfinite(value):
         return float(value)
     return None
 
@@ -226,7 +231,8 @@ def _format_sample(row: dict[str, Any], idx: int) -> dict[str, Any]:
     problem = _first_present(row, ("problem", "question", "prompt"))
     answer = _first_present(row, ("answer", "target", "final_answer"))
     if not problem or answer in (None, ""):
-        raise ValueError("Omni-MATH row must contain problem and answer fields.")
+        keys = ", ".join(sorted(row.keys()))
+        raise ValueError(f"Omni-MATH row must contain problem and answer fields. Row keys: {keys}")
     return {
         "id": str(_first_present(row, ("id", "problem_id", "source_id"), idx)),
         "problem": str(problem),
@@ -245,6 +251,7 @@ class _OmniMathSession:
     split: str
     samples: list[dict[str, Any]]
     idx: int = 0
+    last_result: dict[str, Any] | None = None
 
     @property
     def done(self) -> bool:
@@ -291,14 +298,22 @@ class OmniMathEnvironment(TaskEnvironment):
         local_dataset: str | None = None,
     ) -> dict[str, Any]:
         rows = self._load_dataset(split=split, dataset=dataset, local_dataset=local_dataset)
-        samples = [_format_sample(row, idx=i) for i, row in enumerate(rows)]
+        samples: list[dict[str, Any]] = []
+        skipped = 0
+        for i, row in enumerate(rows):
+            problem = _first_present(row, ("problem", "question", "prompt"))
+            answer = _first_present(row, ("answer", "target", "final_answer"))
+            if not problem or answer in (None, ""):
+                skipped += 1
+                continue
+            samples.append(_format_sample(row, idx=i))
         if shuffle:
             rng = random.Random(seed)
             rng.shuffle(samples)
         if limit is not None:
             samples = samples[:limit]
         if not samples:
-            raise RuntimeError("No Omni-MATH samples loaded.")
+            raise RuntimeError(f"No Omni-MATH samples loaded. Skipped {skipped} invalid row(s).")
         self._session = _OmniMathSession(split=split, samples=samples, idx=0)
         return self.observe()
 
@@ -319,6 +334,8 @@ class OmniMathEnvironment(TaskEnvironment):
     def step(self, *, answer: str) -> dict[str, Any]:
         if self._session is None:
             raise RuntimeError("Environment not initialized. Call env_reset().")
+        if self._session.done and self._session.last_result is not None:
+            return dict(self._session.last_result)
         sample = self._session.current()
         pred = _extract_final_answer(answer)
         correct, match_method = _answers_equivalent(pred, sample["gold_answer"])
@@ -336,6 +353,7 @@ class OmniMathEnvironment(TaskEnvironment):
             "metadata": sample["metadata"],
         }
         self._session.idx += 1
+        self._session.last_result = dict(out)
         return out
 
     def next_sample(self) -> dict[str, Any]:

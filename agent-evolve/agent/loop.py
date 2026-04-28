@@ -7,15 +7,18 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from dotenv import load_dotenv
-
 from agent.skills import SkillLoader
 from agent.value_prompts import REFLECTION_PROMPT, VALUE_STEP_ORDER, VALUE_STEP_PROMPTS
 from agent.value import normalize_reflection
 from agent.llm_provider import ChatCompletionParams, BaseLLMProvider, get_llm_provider
 from environment import EnvironmentRuntime
 
-load_dotenv(override=True)
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(override=True)
+except Exception:
+    pass
 
 AGENT_DIR = Path(__file__).resolve().parent
 MODEL = os.getenv("MODEL_ID", "gpt-4o")
@@ -83,6 +86,7 @@ class AgentLoop:
         max_turns: int = 50,
         verbose: bool = True,
         on_tool_call: "Callable[[int, str], None] | None" = None,
+        preload_skill_layer: str | None = None,
     ):
         self.loader = skill_loader or SkillLoader()
         self.environment_runtime = environment_runtime or EnvironmentRuntime()
@@ -92,6 +96,7 @@ class AgentLoop:
         self.max_turns = max_turns
         self.verbose = verbose
         self.on_tool_call = on_tool_call
+        self.preload_skill_layer = preload_skill_layer
         self._provider: BaseLLMProvider = get_llm_provider()
         # Seed the episode counter from any reflections already on disk so the
         # ``reflect(..., episode_id=None)`` fallback path (used by ad-hoc
@@ -266,7 +271,15 @@ class AgentLoop:
     def _build_system_prompt(self) -> str:
         soul_path = AGENT_DIR / "soul.md"
         soul_text = soul_path.read_text() if soul_path.exists() else ""
-        return f"{soul_text}\n\nAvailable skills:\n{self.loader.get_descriptions()}"
+        prompt = f"{soul_text}\n\nAvailable skills:\n{self.loader.get_descriptions()}"
+        if self.preload_skill_layer:
+            prompt += (
+                f"\n\nPreloaded {self.preload_skill_layer} skills:\n"
+                f"{self.loader.get_full_context(layer=self.preload_skill_layer)}\n\n"
+                "The preloaded skills are already available in this context. "
+                "Use them directly; you do not need to call load_skill for them."
+            )
+        return prompt
 
     def _dispatch(self, name: str, arguments: dict) -> str:
         if name == "load_skill":
