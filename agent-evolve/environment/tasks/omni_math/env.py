@@ -171,7 +171,12 @@ def _parse_float_answer(text: str) -> float | None:
         value = eval(expr, {"__builtins__": {}}, {})  # noqa: S307 - numeric-only regex above
     except Exception:
         return None
-    if isinstance(value, (int, float)) and math.isfinite(float(value)):
+    if isinstance(value, (int, float)):
+        try:
+            value = float(value)
+        except OverflowError:
+            return None
+    if isinstance(value, float) and math.isfinite(value):
         return float(value)
     return None
 
