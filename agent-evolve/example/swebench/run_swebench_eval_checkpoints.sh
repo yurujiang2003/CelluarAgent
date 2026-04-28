@@ -53,21 +53,34 @@ export SWEBENCH_OFFLINE="${SWEBENCH_OFFLINE:-1}"
 EVAL_COUNT=$(wc -l < "$EVAL_FILE" | tr -d ' ')
 
 # ─── Auto-detect subset/split from manifest when possible ─────────────────────
+# Derive the manifest key from the filename: ``<key>_instances.jsonl`` → <key>.
+# Recognises every section produced by prepare_swebench_dataset.py
+# (train, test, val, ood_test, ood_val, ...) so OOD/val files load the
+# right subset/split instead of silently falling back to ``test``.
 _MANIFEST="${LOCAL_DATA_DIR}/manifest.json"
-if [[ -z "${SWEBENCH_SUBSET:-}" ]] && [[ -f "$_MANIFEST" ]]; then
-  _manifest_key="test"
-  if [[ "$EVAL_DATASET_FILE" == "train_instances.jsonl" ]]; then
-    _manifest_key="train"
-  fi
-  _auto_subset=$(python3 -c "import json; m=json.load(open('$_MANIFEST')); print(m.get('$_manifest_key',{}).get('subset',''))" 2>/dev/null || true)
+_MANIFEST_KEY="${EVAL_DATASET_FILE%_instances.jsonl}"
+if [[ "$_MANIFEST_KEY" == "$EVAL_DATASET_FILE" ]]; then
+  _MANIFEST_KEY="test"  # filename did not match the convention; fall back
+fi
+if [[ -f "$_MANIFEST" ]]; then
+  _MANIFEST_KEY=$(python3 -c "
+import json, sys
+m = json.load(open(sys.argv[1]))
+key, fallback = sys.argv[2], 'test'
+if isinstance(m.get(key), dict):
+    print(key)
+elif isinstance(m.get(fallback), dict):
+    print(fallback)
+else:
+    print('')
+" "$_MANIFEST" "$_MANIFEST_KEY" 2>/dev/null || echo "$_MANIFEST_KEY")
+fi
+if [[ -z "${SWEBENCH_SUBSET:-}" ]] && [[ -f "$_MANIFEST" ]] && [[ -n "$_MANIFEST_KEY" ]]; then
+  _auto_subset=$(python3 -c "import json; m=json.load(open('$_MANIFEST')); print(m.get('$_MANIFEST_KEY',{}).get('subset',''))" 2>/dev/null || true)
   [[ -n "$_auto_subset" ]] && SWEBENCH_SUBSET="$_auto_subset"
 fi
-if [[ -z "${SWEBENCH_SPLIT:-}" ]] && [[ -f "$_MANIFEST" ]]; then
-  _manifest_key="test"
-  if [[ "$EVAL_DATASET_FILE" == "train_instances.jsonl" ]]; then
-    _manifest_key="train"
-  fi
-  _auto_split=$(python3 -c "import json; m=json.load(open('$_MANIFEST')); print(m.get('$_manifest_key',{}).get('split',''))" 2>/dev/null || true)
+if [[ -z "${SWEBENCH_SPLIT:-}" ]] && [[ -f "$_MANIFEST" ]] && [[ -n "$_MANIFEST_KEY" ]]; then
+  _auto_split=$(python3 -c "import json; m=json.load(open('$_MANIFEST')); print(m.get('$_MANIFEST_KEY',{}).get('split',''))" 2>/dev/null || true)
   [[ -n "$_auto_split" ]] && SWEBENCH_SPLIT="$_auto_split"
 fi
 
@@ -151,7 +164,7 @@ echo "  Training run       : ${TRAIN_LABEL}"
 echo "  Checkpoint root    : ${CHECKPOINT_ROOT}"
 echo "  Checkpoints        : ${#CHECKPOINT_DIRS[@]}"
 echo "  Run group          : ${RUN_GROUP}"
-echo "  Eval dataset       : ${EVAL_FILE}"
+echo "  Eval dataset       : ${EVAL_FILE} (manifest key: ${_MANIFEST_KEY:-<none>})"
 echo "  Eval episodes      : ${EPISODES} / ${EVAL_COUNT}"
 echo "  Parallel workers   : ${PARALLEL}"
 echo "  Max turns          : ${MAX_TURNS}"

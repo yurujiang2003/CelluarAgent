@@ -19,7 +19,7 @@ environment/tasks/swebench/
 ### Data flow
 
 ```
-swe_main.py  --task swebench
+main.py  --task swebench
   │
   ├─ resolve_runtime_task("swebench")
   │     └─ runtime.py::resolve_swebench  →  RuntimeTaskHandler
@@ -138,18 +138,19 @@ EPISODES=3 EVOLVE_EVERY=3 SWEBENCH_OFFLINE=0 bash example/run_swebench_train.sh
 SWEBENCH_SUBSET=verified SWEBENCH_SPLIT=test SWEBENCH_OFFLINE=0 bash example/run_swebench_train.sh
 ```
 
-Or call `swe_main.py` directly (parallel episodes and `--eval` are only in this entry):
+Or call `main.py` directly (`--parallel-episodes N` enables the parallel
+runner with live dashboard, JSON checkpoint, and orphan-container cleanup):
 
 ```bash
 # Single episode (no evolve)
-python swe_main.py --task swebench
+python main.py --task swebench
 
-# With evolve
-python swe_main.py --evolve --task swebench --episodes 5 --evolve-every 5 \
-    -e my_swebench_exp --max-turns 200
+# With evolve, parallel batches of 5 episodes per cycle
+python main.py --evolve --task swebench --episodes 5 --evolve-every 5 \
+    -e my_swebench_exp --max-turns 200 --parallel-episodes 5
 
 # Specify subset via task string
-python swe_main.py --task "swebench:verified"
+python main.py --task "swebench:verified"
 ```
 
 ## Scoring
