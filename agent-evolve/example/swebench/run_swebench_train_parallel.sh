@@ -97,7 +97,7 @@ export GOOGLE_API_KEY="${GOOGLE_API_KEY:-}"
 
 # ─── Build command ────────────────────────────────────────────────────────────
 CMD=(
-    python swe_main.py
+    python main.py
     --evolve
     --experiment "$EXPERIMENT"
     --task "swebench"

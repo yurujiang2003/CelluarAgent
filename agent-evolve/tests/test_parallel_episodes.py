@@ -114,20 +114,35 @@ def _run_auto_run(
     with patch("agent.llm_provider.get_llm_provider", _mock_get_llm_provider), \
          patch("agent.loop.get_llm_provider", _mock_get_llm_provider), \
          patch("evolve.engine.get_llm_provider", _mock_get_llm_provider), \
-         patch("swe_main.EVOLVE_LOGS_DIR", tmpdir / "evolve_logs"), \
-         patch("swe_main.MONITOR_DIR", monitor_base):
-        from swe_main import auto_run
-        auto_run(
-            task="Solve the test problem.",
-            episodes=episodes,
-            evolve_every=evolve_every,
-            experiment=experiment,
-            save_messages=False,
-            skills_dir=None,
-            snapshot_skills_dir=None,
-            max_turns=3,
-            parallel_episodes=parallel_episodes,
-        )
+         patch("main.EVOLVE_LOGS_DIR", tmpdir / "evolve_logs"), \
+         patch("main.MONITOR_DIR", monitor_base):
+        # Mirror main()'s dispatch: parallel paths go through auto_run_parallel,
+        # sequential through the canonical auto_run so both code paths are covered.
+        from main import auto_run, auto_run_parallel
+        if parallel_episodes > 1:
+            auto_run_parallel(
+                task="Solve the test problem.",
+                episodes=episodes,
+                evolve_every=evolve_every,
+                experiment=experiment,
+                save_messages=False,
+                skills_dir=None,
+                snapshot_skills_dir=None,
+                max_turns=3,
+                parallel_episodes=parallel_episodes,
+            )
+        else:
+            auto_run(
+                task="Solve the test problem.",
+                episodes=episodes,
+                evolve_every=evolve_every,
+                experiment=experiment,
+                save_messages=False,
+                skills_dir=None,
+                snapshot_skills_dir=None,
+                max_turns=3,
+                resume=False,
+            )
 
     run_dir = monitor_base / experiment
     return reflection_dir, run_dir
@@ -221,7 +236,7 @@ def test_parallel_1_equals_sequential():
 def test_worker_picklable():
     """_run_episode_isolated can be pickled (required for ProcessPoolExecutor)."""
     import pickle
-    from swe_main import _run_episode_isolated
+    from main import _run_episode_isolated
     data = pickle.dumps(_run_episode_isolated)
     fn = pickle.loads(data)
     assert callable(fn)

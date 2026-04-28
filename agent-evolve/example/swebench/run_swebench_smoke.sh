@@ -92,7 +92,7 @@ echo "  LLM               : ${LLM_PROVIDER} / ${MODEL_ID:-default}"
 echo "══════════════════════════════════════════════════════════"
 echo ""
 
-python swe_main.py \
+python main.py \
   --evolve \
   --experiment "$EXPERIMENT" \
   --task "swebench" \

@@ -223,7 +223,7 @@ for checkpoint_dir in "${CHECKPOINT_DIRS[@]}"; do
   echo "  Experiment : ${eval_experiment}"
 
   CMD=(
-    python swe_main.py
+    python main.py
     --eval
     --experiment "$eval_experiment"
     --task "swebench"

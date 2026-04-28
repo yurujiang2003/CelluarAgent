@@ -163,7 +163,7 @@ if [[ -n "$RESUME" ]]; then
   RESUME_FLAG=(--resume)
 fi
 
-python swe_main.py \
+python main.py \
   --eval \
   --experiment "$EXPERIMENT" \
   --task "swebench" \

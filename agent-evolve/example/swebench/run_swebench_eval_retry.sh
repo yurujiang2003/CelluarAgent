@@ -119,7 +119,7 @@ echo "  LLM               : ${LLM_PROVIDER} / ${MODEL_ID:-default}"
 echo "══════════════════════════════════════════════════════════"
 echo ""
 
-python swe_main.py \
+python main.py \
   --eval \
   --experiment "$EXPERIMENT" \
   --task "swebench" \
