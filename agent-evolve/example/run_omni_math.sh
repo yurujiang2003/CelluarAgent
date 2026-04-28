@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 EXPERIMENT="${EXPERIMENT:-omni_math_$(date +%Y%m%d_%H%M%S)}"
-EPISODES="${EPISODES:-10}"
+EPISODES="${EPISODES:-100}"
 EVOLVE_EVERY="${EVOLVE_EVERY:-5}"
 MAX_TURNS="${MAX_TURNS:-20}"
 SAVE_MESSAGES="${SAVE_MESSAGES:-}"

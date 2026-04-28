@@ -21,3 +21,6 @@ agent-evolve/environment/tasks/terminal_bench_2/data/
 agent-evolve/environment/tasks/omni_math/dataset/
 agent-evolve/skills/
 .DS_Store
+omni_*
+gepa
+textgrad

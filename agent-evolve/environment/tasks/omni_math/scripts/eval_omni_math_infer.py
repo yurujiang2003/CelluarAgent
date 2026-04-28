@@ -83,6 +83,21 @@ def _load_rule_math_equal(rule_root: Path):
             sys.path.insert(0, path)
     try:
         import latex2sympy2  # noqa: F401
+    except ModuleNotFoundError as exc:
+        missing_name = getattr(exc, "name", None)
+        if missing_name == "antlr4":
+            requirements_path = (
+                PROJECT_ROOT
+                / "environment/tasks/omni_math/rule_eval/latex2sympy/requirements.txt"
+            )
+            raise SystemExit(
+                "Omni-MATH rule evaluation requires the Python package "
+                "`antlr4-python3-runtime==4.11.1`.\n"
+                f"Install it in the active environment, for example:\n"
+                f"  pip install -r {requirements_path}\n"
+                "Then rerun the evaluation."
+            ) from exc
+        raise
     except Exception:
         stub = types.ModuleType("latex2sympy2")
 
