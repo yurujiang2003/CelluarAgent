@@ -496,6 +496,7 @@ def auto_run(
 
     if recorder:
         recorder.snapshot_skills("initial", agent.loader.skills, seq=0)
+        recorder.snapshot_skill_files(agent.loader.skills_dir, "initial", seq=0)
 
     for ep in range(1, episodes + 1):
         is_cycle_start = ((ep - 1) % evolve_every == 0)
@@ -591,6 +592,9 @@ def auto_run(
                 if recorder:
                     recorder.record_evolve_cycle(last_ep, result, cycle_duration)
                     recorder.snapshot_skills(f"after_cycle_{last_ep:03d}", agent.loader.skills, seq=last_ep)
+                    recorder.snapshot_skill_files(
+                        agent.loader.skills_dir, f"after_cycle_{last_ep:03d}", seq=last_ep
+                    )
                 ckpt.mark_evolve_cycle(last_ep)
 
             continue
@@ -650,6 +654,9 @@ def auto_run(
             if recorder:
                 recorder.record_evolve_cycle(ep, result, cycle_duration)
                 recorder.snapshot_skills(f"after_cycle_{ep:03d}", agent.loader.skills, seq=ep)
+                recorder.snapshot_skill_files(
+                    agent.loader.skills_dir, f"after_cycle_{ep:03d}", seq=ep
+                )
             ckpt.mark_evolve_cycle(ep)
 
     if recorder:

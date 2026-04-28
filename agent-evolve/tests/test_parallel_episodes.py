@@ -88,6 +88,13 @@ def _count_cycle_recordings(run_dir: Path) -> list[str]:
     return sorted(f.name for f in cyc_dir.glob("cycle_*.json"))
 
 
+def _count_skill_file_snapshots(run_dir: Path) -> list[str]:
+    snapshot_dir = run_dir / "skill_files"
+    if not snapshot_dir.exists():
+        return []
+    return sorted(f.name for f in snapshot_dir.iterdir() if f.is_dir())
+
+
 def _run_auto_run(
     *,
     episodes: int,
@@ -107,9 +114,9 @@ def _run_auto_run(
     with patch("agent.llm_provider.get_llm_provider", _mock_get_llm_provider), \
          patch("agent.loop.get_llm_provider", _mock_get_llm_provider), \
          patch("evolve.engine.get_llm_provider", _mock_get_llm_provider), \
-         patch("main.EVOLVE_LOGS_DIR", tmpdir / "evolve_logs"), \
-         patch("main.MONITOR_DIR", monitor_base):
-        from main import auto_run
+         patch("swe_main.EVOLVE_LOGS_DIR", tmpdir / "evolve_logs"), \
+         patch("swe_main.MONITOR_DIR", monitor_base):
+        from swe_main import auto_run
         auto_run(
             task="Solve the test problem.",
             episodes=episodes,
@@ -140,10 +147,12 @@ def test_sequential_episode_count():
         reflections = _count_reflection_files(ref_dir)
         recordings = _count_episode_recordings(run_dir)
         cycles = _count_cycle_recordings(run_dir)
+        skill_files = _count_skill_file_snapshots(run_dir)
 
         assert len(reflections) == 6, f"Expected 6 reflections, got {len(reflections)}: {reflections}"
         assert len(recordings) == 6, f"Expected 6 recordings, got {len(recordings)}: {recordings}"
         assert len(cycles) == 2, f"Expected 2 evolve cycles, got {len(cycles)}: {cycles}"
+        assert skill_files == ["0000_initial", "0003_after_cycle_003", "0006_after_cycle_006"]
         print("  PASS test_sequential_episode_count")
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
@@ -159,10 +168,12 @@ def test_parallel_episode_count():
         reflections = _count_reflection_files(ref_dir)
         recordings = _count_episode_recordings(run_dir)
         cycles = _count_cycle_recordings(run_dir)
+        skill_files = _count_skill_file_snapshots(run_dir)
 
         assert len(reflections) == 6, f"Expected 6 reflections, got {len(reflections)}: {reflections}"
         assert len(recordings) == 6, f"Expected 6 recordings, got {len(recordings)}: {recordings}"
         assert len(cycles) == 2, f"Expected 2 evolve cycles, got {len(cycles)}: {cycles}"
+        assert skill_files == ["0000_initial", "0003_after_cycle_003", "0006_after_cycle_006"]
         print("  PASS test_parallel_episode_count")
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
@@ -210,11 +221,44 @@ def test_parallel_1_equals_sequential():
 def test_worker_picklable():
     """_run_episode_isolated can be pickled (required for ProcessPoolExecutor)."""
     import pickle
-    from main import _run_episode_isolated
+    from swe_main import _run_episode_isolated
     data = pickle.dumps(_run_episode_isolated)
     fn = pickle.loads(data)
     assert callable(fn)
     print("  PASS test_worker_picklable")
+
+
+class _AlwaysToolProvider:
+    """Always asks for a tool call so AgentLoop must stop at max_turns."""
+
+    def chat_completions_create(self, params):
+        return _MockResponse(
+            content="",
+            finish_reason="tool_calls",
+            tool_calls=[
+                _MockToolCall(
+                    id="call_1",
+                    name="load_skill",
+                    arguments_json='{"name":"missing-skill"}',
+                )
+            ],
+        )
+
+
+def test_max_turns_recorded_as_normal_failure():
+    """Max-turn exhaustion should be recorded in trace/evidence, not raised."""
+    from agent.loop import AgentLoop
+
+    with patch("agent.loop.get_llm_provider", lambda: _AlwaysToolProvider()):
+        agent = AgentLoop(max_turns=2)
+        trace = agent.run("keep calling tools")
+        objective = agent._build_objective_value_inputs(trace, outcome=0.0)
+
+    assert trace.final_response == "(max turns reached)"
+    assert objective["execution_snapshot"]["max_turns_reached"] is True
+    assert "max_turns_reached=True" in objective["outcome"]["evidence"]
+    assert objective["outcome"]["score"] == 0.0
+    print("  PASS test_max_turns_recorded_as_normal_failure")
 
 
 # ---------------------------------------------------------------------------
@@ -222,6 +266,7 @@ def test_worker_picklable():
 if __name__ == "__main__":
     print("Running parallel episode tests ...\n")
     test_worker_picklable()
+    test_max_turns_recorded_as_normal_failure()
     test_sequential_episode_count()
     test_parallel_1_equals_sequential()
     test_parallel_episode_count()

@@ -12,11 +12,15 @@
 #   3. Retry:  bash example/run_swebench_eval_retry.sh
 #
 # Usage:
-#   bash example/run_swebench_eval_retry.sh
-#   PARALLEL=5 bash example/run_swebench_eval_retry.sh
-#   RETRY_FILE=path/to/custom_retry.jsonl bash example/run_swebench_eval_retry.sh
+#   bash example/swebench/run_swebench_eval_retry.sh
+#   PARALLEL=5 bash example/swebench/run_swebench_eval_retry.sh
+#   RETRY_FILE=path/to/custom_retry.jsonl bash example/swebench/run_swebench_eval_retry.sh
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
+
+# Harness reads HF cache for dataset metadata during eval — stay fully offline.
+export HF_HUB_OFFLINE=1
+export HF_DATASETS_OFFLINE=1
 
 # ─── Normalize proxy env vars ─────────────────────────────────────────────────
 for _var in http_proxy https_proxy all_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY; do
@@ -64,10 +68,22 @@ if [[ -z "${SWEBENCH_SPLIT:-}" ]] && [[ -f "$_MANIFEST" ]]; then
 fi
 
 # ─── Parameters ──────────────────────────────────────────────────────────────
-EXPERIMENT="${EXPERIMENT:-eval_retry_$(date +%Y%m%d_%H%M%S)}"
+if [[ -z "${MODEL_ID:-}" && -f ".env" ]]; then
+  _env_model_id=$(python3 -c 'from pathlib import Path
+for line in Path(".env").read_text().splitlines():
+    line = line.strip()
+    if line.startswith("MODEL_ID="):
+        print(line.split("=", 1)[1].strip().strip("\"").strip("'"'"'"))
+        break
+' 2>/dev/null || true)
+  [[ -n "$_env_model_id" ]] && MODEL_ID="$_env_model_id"
+fi
+export MODEL_ID="${MODEL_ID:-}"
+_MODEL_SLUG=$(python3 -c 'import re,sys; print(re.sub(r"[^A-Za-z0-9._-]+", "_", sys.argv[1] or "default").strip("_") or "default")' "${MODEL_ID:-default}")
+EXPERIMENT="${EXPERIMENT:-swebench_eval_retry_${_MODEL_SLUG}_$(date +%Y%m%d_%H%M%S)}"
 EPISODES="${RETRY_COUNT}"
 PARALLEL="${PARALLEL:-${RETRY_COUNT}}"
-MAX_TURNS="${MAX_TURNS:-200}"
+MAX_TURNS="${MAX_TURNS:-50}"
 
 export SWEBENCH_SUBSET="${SWEBENCH_SUBSET:-lite}"
 export SWEBENCH_SPLIT="${SWEBENCH_SPLIT:-test}"
@@ -75,7 +91,6 @@ export SWEBENCH_TIMEOUT="${SWEBENCH_TIMEOUT:-60}"
 export SWEBENCH_CONTAINER_TIMEOUT="${SWEBENCH_CONTAINER_TIMEOUT:-2h}"
 # ─── LLM provider ────────────────────────────────────────────────────────────
 export LLM_PROVIDER="${LLM_PROVIDER:-openai}"
-export MODEL_ID="${MODEL_ID:-}"
 export OPENAI_API_KEY="${OPENAI_API_KEY:-}"
 if [[ -n "${OPENAI_BASE_URL:-}" ]]; then
   export OPENAI_BASE_URL
