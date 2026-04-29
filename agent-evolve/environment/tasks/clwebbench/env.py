@@ -19,17 +19,39 @@ from typing import Any
 from ..base import TaskEnvironment
 
 DEFAULT_CLWEBBENCH_ROOT = Path(__file__).resolve().parent / "CLWebBench"
+AGENT_EVOLVE_ROOT = Path(__file__).resolve().parents[3]
+REPO_ROOT = AGENT_EVOLVE_ROOT.parent
 
 
 def _resolve_clwebbench_root(root: Path) -> Path:
     """Resolve a user-provided root to the actual CLWebBench package root."""
-    root = root.expanduser().resolve()
-    candidates = [root, root / "CLWebBench"]
+    root = root.expanduser()
+    search_roots: list[Path]
+    if root.is_absolute():
+        search_roots = [root]
+    else:
+        search_roots = [
+            Path.cwd() / root,
+            AGENT_EVOLVE_ROOT / root,
+            REPO_ROOT / root,
+            root,
+        ]
+
+    seen: set[Path] = set()
+    candidates: list[Path] = []
+    for search_root in search_roots:
+        resolved_root = search_root.resolve()
+        for candidate in (resolved_root, resolved_root / "CLWebBench"):
+            if candidate in seen:
+                continue
+            seen.add(candidate)
+            candidates.append(candidate)
+
     for candidate in candidates:
         if (candidate / "cwb").is_dir() and (candidate / "tests").is_dir():
             return candidate
     raise FileNotFoundError(
-        f"CLWebBench checkout not found under {root}. "
+        f"CLWebBench checkout not found from {root}. "
         "Expected either the directory itself or a nested CLWebBench/ child "
         "to contain both 'cwb/' and 'tests/'."
     )

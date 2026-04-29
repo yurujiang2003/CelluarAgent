@@ -24,7 +24,7 @@ export OPENAI_BASE_URL="${OPENAI_BASE_URL:-https://openrouter.ai/api/v1}"
 export OPENAI_API_KEY="${OPENAI_API_KEY:-}"
 export LLM_STREAM="${LLM_STREAM:-1}"
 
-export CLWEBBENCH_ROOT="${CLWEBBENCH_ROOT:-environment/tasks/clwebbench/CLWebBench}"
+export CLWEBBENCH_ROOT="${CLWEBBENCH_ROOT:-$(pwd)/environment/tasks/clwebbench/CLWebBench}"
 export CLWEBBENCH_ENV="${CLWEBBENCH_ENV:-corpdesk}"
 export CL_TRAIN_SIZE="${CL_TRAIN_SIZE:-50}"
 export CL_EVAL_SIZE="${CL_EVAL_SIZE:-20}"
