@@ -1,0 +1,19 @@
+{
+  "config": {
+    "benchmark": "clwebbench",
+    "pool": "val",
+    "eval_episodes": 0,
+    "max_turns": 2,
+    "fewshots_file": "/Users/yurujiang/Desktop/newest/CelluarAgent/agent-evolve/fewshots_repro/fewshots/clwebbench.md",
+    "fewshots_chars": 4907,
+    "seed": 42
+  },
+  "pool_results": [],
+  "summary": {
+    "pool": "val",
+    "episodes": 0,
+    "mean_score": 0.0,
+    "binary_mean": null,
+    "fractional_mean": null
+  }
+}

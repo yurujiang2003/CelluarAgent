@@ -1,0 +1,30 @@
+{
+  "config": {
+    "benchmark": "clwebbench",
+    "pool": "val",
+    "eval_episodes": 1,
+    "max_turns": 3,
+    "fewshots_file": "/Users/yurujiang/Desktop/newest/CelluarAgent/agent-evolve/fewshots_repro/fewshots/clwebbench.md",
+    "fewshots_chars": 4907,
+    "seed": 42
+  },
+  "pool_results": [
+    {
+      "episode_index": 1,
+      "task_key": "corpdesk_v1_127",
+      "score": 0.0,
+      "status_line": "CLWebBench: no env_step result found",
+      "evidence": [],
+      "tool_call_count": 3,
+      "trace_summary": "score=0.0000\nstatus=CLWebBench: no env_step result found\nevidence=[]\ntool_calls=3\nfinal_response=(max turns reached)\nrecent_tools:\n1. tool=env_reset args={\"clwebbench_root\": null, \"env\": \"corpdesk\", \"limit\": 1, \"reward_mode\": \"binary\", \"seed\": 0, \"shuffle\": true, \"task\": \"clwebbench\", \"task_id\": \"corpdesk_v1_127\"} result={\"task\": \"clwebbench\", \"env\": \"corpdesk\", \"sample_index\": 0, \"task_config\": {\"task_id\": \"corpdesk_v1_127\", \"env\": \"corpdesk\", \"variant\": \"default\", \"instruction\": \"A fulfillment correction audit flagged several mixed access records. Correct\n2. tool=env_observe args={} result={\"task\": \"clwebbench\", \"env\": \"corpdesk\", \"sample_index\": 0, \"task_config\": {\"task_id\": \"corpdesk_v1_127\", \"env\": \"corpdesk\", \"variant\": \"default\", \"instruction\": \"A fulfillment correction audit flagged several mixed access records. Correct\n3. tool=load_skill args={\"name\": \"SWDV\"} result=Error: Unknown skill 'SWDV'. Available: ",
+      "final_response": "(max turns reached)"
+    }
+  ],
+  "summary": {
+    "pool": "val",
+    "episodes": 1,
+    "mean_score": 0.0,
+    "binary_mean": null,
+    "fractional_mean": null
+  }
+}
