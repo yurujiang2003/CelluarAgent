@@ -1,6 +1,7 @@
 """SWE-Bench runtime helpers (resolver, prompt builder, outcome extraction)."""
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -112,19 +113,27 @@ def _recover_instance_id(tool_log: list[dict]) -> str:
     return ""
 
 
-_eval_cache: dict[str, dict[str, Any]] = {}
+# Cache key: (instance_id, sha256(patch)[:16]).  Keyed by patch content so
+# multi-attempt callers (Reflexion, eval-retry, ...) that produce a *different*
+# patch for the same instance still get a fresh harness run, while a duplicate
+# (instance_id, patch) pair within the same process re-uses the cached result.
+_eval_cache: dict[tuple[str, str], dict[str, Any]] = {}
+
+
+def _patch_cache_key(instance_id: str, patch: str) -> tuple[str, str]:
+    digest = hashlib.sha256(patch.encode("utf-8", errors="replace")).hexdigest()[:16]
+    return (instance_id, digest)
 
 
 def _evaluate_patch(instance_id: str, subset: str, split: str) -> dict[str, Any] | None:
     """Run the SWE-Bench harness on the last submitted patch, if evaluation is enabled.
 
     Returns the evaluator result dict, or None if evaluation is disabled or
-    no patch is available.  Results are cached per instance_id so the harness
-    is never invoked twice for the same episode.
+    no patch is available.  Cached by ``(instance_id, sha256(patch)[:16])`` so
+    the harness is invoked once per *unique* (instance, patch) pair within a
+    process — repeats are deduped, but a different patch for the same instance
+    triggers a fresh evaluation (required for Reflexion-style retry loops).
     """
-    if instance_id in _eval_cache:
-        return _eval_cache[instance_id]
-
     from .evaluator import evaluate_single_patch, is_evaluation_enabled
     from .env import _LAST_SUBMISSIONS
 
@@ -135,8 +144,12 @@ def _evaluate_patch(instance_id: str, subset: str, split: str) -> dict[str, Any]
     if not patch or not patch.strip():
         return None
 
+    cache_key = _patch_cache_key(instance_id, patch)
+    if cache_key in _eval_cache:
+        return _eval_cache[cache_key]
+
     result = evaluate_single_patch(instance_id, patch, subset=subset, split=split)
-    _eval_cache[instance_id] = result
+    _eval_cache[cache_key] = result
     return result
 
 

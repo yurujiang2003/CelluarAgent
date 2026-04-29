@@ -232,12 +232,27 @@ def main() -> None:
     print(f"Baseline eval mean    : {baseline_eval_mean:.4f}")
     print("")
 
+    # Guard against parallel evaluation on SWE-Bench: SWEBenchEnvironment is
+    # a process-level singleton (the registry caches one instance per task
+    # name) and shares a single Docker session/container plus the
+    # _LAST_SUBMISSIONS / _eval_cache module dicts. Concurrent evaluators
+    # would clobber each other's containers and cross-contaminate patches.
+    effective_workers = args.max_workers
+    if args.benchmark == "swebench" and effective_workers > 1:
+        print(
+            f"WARNING: --max-workers={args.max_workers} is unsafe with "
+            "swebench (singleton Docker session per process); forcing "
+            "max_workers=1 for this run."
+        )
+        effective_workers = 1
+    use_parallel = effective_workers > 1
+
     gepa_config = GEPAConfig(
         engine=EngineConfig(
             run_dir=str(run_dir),
             max_metric_calls=args.max_metric_calls,
-            parallel=True,
-            max_workers=args.max_workers,
+            parallel=use_parallel,
+            max_workers=effective_workers,
             cache_evaluation=True,
             track_best_outputs=True,
             seed=args.seed,
