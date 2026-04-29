@@ -201,11 +201,11 @@ class OmniMathAdapter(BenchmarkAdapter):
     name = "omni_math"
 
     def env_for_pool(self, pool: str) -> dict[str, str | None]:
-        split = "train" if pool == "train" else "test"
+        split = "train" if pool in {"train", "val"} else "test"
         return {"OMNI_MATH_SPLIT": split}
 
     def task_for_episode(self, pool: str, episode_index: int) -> str:
-        split = "train" if pool == "train" else "test"
+        split = "train" if pool in {"train", "val"} else "test"
         return f"omni_math:{split}"
 
 
@@ -213,12 +213,12 @@ class TerminalBenchAdapter(BenchmarkAdapter):
     name = "terminal_bench"
 
     def env_for_pool(self, pool: str) -> dict[str, str | None]:
-        if pool == "train":
+        if pool in {"train", "val"}:
             return {"TB_SPLIT": "train"}
         return {"TB2_SPLIT": "test"}
 
     def task_for_episode(self, pool: str, episode_index: int) -> str:
-        return "terminal_bench" if pool == "train" else "terminal_bench_2"
+        return "terminal_bench" if pool in {"train", "val"} else "terminal_bench_2"
 
 
 _SWEBENCH_CONTAINER_NAME_PREFIX = "agent-evolve-swebench"
@@ -369,7 +369,7 @@ class CLWebBenchAdapter(BenchmarkAdapter):
         return train_ids, eval_ids
 
     def _pool_ids(self, pool: str) -> list[str]:
-        return self._train_ids if pool == "train" else self._eval_ids
+        return self._train_ids if pool in {"train", "val"} else self._eval_ids
 
     def env_for_pool(self, pool: str) -> dict[str, str | None]:
         return {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# run_fewshots_omni_math.sh — Run 20 Omni-MATH few-shot experiments.
+# run_fewshots_omni_math.sh — Run repeated Omni-MATH few-shot selection runs.
 #
 # Usage:
 #   bash fewshots_repro/run_fewshots_omni_math.sh
@@ -11,8 +11,8 @@ cd "$(dirname "$0")/.."
 BENCHMARK="omni_math"
 RUN_STAMP="${RUN_STAMP:-$(date +%Y%m%d_%H%M%S)}"
 REPEATS="${REPEATS:-20}"
-EVAL_EPISODES="${EVAL_EPISODES:-50}"
-OMNI_VALIDATION_EPISODES="${OMNI_VALIDATION_EPISODES:-10}"
+VAL_EPISODES="${VAL_EPISODES:-10}"
+TEST_EPISODES="${TEST_EPISODES:-50}"
 MAX_TURNS="${MAX_TURNS:-50}"
 BASE_SEED="${BASE_SEED:-42}"
 LOG_DIR="${LOG_DIR:-baseline_logs/fewshots_${BENCHMARK}_${RUN_STAMP}}"
@@ -52,33 +52,100 @@ launch_model() {
     (
         export MODEL_ID="$model"
         local model_status=0
+        local score_table selected_table
+        score_table="${model_log_dir}/val_scores.tsv"
+        selected_table="${model_log_dir}/selected_for_test.tsv"
+        : >"$score_table"
 
         for ((i = 1; i <= REPEATS; i++)); do
-            local seed run_name log_path
+            local seed run_name log_path results_path score
             seed=$((BASE_SEED + i - 1))
-            run_name="${BENCHMARK}_fewshots_${model_tag}_${RUN_STAMP}_run$(printf '%02d' "$i")"
+            run_name="${BENCHMARK}_fewshots_${model_tag}_${RUN_STAMP}_run$(printf '%02d' "$i")_val"
             log_path="${model_log_dir}/${run_name}.log"
+            results_path="fewshots_runs/${run_name}/results.json"
 
-            echo "Launching ${model} run ${i}/${REPEATS}"
+            echo "Launching ${model} val run ${i}/${REPEATS}"
             echo "  run_name : ${run_name}"
             echo "  seed     : ${seed}"
             echo "  log      : ${log_path}"
 
             if python fewshots_repro/run_fewshots_benchmark.py \
                 --benchmark "$BENCHMARK" \
-                --eval-episodes "$EVAL_EPISODES" \
-                --omni-validation-episodes "$OMNI_VALIDATION_EPISODES" \
+                --pool val \
+                --eval-episodes "$VAL_EPISODES" \
                 --max-turns "$MAX_TURNS" \
                 --run-name "$run_name" \
                 --seed "$seed" \
                 >"$log_path" 2>&1; then
                 echo "[OK]   ${run_name}"
+                score="$(python - <<PY
+import json
+from pathlib import Path
+path = Path(${results_path@Q})
+data = json.loads(path.read_text(encoding="utf-8"))
+print(data["summary"]["mean_score"])
+PY
+)"
+                printf '%s\t%s\t%s\t%s\n' "$score" "$seed" "$i" "$run_name" >>"$score_table"
+                echo "  val_score: ${score}"
             else
                 echo "[FAIL] ${run_name}  log=${log_path}"
                 model_status=1
             fi
             echo ""
         done
+
+        if [[ ! -s "$score_table" ]]; then
+            echo "[FAIL] model=${model}  no successful val runs"
+            exit 1
+        fi
+
+        python - <<PY >"$selected_table"
+from pathlib import Path
+
+rows = []
+for line in Path(${score_table@Q}).read_text(encoding="utf-8").splitlines():
+    score, seed, run_idx, run_name = line.split("\t")
+    rows.append((float(score), seed, run_idx, run_name))
+
+best = max(score for score, *_ in rows)
+for score, seed, run_idx, run_name in rows:
+    if score == best:
+        print(f"{score}\t{seed}\t{run_idx}\t{run_name}")
+PY
+
+        echo "Best val score(s) for ${model}:"
+        cat "$selected_table"
+        echo ""
+
+        while IFS=$'\t' read -r best_score seed run_idx val_run_name; do
+            [[ -z "${seed:-}" ]] && continue
+            local test_run_name test_log_path
+            test_run_name="${BENCHMARK}_fewshots_${model_tag}_${RUN_STAMP}_run$(printf '%02d' "$run_idx")_test"
+            test_log_path="${model_log_dir}/${test_run_name}.log"
+
+            echo "Launching ${model} test run from val winner"
+            echo "  val_run   : ${val_run_name}"
+            echo "  test_name : ${test_run_name}"
+            echo "  seed      : ${seed}"
+            echo "  val_score : ${best_score}"
+            echo "  log       : ${test_log_path}"
+
+            if python fewshots_repro/run_fewshots_benchmark.py \
+                --benchmark "$BENCHMARK" \
+                --pool test \
+                --eval-episodes "$TEST_EPISODES" \
+                --max-turns "$MAX_TURNS" \
+                --run-name "$test_run_name" \
+                --seed "$seed" \
+                >"$test_log_path" 2>&1; then
+                echo "[OK]   ${test_run_name}"
+            else
+                echo "[FAIL] ${test_run_name}  log=${test_log_path}"
+                model_status=1
+            fi
+            echo ""
+        done <"$selected_table"
 
         exit "$model_status"
     ) &
@@ -93,8 +160,8 @@ echo "  Baseline            : fewshots"
 echo "  Benchmark           : ${BENCHMARK}"
 echo "  Models              : ${MODELS[*]}"
 echo "  Repeats             : ${REPEATS}"
-echo "  Eval episodes       : ${EVAL_EPISODES}"
-echo "  Validation episodes : ${OMNI_VALIDATION_EPISODES}"
+echo "  Val episodes        : ${VAL_EPISODES}"
+echo "  Test episodes       : ${TEST_EPISODES}"
 echo "  Max turns           : ${MAX_TURNS}"
 echo "  Logs                : ${LOG_DIR}"
 echo "══════════════════════════════════════════════════════════"
