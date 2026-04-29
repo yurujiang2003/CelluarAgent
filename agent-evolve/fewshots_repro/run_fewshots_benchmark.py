@@ -146,6 +146,17 @@ def serialize_episode(result: EpisodeResult) -> dict[str, Any]:
     }
 
 
+def metric_average(results: list[EpisodeResult], key: str) -> float | None:
+    values = [
+        float(item.metrics[key])
+        for item in results
+        if item.metrics.get(key) is not None
+    ]
+    if not values:
+        return None
+    return mean(values)
+
+
 def evaluate_examples(
     *,
     adapter: Any,
@@ -236,14 +247,19 @@ def main() -> None:
 
     pool_mean = mean([item.score for item in pool_results]) if pool_results else 0.0
 
+    summary: dict[str, Any] = {
+        "pool": args.pool,
+        "episodes": len(pool_results),
+        "mean_score": pool_mean,
+    }
+    if args.benchmark == "clwebbench":
+        summary["binary_mean"] = metric_average(pool_results, "binary_reward")
+        summary["fractional_mean"] = metric_average(pool_results, "fractional_reward")
+
     results = {
         "config": config,
         "pool_results": [serialize_episode(item) for item in pool_results],
-        "summary": {
-            "pool": args.pool,
-            "episodes": len(pool_results),
-            "mean_score": pool_mean,
-        },
+        "summary": summary,
     }
     (run_dir / "results.json").write_text(
         json.dumps(results, ensure_ascii=False, indent=2),
