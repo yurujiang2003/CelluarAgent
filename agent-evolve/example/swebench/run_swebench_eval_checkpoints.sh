@@ -138,7 +138,7 @@ _MODEL_SLUG=$(python3 -c 'import re,sys; print(re.sub(r"[^A-Za-z0-9._-]+", "_", 
 RUN_GROUP="${RUN_GROUP:-swebench_checkpoint_eval_${_MODEL_SLUG}_${TRAIN_LABEL}_$(date +%Y%m%d_%H%M%S)}"
 EPISODES="${EPISODES:-$EVAL_COUNT}"
 PARALLEL="${PARALLEL:-5}"
-MAX_TURNS="${MAX_TURNS:-200}"
+MAX_TURNS="${MAX_TURNS:-100}"
 RESUME="${RESUME:-}"
 DRY_RUN="${DRY_RUN:-}"
 
