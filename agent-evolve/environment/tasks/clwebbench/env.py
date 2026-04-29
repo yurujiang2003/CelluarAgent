@@ -1,7 +1,9 @@
 """CLWebBench task environment adapter.
 
-This adapter keeps CLWebBench external to this repository and calls its
-native task registry/evaluators through a configurable local checkout path.
+By default this adapter uses the CLWebBench copy vendored inside the
+repository under ``environment/tasks/clwebbench/CLWebBench``. Callers can
+still override that location with ``CLWEBBENCH_ROOT`` or ``clwebbench_root``
+when needed.
 """
 
 from __future__ import annotations
@@ -16,19 +18,29 @@ from typing import Any
 
 from ..base import TaskEnvironment
 
-DEFAULT_CLWEBBENCH_ROOT = Path("/Users/yurujiang/Desktop/CLWebBench")
+DEFAULT_CLWEBBENCH_ROOT = Path(__file__).resolve().parent / "CLWebBench"
 
 
-def _ensure_clwebbench_on_path(root: Path) -> None:
+def _resolve_clwebbench_root(root: Path) -> Path:
+    """Resolve a user-provided root to the actual CLWebBench package root."""
     root = root.expanduser().resolve()
-    if not root.exists():
-        raise FileNotFoundError(
-            f"CLWebBench checkout not found: {root}. "
-            "Set CLWEBBENCH_ROOT to your local CLWebBench directory."
-        )
+    candidates = [root, root / "CLWebBench"]
+    for candidate in candidates:
+        if (candidate / "cwb").is_dir() and (candidate / "tests").is_dir():
+            return candidate
+    raise FileNotFoundError(
+        f"CLWebBench checkout not found under {root}. "
+        "Expected either the directory itself or a nested CLWebBench/ child "
+        "to contain both 'cwb/' and 'tests/'."
+    )
+
+
+def _ensure_clwebbench_on_path(root: Path) -> Path:
+    root = _resolve_clwebbench_root(root)
     root_str = str(root)
     if root_str not in sys.path:
         sys.path.insert(0, root_str)
+    return root
 
 
 def _parse_jsonish(answer: str | dict[str, Any]) -> dict[str, Any]:
@@ -127,7 +139,8 @@ class CLWebBenchEnvironment(TaskEnvironment):
     """CLWebBench as a one-step state-submission environment."""
 
     def __init__(self, clwebbench_root: Path | None = None):
-        self.root = clwebbench_root or Path(os.getenv("CLWEBBENCH_ROOT", DEFAULT_CLWEBBENCH_ROOT))
+        configured_root = clwebbench_root or os.getenv("CLWEBBENCH_ROOT")
+        self.root = Path(configured_root) if configured_root else DEFAULT_CLWEBBENCH_ROOT
         self._session: _CLWebBenchSession | None = None
 
     def reset(
@@ -142,7 +155,7 @@ class CLWebBenchEnvironment(TaskEnvironment):
         clwebbench_root: str | None = None,
     ) -> dict[str, Any]:
         root = Path(clwebbench_root) if clwebbench_root else self.root
-        _ensure_clwebbench_on_path(root)
+        root = _ensure_clwebbench_on_path(root)
 
         from cwb.tasks.registry import TaskRegistry  # type: ignore[import-not-found]
 

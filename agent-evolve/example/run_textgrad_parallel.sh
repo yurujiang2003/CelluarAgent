@@ -90,7 +90,7 @@ if [[ -n "${SWEBENCH_LOCAL_DATASET:-}" ]]; then
     export HF_DATASETS_OFFLINE="${HF_DATASETS_OFFLINE:-1}"
 fi
 
-export CLWEBBENCH_ROOT="${CLWEBBENCH_ROOT:-/Users/yurujiang/Desktop/CLWebBench}"
+export CLWEBBENCH_ROOT="${CLWEBBENCH_ROOT:-environment/tasks/clwebbench/CLWebBench}"
 export CLWEBBENCH_REWARD_MODE="${CLWEBBENCH_REWARD_MODE:-binary}"
 
 MODELS=(

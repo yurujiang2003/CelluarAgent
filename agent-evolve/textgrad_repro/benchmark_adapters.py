@@ -436,11 +436,16 @@ class CLWebBenchAdapter(BenchmarkAdapter):
         self._test_ids = shuffled_eval[n_val:]
 
     def _build_split_ids(self) -> tuple[list[str], list[str]]:
-        root = Path(os.getenv("CLWEBBENCH_ROOT", "/Users/yurujiang/Desktop/CLWebBench")).expanduser()
-        env_path = AGENT_EVOLVE_ROOT / "environment/tasks/CLWebBench"
+        root = Path(
+            os.getenv(
+                "CLWEBBENCH_ROOT",
+                str(AGENT_EVOLVE_ROOT / "environment/tasks/clwebbench/CLWebBench"),
+            )
+        ).expanduser()
+        env_path = AGENT_EVOLVE_ROOT / "environment/tasks/clwebbench"
         if str(env_path) not in sys.path:
             sys.path.insert(0, str(env_path))
-        from environment.tasks.CLWebBench.env import _ensure_clwebbench_on_path
+        from environment.tasks.clwebbench.env import _ensure_clwebbench_on_path
 
         _ensure_clwebbench_on_path(root)
         from cwb.tasks.registry import TaskRegistry  # type: ignore[import-not-found]
