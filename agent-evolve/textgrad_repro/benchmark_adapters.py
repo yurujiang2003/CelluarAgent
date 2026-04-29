@@ -465,7 +465,13 @@ class CLWebBenchAdapter(BenchmarkAdapter):
         return train_ids, eval_ids
 
     def _pool_ids(self, pool: str) -> list[str]:
-        return self._train_ids if pool == "train" else self._eval_ids
+        if pool == "train":
+            return self._train_ids
+        if pool == "val":
+            return self._val_ids
+        if pool == "test":
+            return self._test_ids
+        return self._eval_ids
 
     def env_for_pool(self, pool: str) -> dict[str, str | None]:
         return {

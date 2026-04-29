@@ -1,66 +1,19 @@
 #!/usr/bin/env bash
-# run_gepa.sh — One-click GEPA launcher for Omni-MATH on agent-evolve.
+# run_gepa.sh — Run GEPA on Omni-MATH and CLWebBench with project-aligned defaults.
 #
 # Usage:
 #   bash gepa_repro/run_gepa.sh
-#   ENV_FILE=.env bash gepa_repro/run_gepa.sh
-#   TRAIN_EPISODES=20 EVAL_EPISODES=50 MAX_METRIC_CALLS=48 bash gepa_repro/run_gepa.sh
-#
-# Notes:
-#   - This script is fixed to BENCHMARK=omni_math.
-#   - It launches qwen, deepseek, and glm in parallel.
-#   - Put your real OpenRouter key in ENV_FILE or export OPENAI_API_KEY first.
+#   BENCHMARKS="omni_math clwebbench" bash gepa_repro/run_gepa.sh
+#   BENCHMARKS="clwebbench" CLWEBBENCH_ENV=corpdesk bash gepa_repro/run_gepa.sh
 set -euo pipefail
-OPENAI_API_KEY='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'
+
 cd "$(dirname "$0")/.."
-BENCHMARK="omni_math"
+
 RUN_STAMP="${RUN_STAMP:-$(date +%Y%m%d_%H%M%S)}"
-LOG_DIR="${LOG_DIR:-baseline_logs/gepa_${BENCHMARK}_${RUN_STAMP}}"
-ENV_FILE="${ENV_FILE:-.env}"
-CONDA_ENV_NAME="${CONDA_ENV_NAME:-gepa_repro}"
-PYTHON_VERSION="${PYTHON_VERSION:-3.10}"
-AUTO_SETUP_CONDA="${AUTO_SETUP_CONDA:-1}"
-mkdir -p "$LOG_DIR"
+BENCHMARKS="${BENCHMARKS:-omni_math clwebbench}"
+CLWEBBENCH_ENV="${CLWEBBENCH_ENV:-corpdesk}"
+CLWEBBENCH_REWARD_MODES="${CLWEBBENCH_REWARD_MODES:-binary fractional}"
 
-# Optional env file load for local one-click usage.
-if [[ -f "$ENV_FILE" ]]; then
-    set -a
-    # shellcheck disable=SC1090
-    source "$ENV_FILE"
-    set +a
-fi
-
-ensure_conda_env() {
-    if [[ "$AUTO_SETUP_CONDA" != "1" ]]; then
-        return 0
-    fi
-
-    if ! command -v conda >/dev/null 2>&1; then
-        echo "ERROR: conda is not available on PATH."
-        echo "Install Conda/Mambaforge first, or run with AUTO_SETUP_CONDA=0 inside a prepared environment."
-        exit 1
-    fi
-
-    if ! conda env list | awk '{print $1}' | grep -Fxq "$CONDA_ENV_NAME"; then
-        echo "Creating conda env: $CONDA_ENV_NAME (python=$PYTHON_VERSION)"
-        conda create -y -n "$CONDA_ENV_NAME" "python=$PYTHON_VERSION"
-    fi
-
-    echo "Installing Python dependencies into conda env: $CONDA_ENV_NAME"
-    conda run -n "$CONDA_ENV_NAME" python -m pip install --upgrade pip
-    conda run -n "$CONDA_ENV_NAME" python -m pip install -r requirements.txt
-    conda run -n "$CONDA_ENV_NAME" python -m pip install -e ../gepa[full]
-}
-
-run_in_env() {
-    if [[ "$AUTO_SETUP_CONDA" == "1" ]]; then
-        conda run -n "$CONDA_ENV_NAME" "$@"
-    else
-        "$@"
-    fi
-}
-
-# GEPA / OpenRouter runtime environment.
 export LLM_PROVIDER="${LLM_PROVIDER:-openai}"
 export OPENAI_BASE_URL="${OPENAI_BASE_URL:-https://openrouter.ai/api/v1}"
 export OPENAI_API_KEY="${OPENAI_API_KEY:-}"
@@ -75,21 +28,11 @@ export OPENROUTER_REASONING_MAX_TOKENS="${OPENROUTER_REASONING_MAX_TOKENS:-}"
 export OPENROUTER_REASONING_EFFORT="${OPENROUTER_REASONING_EFFORT:-}"
 export OPENROUTER_REASONING_EXCLUDE="${OPENROUTER_REASONING_EXCLUDE:-}"
 
-if [[ -z "$OPENAI_API_KEY" ]]; then
+if [[ -z "${OPENAI_API_KEY:-}" ]]; then
     echo "ERROR: OPENAI_API_KEY is required."
-    echo "Set it in $ENV_FILE or export it before running."
     exit 1
 fi
 
-if [[ "$OPENAI_API_KEY" == *"你的"* || "$OPENAI_API_KEY" == *"sk-or-v1_key"* ]]; then
-    echo "ERROR: OPENAI_API_KEY still looks like a placeholder."
-    echo "Please replace it with your real OpenRouter key."
-    exit 1
-fi
-
-ensure_conda_env
-
-# Keep Omni-MATH materials aligned with the project scripts.
 export OMNI_MATH_DATASET="${OMNI_MATH_DATASET:-KbsdJames/Omni-MATH}"
 export OMNI_MATH_SEED="${OMNI_MATH_SEED:-0}"
 export OMNI_MATH_SHUFFLE="${OMNI_MATH_SHUFFLE:-1}"
@@ -97,13 +40,22 @@ if [[ -z "${OMNI_MATH_LOCAL_DATASET:-}" && -d "environment/tasks/omni_math/datas
     export OMNI_MATH_LOCAL_DATASET="environment/tasks/omni_math/dataset"
 fi
 
-TRAIN_EPISODES="${TRAIN_EPISODES:-8}"
-EVAL_EPISODES="${EVAL_EPISODES:-50}"
+export CLWEBBENCH_ROOT="${CLWEBBENCH_ROOT:-environment/tasks/clwebbench/CLWebBench}"
+
 MAX_METRIC_CALLS="${MAX_METRIC_CALLS:-48}"
 REFLECTION_MINIBATCH_SIZE="${REFLECTION_MINIBATCH_SIZE:-2}"
 MAX_WORKERS="${MAX_WORKERS:-8}"
-MAX_TURNS="${MAX_TURNS:-20}"
 SEED="${SEED:-42}"
+
+TRAIN_EPISODES_OMNI_MATH="${TRAIN_EPISODES_OMNI_MATH:-100}"
+EVAL_EPISODES_OMNI_MATH="${EVAL_EPISODES_OMNI_MATH:-20}"
+OMNI_VALIDATION_EPISODES="${OMNI_VALIDATION_EPISODES:-10}"
+OMNI_TEST_EPISODES="${OMNI_TEST_EPISODES:-10}"
+
+TRAIN_EPISODES_CLWEBBENCH="${TRAIN_EPISODES_CLWEBBENCH:-100}"
+EVAL_EPISODES_CLWEBBENCH="${EVAL_EPISODES_CLWEBBENCH:-20}"
+CLWEBBENCH_VALIDATION_EPISODES="${CLWEBBENCH_VALIDATION_EPISODES:-10}"
+CLWEBBENCH_TEST_EPISODES="${CLWEBBENCH_TEST_EPISODES:-22}"
 
 MODELS=(
     "${MODEL_1:-qwen/qwen3-30b-a3b-instruct-2507}"
@@ -111,32 +63,113 @@ MODELS=(
     "${MODEL_3:-z-ai/glm-5.1}"
 )
 
-launch_one() {
-    local model="$1"
-    local model_tag run_name log_path
+max_turns_for() {
+    case "$1" in
+        omni_math) echo "${MAX_TURNS_OMNI_MATH:-20}" ;;
+        clwebbench) echo "${MAX_TURNS_CLWEBBENCH:-10}" ;;
+        *)
+            echo "Unsupported benchmark: $1" >&2
+            return 1
+            ;;
+    esac
+}
 
+train_episodes_for() {
+    case "$1" in
+        omni_math) echo "${TRAIN_EPISODES_OMNI_MATH}" ;;
+        clwebbench) echo "${TRAIN_EPISODES_CLWEBBENCH}" ;;
+        *)
+            echo "Unsupported benchmark: $1" >&2
+            return 1
+            ;;
+    esac
+}
+
+eval_episodes_for() {
+    case "$1" in
+        omni_math) echo "${EVAL_EPISODES_OMNI_MATH}" ;;
+        clwebbench) echo "${EVAL_EPISODES_CLWEBBENCH}" ;;
+        *)
+            echo "Unsupported benchmark: $1" >&2
+            return 1
+            ;;
+    esac
+}
+
+validation_episodes_for() {
+    case "$1" in
+        omni_math) echo "${OMNI_VALIDATION_EPISODES}" ;;
+        clwebbench) echo "${CLWEBBENCH_VALIDATION_EPISODES}" ;;
+        *) echo "0" ;;
+    esac
+}
+
+test_episodes_for() {
+    case "$1" in
+        omni_math) echo "${OMNI_TEST_EPISODES}" ;;
+        clwebbench) echo "${CLWEBBENCH_TEST_EPISODES}" ;;
+        *) echo "0" ;;
+    esac
+}
+
+launch_one() {
+    local benchmark="$1"
+    local reward_mode="$2"
+    local model="$3"
+    local max_turns train_episodes eval_episodes validation_episodes test_episodes model_tag run_name log_dir log_path
+    local -a cmd
+
+    max_turns="$(max_turns_for "$benchmark")"
+    train_episodes="$(train_episodes_for "$benchmark")"
+    eval_episodes="$(eval_episodes_for "$benchmark")"
+    validation_episodes="$(validation_episodes_for "$benchmark")"
+    test_episodes="$(test_episodes_for "$benchmark")"
     model_tag="$(printf '%s' "$model" | tr '/:' '__')"
-    run_name="${BENCHMARK}_gepa_${model_tag}_${RUN_STAMP}"
-    log_path="${LOG_DIR}/${run_name}.log"
+    if [[ "$benchmark" == "clwebbench" ]]; then
+        run_name="${benchmark}_${reward_mode}_gepa_${model_tag}_${RUN_STAMP}"
+        log_dir="baseline_logs/gepa_${benchmark}_${reward_mode}_${RUN_STAMP}"
+    else
+        run_name="${benchmark}_gepa_${model_tag}_${RUN_STAMP}"
+        log_dir="baseline_logs/gepa_${benchmark}_${RUN_STAMP}"
+    fi
+    mkdir -p "$log_dir"
+    log_path="${log_dir}/${run_name}.log"
 
     echo "Launching GEPA for ${model}"
+    echo "  benchmark: ${benchmark}"
+    if [[ "$benchmark" == "clwebbench" ]]; then
+        echo "  reward   : ${reward_mode}"
+    fi
     echo "  run_name : ${run_name}"
     echo "  log      : ${log_path}"
+
+    cmd=(
+        python gepa_repro/run_gepa_benchmark.py
+        --benchmark "$benchmark"
+        --reflection-lm "openrouter-direct:${model}"
+        --train-episodes "$train_episodes"
+        --eval-episodes "$eval_episodes"
+        --validation-episodes "$validation_episodes"
+        --test-episodes "$test_episodes"
+        --max-metric-calls "$MAX_METRIC_CALLS"
+        --reflection-minibatch-size "$REFLECTION_MINIBATCH_SIZE"
+        --max-workers "$MAX_WORKERS"
+        --max-turns "$max_turns"
+        --run-name "$run_name"
+        --seed "$SEED"
+    )
+    if [[ "$benchmark" == "omni_math" ]]; then
+        cmd+=(--omni-validation-episodes "$OMNI_VALIDATION_EPISODES")
+    fi
+    if [[ "$benchmark" == "clwebbench" ]]; then
+        cmd+=(--clwebbench-env "$CLWEBBENCH_ENV")
+    fi
 
     (
         MODEL_ID="$model" \
         GEPA_OPENROUTER_MODEL="$model" \
-        run_in_env python gepa_repro/run_gepa_benchmark.py \
-            --benchmark "$BENCHMARK" \
-            --reflection-lm "openrouter-direct:${model}" \
-            --train-episodes "$TRAIN_EPISODES" \
-            --eval-episodes "$EVAL_EPISODES" \
-            --max-metric-calls "$MAX_METRIC_CALLS" \
-            --reflection-minibatch-size "$REFLECTION_MINIBATCH_SIZE" \
-            --max-workers "$MAX_WORKERS" \
-            --max-turns "$MAX_TURNS" \
-            --run-name "$run_name" \
-            --seed "$SEED"
+        CLWEBBENCH_REWARD_MODE="$reward_mode" \
+        "${cmd[@]}"
     ) >"$log_path" 2>&1 &
 
     PIDS+=("$!")
@@ -144,40 +177,74 @@ launch_one() {
     LOG_PATHS+=("$log_path")
 }
 
-PIDS=()
-RUN_NAMES=()
-LOG_PATHS=()
+run_benchmark() {
+    local benchmark="$1"
+    local reward_mode="${2:-binary}"
+    local train_episodes eval_episodes validation_episodes test_episodes
 
-echo "══════════════════════════════════════════════════════════"
-echo "  Baseline            : GEPA"
-echo "  Benchmark           : ${BENCHMARK}"
-echo "  Models              : ${MODELS[*]}"
-echo "  Train/Eval episodes : ${TRAIN_EPISODES}/${EVAL_EPISODES}"
-echo "  Max metric calls    : ${MAX_METRIC_CALLS}"
-echo "  Reflection batch    : ${REFLECTION_MINIBATCH_SIZE}"
-echo "  Max workers         : ${MAX_WORKERS}"
-echo "  Max turns           : ${MAX_TURNS}"
-echo "  Reflection tokens   : ${GEPA_OPENROUTER_MAX_TOKENS}"
-echo "  Env file            : ${ENV_FILE}"
-echo "  Conda env           : ${CONDA_ENV_NAME} (auto_setup=${AUTO_SETUP_CONDA})"
-echo "  Logs                : ${LOG_DIR}"
-echo "══════════════════════════════════════════════════════════"
-echo ""
+    train_episodes="$(train_episodes_for "$benchmark")"
+    eval_episodes="$(eval_episodes_for "$benchmark")"
+    validation_episodes="$(validation_episodes_for "$benchmark")"
+    test_episodes="$(test_episodes_for "$benchmark")"
 
-for model in "${MODELS[@]}"; do
-    launch_one "$model"
-done
-
-status=0
-for i in "${!PIDS[@]}"; do
-    if wait "${PIDS[$i]}"; then
-        echo "[OK]   ${RUN_NAMES[$i]}"
+    echo "══════════════════════════════════════════════════════════"
+    echo "  Baseline            : GEPA"
+    echo "  Benchmark           : ${benchmark}"
+    if [[ "$benchmark" == "clwebbench" ]]; then
+        echo "  Env                 : ${CLWEBBENCH_ENV}"
+        echo "  Reward mode         : ${reward_mode}"
+    fi
+    echo "  Models              : ${MODELS[*]}"
+    echo "  Train episodes      : ${train_episodes}"
+    if [[ "$test_episodes" -gt 0 ]]; then
+        echo "  Validation/Test     : ${validation_episodes}/${test_episodes}"
     else
-        echo "[FAIL] ${RUN_NAMES[$i]}  log=${LOG_PATHS[$i]}"
-        status=1
+        echo "  Eval episodes       : ${eval_episodes}"
+    fi
+    echo "  Max metric calls    : ${MAX_METRIC_CALLS}"
+    echo "  Reflection batch    : ${REFLECTION_MINIBATCH_SIZE}"
+    echo "  Max workers         : ${MAX_WORKERS}"
+    echo "  Max turns           : $(max_turns_for "$benchmark")"
+    echo "  Reflection tokens   : ${GEPA_OPENROUTER_MAX_TOKENS}"
+    echo "══════════════════════════════════════════════════════════"
+    echo ""
+
+    PIDS=()
+    RUN_NAMES=()
+    LOG_PATHS=()
+
+    for model in "${MODELS[@]}"; do
+        launch_one "$benchmark" "$reward_mode" "$model"
+    done
+
+    local status=0
+    for i in "${!PIDS[@]}"; do
+        if wait "${PIDS[$i]}"; then
+            echo "[OK]   ${RUN_NAMES[$i]}"
+        else
+            echo "[FAIL] ${RUN_NAMES[$i]}  log=${LOG_PATHS[$i]}"
+            status=1
+        fi
+    done
+
+    echo ""
+    return "$status"
+}
+
+overall_status=0
+for benchmark in $BENCHMARKS; do
+    if [[ "$benchmark" == "clwebbench" ]]; then
+        for reward_mode in $CLWEBBENCH_REWARD_MODES; do
+            if ! run_benchmark "$benchmark" "$reward_mode"; then
+                overall_status=1
+            fi
+        done
+    else
+        if ! run_benchmark "$benchmark"; then
+            overall_status=1
+        fi
     fi
 done
 
-echo ""
-echo "Finished. Logs are in ${LOG_DIR}"
-exit "$status"
+echo "Finished."
+exit "$overall_status"

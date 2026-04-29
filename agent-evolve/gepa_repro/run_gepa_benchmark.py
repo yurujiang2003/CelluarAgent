@@ -80,6 +80,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--reflection-lm", default="openrouter-direct")
     parser.add_argument("--train-episodes", type=int, default=8)
     parser.add_argument("--eval-episodes", type=int, default=4)
+    parser.add_argument("--validation-episodes", type=int, default=None)
+    parser.add_argument("--test-episodes", type=int, default=None)
     parser.add_argument("--omni-validation-episodes", type=int, default=10)
     parser.add_argument("--max-metric-calls", type=int, default=48)
     parser.add_argument("--reflection-minibatch-size", type=int, default=2)
@@ -212,6 +214,25 @@ def resolve_reflection_lm(spec: str) -> Any:
     return spec
 
 
+def resolve_eval_split(args: argparse.Namespace) -> tuple[str, int, int]:
+    validation_episodes = args.validation_episodes
+    test_episodes = args.test_episodes
+
+    if validation_episodes is None and test_episodes is None:
+        if args.benchmark == "omni_math":
+            validation_episodes = min(args.omni_validation_episodes, args.eval_episodes)
+            test_episodes = max(args.eval_episodes - validation_episodes, 0)
+        else:
+            validation_episodes = args.eval_episodes
+            test_episodes = 0
+    else:
+        validation_episodes = args.eval_episodes if validation_episodes is None else validation_episodes
+        test_episodes = 0 if test_episodes is None else test_episodes
+
+    validation_pool = "val" if test_episodes > 0 else "eval"
+    return validation_pool, validation_episodes, test_episodes
+
+
 def main() -> None:
     args = parse_args()
     try:
@@ -241,23 +262,19 @@ def main() -> None:
     reflection_lm = resolve_reflection_lm(args.reflection_lm)
 
     trainset = build_examples(adapter, "train", args.train_episodes)
-    evalset = build_examples(adapter, "eval", args.eval_episodes)
-    omni_validation_count = args.omni_validation_episodes if args.benchmark == "omni_math" else 0
-    if args.benchmark == "omni_math":
-        val_count = min(omni_validation_count, len(evalset))
-        valset = evalset[:val_count]
-        testset = evalset[val_count:]
-    else:
-        valset = evalset
-        testset: list[BenchmarkExample] = []
+    validation_pool, validation_episodes, test_episodes = resolve_eval_split(args)
+    valset = build_examples(adapter, validation_pool, validation_episodes)
+    testset = build_examples(adapter, "test", test_episodes) if test_episodes > 0 else []
     initial_prompt = load_initial_prompt(args)
 
     print(f"Benchmark             : {args.benchmark}")
     print(f"Reflection LM         : {args.reflection_lm}")
     print(f"Run dir               : {run_dir}")
-    print(f"Train/Eval episodes   : {args.train_episodes}/{args.eval_episodes}")
-    if args.benchmark == "omni_math":
+    print(f"Train episodes        : {args.train_episodes}")
+    if test_episodes > 0:
         print(f"Validation/Test split : {len(valset)}/{len(testset)}")
+    else:
+        print(f"Eval episodes         : {args.eval_episodes}")
     print(f"Reflection minibatch  : {args.reflection_minibatch_size}")
     print(f"Max metric calls      : {args.max_metric_calls}")
     print("")
@@ -283,7 +300,7 @@ def main() -> None:
     baseline_eval_mean = mean_score(baseline_eval)
     for result in baseline_eval:
         print_result("baseline", result)
-    if args.benchmark == "omni_math":
+    if test_episodes > 0:
         print(f"Baseline validation mean: {baseline_eval_mean:.4f}")
     else:
         print(f"Baseline eval mean    : {baseline_eval_mean:.4f}")
@@ -342,7 +359,7 @@ def main() -> None:
     optimized_eval_mean = mean_score(optimized_eval)
     for result_item in optimized_eval:
         print_result("optimized", result_item)
-    if args.benchmark == "omni_math":
+    if test_episodes > 0:
         print(f"Optimized validation mean: {optimized_eval_mean:.4f}")
     else:
         print(f"Optimized eval mean   : {optimized_eval_mean:.4f}")
@@ -360,10 +377,10 @@ def main() -> None:
     ]
 
     test_runs: dict[str, dict[str, Any]] = {}
-    if args.benchmark == "omni_math" and testset:
+    if testset:
         print("")
         print(
-            f"Running omni-math test split on {len(testset)} remaining episode(s) "
+            f"Running test split on {len(testset)} episode(s) "
             f"for validation winner(s): {', '.join(label for label, _, _ in selected_candidates)}"
         )
         for label, prompt, validation_score in selected_candidates:
@@ -400,7 +417,7 @@ def main() -> None:
         "baseline_eval": serialize_results(baseline_eval),
         "optimized_eval": serialize_results(optimized_eval),
     }
-    if args.benchmark == "omni_math":
+    if test_episodes > 0:
         summary.update(
             {
                 "validation_episodes": len(valset),

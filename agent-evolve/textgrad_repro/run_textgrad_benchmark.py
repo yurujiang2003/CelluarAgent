@@ -57,6 +57,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--backward-engine", default="experimental:gpt-4o")
     parser.add_argument("--train-episodes", type=int, default=8)
     parser.add_argument("--eval-episodes", type=int, default=4)
+    parser.add_argument("--validation-episodes", type=int, default=None)
+    parser.add_argument("--test-episodes", type=int, default=None)
     parser.add_argument("--omni-validation-episodes", type=int, default=10)
     parser.add_argument("--batch-size", type=int, default=2)
     parser.add_argument("--max-steps", type=int, default=4)
@@ -152,6 +154,25 @@ def metric_average(episodes: list[EpisodeResult], key: str) -> float | None:
         if episode.metrics.get(key) is not None
     ]
     return mean(values) if values else None
+
+
+def resolve_eval_split(args: argparse.Namespace) -> tuple[str, int, int]:
+    validation_episodes = args.validation_episodes
+    test_episodes = args.test_episodes
+
+    if validation_episodes is None and test_episodes is None:
+        if args.benchmark == "omni_math":
+            validation_episodes = min(args.omni_validation_episodes, args.eval_episodes)
+            test_episodes = max(args.eval_episodes - validation_episodes, 0)
+        else:
+            validation_episodes = args.eval_episodes
+            test_episodes = 0
+    else:
+        validation_episodes = args.eval_episodes if validation_episodes is None else validation_episodes
+        test_episodes = 0 if test_episodes is None else test_episodes
+
+    validation_pool = "val" if test_episodes > 0 else "eval"
+    return validation_pool, validation_episodes, test_episodes
 
 
 def evaluate_prompt(
@@ -313,13 +334,7 @@ def main() -> None:
         cl_eval_size=args.cl_eval_size,
         seed=args.seed,
     )
-    omni_validation_count = args.omni_validation_episodes if args.benchmark == "omni_math" else 0
-    if args.benchmark == "omni_math":
-        val_episodes = min(omni_validation_count, args.eval_episodes)
-        test_episodes = max(0, args.eval_episodes - val_episodes)
-    else:
-        val_episodes = args.eval_episodes
-        test_episodes = 0
+    validation_pool, val_episodes, test_episodes = resolve_eval_split(args)
 
     backward_engine = resolve_backward_engine(args.backward_engine)
     tg.set_backward_engine(backward_engine, override=True)
@@ -363,9 +378,11 @@ def main() -> None:
     log_line(f"Benchmark      : {args.benchmark}")
     log_line(f"Backward engine: {args.backward_engine}")
     log_line(f"Run dir        : {run_dir}")
-    log_line(f"Train/Eval eps : {args.train_episodes}/{args.eval_episodes}")
-    if args.benchmark == "omni_math":
+    log_line(f"Train episodes : {args.train_episodes}")
+    if test_episodes > 0:
         log_line(f"Validation/Test: {val_episodes}/{test_episodes}")
+    else:
+        log_line(f"Eval episodes  : {args.eval_episodes}")
     log_line(f"Batch size     : {args.batch_size}")
     log_line(f"Eval workers   : {args.eval_max_workers}")
     log_line(f"Max steps      : {args.max_steps}")
@@ -389,7 +406,7 @@ def main() -> None:
         benchmark=args.benchmark,
         adapter=adapter,
         prompt_text=prompt_var.value,
-        pool="eval",
+        pool=validation_pool,
         episodes=val_episodes,
         start_episode=1,
         max_turns=args.max_turns,
@@ -417,12 +434,12 @@ def main() -> None:
             "run_dir": str(run_dir),
         },
     )
-    if args.benchmark == "omni_math":
+    if test_episodes > 0:
         log_line(f"Initial validation mean: {best_eval_score:.4f}")
     else:
         log_line(f"Initial eval mean: {best_eval_score:.4f}")
     if initial_eval_fractional_mean is not None:
-        if args.benchmark == "omni_math":
+        if test_episodes > 0:
             log_line(f"Initial validation fractional mean: {initial_eval_fractional_mean:.4f}")
         else:
             log_line(f"Initial eval fractional mean: {initial_eval_fractional_mean:.4f}")
@@ -538,12 +555,15 @@ def main() -> None:
                     "run_dir": str(run_dir),
                 },
             )
-            log_line(f"Step {step}: starting eval on {args.eval_episodes} episode(s)")
+            if test_episodes > 0:
+                log_line(f"Step {step}: starting validation on {val_episodes} episode(s)")
+            else:
+                log_line(f"Step {step}: starting eval on {args.eval_episodes} episode(s)")
             eval_results = evaluate_prompt(
                 benchmark=args.benchmark,
                 adapter=adapter,
                 prompt_text=prompt_var.value,
-                pool="eval",
+                pool=validation_pool,
                 episodes=val_episodes,
                 start_episode=1,
                 max_turns=args.max_turns,
@@ -573,12 +593,12 @@ def main() -> None:
             ]
             for result in eval_results:
                 print_episode_line("eval", result)
-            if args.benchmark == "omni_math":
+            if test_episodes > 0:
                 log_line(f"Validation mean after step {step}: {eval_mean:.4f}")
             else:
                 log_line(f"Eval mean after step {step}: {eval_mean:.4f}")
             if eval_fractional_mean is not None:
-                if args.benchmark == "omni_math":
+                if test_episodes > 0:
                     log_line(f"Validation fractional mean after step {step}: {eval_fractional_mean:.4f}")
                 else:
                     log_line(f"Eval fractional mean after step {step}: {eval_fractional_mean:.4f}")
@@ -635,10 +655,10 @@ def main() -> None:
     ]
 
     test_runs: dict[str, Any] = {}
-    if args.benchmark == "omni_math" and test_episodes > 0:
+    if test_episodes > 0:
         log_line("")
         log_line(
-            f"Running omni-math test split on {test_episodes} remaining episode(s) "
+            f"Running test split on {test_episodes} episode(s) "
             f"for validation winner(s): {', '.join(label for label, _, _ in selected_candidates)}"
         )
         for label, prompt_text, validation_score in selected_candidates:
@@ -646,9 +666,9 @@ def main() -> None:
                 benchmark=args.benchmark,
                 adapter=adapter,
                 prompt_text=prompt_text,
-                pool="eval",
+                pool="test",
                 episodes=test_episodes,
-                start_episode=val_episodes + 1,
+                start_episode=1,
                 max_turns=args.max_turns,
                 skills_dir=empty_skills_dir,
                 cl_env=args.clwebbench_env,
@@ -673,7 +693,7 @@ def main() -> None:
 
     (run_dir / "best_prompt.txt").write_text(best_prompt, encoding="utf-8")
     results["total_duration_sec"] = round(time.time() - run_started_at, 3)
-    if args.benchmark == "omni_math":
+    if test_episodes > 0:
         results.update(
             {
                 "validation_episodes": val_episodes,
