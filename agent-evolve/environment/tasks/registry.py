@@ -52,7 +52,7 @@ class TaskEnvironmentRegistry:
         _register_terminal_bench_2(self)
         from .gpqa import register as _register_gpqa
         _register_gpqa(self)
-        from .CLWebBench import register as _register_clwebbench
+        from .clwebbench import register as _register_clwebbench
         _register_clwebbench(self)
         from .omni_math import register as _register_omni_math
         _register_omni_math(self)
