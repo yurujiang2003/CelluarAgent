@@ -127,7 +127,32 @@ def extract_last_env_step_result(trace: Any) -> dict[str, Any]:
 
 
 class BenchmarkAdapter:
+    """Base class for benchmark adapters.
+
+    Pool semantics (uniform across adapters):
+    - ``train``: training pool (DE/Reflexion fitness rollouts).
+    - ``val``:   validation pool — for model selection without peeking at test.
+    - ``test``:  held-out test pool — final reported number.
+    - ``full``:  entire held-out pool (= val ∪ test) — the original
+                 benchmark eval pool, kept for backward compat.
+    - ``eval``:  legacy alias retained because earlier callers and the
+                 collaborator's textgrad/gepa runners pass ``pool="eval"``.
+                 By default treated as ``full``; SWEBench keeps its own
+                 mapping (``eval`` → in-distribution ``val.jsonl``) via
+                 ``_pool_map``.
+
+    Default val/test sub-split (``val_fraction=0.5``, ``val_seed=42``)
+    applies to adapters whose env iterates a single test pool (OmniMath,
+    TerminalBench, ...): ``val`` = first ``_val_size()`` episodes, ``test``
+    = remaining episodes. Adapters with explicit val/test data files
+    (SWEBench) or task-id pinning (CLWebBench) handle the split in their
+    own ``env_for_pool`` / ``task_for_episode`` and override
+    ``_effective_episode_index`` to skip the shift.
+    """
+
     name: str = ""
+    val_fraction: float = 0.5
+    val_seed: int = 42
 
     def env_for_pool(self, pool: str) -> dict[str, str | None]:
         raise NotImplementedError
@@ -137,6 +162,29 @@ class BenchmarkAdapter:
 
     def task_key_for_episode(self, pool: str, episode_index: int) -> str:
         return self.task_for_episode(pool, episode_index)
+
+    def _full_test_size(self) -> int:
+        """Total size of the held-out pool (val + test combined). Override
+        per-adapter when ``val``/``test`` should sub-split a single env data
+        file. Returning 0 disables the shift in ``_effective_episode_index``.
+        """
+        return 0
+
+    def _val_size(self) -> int:
+        return int(self._full_test_size() * self.val_fraction)
+
+    def _effective_episode_index(self, pool: str, episode_index: int) -> int:
+        """Translate user's pool-relative ``episode_index`` into the env's
+        full-pool index. Default shifts ``test`` by ``_val_size()`` so that
+        ``val`` and ``test`` come from disjoint slices of the underlying
+        held-out pool; train/val/full/eval pass through.
+
+        Adapters that resolve val/test via separate data files or task-id
+        pinning should override this to ``return episode_index``.
+        """
+        if pool == "test" and self._full_test_size() > 0:
+            return self._val_size() + episode_index
+        return episode_index
 
     def run_episode(
         self,
@@ -148,6 +196,7 @@ class BenchmarkAdapter:
         skills_dir: Path,
     ) -> EpisodeResult:
         env_overrides = self.env_for_pool(pool)
+        effective_index = self._effective_episode_index(pool, episode_index)
         task_name = self.task_for_episode(pool, episode_index)
 
         with temporary_environ(env_overrides):
@@ -169,7 +218,7 @@ class BenchmarkAdapter:
                 f"{extra_prompt.strip()}\n"
             )
 
-            task_prompt = runtime_handler.build_episode_task(episode_index)
+            task_prompt = runtime_handler.build_episode_task(effective_index)
             trace = agent.run(task_prompt)
             score = float(runtime_handler.extract_outcome(trace) or 0.0)
             status_line = runtime_handler.format_episode_status(trace) or ""
@@ -208,6 +257,16 @@ class OmniMathAdapter(BenchmarkAdapter):
         split = "train" if pool == "train" else "test"
         return f"omni_math:{split}"
 
+    def _full_test_size(self) -> int:
+        if not hasattr(self, "_cached_test_size"):
+            path = AGENT_EVOLVE_ROOT / "environment/tasks/omni_math/dataset/omni_math_test.jsonl"
+            try:
+                with open(path, encoding="utf-8") as f:
+                    self._cached_test_size = sum(1 for ln in f if ln.strip())
+            except Exception:
+                self._cached_test_size = 0
+        return self._cached_test_size
+
 
 class TerminalBenchAdapter(BenchmarkAdapter):
     name = "terminal_bench"
@@ -219,6 +278,17 @@ class TerminalBenchAdapter(BenchmarkAdapter):
 
     def task_for_episode(self, pool: str, episode_index: int) -> str:
         return "terminal_bench" if pool == "train" else "terminal_bench_2"
+
+    def _full_test_size(self) -> int:
+        if not hasattr(self, "_cached_test_size"):
+            # Eval pool is TB-2's test split (cross-distribution layout).
+            path = AGENT_EVOLVE_ROOT / "environment/tasks/terminal_bench_2/data/test_instances.jsonl"
+            try:
+                with open(path, encoding="utf-8") as f:
+                    self._cached_test_size = sum(1 for ln in f if ln.strip())
+            except Exception:
+                self._cached_test_size = 0
+        return self._cached_test_size
 
 
 _SWEBENCH_CONTAINER_NAME_PREFIX = "agent-evolve-swebench"
@@ -250,18 +320,24 @@ def _kill_orphan_swebench_containers() -> None:
 class SWEBenchAdapter(BenchmarkAdapter):
     name = "swebench"
 
-    # The four baseline runners only ever ask for pool ∈ {"train", "eval"}, but
-    # our swebench/data/ exposes train / test / val / ood_test / ood_val /
-    # retry. Map the abstract baseline pool onto a real data file.  The
-    # in-distribution validation pool (``val``) is the most informative
-    # default for ``eval`` because it shares the train sampling pool but is
-    # disjoint from train.
-    _DEFAULT_POOL_MAP = {"train": "train", "eval": "val"}
+    # Baseline runners may ask for any of train / val / test / full / eval.
+    # Our swebench/data/ already exposes train / val / test / ood_test /
+    # ood_val / retry as separate files, so we map abstract pool names onto
+    # concrete files. ``eval`` is the legacy alias used by older callers and
+    # routes to ``val`` (the in-distribution validation file). ``full`` maps
+    # to ``test`` because SWEBench has no combined val+test file.
+    _DEFAULT_POOL_MAP = {
+        "train": "train",
+        "val": "val",
+        "test": "test",
+        "full": "test",
+        "eval": "val",
+    }
 
     # Files actually shipped under ``swebench/data/``. Anything matching one of
     # these names is treated as a valid pool name and used verbatim, so callers
     # can also pass concrete names like ``ood_val`` directly.
-    _SUPPORTED_POOLS = {"train", "test", "val", "ood_test", "ood_val", "retry"}
+    _SUPPORTED_POOLS = {"train", "test", "val", "full", "ood_test", "ood_val", "retry"}
 
     def __init__(
         self,
@@ -330,6 +406,11 @@ class SWEBenchAdapter(BenchmarkAdapter):
     def task_for_episode(self, pool: str, episode_index: int) -> str:
         return "swebench"
 
+    def _effective_episode_index(self, pool: str, episode_index: int) -> int:
+        # SWEBench has separate val/test data files (not a single test pool to
+        # sub-split), so the env's episode_index is already pool-relative.
+        return episode_index
+
 
 class CLWebBenchAdapter(BenchmarkAdapter):
     name = "clwebbench"
@@ -343,6 +424,16 @@ class CLWebBenchAdapter(BenchmarkAdapter):
         self.env_name = env_name
         self.seed = seed
         self._train_ids, self._eval_ids = self._build_split_ids()
+        # Sub-split eval pool deterministically into val + test so callers can
+        # use val for prompt selection and test for the final reported number.
+        # Use a distinct seed (val_seed) so train/eval split doesn't bias
+        # which CLWebBench tasks land in val vs test.
+        rng = random.Random(self.val_seed)
+        shuffled_eval = list(self._eval_ids)
+        rng.shuffle(shuffled_eval)
+        n_val = int(len(shuffled_eval) * self.val_fraction)
+        self._val_ids = shuffled_eval[:n_val]
+        self._test_ids = shuffled_eval[n_val:]
 
     def _build_split_ids(self) -> tuple[list[str], list[str]]:
         root = Path(os.getenv("CLWEBBENCH_ROOT", "/Users/yurujiang/Desktop/CLWebBench")).expanduser()
@@ -369,7 +460,18 @@ class CLWebBenchAdapter(BenchmarkAdapter):
         return train_ids, eval_ids
 
     def _pool_ids(self, pool: str) -> list[str]:
-        return self._train_ids if pool == "train" else self._eval_ids
+        if pool == "train":
+            return self._train_ids
+        if pool == "val":
+            return self._val_ids
+        if pool == "test":
+            return self._test_ids
+        if pool in ("full", "eval"):
+            return self._eval_ids
+        raise ValueError(
+            f"CLWebBenchAdapter: unknown pool {pool!r}; expected one of "
+            "train, val, test, full, eval."
+        )
 
     def env_for_pool(self, pool: str) -> dict[str, str | None]:
         return {
@@ -385,6 +487,12 @@ class CLWebBenchAdapter(BenchmarkAdapter):
     def task_key_for_episode(self, pool: str, episode_index: int) -> str:
         ids = self._pool_ids(pool)
         return ids[(episode_index - 1) % len(ids)]
+
+    def _effective_episode_index(self, pool: str, episode_index: int) -> int:
+        # CLWebBench encodes the val/test split via _val_ids / _test_ids and
+        # pins the task_id directly in task_for_episode, so the env-level
+        # episode_index is already pool-relative — no shift needed.
+        return episode_index
 
 
 def make_adapter(name: str, *, cl_env: str, cl_train_size: int, cl_eval_size: int, seed: int) -> BenchmarkAdapter:

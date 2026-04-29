@@ -115,8 +115,16 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--fitness-k", type=int, default=10,
                         help="K = train episodes per fitness call (paper uses 200 NLP examples; "
                              "we use 10 agent rollouts).")
+    parser.add_argument("--val-episodes", type=int, default=10,
+                        help="Number of val-pool episodes to score each final population "
+                             "member on, in order to pick best prompt without peeking at test.")
     parser.add_argument("--eval-episodes", type=int, default=4,
-                        help="Full eval pool size for final argmax-prompt evaluation.")
+                        help="Test-pool size for the final reported number (run only on the "
+                             "best-on-val prompt). Pass --eval-pool full for legacy behavior.")
+    parser.add_argument("--eval-pool", choices=["val", "test", "full"], default="test",
+                        help="Held-out pool for the final reported number. Default 'test' "
+                             "uses the val/test sub-split (val for selection, test for report). "
+                             "'full' = legacy (single eval pool).")
     parser.add_argument("--max-turns", type=int, default=50)
     parser.add_argument("--donor-random", action="store_true",
                         help="If set, donor c = uniform random non-self peer (paper variant). "
@@ -342,7 +350,9 @@ def main() -> None:
         "pop_size": args.pop_size,
         "num_generations": args.num_generations,
         "fitness_k": args.fitness_k,
+        "val_episodes": args.val_episodes,
         "eval_episodes": args.eval_episodes,
+        "eval_pool": args.eval_pool,
         "max_turns": args.max_turns,
         "donor_random": args.donor_random,
         "paraphrase_engine": paraphrase_model,
@@ -518,18 +528,59 @@ def main() -> None:
         )
         snapshot_results()
 
-    # Pick best by fitness
-    best_idx = int(max(range(len(fitness)), key=lambda j: fitness[j]))
+    # ─── Val-based prompt selection ───────────────────────────────────────
+    # Run each final pop member on val_episodes of the val pool. The prompt
+    # with the highest val score is the one we promote to the test pool.
+    # This avoids "selecting on train fitness" (over-fits to train pool)
+    # and avoids "peeking at test" (would inflate the reported number).
+    val_dir = run_dir / "val_selection"
+    val_dir.mkdir(parents=True, exist_ok=True)
+    print(f"\n=== Val selection (each pop member × {args.val_episodes} val episodes) ===")
+    val_scores: list[float] = []
+    val_episodes_records: list[list[dict[str, Any]]] = []
+    for i, prompt_text in enumerate(population):
+        per_slot_results: list[EpisodeResult] = []
+        for ep in range(1, args.val_episodes + 1):
+            result = adapter.run_episode(
+                pool="val",
+                episode_index=ep,
+                extra_prompt=prompt_text,
+                max_turns=args.max_turns,
+                skills_dir=empty_skills_dir,
+            )
+            per_slot_results.append(result)
+        slot_score = mean([r.score for r in per_slot_results]) if per_slot_results else 0.0
+        val_scores.append(slot_score)
+        val_episodes_records.append(serialize_results(per_slot_results))
+        slot_dir = val_dir / f"slot_{i:02d}"
+        slot_dir.mkdir(parents=True, exist_ok=True)
+        (slot_dir / "prompt.txt").write_text(prompt_text, encoding="utf-8")
+        (slot_dir / "val_score.json").write_text(
+            json.dumps(
+                {"score": slot_score, "episodes": serialize_results(per_slot_results)},
+                ensure_ascii=False, indent=2,
+            ),
+            encoding="utf-8",
+        )
+        print(f"  val slot {i}: score={slot_score:.4f}")
+
+    # Pick best by val score (NOT train fitness). This is the load-bearing
+    # methodological commitment: model selection on val, report on test.
+    best_idx = int(max(range(len(val_scores)), key=lambda j: val_scores[j]))
     best_prompt = population[best_idx]
-    best_fitness = fitness[best_idx]
+    best_train_fitness = fitness[best_idx]
+    best_val_score = val_scores[best_idx]
     (run_dir / "best_prompt.txt").write_text(best_prompt, encoding="utf-8")
 
-    # Final eval on full eval pool
-    print(f"\n=== Final eval (slot {best_idx}, train fitness {best_fitness:.4f}) ===")
+    # Final eval on test pool (or whatever --eval-pool says)
+    print(
+        f"\n=== Final eval (slot {best_idx}, train_fitness={best_train_fitness:.4f}, "
+        f"val_score={best_val_score:.4f}, pool={args.eval_pool}) ==="
+    )
     final_results: list[EpisodeResult] = []
     for ep in range(1, args.eval_episodes + 1):
         result = adapter.run_episode(
-            pool="eval",
+            pool=args.eval_pool,
             episode_index=ep,
             extra_prompt=best_prompt,
             max_turns=args.max_turns,
@@ -537,17 +588,20 @@ def main() -> None:
         )
         final_results.append(result)
         print(
-            f"  eval ep={ep} task={result.task_key} score={result.score:.4f} "
+            f"  {args.eval_pool} ep={ep} task={result.task_key} score={result.score:.4f} "
             f"tools={result.tool_call_count}"
         )
     final_mean = mean([r.score for r in final_results]) if final_results else 0.0
 
     final_eval_record = {
         "best_idx": best_idx,
-        "best_train_fitness": best_fitness,
+        "best_train_fitness": best_train_fitness,
+        "best_val_score": best_val_score,
         "best_prompt": best_prompt,
+        "eval_pool": args.eval_pool,
         "final_eval_mean": final_mean,
         "final_eval_episodes": serialize_results(final_results),
+        "val_scores_by_slot": val_scores,
     }
     (run_dir / "final_eval.json").write_text(
         json.dumps(final_eval_record, ensure_ascii=False, indent=2),
@@ -563,9 +617,13 @@ def main() -> None:
         "generations": generations_log,
         "final_population": population,
         "final_fitness": fitness,
+        "val_scores_by_slot": val_scores,
+        "val_episodes_by_slot": val_episodes_records,
         "best_idx": best_idx,
         "best_prompt": best_prompt,
-        "best_train_fitness": best_fitness,
+        "best_train_fitness": best_train_fitness,
+        "best_val_score": best_val_score,
+        "eval_pool": args.eval_pool,
         "final_eval_mean": final_mean,
     }
     (run_dir / "results.json").write_text(
@@ -574,8 +632,10 @@ def main() -> None:
     )
 
     print("\nFinished.")
-    print(f"Best train fitness : {best_fitness:.4f}")
-    print(f"Final eval mean    : {final_mean:.4f}")
+    print(f"Best slot          : {best_idx} (selected by val score)")
+    print(f"Best train fitness : {best_train_fitness:.4f}")
+    print(f"Best val score     : {best_val_score:.4f}")
+    print(f"Final {args.eval_pool} mean: {final_mean:.4f}")
     print(f"Best prompt        : {run_dir / 'best_prompt.txt'}")
     print(f"Results            : {run_dir / 'results.json'}")
 
