@@ -80,6 +80,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--reflection-lm", default="openrouter-direct")
     parser.add_argument("--train-episodes", type=int, default=8)
     parser.add_argument("--eval-episodes", type=int, default=4)
+    parser.add_argument("--omni-validation-episodes", type=int, default=10)
     parser.add_argument("--max-metric-calls", type=int, default=48)
     parser.add_argument("--reflection-minibatch-size", type=int, default=2)
     parser.add_argument("--max-workers", type=int, default=8)
@@ -241,7 +242,7 @@ def main() -> None:
 
     trainset = build_examples(adapter, "train", args.train_episodes)
     evalset = build_examples(adapter, "eval", args.eval_episodes)
-    omni_validation_count = 10 if args.benchmark == "omni_math" else 0
+    omni_validation_count = args.omni_validation_episodes if args.benchmark == "omni_math" else 0
     if args.benchmark == "omni_math":
         val_count = min(omni_validation_count, len(evalset))
         valset = evalset[:val_count]

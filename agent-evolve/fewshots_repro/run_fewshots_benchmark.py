@@ -75,6 +75,7 @@ def parse_args() -> argparse.Namespace:
         choices=["omni_math", "terminal_bench", "swebench", "clwebbench"],
     )
     parser.add_argument("--eval-episodes", type=int, default=4)
+    parser.add_argument("--omni-validation-episodes", type=int, default=10)
     parser.add_argument("--max-turns", type=int, default=50)
     parser.add_argument(
         "--fewshots-file", type=Path, default=None,
@@ -139,6 +140,27 @@ def serialize_episode(result: EpisodeResult) -> dict[str, Any]:
     }
 
 
+def evaluate_examples(
+    *,
+    adapter: Any,
+    extra_prompt: str,
+    episodes: int,
+    start_episode: int,
+    max_turns: int,
+    skills_dir: Path,
+) -> list[EpisodeResult]:
+    return [
+        adapter.run_episode(
+            pool="eval",
+            episode_index=ep,
+            extra_prompt=extra_prompt,
+            max_turns=max_turns,
+            skills_dir=skills_dir,
+        )
+        for ep in range(start_episode, start_episode + episodes)
+    ]
+
+
 def main() -> None:
     args = parse_args()
     fewshots_path, fewshots_text = load_fewshots(args.benchmark, args.fewshots_file)
@@ -161,10 +183,18 @@ def main() -> None:
         cl_eval_size=args.cl_eval_size,
         seed=args.seed,
     )
+    omni_validation_count = args.omni_validation_episodes if args.benchmark == "omni_math" else 0
+    if args.benchmark == "omni_math":
+        val_episodes = min(omni_validation_count, args.eval_episodes)
+        test_episodes = max(0, args.eval_episodes - val_episodes)
+    else:
+        val_episodes = args.eval_episodes
+        test_episodes = 0
 
     config = {
         "benchmark": args.benchmark,
         "eval_episodes": args.eval_episodes,
+        "omni_validation_episodes": args.omni_validation_episodes,
         "max_turns": args.max_turns,
         "fewshots_file": str(fewshots_path),
         "fewshots_chars": len(fewshots_text),
@@ -173,6 +203,8 @@ def main() -> None:
 
     print(f"Benchmark      : {args.benchmark}")
     print(f"Eval episodes  : {args.eval_episodes}")
+    if args.benchmark == "omni_math":
+        print(f"Validation/Test: {val_episodes}/{test_episodes}")
     print(f"Max turns      : {args.max_turns}")
     print(f"Few-shots file : {fewshots_path} ({len(fewshots_text)} chars)")
     print(f"Run dir        : {run_dir}")
@@ -189,44 +221,66 @@ def main() -> None:
         f"{fewshots_text}"
     )
 
-    episode_records: list[dict[str, Any]] = []
-    scores: list[float] = []
+    validation_results = evaluate_examples(
+        adapter=adapter,
+        extra_prompt=extra_prompt,
+        episodes=val_episodes,
+        start_episode=1,
+        max_turns=args.max_turns,
+        skills_dir=empty_skills_dir,
+    )
+    for result in validation_results:
+        print_episode_line("validation", result)
+        record = serialize_episode(result)
+        ep_path = episodes_dir / f"validation_{result.episode_index:03d}.json"
+        ep_path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    for ep in range(1, args.eval_episodes + 1):
-        result = adapter.run_episode(
-            pool="eval",
-            episode_index=ep,
+    validation_mean = mean([item.score for item in validation_results]) if validation_results else 0.0
+
+    test_results: list[EpisodeResult] = []
+    test_mean: float | None = None
+    if args.benchmark == "omni_math" and test_episodes > 0:
+        print("")
+        print(f"Running omni-math test split on remaining {test_episodes} episode(s)")
+        test_results = evaluate_examples(
+            adapter=adapter,
             extra_prompt=extra_prompt,
+            episodes=test_episodes,
+            start_episode=val_episodes + 1,
             max_turns=args.max_turns,
             skills_dir=empty_skills_dir,
         )
-        print_episode_line("eval", result)
-        scores.append(result.score)
+        for result in test_results:
+            print_episode_line("test", result)
+            record = serialize_episode(result)
+            ep_path = episodes_dir / f"test_{result.episode_index:03d}.json"
+            ep_path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+        test_mean = mean([item.score for item in test_results]) if test_results else 0.0
 
-        record = serialize_episode(result)
-        episode_records.append(record)
+    results = {
+        "config": config,
+        "validation_results": [serialize_episode(item) for item in validation_results],
+        "summary": {
+            "validation_episodes": val_episodes,
+            "validation_mean": validation_mean,
+            "test_episodes": test_episodes,
+            "test_mean": test_mean,
+        },
+    }
+    if test_results:
+        results["test_results"] = [serialize_episode(item) for item in test_results]
+    (run_dir / "results.json").write_text(
+        json.dumps(results, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
 
-        ep_path = episodes_dir / f"episode_{ep:03d}.json"
-        ep_path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
-
-        # Snapshot results.json after every episode so a crashed run still
-        # leaves the partial summary on disk.
-        snapshot = {
-            "config": config,
-            "episodes": episode_records,
-            "summary": {
-                "completed_episodes": ep,
-                "mean_score": mean(scores) if scores else 0.0,
-            },
-        }
-        (run_dir / "results.json").write_text(
-            json.dumps(snapshot, ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
-
-    avg = mean(scores) if scores else 0.0
     print("")
-    print(f"Mean score: {avg:.4f} over {len(scores)} episodes")
+    if args.benchmark == "omni_math":
+        print(f"Validation mean: {validation_mean:.4f} over {len(validation_results)} episodes")
+        if test_mean is not None:
+            print(f"Test mean      : {test_mean:.4f} over {len(test_results)} episodes")
+    else:
+        print(f"Mean score: {validation_mean:.4f} over {len(validation_results)} episodes")
     print(f"Per-episode: {episodes_dir}/")
     print(f"Results    : {run_dir / 'results.json'}")
 
