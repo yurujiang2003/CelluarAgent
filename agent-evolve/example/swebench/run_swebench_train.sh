@@ -50,7 +50,7 @@ _MODEL_SLUG=$(python3 -c 'import re,sys; print(re.sub(r"[^A-Za-z0-9._-]+", "_", 
 EXPERIMENT="${EXPERIMENT:-swebench_train_${_MODEL_SLUG}_$(date +%Y%m%d_%H%M%S)}"
 EPISODES="${EPISODES:-100}"
 EVOLVE_EVERY="${EVOLVE_EVERY:-5}"
-MAX_TURNS="${MAX_TURNS:-50}"
+MAX_TURNS="${MAX_TURNS:-100}"
 SAVE_MESSAGES="${SAVE_MESSAGES:-}"
 RESUME="${RESUME:-}"
 

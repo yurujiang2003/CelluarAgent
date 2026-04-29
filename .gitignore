@@ -24,7 +24,3 @@ agent-evolve/skills/
 omni_*
 gepa
 textgrad
-baseline_logs
-agent-evolve/gepa_runs/
-agent-evolve/textgrad_runs/
-agent-evolve/logs/

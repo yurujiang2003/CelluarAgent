@@ -41,7 +41,7 @@ EXPERIMENT="${EXPERIMENT:-swebench_smoke_${_MODEL_SLUG}_$(date +%Y%m%d_%H%M%S)}"
 EPISODES=10
 EVOLVE_EVERY=10
 PARALLEL=10
-MAX_TURNS="${MAX_TURNS:-50}"
+MAX_TURNS="${MAX_TURNS:-100}"
 
 # ─── Local dataset auto-detection ─────────────────────────────────────────────
 LOCAL_DATA_DIR="environment/tasks/swebench/data"

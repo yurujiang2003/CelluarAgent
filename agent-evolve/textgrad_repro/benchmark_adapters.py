@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import atexit
 import json
 import os
 import random
+import subprocess
 import sys
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -219,12 +221,69 @@ class TerminalBenchAdapter(BenchmarkAdapter):
         return "terminal_bench" if pool == "train" else "terminal_bench_2"
 
 
+_SWEBENCH_CONTAINER_NAME_PREFIX = "agent-evolve-swebench"
+
+
+def _kill_orphan_swebench_containers() -> None:
+    """Best-effort: kill any leftover ``agent-evolve-swebench-*`` containers.
+
+    Mirrors ``main._cleanup_orphan_containers`` but lives here so the baseline
+    runners stay independent of ``main.py``. Runs on interpreter shutdown so
+    long Reflexion / EvoPrompt / GEPA runs don't leak Docker workers (which
+    otherwise idle until ``SWEBENCH_CONTAINER_TIMEOUT``, default 2h).
+    """
+    try:
+        ls = subprocess.run(
+            ["docker", "ps", "-q", "--filter", f"name={_SWEBENCH_CONTAINER_NAME_PREFIX}"],
+            capture_output=True, text=True, timeout=10, check=False,
+        )
+        cids = ls.stdout.strip().splitlines()
+        if cids:
+            subprocess.run(
+                ["docker", "kill", *cids],
+                capture_output=True, text=True, timeout=30, check=False,
+            )
+    except Exception:
+        pass
+
+
 class SWEBenchAdapter(BenchmarkAdapter):
     name = "swebench"
 
-    def __init__(self, data_dir: Path | None = None):
+    # The four baseline runners only ever ask for pool ∈ {"train", "eval"}, but
+    # our swebench/data/ exposes train / test / val / ood_test / ood_val /
+    # retry. Map the abstract baseline pool onto a real data file.  The
+    # in-distribution validation pool (``val``) is the most informative
+    # default for ``eval`` because it shares the train sampling pool but is
+    # disjoint from train.
+    _DEFAULT_POOL_MAP = {"train": "train", "eval": "val"}
+
+    # Files actually shipped under ``swebench/data/``. Anything matching one of
+    # these names is treated as a valid pool name and used verbatim, so callers
+    # can also pass concrete names like ``ood_val`` directly.
+    _SUPPORTED_POOLS = {"train", "test", "val", "ood_test", "ood_val", "retry"}
+
+    def __init__(
+        self,
+        data_dir: Path | None = None,
+        train_pool: str | None = None,
+        eval_pool: str | None = None,
+    ) -> None:
         self.data_dir = data_dir or (AGENT_EVOLVE_ROOT / "environment/tasks/swebench/data")
         self.manifest = self._load_manifest()
+        self._pool_map = dict(self._DEFAULT_POOL_MAP)
+        # Per-instance overrides win over env vars win over defaults.
+        if (env_train := os.getenv("SWEBENCH_TRAIN_POOL", "").strip()):
+            self._pool_map["train"] = env_train
+        if (env_eval := os.getenv("SWEBENCH_EVAL_POOL", "").strip()):
+            self._pool_map["eval"] = env_eval
+        if train_pool:
+            self._pool_map["train"] = train_pool
+        if eval_pool:
+            self._pool_map["eval"] = eval_pool
+        # Centralised orphan-container cleanup so long baseline runs don't
+        # leave SWE-Bench workers idling until the per-container 2h timeout.
+        atexit.register(_kill_orphan_swebench_containers)
 
     def _load_manifest(self) -> dict[str, Any]:
         manifest_path = self.data_dir / "manifest.json"
@@ -232,14 +291,41 @@ class SWEBenchAdapter(BenchmarkAdapter):
             return {}
         return json.loads(manifest_path.read_text(encoding="utf-8"))
 
+    def _resolve_pool(self, pool: str) -> str:
+        """Resolve a baseline pool name to a real swebench data section.
+
+        ``train`` / ``eval`` route through ``_pool_map``; concrete pool names
+        like ``ood_val`` pass through unchanged so callers can override via
+        ``SWEBENCH_TRAIN_POOL=ood_val`` or by passing ``pool="ood_val"``.
+        Unknown names hard-fail to surface typos early instead of silently
+        falling back to an unrelated split.
+        """
+        resolved = self._pool_map.get(pool, pool)
+        if resolved not in self._SUPPORTED_POOLS:
+            supported = ", ".join(sorted(self._SUPPORTED_POOLS))
+            raise ValueError(
+                f"SWEBenchAdapter: pool {pool!r} resolved to {resolved!r} "
+                f"which is not one of the supported swebench pools: {supported}. "
+                f"Override via --swebench-train-pool / --swebench-eval-pool, "
+                f"SWEBENCH_TRAIN_POOL / SWEBENCH_EVAL_POOL env vars, or pass a "
+                f"concrete pool name."
+            )
+        return resolved
+
     def env_for_pool(self, pool: str) -> dict[str, str | None]:
-        spec = self.manifest.get(pool, {}) if self.manifest else {}
-        return {
+        resolved = self._resolve_pool(pool)
+        spec = self.manifest.get(resolved, {}) if self.manifest else {}
+        overrides: dict[str, str | None] = {
             "SWEBENCH_LOCAL_DATASET": str(self.data_dir),
-            "SWEBENCH_DATASET_FILE": f"{pool}_instances.jsonl",
+            "SWEBENCH_DATASET_FILE": f"{resolved}_instances.jsonl",
             "SWEBENCH_SUBSET": str(spec.get("subset", os.getenv("SWEBENCH_SUBSET", "lite"))),
             "SWEBENCH_SPLIT": str(spec.get("split", os.getenv("SWEBENCH_SPLIT", "test"))),
         }
+        # Default to fully offline mode so baselines line up with our
+        # ``run_swebench_*`` launchers; respect an explicit caller override.
+        if os.getenv("SWEBENCH_OFFLINE") is None:
+            overrides["SWEBENCH_OFFLINE"] = "1"
+        return overrides
 
     def task_for_episode(self, pool: str, episode_index: int) -> str:
         return "swebench"

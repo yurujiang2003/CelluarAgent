@@ -83,7 +83,7 @@ _MODEL_SLUG=$(python3 -c 'import re,sys; print(re.sub(r"[^A-Za-z0-9._-]+", "_", 
 EXPERIMENT="${EXPERIMENT:-swebench_eval_retry_${_MODEL_SLUG}_$(date +%Y%m%d_%H%M%S)}"
 EPISODES="${RETRY_COUNT}"
 PARALLEL="${PARALLEL:-${RETRY_COUNT}}"
-MAX_TURNS="${MAX_TURNS:-50}"
+MAX_TURNS="${MAX_TURNS:-100}"
 
 export SWEBENCH_SUBSET="${SWEBENCH_SUBSET:-lite}"
 export SWEBENCH_SPLIT="${SWEBENCH_SPLIT:-test}"
