@@ -1,0 +1,11 @@
+{
+  "phase": "train_rollouts",
+  "step": 4,
+  "train_episode_range": [
+    16,
+    20
+  ],
+  "best_eval_mean": 0.09375,
+  "current_prompt_preview": "Extract the JSON schema from env_observe()—note that it may include keys like event_log or briefs. Your JSON for env_step must include all keys from that schema. Validate by comparing your JSON against the schema to e...",
+  "run_dir": "/Users/yurujiang/Desktop/newest/CelluarAgent/agent-evolve/textgrad_runs/clwebbench_textgrad_deepseek_deepseek-v3_2_20260429_185635"
+}

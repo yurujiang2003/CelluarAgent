@@ -191,22 +191,31 @@ class CLWebBenchEnvironment(TaskEnvironment):
         payload = _parse_jsonish(answer)
 
         if task.env == "shopping":
-            result = self._evaluate_shopping(task, payload)
+            results = self._evaluate_shopping(task, payload)
         elif task.env == "corpdesk":
-            result = self._evaluate_corpdesk(task, payload)
+            results = self._evaluate_corpdesk(task, payload)
         else:
             raise ValueError(f"Unsupported CLWebBench env: {task.env}")
+
+        primary_result = results[self._session.reward_mode]
+        binary_result = results["binary"]
+        fractional_result = results["fractional"]
 
         out = {
             "task": "clwebbench",
             "env": task.env,
             "task_id": task.task_id,
-            "reward": float(result.score),
-            "done": bool(result.terminal),
-            "correct": bool(result.correct),
-            "details": result.details,
-            "matched_points": result.matched_points,
-            "total_points": result.total_points,
+            "reward_mode": self._session.reward_mode,
+            "reward": float(primary_result.score),
+            "done": bool(primary_result.terminal),
+            "correct": bool(primary_result.correct),
+            "details": primary_result.details,
+            "matched_points": primary_result.matched_points,
+            "total_points": primary_result.total_points,
+            "binary_reward": float(binary_result.score),
+            "binary_correct": bool(binary_result.correct),
+            "fractional_reward": float(fractional_result.score),
+            "fractional_correct": bool(fractional_result.correct),
             "sample_index": self._session.idx,
         }
         self._session.idx += 1
@@ -219,23 +228,29 @@ class CLWebBenchEnvironment(TaskEnvironment):
             raise IndexError("No next CLWebBench task. Call env_reset().")
         return self.observe()
 
-    def _evaluate_shopping(self, task: Any, payload: dict[str, Any]) -> Any:
+    def _evaluate_shopping(self, task: Any, payload: dict[str, Any]) -> dict[str, Any]:
         from cwb.evaluation.shopping import evaluate_shopping  # type: ignore[import-not-found]
         from tests.task_audit import build_server_state  # type: ignore[import-not-found]
 
         server_state = payload.get("server_state")
         if server_state is None:
             server_state = build_server_state(payload, variant=task.variant)
-        return evaluate_shopping(task, server_state, reward_mode=self._session.reward_mode)  # type: ignore[union-attr]
+        return {
+            "binary": evaluate_shopping(task, server_state, reward_mode="binary"),
+            "fractional": evaluate_shopping(task, server_state, reward_mode="fractional"),
+        }
 
-    def _evaluate_corpdesk(self, task: Any, payload: dict[str, Any]) -> Any:
+    def _evaluate_corpdesk(self, task: Any, payload: dict[str, Any]) -> dict[str, Any]:
         from cwb.evaluation.corpdesk import evaluate_corpdesk  # type: ignore[import-not-found]
         from tests.corpdesk_task_audit import build_server_state  # type: ignore[import-not-found]
 
         server_state = payload.get("server_state")
         if server_state is None:
             server_state = build_server_state(task.task_id, payload)
-        return evaluate_corpdesk(task, server_state, reward_mode=self._session.reward_mode)  # type: ignore[union-attr]
+        return {
+            "binary": evaluate_corpdesk(task, server_state, reward_mode="binary"),
+            "fractional": evaluate_corpdesk(task, server_state, reward_mode="fractional"),
+        }
 
 
 __all__ = ["CLWebBenchEnvironment", "DEFAULT_CLWEBBENCH_ROOT"]

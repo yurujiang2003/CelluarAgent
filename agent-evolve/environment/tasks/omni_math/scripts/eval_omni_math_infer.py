@@ -139,11 +139,15 @@ def _select_samples(
     episodes: int,
     seed: int,
     shuffle: bool,
+    start_index: int = 0,
 ) -> list[dict[str, Any]]:
     selected = list(samples)
     if shuffle:
         random.Random(seed).shuffle(selected)
-    return selected[:episodes]
+    start = max(0, start_index)
+    if episodes < 0:
+        return selected[start:]
+    return selected[start : start + episodes]
 
 
 def _system_prompt(skills_dir: Path | None) -> tuple[str, list[str]]:
@@ -352,6 +356,7 @@ def run_eval(args: argparse.Namespace) -> dict[str, Any]:
         episodes=args.episodes,
         seed=args.seed,
         shuffle=args.shuffle,
+        start_index=args.start_index,
     )
     if not selected:
         raise SystemExit("No valid Omni-MATH samples selected.")
@@ -465,6 +470,7 @@ def run_eval(args: argparse.Namespace) -> dict[str, Any]:
         "skills_dir": str(skills_dir) if skills_dir else None,
         "learned_skills": learned_names,
         "episodes": len(selected),
+        "start_index": args.start_index,
         "parallel_batch_size": parallel_batch_size,
         "evaluated": eval_result["evaluated"],
         "correct": eval_result["correct"],
@@ -639,6 +645,7 @@ def main() -> None:
     parser.add_argument("--skills-dir", type=Path, default=None)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--episodes", type=int, default=50)
+    parser.add_argument("--start-index", type=int, default=0)
     parser.add_argument(
         "--parallel-batch-size",
         type=int,

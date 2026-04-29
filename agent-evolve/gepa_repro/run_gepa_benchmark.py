@@ -77,7 +77,7 @@ def parse_args() -> argparse.Namespace:
         description="Standalone GEPA-style prompt optimization for agent-evolve benchmarks.",
     )
     parser.add_argument("--benchmark", required=True, choices=["omni_math", "terminal_bench", "swebench", "clwebbench"])
-    parser.add_argument("--reflection-lm", default="openai/gpt-5")
+    parser.add_argument("--reflection-lm", default="openrouter-direct")
     parser.add_argument("--train-episodes", type=int, default=8)
     parser.add_argument("--eval-episodes", type=int, default=4)
     parser.add_argument("--max-metric-calls", type=int, default=48)
@@ -88,7 +88,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--run-name", default=None)
     parser.add_argument("--initial-prompt-file", type=Path, default=None)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--clwebbench-env", default=os.getenv("CLWEBBENCH_ENV", "shopping"))
+    parser.add_argument("--clwebbench-env", default=os.getenv("CLWEBBENCH_ENV", "corpdesk"))
     parser.add_argument("--cl-train-size", type=int, default=50)
     parser.add_argument("--cl-eval-size", type=int, default=20)
     parser.add_argument("--skip-perfect-score", action="store_true")
@@ -169,6 +169,48 @@ def print_result(prefix: str, result: EpisodeResult) -> None:
     )
 
 
+def serialize_results(items: list[EpisodeResult]) -> list[dict[str, Any]]:
+    return [
+        {
+            "episode_index": item.episode_index,
+            "pool": item.pool,
+            "task_key": item.task_key,
+            "score": item.score,
+            "status_line": item.status_line,
+            "tool_call_count": item.tool_call_count,
+        }
+        for item in items
+    ]
+
+
+def resolve_reflection_lm(spec: str) -> Any:
+    if spec == "openrouter-direct":
+        from gepa_repro.openrouter_lm import OpenRouterDirectLM
+
+        model = os.getenv("GEPA_OPENROUTER_MODEL", "deepseek/deepseek-v3.2")
+        temperature_raw = os.getenv("GEPA_OPENROUTER_TEMPERATURE", "").strip()
+        max_tokens_raw = os.getenv("GEPA_OPENROUTER_MAX_TOKENS", "").strip()
+        return OpenRouterDirectLM(
+            model,
+            temperature=float(temperature_raw) if temperature_raw else None,
+            max_tokens=int(max_tokens_raw) if max_tokens_raw else 2000,
+        )
+    if spec.startswith("openrouter-direct:"):
+        from gepa_repro.openrouter_lm import OpenRouterDirectLM
+
+        model = spec.split(":", 1)[1].strip()
+        if not model:
+            raise ValueError("openrouter-direct:MODEL requires a non-empty model name.")
+        temperature_raw = os.getenv("GEPA_OPENROUTER_TEMPERATURE", "").strip()
+        max_tokens_raw = os.getenv("GEPA_OPENROUTER_MAX_TOKENS", "").strip()
+        return OpenRouterDirectLM(
+            model,
+            temperature=float(temperature_raw) if temperature_raw else None,
+            max_tokens=int(max_tokens_raw) if max_tokens_raw else 2000,
+        )
+    return spec
+
+
 def main() -> None:
     args = parse_args()
     try:
@@ -195,15 +237,26 @@ def main() -> None:
         cl_eval_size=args.cl_eval_size,
         seed=args.seed,
     )
+    reflection_lm = resolve_reflection_lm(args.reflection_lm)
 
     trainset = build_examples(adapter, "train", args.train_episodes)
-    valset = build_examples(adapter, "eval", args.eval_episodes)
+    evalset = build_examples(adapter, "eval", args.eval_episodes)
+    omni_validation_count = 10 if args.benchmark == "omni_math" else 0
+    if args.benchmark == "omni_math":
+        val_count = min(omni_validation_count, len(evalset))
+        valset = evalset[:val_count]
+        testset = evalset[val_count:]
+    else:
+        valset = evalset
+        testset: list[BenchmarkExample] = []
     initial_prompt = load_initial_prompt(args)
 
     print(f"Benchmark             : {args.benchmark}")
     print(f"Reflection LM         : {args.reflection_lm}")
     print(f"Run dir               : {run_dir}")
     print(f"Train/Eval episodes   : {args.train_episodes}/{args.eval_episodes}")
+    if args.benchmark == "omni_math":
+        print(f"Validation/Test split : {len(valset)}/{len(testset)}")
     print(f"Reflection minibatch  : {args.reflection_minibatch_size}")
     print(f"Max metric calls      : {args.max_metric_calls}")
     print("")
@@ -229,7 +282,10 @@ def main() -> None:
     baseline_eval_mean = mean_score(baseline_eval)
     for result in baseline_eval:
         print_result("baseline", result)
-    print(f"Baseline eval mean    : {baseline_eval_mean:.4f}")
+    if args.benchmark == "omni_math":
+        print(f"Baseline validation mean: {baseline_eval_mean:.4f}")
+    else:
+        print(f"Baseline eval mean    : {baseline_eval_mean:.4f}")
     print("")
 
     gepa_config = GEPAConfig(
@@ -243,7 +299,7 @@ def main() -> None:
             seed=args.seed,
         ),
         reflection=ReflectionConfig(
-            reflection_lm=args.reflection_lm,
+            reflection_lm=reflection_lm,
             reflection_minibatch_size=args.reflection_minibatch_size,
             skip_perfect_score=args.skip_perfect_score,
         ),
@@ -270,12 +326,52 @@ def main() -> None:
     optimized_eval_mean = mean_score(optimized_eval)
     for result_item in optimized_eval:
         print_result("optimized", result_item)
-    print(f"Optimized eval mean   : {optimized_eval_mean:.4f}")
+    if args.benchmark == "omni_math":
+        print(f"Optimized validation mean: {optimized_eval_mean:.4f}")
+    else:
+        print(f"Optimized eval mean   : {optimized_eval_mean:.4f}")
     print(f"Improvement           : {optimized_eval_mean - baseline_eval_mean:.4f}")
+
+    top_candidates: list[tuple[str, str, float]] = [
+        ("baseline", initial_prompt, baseline_eval_mean),
+        ("optimized", best_prompt, optimized_eval_mean),
+    ]
+    best_validation_mean = max(score for _, _, score in top_candidates)
+    selected_candidates = [
+        (label, prompt, score)
+        for label, prompt, score in top_candidates
+        if score == best_validation_mean
+    ]
+
+    test_runs: dict[str, dict[str, Any]] = {}
+    if args.benchmark == "omni_math" and testset:
+        print("")
+        print(
+            f"Running omni-math test split on {len(testset)} remaining episode(s) "
+            f"for validation winner(s): {', '.join(label for label, _, _ in selected_candidates)}"
+        )
+        for label, prompt, validation_score in selected_candidates:
+            test_results = evaluate_candidate_on_examples(
+                adapter=adapter,
+                prompt=prompt,
+                examples=testset,
+                max_turns=args.max_turns,
+                skills_dir=empty_skills_dir,
+            )
+            test_mean = mean_score(test_results)
+            for result_item in test_results:
+                print_result(f"{label}:test", result_item)
+            print(f"{label.capitalize()} test mean     : {test_mean:.4f}")
+            test_runs[label] = {
+                "validation_mean": validation_score,
+                "test_mean": test_mean,
+                "test_results": serialize_results(test_results),
+            }
 
     summary = {
         "benchmark": args.benchmark,
         "reflection_lm": args.reflection_lm,
+        "resolved_reflection_lm": getattr(reflection_lm, "model", args.reflection_lm),
         "train_episodes": args.train_episodes,
         "eval_episodes": args.eval_episodes,
         "max_metric_calls": args.max_metric_calls,
@@ -285,29 +381,21 @@ def main() -> None:
         "baseline_eval_mean": baseline_eval_mean,
         "optimized_eval_mean": optimized_eval_mean,
         "improvement": optimized_eval_mean - baseline_eval_mean,
-        "baseline_eval": [
-            {
-                "episode_index": item.episode_index,
-                "pool": item.pool,
-                "task_key": item.task_key,
-                "score": item.score,
-                "status_line": item.status_line,
-                "tool_call_count": item.tool_call_count,
-            }
-            for item in baseline_eval
-        ],
-        "optimized_eval": [
-            {
-                "episode_index": item.episode_index,
-                "pool": item.pool,
-                "task_key": item.task_key,
-                "score": item.score,
-                "status_line": item.status_line,
-                "tool_call_count": item.tool_call_count,
-            }
-            for item in optimized_eval
-        ],
+        "baseline_eval": serialize_results(baseline_eval),
+        "optimized_eval": serialize_results(optimized_eval),
     }
+    if args.benchmark == "omni_math":
+        summary.update(
+            {
+                "validation_episodes": len(valset),
+                "test_episodes": len(testset),
+                "baseline_validation_mean": baseline_eval_mean,
+                "optimized_validation_mean": optimized_eval_mean,
+                "best_validation_mean": best_validation_mean,
+                "selected_for_test": [label for label, _, _ in selected_candidates],
+                "test_runs": test_runs,
+            }
+        )
     (run_dir / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     (run_dir / "baseline_prompt.txt").write_text(initial_prompt, encoding="utf-8")
     (run_dir / "best_prompt.txt").write_text(best_prompt, encoding="utf-8")

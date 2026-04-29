@@ -17,14 +17,20 @@ class BenchmarkExample:
     task_key: str
 
 
-def build_examples(adapter: BenchmarkAdapter, pool: str, count: int) -> list[BenchmarkExample]:
+def build_examples(
+    adapter: BenchmarkAdapter,
+    pool: str,
+    count: int,
+    *,
+    start_episode: int = 1,
+) -> list[BenchmarkExample]:
     return [
         BenchmarkExample(
             pool=pool,
             episode_index=ep,
             task_key=adapter.task_key_for_episode(pool, ep),
         )
-        for ep in range(1, count + 1)
+        for ep in range(start_episode, start_episode + count)
     ]
 
 

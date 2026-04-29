@@ -1,0 +1,7 @@
+{
+  "phase": "eval_rollouts",
+  "step": 10,
+  "best_eval_mean": 0.03125,
+  "current_prompt_preview": "Before submitting any action, validate it against the task schema from `env_observe()`: (1) After `env_reset`, immediately call `env_observe()` and confirm it returns a non-null `instruction` and `action_schema`; if n...",
+  "run_dir": "/Users/yurujiang/Desktop/newest/CelluarAgent/agent-evolve/textgrad_runs/clwebbench_textgrad_qwen_qwen3-30b-a3b-instruct-2507_20260429_185635"
+}

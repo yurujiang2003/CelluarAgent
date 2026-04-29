@@ -88,7 +88,10 @@ def resolve_clwebbench(task: str) -> Any:
             return "CLWebBench: no env_step result found"
         return (
             f"CLWebBench: env={data.get('env')} task_id={data.get('task_id')} "
+            f"reward_mode={data.get('reward_mode', 'binary')} "
             f"reward={float(data.get('reward', 0.0) or 0.0):.3f} "
+            f"binary={float(data.get('binary_reward', 0.0) or 0.0):.3f} "
+            f"fractional={float(data.get('fractional_reward', 0.0) or 0.0):.3f} "
             f"correct={bool(data.get('correct', False))} details={data.get('details')}"
         )
 

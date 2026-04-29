@@ -21,6 +21,42 @@ from environment import EnvironmentRuntime
 from environment.tasks import resolve_runtime_task
 
 
+def _clwebbench_task_number(task_id: str) -> int | None:
+    try:
+        return int(str(task_id).rsplit("_", 1)[-1])
+    except (TypeError, ValueError):
+        return None
+
+
+def _clwebbench_split_bounds(env_name: str, split: str) -> tuple[int | None, int | None]:
+    normalized_split = (split or "all").strip().lower()
+    if normalized_split in {"all", "full", "*"}:
+        return None, None
+    if env_name in {"corpdesk", "shopping"}:
+        if normalized_split == "train":
+            return 1, 100
+        if normalized_split == "test":
+            return 101, None
+    raise ValueError(f"Unsupported CLWebBench split={split!r} for env={env_name!r}")
+
+
+def _filter_clwebbench_task_ids(task_ids: list[str], *, env_name: str, split: str) -> list[str]:
+    lo, hi = _clwebbench_split_bounds(env_name, split)
+    if lo is None and hi is None:
+        return task_ids
+    filtered: list[str] = []
+    for task_id in task_ids:
+        number = _clwebbench_task_number(task_id)
+        if number is None:
+            continue
+        if lo is not None and number < lo:
+            continue
+        if hi is not None and number > hi:
+            continue
+        filtered.append(task_id)
+    return filtered
+
+
 @dataclass
 class EpisodeResult:
     benchmark: str
@@ -34,6 +70,7 @@ class EpisodeResult:
     final_response: str
     trace_summary: str
     tool_call_count: int
+    metrics: dict[str, Any]
 
 
 @contextmanager
@@ -74,6 +111,17 @@ def summarize_trace(trace: Any, status_line: str, evidence: list[str], score: fl
         f"final_response={final_response[:1000]}\n"
         f"recent_tools:\n{tool_block}"
     )
+
+
+def extract_last_env_step_result(trace: Any) -> dict[str, Any]:
+    for call in reversed(getattr(trace, "tool_calls_log", []) or []):
+        if call.get("tool") != "env_step":
+            continue
+        try:
+            return json.loads(call.get("result_preview", "{}"))
+        except Exception:
+            return {}
+    return {}
 
 
 class BenchmarkAdapter:
@@ -129,6 +177,7 @@ class BenchmarkAdapter:
                 if callable(build_evidence):
                     evidence = list(build_evidence(trace) or [])
             trace_summary = summarize_trace(trace, status_line, evidence, score)
+            metrics = extract_last_env_step_result(trace)
 
         return EpisodeResult(
             benchmark=self.name,
@@ -142,6 +191,7 @@ class BenchmarkAdapter:
             final_response=str(getattr(trace, "final_response", "") or ""),
             trace_summary=trace_summary,
             tool_call_count=len(getattr(trace, "tool_calls_log", []) or []),
+            metrics=metrics,
         )
 
 
@@ -161,11 +211,12 @@ class TerminalBenchAdapter(BenchmarkAdapter):
     name = "terminal_bench"
 
     def env_for_pool(self, pool: str) -> dict[str, str | None]:
-        split = "train" if pool == "train" else "test"
-        return {"TB_SPLIT": split}
+        if pool == "train":
+            return {"TB_SPLIT": "train"}
+        return {"TB2_SPLIT": "test"}
 
     def task_for_episode(self, pool: str, episode_index: int) -> str:
-        return "terminal_bench"
+        return "terminal_bench" if pool == "train" else "terminal_bench_2"
 
 
 class SWEBenchAdapter(BenchmarkAdapter):
@@ -200,14 +251,10 @@ class CLWebBenchAdapter(BenchmarkAdapter):
     def __init__(
         self,
         *,
-        env_name: str = "shopping",
-        train_size: int = 50,
-        eval_size: int = 20,
+        env_name: str = "corpdesk",
         seed: int = 42,
     ):
         self.env_name = env_name
-        self.train_size = train_size
-        self.eval_size = eval_size
         self.seed = seed
         self._train_ids, self._eval_ids = self._build_split_ids()
 
@@ -223,16 +270,16 @@ class CLWebBenchAdapter(BenchmarkAdapter):
 
         registry = TaskRegistry()
         tasks = registry.list_by_env(self.env_name)
-        rng = random.Random(self.seed)
-        rng.shuffle(tasks)
         task_ids = [task.task_id for task in tasks]
-
-        train_ids = task_ids[: self.train_size]
-        eval_ids = task_ids[self.train_size : self.train_size + self.eval_size]
+        train_ids = _filter_clwebbench_task_ids(task_ids, env_name=self.env_name, split="train")
+        eval_ids = _filter_clwebbench_task_ids(task_ids, env_name=self.env_name, split="test")
         if not train_ids:
             raise RuntimeError(f"No CLWebBench train tasks found for env={self.env_name!r}")
         if not eval_ids:
-            eval_ids = train_ids[: min(10, len(train_ids))]
+            raise RuntimeError(
+                f"No CLWebBench test tasks found for env={self.env_name!r} "
+                "under the legacy split protocol."
+            )
         return train_ids, eval_ids
 
     def _pool_ids(self, pool: str) -> list[str]:
@@ -265,8 +312,6 @@ def make_adapter(name: str, *, cl_env: str, cl_train_size: int, cl_eval_size: in
     if normalized == "clwebbench":
         return CLWebBenchAdapter(
             env_name=cl_env,
-            train_size=cl_train_size,
-            eval_size=cl_eval_size,
             seed=seed,
         )
     raise ValueError(f"Unsupported benchmark: {name}")

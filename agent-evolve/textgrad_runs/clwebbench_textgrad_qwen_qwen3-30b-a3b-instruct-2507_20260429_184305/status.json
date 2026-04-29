@@ -1,0 +1,11 @@
+{
+  "phase": "train_rollouts",
+  "step": 3,
+  "train_episode_range": [
+    11,
+    15
+  ],
+  "best_eval_mean": 0.0,
+  "current_prompt_preview": "After `env_observe()`, first identify the core action and target from the instruction (e.g., \"Close the assignment\"). Determine the required number of events by analyzing semantic scope—only one event is needed for a ...",
+  "run_dir": "/Users/yurujiang/Desktop/newest/CelluarAgent/agent-evolve/textgrad_runs/clwebbench_textgrad_qwen_qwen3-30b-a3b-instruct-2507_20260429_184305"
+}

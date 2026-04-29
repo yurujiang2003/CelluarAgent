@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import json
 import math
 import os
 import sys
+import time
 from pathlib import Path
 from statistics import mean
 from typing import Any
@@ -64,8 +66,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--initial-prompt-file", type=Path, default=None)
     parser.add_argument("--validation-revert", action="store_true")
     parser.add_argument("--eval-every", type=int, default=1)
+    parser.add_argument("--eval-max-workers", type=int, default=1)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--clwebbench-env", default=os.getenv("CLWEBBENCH_ENV", "shopping"))
+    parser.add_argument("--clwebbench-env", default=os.getenv("CLWEBBENCH_ENV", "corpdesk"))
     parser.add_argument("--cl-train-size", type=int, default=50)
     parser.add_argument("--cl-eval-size", type=int, default=20)
     return parser.parse_args()
@@ -81,7 +84,7 @@ def load_initial_prompt(args: argparse.Namespace) -> str:
     return default_initial_prompt(args.benchmark)
 
 
-def make_loss_module(tg: Any, multi_field_evaluation_cls: Any, engine_name: str) -> Any:
+def make_loss_module(tg: Any, multi_field_evaluation_cls: Any, engine_name: Any) -> Any:
     instruction = (
         "You are critiquing additional system instructions for an agent. "
         "Use the benchmark task prompt, benchmark outcome, and rollout summary as evidence. "
@@ -105,29 +108,127 @@ def make_loss_module(tg: Any, multi_field_evaluation_cls: Any, engine_name: str)
     )
 
 
+def resolve_backward_engine(engine_spec: str) -> Any:
+    if engine_spec == "openrouter-direct":
+        from textgrad_repro.openrouter_engine import OpenRouterDirectEngine
+
+        model = os.getenv("TEXTGRAD_OPENROUTER_MODEL", "openai/gpt-4o-mini")
+        temperature_raw = os.getenv("TEXTGRAD_OPENROUTER_TEMPERATURE", "").strip()
+        max_tokens_raw = os.getenv("TEXTGRAD_OPENROUTER_MAX_TOKENS", "").strip()
+        top_p_raw = os.getenv("TEXTGRAD_OPENROUTER_TOP_P", "").strip()
+        return OpenRouterDirectEngine(
+            model,
+            temperature=float(temperature_raw) if temperature_raw else None,
+            max_tokens=int(max_tokens_raw) if max_tokens_raw else 2000,
+            top_p=float(top_p_raw) if top_p_raw else None,
+        )
+    if engine_spec.startswith("openrouter-direct:"):
+        from textgrad_repro.openrouter_engine import OpenRouterDirectEngine
+
+        model = engine_spec.split(":", 1)[1].strip()
+        if not model:
+            raise ValueError("openrouter-direct:MODEL requires a non-empty model name.")
+        temperature_raw = os.getenv("TEXTGRAD_OPENROUTER_TEMPERATURE", "").strip()
+        max_tokens_raw = os.getenv("TEXTGRAD_OPENROUTER_MAX_TOKENS", "").strip()
+        top_p_raw = os.getenv("TEXTGRAD_OPENROUTER_TOP_P", "").strip()
+        return OpenRouterDirectEngine(
+            model,
+            temperature=float(temperature_raw) if temperature_raw else None,
+            max_tokens=int(max_tokens_raw) if max_tokens_raw else 2000,
+            top_p=float(top_p_raw) if top_p_raw else None,
+        )
+    return engine_spec
+
+
 def score_average(episodes: list[EpisodeResult]) -> float:
     return mean([episode.score for episode in episodes]) if episodes else 0.0
 
 
+def metric_average(episodes: list[EpisodeResult], key: str) -> float | None:
+    values = [
+        float(episode.metrics[key])
+        for episode in episodes
+        if episode.metrics.get(key) is not None
+    ]
+    return mean(values) if values else None
+
+
 def evaluate_prompt(
     *,
+    benchmark: str,
     adapter: Any,
     prompt_text: str,
     pool: str,
     episodes: int,
     max_turns: int,
     skills_dir: Path,
+    cl_env: str,
+    cl_train_size: int,
+    cl_eval_size: int,
+    seed: int,
+    max_workers: int = 1,
 ) -> list[EpisodeResult]:
-    return [
-        adapter.run_episode(
-            pool=pool,
-            episode_index=ep,
-            extra_prompt=prompt_text,
-            max_turns=max_turns,
-            skills_dir=skills_dir,
-        )
-        for ep in range(1, episodes + 1)
-    ]
+    if max_workers <= 1:
+        return [
+            adapter.run_episode(
+                pool=pool,
+                episode_index=ep,
+                extra_prompt=prompt_text,
+                max_turns=max_turns,
+                skills_dir=skills_dir,
+            )
+            for ep in range(1, episodes + 1)
+        ]
+
+    with concurrent.futures.ProcessPoolExecutor(max_workers=max_workers) as executor:
+        futures = [
+            executor.submit(
+                _run_episode_worker,
+                benchmark=benchmark,
+                pool=pool,
+                episode_index=ep,
+                extra_prompt=prompt_text,
+                max_turns=max_turns,
+                skills_dir=str(skills_dir),
+                cl_env=cl_env,
+                cl_train_size=cl_train_size,
+                cl_eval_size=cl_eval_size,
+                seed=seed,
+            )
+            for ep in range(1, episodes + 1)
+        ]
+        results = [future.result() for future in futures]
+    results.sort(key=lambda result: result.episode_index)
+    return results
+
+
+def _run_episode_worker(
+    *,
+    benchmark: str,
+    pool: str,
+    episode_index: int,
+    extra_prompt: str,
+    max_turns: int,
+    skills_dir: str,
+    cl_env: str,
+    cl_train_size: int,
+    cl_eval_size: int,
+    seed: int,
+) -> EpisodeResult:
+    adapter = make_adapter(
+        benchmark,
+        cl_env=cl_env,
+        cl_train_size=cl_train_size,
+        cl_eval_size=cl_eval_size,
+        seed=seed,
+    )
+    return adapter.run_episode(
+        pool=pool,
+        episode_index=episode_index,
+        extra_prompt=extra_prompt,
+        max_turns=max_turns,
+        skills_dir=Path(skills_dir),
+    )
 
 
 def outcome_text(result: EpisodeResult) -> str:
@@ -141,12 +242,30 @@ def outcome_text(result: EpisodeResult) -> str:
 def print_episode_line(prefix: str, result: EpisodeResult) -> None:
     print(
         f"{prefix} ep={result.episode_index} task={result.task_key} "
-        f"score={result.score:.4f} tools={result.tool_call_count}"
+        f"score={result.score:.4f} tools={result.tool_call_count}",
+        flush=True,
     )
+    if result.status_line:
+        print(f"  status: {result.status_line}", flush=True)
 
 
 def sanitize_name(text: str) -> str:
     return "".join(ch if ch.isalnum() or ch in {"-", "_"} else "_" for ch in text)
+
+
+def log_line(message: str = "") -> None:
+    print(message, flush=True)
+
+
+def prompt_preview(text: str, *, limit: int = 220) -> str:
+    compact = " ".join(str(text).split())
+    if len(compact) <= limit:
+        return compact
+    return compact[: limit - 3] + "..."
+
+
+def write_json(path: Path, payload: Any) -> None:
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def main() -> None:
@@ -178,8 +297,9 @@ def main() -> None:
         seed=args.seed,
     )
 
-    tg.set_backward_engine(args.backward_engine, override=True)
-    loss_module = make_loss_module(tg, MultiFieldEvaluation, args.backward_engine)
+    backward_engine = resolve_backward_engine(args.backward_engine)
+    tg.set_backward_engine(backward_engine, override=True)
+    loss_module = make_loss_module(tg, MultiFieldEvaluation, backward_engine)
 
     prompt_var = tg.Variable(
         load_initial_prompt(args),
@@ -190,7 +310,7 @@ def main() -> None:
     )
     optimizer = tg.TGD(
         parameters=[prompt_var],
-        engine=args.backward_engine,
+        engine=backward_engine,
         gradient_memory=args.gradient_memory,
         constraints=[
             "Keep the instructions under 220 words.",
@@ -203,6 +323,7 @@ def main() -> None:
     results: dict[str, Any] = {
         "benchmark": args.benchmark,
         "backward_engine": args.backward_engine,
+        "resolved_backward_engine": getattr(backward_engine, "model_string", args.backward_engine),
         "train_episodes": args.train_episodes,
         "eval_episodes": args.eval_episodes,
         "batch_size": args.batch_size,
@@ -212,34 +333,70 @@ def main() -> None:
         "steps": [],
         "initial_prompt": prompt_var.value,
     }
+    status_path = run_dir / "status.json"
+    run_started_at = time.time()
 
-    print(f"Benchmark      : {args.benchmark}")
-    print(f"Backward engine: {args.backward_engine}")
-    print(f"Run dir        : {run_dir}")
-    print(f"Train/Eval eps : {args.train_episodes}/{args.eval_episodes}")
-    print(f"Batch size     : {args.batch_size}")
-    print(f"Max steps      : {args.max_steps}")
-    print("")
+    log_line(f"Benchmark      : {args.benchmark}")
+    log_line(f"Backward engine: {args.backward_engine}")
+    log_line(f"Run dir        : {run_dir}")
+    log_line(f"Train/Eval eps : {args.train_episodes}/{args.eval_episodes}")
+    log_line(f"Batch size     : {args.batch_size}")
+    log_line(f"Eval workers   : {args.eval_max_workers}")
+    log_line(f"Max steps      : {args.max_steps}")
+    log_line(f"Initial prompt : {prompt_preview(prompt_var.value)}")
+    log_line("")
 
     best_prompt = prompt_var.value
     best_eval_score = -math.inf
+    write_json(
+        status_path,
+        {
+            "phase": "initial_eval",
+            "step": 0,
+            "best_eval_mean": None,
+            "current_prompt_preview": prompt_preview(prompt_var.value),
+            "run_dir": str(run_dir),
+        },
+    )
 
     initial_eval = evaluate_prompt(
+        benchmark=args.benchmark,
         adapter=adapter,
         prompt_text=prompt_var.value,
         pool="eval",
         episodes=args.eval_episodes,
         max_turns=args.max_turns,
         skills_dir=empty_skills_dir,
+        cl_env=args.clwebbench_env,
+        cl_train_size=args.cl_train_size,
+        cl_eval_size=args.cl_eval_size,
+        seed=args.seed,
+        max_workers=args.eval_max_workers,
     )
     for result in initial_eval:
         print_episode_line("eval:init", result)
     best_eval_score = score_average(initial_eval)
     results["initial_eval_mean"] = best_eval_score
-    print(f"Initial eval mean: {best_eval_score:.4f}")
-    print("")
+    initial_eval_fractional_mean = metric_average(initial_eval, "fractional_reward")
+    if initial_eval_fractional_mean is not None:
+        results["initial_eval_fractional_mean"] = initial_eval_fractional_mean
+    write_json(
+        status_path,
+        {
+            "phase": "ready_to_train",
+            "step": 0,
+            "best_eval_mean": best_eval_score,
+            "current_prompt_preview": prompt_preview(prompt_var.value),
+            "run_dir": str(run_dir),
+        },
+    )
+    log_line(f"Initial eval mean: {best_eval_score:.4f}")
+    if initial_eval_fractional_mean is not None:
+        log_line(f"Initial eval fractional mean: {initial_eval_fractional_mean:.4f}")
+    log_line("")
 
     for step in range(1, args.max_steps + 1):
+        step_started_at = time.time()
         batch_start = (step - 1) * args.batch_size + 1
         batch_end = min(batch_start + args.batch_size - 1, args.train_episodes)
         if batch_start > args.train_episodes:
@@ -249,8 +406,20 @@ def main() -> None:
         batch_results: list[EpisodeResult] = []
         losses = []
 
-        print(f"Step {step} train episodes {batch_start}-{batch_end}")
+        write_json(
+            status_path,
+            {
+                "phase": "train_rollouts",
+                "step": step,
+                "train_episode_range": [batch_start, batch_end],
+                "best_eval_mean": best_eval_score,
+                "current_prompt_preview": prompt_preview(prompt_var.value),
+                "run_dir": str(run_dir),
+            },
+        )
+        log_line(f"Step {step}/{args.max_steps} train episodes {batch_start}-{batch_end}")
         for episode_index in range(batch_start, batch_end + 1):
+            log_line(f"  train:start ep={episode_index}")
             result = adapter.run_episode(
                 pool="train",
                 episode_index=episode_index,
@@ -260,6 +429,7 @@ def main() -> None:
             )
             batch_results.append(result)
             print_episode_line("train", result)
+            log_line(f"  gradient:start ep={episode_index}")
 
             loss = loss_module(
                 [
@@ -282,9 +452,23 @@ def main() -> None:
                 ]
             )
             losses.append(loss)
+            log_line(f"  gradient:done ep={episode_index}")
 
+        write_json(
+            status_path,
+            {
+                "phase": "optimizer_step",
+                "step": step,
+                "train_episode_range": [batch_start, batch_end],
+                "best_eval_mean": best_eval_score,
+                "current_prompt_preview": prompt_preview(prompt_var.value),
+                "run_dir": str(run_dir),
+            },
+        )
+        log_line(f"Step {step}: backward on {len(losses)} loss(es)")
         total_loss = tg.sum(losses)
         total_loss.backward()
+        log_line(f"Step {step}: optimizer update")
         optimizer.step()
 
         step_record: dict[str, Any] = {
@@ -299,24 +483,48 @@ def main() -> None:
                     "status_line": result.status_line,
                     "tool_call_count": result.tool_call_count,
                     "trace_summary": result.trace_summary,
+                    "metrics": result.metrics,
                 }
                 for result in batch_results
             ],
         }
 
-        print(f"Updated prompt after step {step}:\n{prompt_var.value}\n")
+        log_line(f"Step {step} train mean: {step_record['train_mean']:.4f}")
+        log_line(f"Updated prompt after step {step}:")
+        log_line(prompt_var.value)
+        log_line("")
 
         if step % args.eval_every == 0:
+            write_json(
+                status_path,
+                {
+                    "phase": "eval_rollouts",
+                    "step": step,
+                    "best_eval_mean": best_eval_score,
+                    "current_prompt_preview": prompt_preview(prompt_var.value),
+                    "run_dir": str(run_dir),
+                },
+            )
+            log_line(f"Step {step}: starting eval on {args.eval_episodes} episode(s)")
             eval_results = evaluate_prompt(
+                benchmark=args.benchmark,
                 adapter=adapter,
                 prompt_text=prompt_var.value,
                 pool="eval",
                 episodes=args.eval_episodes,
                 max_turns=args.max_turns,
                 skills_dir=empty_skills_dir,
+                cl_env=args.clwebbench_env,
+                cl_train_size=args.cl_train_size,
+                cl_eval_size=args.cl_eval_size,
+                seed=args.seed,
+                max_workers=args.eval_max_workers,
             )
             eval_mean = score_average(eval_results)
+            eval_fractional_mean = metric_average(eval_results, "fractional_reward")
             step_record["eval_mean"] = eval_mean
+            if eval_fractional_mean is not None:
+                step_record["eval_fractional_mean"] = eval_fractional_mean
             step_record["eval_episodes"] = [
                 {
                     "episode_index": result.episode_index,
@@ -325,43 +533,78 @@ def main() -> None:
                     "status_line": result.status_line,
                     "tool_call_count": result.tool_call_count,
                     "trace_summary": result.trace_summary,
+                    "metrics": result.metrics,
                 }
                 for result in eval_results
             ]
             for result in eval_results:
                 print_episode_line("eval", result)
-            print(f"Eval mean after step {step}: {eval_mean:.4f}")
+            log_line(f"Eval mean after step {step}: {eval_mean:.4f}")
+            if eval_fractional_mean is not None:
+                log_line(f"Eval fractional mean after step {step}: {eval_fractional_mean:.4f}")
 
             if eval_mean > best_eval_score:
                 best_eval_score = eval_mean
                 best_prompt = prompt_var.value
-                print("New best prompt accepted.\n")
+                log_line("New best prompt accepted.\n")
             elif args.validation_revert:
                 prompt_var.set_value(best_prompt)
                 step_record["reverted_to_best_prompt"] = True
-                print("Eval dropped; reverted to previous best prompt.\n")
+                log_line("Eval dropped; reverted to previous best prompt.\n")
             else:
-                print("Eval did not improve; keeping prompt anyway.\n")
+                log_line("Eval did not improve; keeping prompt anyway.\n")
+
+        step_record["duration_sec"] = round(time.time() - step_started_at, 3)
+        step_record["best_eval_mean_so_far"] = best_eval_score
 
         results["steps"].append(step_record)
-        (run_dir / "results.json").write_text(
-            json.dumps(results, ensure_ascii=False, indent=2),
-            encoding="utf-8",
+        write_json(
+            status_path,
+            {
+                "phase": "step_complete",
+                "step": step,
+                "step_duration_sec": step_record["duration_sec"],
+                "best_eval_mean": best_eval_score,
+                "current_prompt_preview": prompt_preview(prompt_var.value),
+                "run_dir": str(run_dir),
+            },
+        )
+        write_json(
+            run_dir / "results.json",
+            results,
         )
         (run_dir / "current_prompt.txt").write_text(prompt_var.value, encoding="utf-8")
+        log_line(
+            f"Step {step} complete in {step_record['duration_sec']:.1f}s | "
+            f"best eval={best_eval_score:.4f}"
+        )
+        log_line("")
 
     (run_dir / "best_prompt.txt").write_text(best_prompt, encoding="utf-8")
     results["best_prompt"] = best_prompt
     results["best_eval_mean"] = best_eval_score
-    (run_dir / "results.json").write_text(
-        json.dumps(results, ensure_ascii=False, indent=2),
-        encoding="utf-8",
+    results["total_duration_sec"] = round(time.time() - run_started_at, 3)
+    write_json(
+        status_path,
+        {
+            "phase": "finished",
+            "step": len(results["steps"]),
+            "best_eval_mean": best_eval_score,
+            "current_prompt_preview": prompt_preview(best_prompt),
+            "total_duration_sec": results["total_duration_sec"],
+            "run_dir": str(run_dir),
+        },
+    )
+    write_json(
+        run_dir / "results.json",
+        results,
     )
 
-    print("Finished.")
-    print(f"Best eval mean: {best_eval_score:.4f}")
-    print(f"Best prompt   : {run_dir / 'best_prompt.txt'}")
-    print(f"Results       : {run_dir / 'results.json'}")
+    log_line("Finished.")
+    log_line(f"Best eval mean: {best_eval_score:.4f}")
+    log_line(f"Best prompt   : {run_dir / 'best_prompt.txt'}")
+    log_line(f"Results       : {run_dir / 'results.json'}")
+    log_line(f"Status        : {status_path}")
 
 
 if __name__ == "__main__":
