@@ -129,8 +129,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--donor-random", action="store_true",
                         help="If set, donor c = uniform random non-self peer (paper variant). "
                              "Default: c = current population best.")
-    parser.add_argument("--paraphrase-engine", default=None)
-    parser.add_argument("--evolve-engine", default=None,
+    parser.add_argument("--paraphrase-engine", default="openrouter-direct")
+    parser.add_argument("--evolve-engine", default="openrouter-direct",
                         help="LLM engine for the DE template (mutation / crossover). "
                              "Default: MODEL_ID env var.")
     parser.add_argument("--evolve-max-tokens", type=int, default=8000,
@@ -149,7 +149,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--initial-pop-file", type=Path, default=None,
                         help="Optional file with one initial prompt per line (overrides paraphrase init).")
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--clwebbench-env", default=os.getenv("CLWEBBENCH_ENV", "shopping"))
+    parser.add_argument("--clwebbench-env", default=os.getenv("CLWEBBENCH_ENV", "corpdesk"))
     parser.add_argument("--cl-train-size", type=int, default=50)
     parser.add_argument("--cl-eval-size", type=int, default=20)
     return parser.parse_args()
@@ -163,14 +163,17 @@ def call_llm(
     *,
     system: str,
     user: str,
-    model: str,
+    engine: Any,
     max_tokens: int,
 ) -> str:
     """One-shot LLM call returning text content."""
+    if hasattr(engine, "chat"):
+        return str(engine.chat(system=system, user=user, max_tokens=max_tokens) or "").strip()
+
     from agent.llm_provider import ChatCompletionParams, get_llm_provider
 
     params = ChatCompletionParams(
-        model=model,
+        model=str(engine),
         messages=[
             {"role": "system", "content": system},
             {"role": "user", "content": user},
@@ -181,6 +184,35 @@ def call_llm(
     provider = get_llm_provider()
     resp = provider.chat_completions_create(params)
     return (resp.message.content or "").strip()
+
+
+def resolve_llm(spec: str | None, *, env_prefix: str) -> Any:
+    engine_spec = (spec or "").strip() or "openrouter-direct"
+    if engine_spec == "openrouter-direct":
+        from evoprompt_repro.openrouter_llm import OpenRouterDirectLLM
+
+        model = os.getenv(f"{env_prefix}_OPENROUTER_MODEL", os.getenv("MODEL_ID", "openai/gpt-4o-mini"))
+        temperature_raw = os.getenv(f"{env_prefix}_OPENROUTER_TEMPERATURE", "").strip()
+        max_tokens_raw = os.getenv(f"{env_prefix}_OPENROUTER_MAX_TOKENS", "").strip()
+        return OpenRouterDirectLLM(
+            model,
+            temperature=float(temperature_raw) if temperature_raw else None,
+            max_tokens=int(max_tokens_raw) if max_tokens_raw else 2000,
+        )
+    if engine_spec.startswith("openrouter-direct:"):
+        from evoprompt_repro.openrouter_llm import OpenRouterDirectLLM
+
+        model = engine_spec.split(":", 1)[1].strip()
+        if not model:
+            raise ValueError("openrouter-direct:MODEL requires a non-empty model name.")
+        temperature_raw = os.getenv(f"{env_prefix}_OPENROUTER_TEMPERATURE", "").strip()
+        max_tokens_raw = os.getenv(f"{env_prefix}_OPENROUTER_MAX_TOKENS", "").strip()
+        return OpenRouterDirectLLM(
+            model,
+            temperature=float(temperature_raw) if temperature_raw else None,
+            max_tokens=int(max_tokens_raw) if max_tokens_raw else 2000,
+        )
+    return engine_spec
 
 
 def extract_prompt(text: str, fallback: str) -> str:
@@ -206,7 +238,7 @@ def init_population(
     *,
     base_prompt: str,
     pop_size: int,
-    paraphrase_model: str,
+    paraphrase_engine: Any,
     paraphrase_max_tokens: int,
     rng: random.Random,
     initial_pop_file: Path | None,
@@ -230,7 +262,7 @@ def init_population(
             paraphrase = call_llm(
                 system=PARAPHRASE_SYSTEM,
                 user=f"Generate a varied paraphrase of:\n\n{base_prompt}",
-                model=paraphrase_model,
+                engine=paraphrase_engine,
                 max_tokens=paraphrase_max_tokens,
             )
         except Exception as exc:
@@ -271,7 +303,7 @@ def de_step(
     a: str,
     b: str,
     c: str,
-    model: str,
+    engine: Any,
     max_tokens: int,
 ) -> str:
     """Run DE 4-step template through LLM; return extracted <prompt>...</prompt> or p_basic."""
@@ -280,7 +312,7 @@ def de_step(
         raw = call_llm(
             system=DE_SYSTEM,
             user=user_prompt,
-            model=model,
+            engine=engine,
             max_tokens=max_tokens,
         )
     except Exception as exc:
@@ -342,8 +374,8 @@ def main() -> None:
         base_prompt = default_initial_prompt(args.benchmark)
     (run_dir / "default_prompt.txt").write_text(base_prompt, encoding="utf-8")
 
-    paraphrase_model = args.paraphrase_engine or os.getenv("MODEL_ID") or "gpt-4o"
-    evolve_model = args.evolve_engine or os.getenv("MODEL_ID") or "gpt-4o"
+    paraphrase_engine = resolve_llm(args.paraphrase_engine, env_prefix="EVOPROMPT_PARAPHRASE")
+    evolve_engine = resolve_llm(args.evolve_engine, env_prefix="EVOPROMPT_EVOLVE")
 
     config = {
         "benchmark": args.benchmark,
@@ -355,8 +387,10 @@ def main() -> None:
         "eval_pool": args.eval_pool,
         "max_turns": args.max_turns,
         "donor_random": args.donor_random,
-        "paraphrase_engine": paraphrase_model,
-        "evolve_engine": evolve_model,
+        "paraphrase_engine": args.paraphrase_engine,
+        "resolved_paraphrase_engine": getattr(paraphrase_engine, "model", str(paraphrase_engine)),
+        "evolve_engine": args.evolve_engine,
+        "resolved_evolve_engine": getattr(evolve_engine, "model", str(evolve_engine)),
         "seed": args.seed,
         "default_prompt": base_prompt,
     }
@@ -365,7 +399,11 @@ def main() -> None:
     print(f"Fitness K        : {args.fitness_k}")
     print(f"Eval episodes    : {args.eval_episodes}")
     print(f"Max turns        : {args.max_turns}")
-    print(f"Evolve / paraphrase model: {evolve_model} / {paraphrase_model}")
+    print(
+        "Evolve / paraphrase model: "
+        f"{getattr(evolve_engine, 'model', str(evolve_engine))} / "
+        f"{getattr(paraphrase_engine, 'model', str(paraphrase_engine))}"
+    )
     print(f"Donor            : {'random' if args.donor_random else 'best'}")
     print(f"Run dir          : {run_dir}")
     print("")
@@ -375,7 +413,7 @@ def main() -> None:
     population = init_population(
         base_prompt=base_prompt,
         pop_size=args.pop_size,
-        paraphrase_model=paraphrase_model,
+        paraphrase_engine=paraphrase_engine,
         paraphrase_max_tokens=args.paraphrase_max_tokens,
         rng=rng,
         initial_pop_file=args.initial_pop_file,
@@ -467,7 +505,7 @@ def main() -> None:
                 a=population[a_idx],
                 b=population[b_idx],
                 c=population[c_idx],
-                model=evolve_model,
+                engine=evolve_engine,
                 max_tokens=args.evolve_max_tokens,
             )
             cand_score, cand_results = evaluate_member(

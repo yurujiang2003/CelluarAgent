@@ -1,0 +1,82 @@
+{
+  "config": {
+    "benchmark": "omni_math",
+    "pop_size": 3,
+    "num_generations": 1,
+    "fitness_k": 1,
+    "val_episodes": 1,
+    "eval_episodes": 1,
+    "eval_pool": "test",
+    "max_turns": 5,
+    "donor_random": false,
+    "paraphrase_engine": "openrouter-direct:deepseek/deepseek-v3.2",
+    "resolved_paraphrase_engine": "deepseek/deepseek-v3.2",
+    "evolve_engine": "openrouter-direct:deepseek/deepseek-v3.2",
+    "resolved_evolve_engine": "deepseek/deepseek-v3.2",
+    "seed": 42,
+    "default_prompt": "Use env_observe immediately, solve carefully, and verify the final expression format before calling env_step(answer=...). Favor exact symbolic answers when possible."
+  },
+  "initial_fitness": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "generations": [
+    {
+      "generation": 1,
+      "candidates": [
+        {
+          "slot": 0,
+          "a_idx": 1,
+          "b_idx": 2,
+          "c_idx": 1,
+          "candidate_fitness": 1.0,
+          "old_fitness": 1.0,
+          "replaced": false
+        },
+        {
+          "slot": 1,
+          "a_idx": 2,
+          "b_idx": 0,
+          "c_idx": 0,
+          "candidate_fitness": 1.0,
+          "old_fitness": 1.0,
+          "replaced": false
+        },
+        {
+          "slot": 2,
+          "a_idx": 0,
+          "b_idx": 1,
+          "c_idx": 0,
+          "candidate_fitness": 1.0,
+          "old_fitness": 0.0,
+          "replaced": true
+        }
+      ],
+      "fitness_before": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "best_idx_before": 0,
+      "fitness_after": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "accepted_count": 1,
+      "best_idx_after": 0,
+      "best_fitness_after": 1.0
+    }
+  ],
+  "current_population": [
+    "Use env_observe immediately, solve carefully, and verify the final expression format before calling env_step(answer=...). Favor exact symbolic answers when possible.",
+    "Begin by running env_observe. Proceed with careful calculation, and double-check the final expression's format prior to entering env_step(answer=...). Aim for exact symbolic solutions where feasible.",
+    "Conduct the env_observe step right away, proceed with thoughtful solving, and double-check that the final expression is correctly structured prior to executing env_step(answer=...). Aim for exact symbolic solutions where feasible."
+  ],
+  "current_fitness": [
+    1.0,
+    1.0,
+    1.0
+  ]
+}

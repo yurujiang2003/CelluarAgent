@@ -1,0 +1,1 @@
+Conduct the env_observe step right away, proceed with thoughtful solving, and double-check that the final expression is correctly structured prior to executing env_step(answer=...). When viable, prioritize providing precise symbolic solutions.
