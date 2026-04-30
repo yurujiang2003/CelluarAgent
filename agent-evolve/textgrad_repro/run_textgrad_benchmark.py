@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import concurrent.futures
 import json
 import math
 import os
@@ -26,7 +25,11 @@ if str(TEXTGRAD_ROOT) not in sys.path:
 if str(AGENT_EVOLVE_ROOT) not in sys.path:
     sys.path.insert(0, str(AGENT_EVOLVE_ROOT))
 
-from textgrad_repro.benchmark_adapters import EpisodeResult, make_adapter
+from textgrad_repro.benchmark_adapters import (
+    EpisodeResult,
+    make_adapter,
+    run_episodes_for_prompt,
+)
 
 
 DEFAULT_PROMPTS = {
@@ -70,6 +73,20 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--validation-revert", action="store_true")
     parser.add_argument("--eval-every", type=int, default=1)
     parser.add_argument("--eval-max-workers", type=int, default=1)
+    parser.add_argument(
+        "--train-max-workers", type=int, default=1,
+        help="Run the train rollouts within one optimizer step in parallel "
+             "via ProcessPoolExecutor (each worker spawns its own adapter / "
+             "Docker container). Default 1 (sequential, identical to legacy). "
+             "Increase only for SWE-Bench; gradients are still collected "
+             "across the batch before the optimizer step.",
+    )
+    parser.add_argument(
+        "--cache-dir", type=Path, default=None,
+        help="Per-(pool, episode, prompt+max_turns) JSON cache directory. "
+             "Defaults to <run_dir>/episode_cache so re-running the script "
+             "skips already-completed rollouts (resume).",
+    )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--clwebbench-env", default=os.getenv("CLWEBBENCH_ENV", "corpdesk"))
     parser.add_argument("--cl-train-size", type=int, default=50)
@@ -190,67 +207,28 @@ def evaluate_prompt(
     cl_eval_size: int,
     seed: int,
     max_workers: int = 1,
+    cache_dir: Path | None = None,
 ) -> list[EpisodeResult]:
-    if max_workers <= 1:
-        return [
-            adapter.run_episode(
-                pool=pool,
-                episode_index=ep,
-                extra_prompt=prompt_text,
-                max_turns=max_turns,
-                skills_dir=skills_dir,
-            )
-            for ep in range(start_episode, start_episode + episodes)
-        ]
+    """Thin wrapper over the shared parallel helper.
 
-    with concurrent.futures.ProcessPoolExecutor(max_workers=max_workers) as executor:
-        futures = [
-            executor.submit(
-                _run_episode_worker,
-                benchmark=benchmark,
-                pool=pool,
-                episode_index=ep,
-                extra_prompt=prompt_text,
-                max_turns=max_turns,
-                skills_dir=str(skills_dir),
-                cl_env=cl_env,
-                cl_train_size=cl_train_size,
-                cl_eval_size=cl_eval_size,
-                seed=seed,
-            )
-            for ep in range(start_episode, start_episode + episodes)
-        ]
-        results = [future.result() for future in futures]
-    results.sort(key=lambda result: result.episode_index)
-    return results
-
-
-def _run_episode_worker(
-    *,
-    benchmark: str,
-    pool: str,
-    episode_index: int,
-    extra_prompt: str,
-    max_turns: int,
-    skills_dir: str,
-    cl_env: str,
-    cl_train_size: int,
-    cl_eval_size: int,
-    seed: int,
-) -> EpisodeResult:
-    adapter = make_adapter(
-        benchmark,
+    Uses ProcessPoolExecutor when ``max_workers > 1`` (SWE-Bench safe because
+    each worker creates its own adapter / Docker session) and reads/writes a
+    per-(pool, ep, prompt) cache when ``cache_dir`` is provided.
+    """
+    return run_episodes_for_prompt(
+        benchmark=benchmark,
+        pool=pool,
+        episode_indices=list(range(start_episode, start_episode + episodes)),
+        extra_prompt=prompt_text,
+        max_turns=max_turns,
+        skills_dir=skills_dir,
+        max_workers=max_workers,
+        cache_dir=cache_dir,
         cl_env=cl_env,
         cl_train_size=cl_train_size,
         cl_eval_size=cl_eval_size,
         seed=seed,
-    )
-    return adapter.run_episode(
-        pool=pool,
-        episode_index=episode_index,
-        extra_prompt=extra_prompt,
-        max_turns=max_turns,
-        skills_dir=Path(skills_dir),
+        adapter=adapter,
     )
 
 
@@ -327,6 +305,8 @@ def main() -> None:
     empty_skills_dir = run_dir / "empty_skills"
     empty_skills_dir.mkdir(parents=True, exist_ok=True)
 
+    cache_dir = args.cache_dir if args.cache_dir is not None else run_dir / "episode_cache"
+
     adapter = make_adapter(
         args.benchmark,
         cl_env=args.clwebbench_env,
@@ -384,7 +364,9 @@ def main() -> None:
     else:
         log_line(f"Eval episodes  : {args.eval_episodes}")
     log_line(f"Batch size     : {args.batch_size}")
+    log_line(f"Train workers  : {args.train_max_workers}")
     log_line(f"Eval workers   : {args.eval_max_workers}")
+    log_line(f"Cache dir      : {cache_dir}")
     log_line(f"Max steps      : {args.max_steps}")
     log_line(f"Initial prompt : {prompt_preview(prompt_var.value)}")
     log_line("")
@@ -416,6 +398,7 @@ def main() -> None:
         cl_eval_size=args.cl_eval_size,
         seed=args.seed,
         max_workers=args.eval_max_workers,
+        cache_dir=cache_dir,
     )
     for result in initial_eval:
         print_episode_line("eval:init", result)
@@ -467,20 +450,33 @@ def main() -> None:
                 "run_dir": str(run_dir),
             },
         )
-        log_line(f"Step {step}/{args.max_steps} train episodes {batch_start}-{batch_end}")
-        for episode_index in range(batch_start, batch_end + 1):
-            log_line(f"  train:start ep={episode_index}")
-            result = adapter.run_episode(
-                pool="train",
-                episode_index=episode_index,
-                extra_prompt=prompt_var.value,
-                max_turns=args.max_turns,
-                skills_dir=empty_skills_dir,
-            )
+        log_line(
+            f"Step {step}/{args.max_steps} train episodes {batch_start}-{batch_end} "
+            f"(workers={args.train_max_workers})"
+        )
+
+        # Rollouts run in parallel (SWE-Bench safe: each worker owns its
+        # adapter / Docker session). Loss accumulation stays sequential.
+        train_results = evaluate_prompt(
+            benchmark=args.benchmark,
+            adapter=adapter,
+            prompt_text=prompt_var.value,
+            pool="train",
+            episodes=batch_end - batch_start + 1,
+            start_episode=batch_start,
+            max_turns=args.max_turns,
+            skills_dir=empty_skills_dir,
+            cl_env=args.clwebbench_env,
+            cl_train_size=args.cl_train_size,
+            cl_eval_size=args.cl_eval_size,
+            seed=args.seed,
+            max_workers=args.train_max_workers,
+            cache_dir=cache_dir,
+        )
+        for result in train_results:
             batch_results.append(result)
             print_episode_line("train", result)
-            log_line(f"  gradient:start ep={episode_index}")
-
+            log_line(f"  gradient:start ep={result.episode_index}")
             loss = loss_module(
                 [
                     prompt_var,
@@ -502,7 +498,7 @@ def main() -> None:
                 ]
             )
             losses.append(loss)
-            log_line(f"  gradient:done ep={episode_index}")
+            log_line(f"  gradient:done ep={result.episode_index}")
 
         write_json(
             status_path,
@@ -573,6 +569,7 @@ def main() -> None:
                 cl_eval_size=args.cl_eval_size,
                 seed=args.seed,
                 max_workers=args.eval_max_workers,
+                cache_dir=cache_dir,
             )
             eval_mean = score_average(eval_results)
             eval_fractional_mean = metric_average(eval_results, "fractional_reward")
@@ -676,6 +673,7 @@ def main() -> None:
                 cl_eval_size=args.cl_eval_size,
                 seed=args.seed,
                 max_workers=args.eval_max_workers,
+                cache_dir=cache_dir,
             )
             test_mean = score_average(test_results)
             test_fractional_mean = metric_average(test_results, "fractional_reward")

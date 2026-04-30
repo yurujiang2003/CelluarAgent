@@ -57,7 +57,7 @@ if str(REPO_ROOT) not in sys.path:
 if str(AGENT_EVOLVE_ROOT) not in sys.path:
     sys.path.insert(0, str(AGENT_EVOLVE_ROOT))
 
-from fewshots_repro.benchmark_adapters import EpisodeResult, make_adapter
+from fewshots_repro.benchmark_adapters import EpisodeResult, make_adapter, run_episodes_for_prompt
 
 FEWSHOTS_DIR = Path(__file__).resolve().parent / "fewshots"
 PLACEHOLDER_SENTINEL = "__FILL_ME_IN__"
@@ -96,6 +96,19 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--clwebbench-env", default=os.getenv("CLWEBBENCH_ENV", "shopping"))
     parser.add_argument("--cl-train-size", type=int, default=50)
     parser.add_argument("--cl-eval-size", type=int, default=20)
+    parser.add_argument(
+        "--max-workers", type=int, default=1,
+        help="Number of episodes to run in parallel via ProcessPoolExecutor. "
+             "Defaults to 1 (sequential, identical to legacy behavior). "
+             "Increase only for SWE-Bench: each worker spawns its own Docker "
+             "session, so non-SWE-Bench benchmarks should keep this at 1.",
+    )
+    parser.add_argument(
+        "--cache-dir", type=Path, default=None,
+        help="Per-episode cache directory. When set, completed (pool, episode, "
+             "prompt+max_turns) results are reused on resume. Defaults to "
+             "<run_dir>/episode_cache when omitted.",
+    )
     return parser.parse_args()
 
 
@@ -159,6 +172,7 @@ def metric_average(results: list[EpisodeResult], key: str) -> float | None:
 
 def evaluate_examples(
     *,
+    benchmark: str,
     adapter: Any,
     pool: str,
     extra_prompt: str,
@@ -166,17 +180,28 @@ def evaluate_examples(
     start_episode: int,
     max_turns: int,
     skills_dir: Path,
+    max_workers: int,
+    cache_dir: Path | None,
+    cl_env: str,
+    cl_train_size: int,
+    cl_eval_size: int,
+    seed: int,
 ) -> list[EpisodeResult]:
-    return [
-        adapter.run_episode(
-            pool=pool,
-            episode_index=ep,
-            extra_prompt=extra_prompt,
-            max_turns=max_turns,
-            skills_dir=skills_dir,
-        )
-        for ep in range(start_episode, start_episode + episodes)
-    ]
+    return run_episodes_for_prompt(
+        benchmark=benchmark,
+        pool=pool,
+        episode_indices=list(range(start_episode, start_episode + episodes)),
+        extra_prompt=extra_prompt,
+        max_turns=max_turns,
+        skills_dir=skills_dir,
+        max_workers=max_workers,
+        cache_dir=cache_dir,
+        cl_env=cl_env,
+        cl_train_size=cl_train_size,
+        cl_eval_size=cl_eval_size,
+        seed=seed,
+        adapter=adapter,
+    )
 
 
 def main() -> None:
@@ -194,6 +219,8 @@ def main() -> None:
     episodes_dir = run_dir / "episodes"
     episodes_dir.mkdir(parents=True, exist_ok=True)
 
+    cache_dir = args.cache_dir if args.cache_dir is not None else run_dir / "episode_cache"
+
     adapter = make_adapter(
         args.benchmark,
         cl_env=args.clwebbench_env,
@@ -209,12 +236,16 @@ def main() -> None:
         "fewshots_file": str(fewshots_path),
         "fewshots_chars": len(fewshots_text),
         "seed": args.seed,
+        "max_workers": args.max_workers,
+        "cache_dir": str(cache_dir),
     }
 
     print(f"Benchmark      : {args.benchmark}")
     print(f"Pool           : {args.pool}")
     print(f"Eval episodes  : {args.eval_episodes}")
     print(f"Max turns      : {args.max_turns}")
+    print(f"Max workers    : {args.max_workers}")
+    print(f"Cache dir      : {cache_dir}")
     print(f"Few-shots file : {fewshots_path} ({len(fewshots_text)} chars)")
     print(f"Run dir        : {run_dir}")
     print("")
@@ -231,6 +262,7 @@ def main() -> None:
     )
 
     pool_results = evaluate_examples(
+        benchmark=args.benchmark,
         adapter=adapter,
         pool=args.pool,
         extra_prompt=extra_prompt,
@@ -238,6 +270,12 @@ def main() -> None:
         start_episode=1,
         max_turns=args.max_turns,
         skills_dir=empty_skills_dir,
+        max_workers=args.max_workers,
+        cache_dir=cache_dir,
+        cl_env=args.clwebbench_env,
+        cl_train_size=args.cl_train_size,
+        cl_eval_size=args.cl_eval_size,
+        seed=args.seed,
     )
     for result in pool_results:
         print_episode_line(args.pool, result)

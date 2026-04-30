@@ -1,15 +1,18 @@
 from __future__ import annotations
 
 import atexit
+import concurrent.futures
+import hashlib
 import json
+import multiprocessing
 import os
 import random
 import subprocess
 import sys
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Iterable, Iterator
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -73,6 +76,47 @@ class EpisodeResult:
     trace_summary: str
     tool_call_count: int
     metrics: dict[str, Any]
+
+
+def _episode_cache_path(
+    cache_dir: Path,
+    *,
+    benchmark: str,
+    pool: str,
+    episode_index: int,
+    extra_prompt: str,
+    max_turns: int,
+) -> Path:
+    """Stable cache filename keyed by (pool, episode, prompt+max_turns).
+
+    Hashing the (extra_prompt, max_turns) tuple ensures that episodes re-runs
+    after a prompt update do *not* hit a stale cache entry. The filename
+    embeds the integer episode index for human readability.
+    """
+    payload = json.dumps(
+        {"prompt": extra_prompt, "max_turns": max_turns},
+        ensure_ascii=False,
+        sort_keys=True,
+    ).encode("utf-8")
+    digest = hashlib.sha256(payload).hexdigest()[:16]
+    return cache_dir / benchmark / pool / f"ep{episode_index:04d}_p{digest}.json"
+
+
+def _load_cached_episode(path: Path) -> EpisodeResult | None:
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return EpisodeResult(**data)
+    except Exception:
+        return None
+
+
+def _save_cached_episode(path: Path, result: EpisodeResult) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(asdict(result), ensure_ascii=False), encoding="utf-8")
+    tmp.replace(path)
 
 
 @contextmanager
@@ -298,10 +342,19 @@ def _kill_orphan_swebench_containers() -> None:
     """Best-effort: kill any leftover ``agent-evolve-swebench-*`` containers.
 
     Mirrors ``main._cleanup_orphan_containers`` but lives here so the baseline
-    runners stay independent of ``main.py``. Runs on interpreter shutdown so
-    long Reflexion / EvoPrompt / GEPA runs don't leak Docker workers (which
-    otherwise idle until ``SWEBENCH_CONTAINER_TIMEOUT``, default 2h).
+    runners stay independent of ``main.py``. Used both as an ``atexit`` hook
+    (final safety net at script exit) and called explicitly between parallel
+    batches by :func:`run_episodes_for_prompt` to mirror the per-batch
+    cleanup that ``main._cleanup_orphan_containers`` performs in the main
+    framework's parallel pipeline.
+
+    Skipped in subprocess workers (multiprocessing pool children) because the
+    docker filter cannot tell sibling workers' containers apart from this
+    worker's; killing all of them would clobber concurrent rollouts. The
+    parent process is the only place that runs the cleanup.
     """
+    if multiprocessing.parent_process() is not None:
+        return
     try:
         ls = subprocess.run(
             ["docker", "ps", "-q", "--filter", f"name={_SWEBENCH_CONTAINER_NAME_PREFIX}"],
@@ -317,6 +370,19 @@ def _kill_orphan_swebench_containers() -> None:
         pass
 
 
+def cleanup_orphan_swebench_containers() -> None:
+    """Public alias for the orphan container reaper.
+
+    Safe to call from the parent process at any batch boundary. A no-op when
+    nothing is running, when called in a subprocess worker, or when the
+    benchmark is non-SWE-Bench (the docker filter matches by container name
+    prefix only). This is what baseline launchers and
+    :func:`run_episodes_for_prompt` use to mirror ``main.py``'s mid-run
+    container hygiene.
+    """
+    _kill_orphan_swebench_containers()
+
+
 class SWEBenchAdapter(BenchmarkAdapter):
     name = "swebench"
 
@@ -324,7 +390,7 @@ class SWEBenchAdapter(BenchmarkAdapter):
     # Our swebench/data/ already exposes train / val / test / ood_test /
     # ood_val / retry as separate files, so we map abstract pool names onto
     # concrete files. ``eval`` is the legacy alias used by older callers and
-    # routes to ``val`` (the in-distribution validation file). ``full`` maps
+    # routes to ``val`` (or ``SWEBENCH_EVAL_POOL`` when set). ``full`` maps
     # to ``test`` because SWEBench has no combined val+test file.
     _DEFAULT_POOL_MAP = {
         "train": "train",
@@ -337,7 +403,7 @@ class SWEBenchAdapter(BenchmarkAdapter):
     # Files actually shipped under ``swebench/data/``. Anything matching one of
     # these names is treated as a valid pool name and used verbatim, so callers
     # can also pass concrete names like ``ood_val`` directly.
-    _SUPPORTED_POOLS = {"train", "test", "val", "full", "ood_test", "ood_val", "retry"}
+    _SUPPORTED_POOLS = {"train", "test", "val", "val_mini", "full", "ood_test", "ood_val", "retry"}
 
     def __init__(
         self,
@@ -359,7 +425,10 @@ class SWEBenchAdapter(BenchmarkAdapter):
             self._pool_map["eval"] = eval_pool
         # Centralised orphan-container cleanup so long baseline runs don't
         # leave SWE-Bench workers idling until the per-container 2h timeout.
-        atexit.register(_kill_orphan_swebench_containers)
+        # Skip in subprocess workers; the cleanup itself is a no-op there but
+        # registering creates an unnecessary atexit hook.
+        if multiprocessing.parent_process() is None:
+            atexit.register(_kill_orphan_swebench_containers)
 
     def _load_manifest(self) -> dict[str, Any]:
         manifest_path = self.data_dir / "manifest.json"
@@ -509,3 +578,193 @@ def make_adapter(name: str, *, cl_env: str, cl_train_size: int, cl_eval_size: in
             seed=seed,
         )
     raise ValueError(f"Unsupported benchmark: {name}")
+
+
+# ---------------------------------------------------------------------------
+# Parallel episode helper (SWE-Bench-aware via ProcessPoolExecutor)
+# ---------------------------------------------------------------------------
+#
+# Each baseline (TextGrad / GEPA / EvoPrompt / Reflexion / Fewshots) used to
+# call ``adapter.run_episode`` in a tight ``for`` loop. SWE-Bench rollouts
+# take 5–20 minutes each, so 100+ episodes serialise to many hours. Workers
+# are safe to run in parallel processes because:
+#
+#   * SWEBenchEnvironment is a process-level singleton (registry cache); each
+#     subprocess imports it fresh and gets its own _LAST_SUBMISSIONS /
+#     _eval_cache / DockerSession / container.
+#   * Container names embed a random uuid so cross-process collisions are nil.
+#   * temporary_environ() flips ``SWEBENCH_DATASET_FILE`` per call, but each
+#     subprocess has its own ``os.environ`` so siblings don't fight.
+#
+# The helper also bakes in a per-(prompt, episode) JSON cache. Re-running the
+# same baseline with the same ``cache_dir`` therefore skips already-completed
+# episodes — that's the primary baseline-level resume mechanism.
+
+
+def _run_episode_in_worker(
+    benchmark: str,
+    pool: str,
+    episode_index: int,
+    extra_prompt: str,
+    max_turns: int,
+    skills_dir: str,
+    cl_env: str,
+    cl_train_size: int,
+    cl_eval_size: int,
+    seed: int,
+) -> EpisodeResult:
+    adapter = make_adapter(
+        benchmark,
+        cl_env=cl_env,
+        cl_train_size=cl_train_size,
+        cl_eval_size=cl_eval_size,
+        seed=seed,
+    )
+    return adapter.run_episode(
+        pool=pool,
+        episode_index=episode_index,
+        extra_prompt=extra_prompt,
+        max_turns=max_turns,
+        skills_dir=Path(skills_dir),
+    )
+
+
+def run_episodes_for_prompt(
+    *,
+    benchmark: str,
+    pool: str,
+    episode_indices: Iterable[int],
+    extra_prompt: str,
+    max_turns: int,
+    skills_dir: Path,
+    max_workers: int = 1,
+    cache_dir: Path | None = None,
+    cl_env: str = "shopping",
+    cl_train_size: int = 50,
+    cl_eval_size: int = 20,
+    seed: int = 42,
+    on_result: Any = None,
+    adapter: BenchmarkAdapter | None = None,
+) -> list[EpisodeResult]:
+    """Run *episode_indices* against *extra_prompt*, with cache + optional pool.
+
+    * ``max_workers <= 1`` keeps the call inline in the current process; this
+      preserves the original sequential semantics for non-SWE-Bench baselines
+      so the change does **not** affect Omni-MATH / Terminal-Bench / CLWebBench.
+    * ``cache_dir`` enables resume: each (pool, ep, prompt+max_turns) is
+      cached to disk so re-running picks up where the last run stopped.
+    * ``on_result(EpisodeResult)`` is called as soon as each episode resolves
+      (cache hit or worker return) — useful for live logging.
+    * ``adapter`` is reused for the inline path; ignored for the pool path.
+    """
+    indices = list(episode_indices)
+    if not indices:
+        return []
+
+    cached: dict[int, EpisodeResult] = {}
+    todo: list[int] = []
+    if cache_dir is not None:
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        for ep in indices:
+            cp = _episode_cache_path(
+                cache_dir,
+                benchmark=benchmark,
+                pool=pool,
+                episode_index=ep,
+                extra_prompt=extra_prompt,
+                max_turns=max_turns,
+            )
+            hit = _load_cached_episode(cp)
+            if hit is not None:
+                cached[ep] = hit
+                if on_result is not None:
+                    on_result(hit)
+            else:
+                todo.append(ep)
+    else:
+        todo = list(indices)
+
+    fresh: dict[int, EpisodeResult] = {}
+    if todo:
+        if max_workers <= 1:
+            local_adapter = adapter or make_adapter(
+                benchmark,
+                cl_env=cl_env,
+                cl_train_size=cl_train_size,
+                cl_eval_size=cl_eval_size,
+                seed=seed,
+            )
+            for ep in todo:
+                result = local_adapter.run_episode(
+                    pool=pool,
+                    episode_index=ep,
+                    extra_prompt=extra_prompt,
+                    max_turns=max_turns,
+                    skills_dir=skills_dir,
+                )
+                if cache_dir is not None:
+                    _save_cached_episode(
+                        _episode_cache_path(
+                            cache_dir,
+                            benchmark=benchmark,
+                            pool=pool,
+                            episode_index=ep,
+                            extra_prompt=extra_prompt,
+                            max_turns=max_turns,
+                        ),
+                        result,
+                    )
+                fresh[ep] = result
+                if on_result is not None:
+                    on_result(result)
+        else:
+            ctx = multiprocessing.get_context("spawn")
+            with concurrent.futures.ProcessPoolExecutor(
+                max_workers=max_workers, mp_context=ctx
+            ) as executor:
+                future_to_ep = {
+                    executor.submit(
+                        _run_episode_in_worker,
+                        benchmark,
+                        pool,
+                        ep,
+                        extra_prompt,
+                        max_turns,
+                        str(skills_dir),
+                        cl_env,
+                        cl_train_size,
+                        cl_eval_size,
+                        seed,
+                    ): ep
+                    for ep in todo
+                }
+                for fut in concurrent.futures.as_completed(future_to_ep):
+                    ep = future_to_ep[fut]
+                    result = fut.result()
+                    if cache_dir is not None:
+                        _save_cached_episode(
+                            _episode_cache_path(
+                                cache_dir,
+                                benchmark=benchmark,
+                                pool=pool,
+                                episode_index=ep,
+                                extra_prompt=extra_prompt,
+                                max_turns=max_turns,
+                            ),
+                            result,
+                        )
+                    fresh[ep] = result
+                    if on_result is not None:
+                        on_result(result)
+            # All workers have exited (executor.__exit__ joined them). Any
+            # ``agent-evolve-swebench-*`` container still alive at this point
+            # belongs to a worker that crashed before its own DockerSession
+            # cleanup ran, so killing it now is safe and prevents the orphan
+            # from holding memory until SWEBENCH_CONTAINER_TIMEOUT (default
+            # 2h). Mirrors ``main._cleanup_orphan_containers`` invoked
+            # between parallel batches in the main framework. No-op for
+            # non-SWE-Bench benchmarks (the docker filter matches nothing).
+            cleanup_orphan_swebench_containers()
+
+    combined = {**cached, **fresh}
+    return [combined[ep] for ep in indices if ep in combined]

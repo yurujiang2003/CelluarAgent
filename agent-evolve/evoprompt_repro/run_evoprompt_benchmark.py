@@ -50,7 +50,11 @@ if str(REPO_ROOT) not in sys.path:
 if str(AGENT_EVOLVE_ROOT) not in sys.path:
     sys.path.insert(0, str(AGENT_EVOLVE_ROOT))
 
-from evoprompt_repro.benchmark_adapters import EpisodeResult, make_adapter
+from evoprompt_repro.benchmark_adapters import (
+    EpisodeResult,
+    make_adapter,
+    run_episodes_for_prompt,
+)
 
 DEFAULT_PROMPTS = {
     "omni_math": (
@@ -118,13 +122,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--val-episodes", type=int, default=10,
                         help="Number of val-pool episodes to score each final population "
                              "member on, in order to pick best prompt without peeking at test.")
+    parser.add_argument("--val-pool", default="val",
+                        help="Pool used for val-based prompt selection. Pass 'val_mini' "
+                             "(SWE-Bench) to use the small on-the-fly validation set. "
+                             "Default 'val'.")
     parser.add_argument("--eval-episodes", type=int, default=4,
                         help="Test-pool size for the final reported number (run only on the "
                              "best-on-val prompt). Pass --eval-pool full for legacy behavior.")
-    parser.add_argument("--eval-pool", choices=["val", "test", "full"], default="test",
+    parser.add_argument("--eval-pool", default="test",
                         help="Held-out pool for the final reported number. Default 'test' "
                              "uses the val/test sub-split (val for selection, test for report). "
-                             "'full' = legacy (single eval pool).")
+                             "'full' = legacy (single eval pool). For SWE-Bench, pass 'val' "
+                             "to evaluate on the full 50-instance val pool.")
     parser.add_argument("--max-turns", type=int, default=50)
     parser.add_argument("--donor-random", action="store_true",
                         help="If set, donor c = uniform random non-self peer (paper variant). "
@@ -152,6 +161,29 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--clwebbench-env", default=os.getenv("CLWEBBENCH_ENV", "shopping"))
     parser.add_argument("--cl-train-size", type=int, default=50)
     parser.add_argument("--cl-eval-size", type=int, default=20)
+    parser.add_argument(
+        "--fitness-max-workers", type=int, default=1,
+        help="Run the K train rollouts within one fitness evaluation in parallel "
+             "via ProcessPoolExecutor (default 1, sequential). SWE-Bench safe: "
+             "each worker owns its own adapter / Docker container. Other "
+             "benchmarks should keep this at 1.",
+    )
+    parser.add_argument(
+        "--val-max-workers", type=int, default=1,
+        help="Parallel workers for val-based prompt selection rollouts. "
+             "Each prompt's val episodes can run concurrently. Default 1.",
+    )
+    parser.add_argument(
+        "--final-eval-max-workers", type=int, default=1,
+        help="Parallel workers for the final eval of the best prompt on "
+             "--eval-pool. Default 1.",
+    )
+    parser.add_argument(
+        "--cache-dir", type=Path, default=None,
+        help="Per-(pool, episode, prompt+max_turns) JSON cache directory. "
+             "Defaults to <run_dir>/episode_cache so re-running the script "
+             "skips already-completed rollouts (resume).",
+    )
     return parser.parse_args()
 
 
@@ -244,23 +276,35 @@ def init_population(
 
 def evaluate_member(
     *,
+    benchmark: str,
     adapter: Any,
     prompt_text: str,
     fitness_k: int,
     max_turns: int,
     skills_dir: Path,
+    max_workers: int,
+    cache_dir: Path | None,
+    cl_env: str,
+    cl_train_size: int,
+    cl_eval_size: int,
+    seed: int,
 ) -> tuple[float, list[EpisodeResult]]:
     """Run K train episodes with this prompt; return mean score + per-episode results."""
-    results = [
-        adapter.run_episode(
-            pool="train",
-            episode_index=ep,
-            extra_prompt=prompt_text,
-            max_turns=max_turns,
-            skills_dir=skills_dir,
-        )
-        for ep in range(1, fitness_k + 1)
-    ]
+    results = run_episodes_for_prompt(
+        benchmark=benchmark,
+        pool="train",
+        episode_indices=list(range(1, fitness_k + 1)),
+        extra_prompt=prompt_text,
+        max_turns=max_turns,
+        skills_dir=skills_dir,
+        max_workers=max_workers,
+        cache_dir=cache_dir,
+        cl_env=cl_env,
+        cl_train_size=cl_train_size,
+        cl_eval_size=cl_eval_size,
+        seed=seed,
+        adapter=adapter,
+    )
     score = mean([r.score for r in results]) if results else 0.0
     return score, results
 
@@ -328,6 +372,8 @@ def main() -> None:
     gens_dir = run_dir / "generations"
     gens_dir.mkdir(parents=True, exist_ok=True)
 
+    cache_dir = args.cache_dir if args.cache_dir is not None else run_dir / "episode_cache"
+
     adapter = make_adapter(
         args.benchmark,
         cl_env=args.clwebbench_env,
@@ -351,6 +397,7 @@ def main() -> None:
         "num_generations": args.num_generations,
         "fitness_k": args.fitness_k,
         "val_episodes": args.val_episodes,
+        "val_pool": args.val_pool,
         "eval_episodes": args.eval_episodes,
         "eval_pool": args.eval_pool,
         "max_turns": args.max_turns,
@@ -359,14 +406,24 @@ def main() -> None:
         "evolve_engine": evolve_model,
         "seed": args.seed,
         "default_prompt": base_prompt,
+        "fitness_max_workers": args.fitness_max_workers,
+        "val_max_workers": args.val_max_workers,
+        "final_eval_max_workers": args.final_eval_max_workers,
+        "cache_dir": str(cache_dir),
     }
     print(f"Benchmark        : {args.benchmark}")
     print(f"Pop size / Gens  : {args.pop_size} / {args.num_generations}")
     print(f"Fitness K        : {args.fitness_k}")
-    print(f"Eval episodes    : {args.eval_episodes}")
+    print(f"Val pool / size  : {args.val_pool} / {args.val_episodes}")
+    print(f"Eval pool / size : {args.eval_pool} / {args.eval_episodes}")
     print(f"Max turns        : {args.max_turns}")
     print(f"Evolve / paraphrase model: {evolve_model} / {paraphrase_model}")
     print(f"Donor            : {'random' if args.donor_random else 'best'}")
+    print(
+        f"Workers          : fitness={args.fitness_max_workers}, "
+        f"val={args.val_max_workers}, final={args.final_eval_max_workers}"
+    )
+    print(f"Cache dir        : {cache_dir}")
     print(f"Run dir          : {run_dir}")
     print("")
 
@@ -391,11 +448,18 @@ def main() -> None:
     init_pop_dir.mkdir(parents=True, exist_ok=True)
     for i, prompt_text in enumerate(population):
         score, results = evaluate_member(
+            benchmark=args.benchmark,
             adapter=adapter,
             prompt_text=prompt_text,
             fitness_k=args.fitness_k,
             max_turns=args.max_turns,
             skills_dir=empty_skills_dir,
+            max_workers=args.fitness_max_workers,
+            cache_dir=cache_dir,
+            cl_env=args.clwebbench_env,
+            cl_train_size=args.cl_train_size,
+            cl_eval_size=args.cl_eval_size,
+            seed=args.seed,
         )
         fitness.append(score)
         slot = init_pop_dir / f"slot_{i:02d}"
@@ -471,11 +535,18 @@ def main() -> None:
                 max_tokens=args.evolve_max_tokens,
             )
             cand_score, cand_results = evaluate_member(
+                benchmark=args.benchmark,
                 adapter=adapter,
                 prompt_text=candidate,
                 fitness_k=args.fitness_k,
                 max_turns=args.max_turns,
                 skills_dir=empty_skills_dir,
+                max_workers=args.fitness_max_workers,
+                cache_dir=cache_dir,
+                cl_env=args.clwebbench_env,
+                cl_train_size=args.cl_train_size,
+                cl_eval_size=args.cl_eval_size,
+                seed=args.seed,
             )
 
             replaced = cand_score > fitness[i]
@@ -535,20 +606,28 @@ def main() -> None:
     # and avoids "peeking at test" (would inflate the reported number).
     val_dir = run_dir / "val_selection"
     val_dir.mkdir(parents=True, exist_ok=True)
-    print(f"\n=== Val selection (each pop member × {args.val_episodes} val episodes) ===")
+    print(
+        f"\n=== Val selection (each pop member × {args.val_episodes} {args.val_pool} "
+        f"episodes, workers={args.val_max_workers}) ==="
+    )
     val_scores: list[float] = []
     val_episodes_records: list[list[dict[str, Any]]] = []
     for i, prompt_text in enumerate(population):
-        per_slot_results: list[EpisodeResult] = []
-        for ep in range(1, args.val_episodes + 1):
-            result = adapter.run_episode(
-                pool="val",
-                episode_index=ep,
-                extra_prompt=prompt_text,
-                max_turns=args.max_turns,
-                skills_dir=empty_skills_dir,
-            )
-            per_slot_results.append(result)
+        per_slot_results = run_episodes_for_prompt(
+            benchmark=args.benchmark,
+            pool=args.val_pool,
+            episode_indices=list(range(1, args.val_episodes + 1)),
+            extra_prompt=prompt_text,
+            max_turns=args.max_turns,
+            skills_dir=empty_skills_dir,
+            max_workers=args.val_max_workers,
+            cache_dir=cache_dir,
+            cl_env=args.clwebbench_env,
+            cl_train_size=args.cl_train_size,
+            cl_eval_size=args.cl_eval_size,
+            seed=args.seed,
+            adapter=adapter,
+        )
         slot_score = mean([r.score for r in per_slot_results]) if per_slot_results else 0.0
         val_scores.append(slot_score)
         val_episodes_records.append(serialize_results(per_slot_results))
@@ -575,21 +654,28 @@ def main() -> None:
     # Final eval on test pool (or whatever --eval-pool says)
     print(
         f"\n=== Final eval (slot {best_idx}, train_fitness={best_train_fitness:.4f}, "
-        f"val_score={best_val_score:.4f}, pool={args.eval_pool}) ==="
+        f"val_score={best_val_score:.4f}, pool={args.eval_pool}, "
+        f"workers={args.final_eval_max_workers}) ==="
     )
-    final_results: list[EpisodeResult] = []
-    for ep in range(1, args.eval_episodes + 1):
-        result = adapter.run_episode(
-            pool=args.eval_pool,
-            episode_index=ep,
-            extra_prompt=best_prompt,
-            max_turns=args.max_turns,
-            skills_dir=empty_skills_dir,
-        )
-        final_results.append(result)
+    final_results = run_episodes_for_prompt(
+        benchmark=args.benchmark,
+        pool=args.eval_pool,
+        episode_indices=list(range(1, args.eval_episodes + 1)),
+        extra_prompt=best_prompt,
+        max_turns=args.max_turns,
+        skills_dir=empty_skills_dir,
+        max_workers=args.final_eval_max_workers,
+        cache_dir=cache_dir,
+        cl_env=args.clwebbench_env,
+        cl_train_size=args.cl_train_size,
+        cl_eval_size=args.cl_eval_size,
+        seed=args.seed,
+        adapter=adapter,
+    )
+    for result in final_results:
         print(
-            f"  {args.eval_pool} ep={ep} task={result.task_key} score={result.score:.4f} "
-            f"tools={result.tool_call_count}"
+            f"  {args.eval_pool} ep={result.episode_index} task={result.task_key} "
+            f"score={result.score:.4f} tools={result.tool_call_count}"
         )
     final_mean = mean([r.score for r in final_results]) if final_results else 0.0
 
