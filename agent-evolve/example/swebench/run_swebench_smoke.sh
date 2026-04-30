@@ -10,8 +10,8 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 # Harness reads HF cache for dataset metadata during eval — stay fully offline.
-export HF_HUB_OFFLINE=1
-export HF_DATASETS_OFFLINE=1
+# export HF_HUB_OFFLINE=1
+# export HF_DATASETS_OFFLINE=1
 
 # ─── Normalize proxy env vars ─────────────────────────────────────────────────
 for _var in http_proxy https_proxy all_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY; do
