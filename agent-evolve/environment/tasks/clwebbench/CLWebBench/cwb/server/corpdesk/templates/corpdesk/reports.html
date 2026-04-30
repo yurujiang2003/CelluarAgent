@@ -1,0 +1,86 @@
+{% extends "corpdesk/base.html" %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <p class="eyebrow mb-1">Operational Views</p>
+        <h2 class="mb-2">Reports</h2>
+        <p class="mb-0">Structured reports help surface the real constraints behind work items: load, inventory, and lifecycle eligibility.</p>
+    </div>
+</div>
+
+<div class="report-grid">
+    <section class="section-card">
+        <p class="eyebrow mb-1">Inventory</p>
+        <h3 class="mb-3">Low Stock Pools</h3>
+        <div class="table-wrap">
+            <table class="table corpdesk-table">
+                <thead><tr><th>Pool</th><th>Location</th><th>Available</th><th>Lead Time</th></tr></thead>
+                <tbody>
+                    {% for row in report_data.low_stock_rows %}
+                    <tr>
+                        <td>{{ row.pool_id }}</td>
+                        <td>{{ row.location }}</td>
+                        <td>{{ row.available_quantity }}</td>
+                        <td>{{ row.lead_time_days }} day(s)</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-muted">No low stock pools.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="section-card">
+        <p class="eyebrow mb-1">Incident Load</p>
+        <h3 class="mb-3">Open Incidents by Service</h3>
+        <div class="table-wrap">
+            <table class="table corpdesk-table">
+                <thead><tr><th>Service</th><th>Open Incidents</th></tr></thead>
+                <tbody>
+                    {% for service_name, count in report_data.incident_load %}
+                    <tr><td>{{ service_name }}</td><td>{{ count }}</td></tr>
+                    {% else %}
+                    <tr><td colspan="2" class="text-muted">No open incident load.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<div class="report-grid mt-4">
+    <section class="section-card">
+        <p class="eyebrow mb-1">Hardware</p>
+        <h3 class="mb-3">Refresh and Warranty Candidates</h3>
+        <div class="stack-list">
+            {% for asset in report_data.refresh_candidates %}
+            <a class="list-card" href="{{ url_for('corpdesk.asset_detail', asset_id=asset.id) }}">
+                <strong>{{ asset.id }}</strong>
+                <div>{{ asset.name }}</div>
+                <small class="text-muted">{{ asset.location }} · {{ asset.warranty_status }} · refresh eligible = {{ asset.refresh_eligible }}</small>
+            </a>
+            {% else %}
+            <p class="text-muted">No refresh candidates.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="section-card">
+        <p class="eyebrow mb-1">Backlog</p>
+        <h3 class="mb-3">Open Requests by Team</h3>
+        <div class="table-wrap">
+            <table class="table corpdesk-table">
+                <thead><tr><th>Team</th><th>Open Requests</th></tr></thead>
+                <tbody>
+                    {% for team_name, count in report_data.request_backlog %}
+                    <tr><td>{{ team_name }}</td><td>{{ count }}</td></tr>
+                    {% else %}
+                    <tr><td colspan="2" class="text-muted">No request backlog.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

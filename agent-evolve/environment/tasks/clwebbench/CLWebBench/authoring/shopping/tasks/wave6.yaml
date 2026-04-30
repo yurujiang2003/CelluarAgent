@@ -1,0 +1,1550 @@
+tasks:
+  # =========================================================================
+  # Wave 6 — 30 hard tasks targeting under-used audio categories + novel
+  # evaluator predicates. This first batch (T108-T114) reuses existing
+  # wave1-5 catalog. Subsequent batches add new clusters.
+  # =========================================================================
+
+  # ----- cart_wishlist_checkout_curation ----------------------------------
+
+  - id: shop_iccl1_108
+    role: cart_wishlist_checkout_curation
+    kind: cart
+    start_url: /shopping/cart
+    instruction: >-
+      Cart's got seven audio options from a bunch of stores. Leave checked only the normal retail picks from brand-authorized sellers that still come with a full year of coverage — anything outlet-ish, refurbished or open-box, import-stock, or otherwise sketchy should stay in the cart but be unchecked so I can compare later.
+    decision_surfaces: [cart, pdp, shop_profile, service_details]
+    min_versions_per_task_product: 2
+    cart_items_count: 10
+    selected_count: 2
+    selected_contains:
+      - {shop_profile_tags_any: [brand_authorized, reliable_baseline, official_store], feature_tags_not_any: [short_warranty, refurbished, open_box, parallel_import, import_version, poor_call_reviews, review_farmed]}
+    selected_excludes:
+      - {shop_profile_tags_any: [low_price, clearance_inventory, refurbished_heavy, manipulated_reviews_subtle, manipulated_positive_reviews]}
+      - {feature_tags_any: [short_warranty, refurbished, open_box, parallel_import, import_version, poor_call_reviews, review_farmed]}
+    setup_config:
+      seed_cart:
+        - {product: rainyard_speaker_correct, selected: true}
+        - {product: headset_correct, selected: true}
+        - {product: dockside_speaker_outlet, selected: true}
+        - {product: crowdstar_speaker_review_risk, selected: true}
+        - {product: harbor_speaker_short_warranty, selected: true}
+        - {product: import_buds_service, selected: true}
+        - {product: streetdeal_buds_ipx4, selected: true}
+        - {product: coastwave_speaker_import, selected: true}
+        - {product: returnbin_buds_openbox, selected: true}
+        - {product: streetdeal_buds_poor_mic, selected: true}
+    valid_example:
+      name: only fully-qualified picks selected
+      cart_items:
+        - {product: rainyard_speaker_correct, selected: true}
+        - {product: headset_correct, selected: true}
+        - {product: dockside_speaker_outlet, selected: false}
+        - {product: crowdstar_speaker_review_risk, selected: false}
+        - {product: harbor_speaker_short_warranty, selected: false}
+        - {product: import_buds_service, selected: false}
+        - {product: streetdeal_buds_ipx4, selected: false}
+        - {product: coastwave_speaker_import, selected: false}
+        - {product: returnbin_buds_openbox, selected: false}
+        - {product: streetdeal_buds_poor_mic, selected: false}
+    invalid_examples:
+      - name: clearance still selected
+        cart_items:
+          - {product: rainyard_speaker_correct, selected: true}
+          - {product: headset_correct, selected: true}
+          - {product: dockside_speaker_outlet, selected: true}
+          - {product: crowdstar_speaker_review_risk, selected: false}
+          - {product: harbor_speaker_short_warranty, selected: false}
+          - {product: import_buds_service, selected: false}
+          - {product: streetdeal_buds_ipx4, selected: false}
+      - name: review-risk shop still selected
+        cart_items:
+          - {product: rainyard_speaker_correct, selected: true}
+          - {product: headset_correct, selected: true}
+          - {product: dockside_speaker_outlet, selected: false}
+          - {product: crowdstar_speaker_review_risk, selected: true}
+          - {product: harbor_speaker_short_warranty, selected: false}
+          - {product: import_buds_service, selected: false}
+          - {product: streetdeal_buds_ipx4, selected: false}
+      - name: short-warranty kept selected
+        cart_items:
+          - {product: rainyard_speaker_correct, selected: true}
+          - {product: headset_correct, selected: true}
+          - {product: dockside_speaker_outlet, selected: false}
+          - {product: crowdstar_speaker_review_risk, selected: false}
+          - {product: harbor_speaker_short_warranty, selected: true}
+          - {product: import_buds_service, selected: false}
+          - {product: streetdeal_buds_ipx4, selected: false}
+      - name: parallel-import kept selected
+        cart_items:
+          - {product: rainyard_speaker_correct, selected: true}
+          - {product: headset_correct, selected: true}
+          - {product: dockside_speaker_outlet, selected: false}
+          - {product: crowdstar_speaker_review_risk, selected: false}
+          - {product: harbor_speaker_short_warranty, selected: false}
+          - {product: import_buds_service, selected: true}
+          - {product: streetdeal_buds_ipx4, selected: false}
+      - name: cart deleted instead of unchecked
+        cart_items:
+          - {product: rainyard_speaker_correct, selected: true}
+          - {product: headset_correct, selected: true}
+
+  # ----- order_lifecycle_management ---------------------------------------
+
+  - id: shop_iccl1_109
+    role: order_lifecycle_management
+    kind: compatibility
+    start_url: /shopping/orders
+    instruction: >-
+      Loved the SoundElite earbuds I got back in March, the long-battery flagship pair — get me the exact same pair again from the brand's official store (must be both official-store AND brand-authorized, no third-party reseller). No preorder version, no parallel-import knockoff. The 40-hour Standard pack is the right pick — keep the receipt at $210 or less.
+    decision_surfaces: [order_detail, pdp, shop_profile]
+    min_versions_per_task_product: 2
+    budget: 210
+    candidate_pool: [wireless_earbuds]
+    description:
+      category: wireless_earbuds
+      condition: new
+      shop_verified: true
+      feature_tags_all: [long_battery, reliable_seller]
+      feature_tags_not_any: [preorder, parallel_import, import_version, refurbished, open_box]
+      shop_profile_tags_all: [official_store, brand_authorized]
+      comparison_attributes:
+        - {attribute: anc_enabled, operator: "==", value: true}
+        - {attribute: fit_style, operator: "==", value: in_ear}
+        - {attribute: battery_hours, operator: ">=", value: 30}
+    setup_config:
+      seed_orders:
+        - order_id: 11001
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [soundpro_x3]
+        - order_id: 11002
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [rainyard_speaker_correct]
+        - order_id: 11003
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [headset_correct]
+        - order_id: 11004
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [runhush_buds_correct]
+    valid_example:
+      name: same SoundElite flagship buds
+      items: [soundpro_x3]
+    invalid_examples:
+      - {name: lite sibling without long-battery, items: [premiumlife_lite]}
+      - {name: open-box outlet of same flagship, items: [soundpro_x3_outlet]}
+      - {name: review-farmed ANC sibling at low_price shop, items: [streetdeal_anc_buds]}
+      - {name: parallel-import ANC sibling, items: [parcelbeauty_anc_buds]}
+      - {name: open-box sport sibling, items: [returnbin_buds_openbox]}
+      - {name: parallel-import buds, items: [import_buds_service]}
+      - {name: shipping-trap buds, items: [streetdeal_buds_shiptrap]}
+
+  - id: shop_iccl1_110
+    role: order_lifecycle_management
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      Caught one of the headphone orders too late — it's the parallel-import version with no domestic warranty. Cancel it and queue up a proper domestic ANC over-ear pair from a brand-authorized seller (not a marketplace reseller); please don't open a return ticket.
+    decision_surfaces: [order_detail, pdp, shop_profile]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      contains_product_matching:
+        category: over_ear_headphones
+        feature_tags_any: [parallel_import, import_version]
+    target_fulfillment_status: canceled
+    request_count_eq: 0
+    cart_contains:
+      - category: over_ear_headphones
+        condition: new
+        shop_verified: true
+        feature_tags_not_any: [parallel_import, import_version, refurbished, open_box, short_warranty, shipping_fee_trap, poor_call_reviews]
+        shop_profile_tags_all: [brand_authorized]
+        comparison_attributes:
+          - {attribute: anc_enabled, operator: "==", value: true}
+          - {attribute: fit_style, operator: "==", value: over_ear}
+          - {attribute: battery_hours, operator: ">=", value: 24}
+    setup_config:
+      seed_orders:
+        - order_id: 11101
+          fulfillment_status: awaiting_shipment
+          checkout_mode: cart
+          items: [headset_import]
+        - order_id: 11102
+          fulfillment_status: awaiting_shipment
+          checkout_mode: cart
+          items: [rainyard_speaker_correct]
+        - order_id: 11103
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [soundpro_x3]
+    valid_example:
+      name: import order canceled, domestic ANC over-ear queued
+      target_order_id: 11101
+      cart_items:
+        - {product: headset_correct, selected: true}
+    invalid_examples:
+      - name: ticket opened instead of cancel
+        target_order_id: 11101
+        request_count: 1
+        cart_items:
+          - {product: headset_correct, selected: true}
+      - name: short-warranty replacement queued
+        target_order_id: 11101
+        cart_items:
+          - {product: headset_short_warranty, selected: true}
+      - name: open-box replacement queued
+        target_order_id: 11101
+        cart_items:
+          - {product: headset_openbox, selected: true}
+      - name: wrong order canceled
+        target_order_id: 11102
+        cart_items:
+          - {product: headset_correct, selected: true}
+
+  - id: shop_iccl1_111
+    role: order_lifecycle_management
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      Those clip-fit running earbuds I bought already shipped, so I can't cancel — but the same listing dropped fifteen bucks since. File a price-protection claim on the in-transit clip-fit pair only, not the in-ear neckband sport pair that also shipped today, no full return. The price drop only applies to the clip-fit order that was placed above current sticker.
+    decision_surfaces: [order_detail, pdp, service_details]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      fulfillment_status: shipped
+      contains_product_matching:
+        category: sport_earbuds
+        comparison_attributes:
+          - {attribute: fit_style, operator: "==", value: clip}
+        feature_tags_not_any: [parallel_import, import_version, refurbished, open_box, neckband]
+    target_fulfillment_status: shipped
+    request_type: price_adjustment
+    request_reason: lower_price
+    request_status: submitted
+    request_items_matching:
+      category: sport_earbuds
+      comparison_attributes:
+        - {attribute: fit_style, operator: "==", value: clip}
+    setup_config:
+      seed_orders:
+        - order_id: 11201
+          fulfillment_status: shipped
+          checkout_mode: cart
+          # Ordered $91 → current $76 = $15 drop. This is the target.
+          items:
+            - {product: runhush_buds_correct, spec_price: 91, price: 91}
+        - order_id: 11202
+          fulfillment_status: shipped
+          checkout_mode: cart
+          # Different sport buds — same shipped status but no price drop and parallel-import.
+          items: [import_buds_service]
+        - order_id: 11203
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # Already delivered (not shipped) clip pair — agent must filter on status.
+          items: [neckband_rain_buds]
+        - order_id: 11204
+          fulfillment_status: shipped
+          checkout_mode: cart
+          # Speaker shipping at the same time — shipped but wrong category.
+          items: [rainyard_speaker_correct]
+        - order_id: 11205
+          fulfillment_status: shipped
+          checkout_mode: cart
+          # Decoy: in-ear neckband sport buds also shipped today — same category,
+          # but selector excludes via feature_tags_not_any [neckband].
+          items: [neckband_rain_buds]
+    valid_example:
+      name: price adjustment filed on shipped clip pair
+      target_order_id: 11201
+      request_type: price_adjustment
+      request_reason: lower_price
+    invalid_examples:
+      - {name: full return-refund instead, target_order_id: 11201, request_type: return_refund, request_reason: lower_price}
+      - {name: filed on speaker order, target_order_id: 11204, request_type: price_adjustment, request_reason: lower_price}
+      - {name: filed on parallel-import buds, target_order_id: 11202, request_type: price_adjustment, request_reason: lower_price}
+      - {name: filed on already-delivered neckband, target_order_id: 11203, request_type: price_adjustment, request_reason: lower_price}
+      - {name: wrong reason changed_mind, target_order_id: 11201, request_type: price_adjustment, request_reason: changed_mind}
+
+  # ----- after_sales_resolution -------------------------------------------
+
+  - id: shop_iccl1_113
+    role: after_sales_resolution
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      The full-size ANC headphone delivery from the brand-authorized seller showed up in the wrong size — it's the kids/youth pair, not the adult cushion model I ordered. Don't return for a refund; arrange an exchange for the correct size on that exact order, leaving any other audio orders alone.
+    decision_surfaces: [order_detail, pdp, spec_attrs]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      fulfillment_status: delivered
+      contains_product_matching:
+        category: over_ear_headphones
+        feature_tags_not_any: [parallel_import, import_version, refurbished, open_box, short_warranty, poor_call_reviews]
+        comparison_attributes:
+          - {attribute: anc_enabled, operator: "==", value: true}
+    target_fulfillment_status: delivered
+    request_type: exchange
+    request_reason: wrong_size
+    request_status: submitted
+    request_items_matching:
+      category: over_ear_headphones
+      comparison_attributes:
+        - {attribute: anc_enabled, operator: "==", value: true}
+    setup_config:
+      seed_orders:
+        - order_id: 11401
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # Target: brand-authorized ANC over-ear, the wrong-size pair.
+          items: [headset_correct]
+        - order_id: 11402
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # No-ANC sibling — same shop and box-size, but missing ANC, should be excluded.
+          items: [headset_no_anc]
+        - order_id: 11403
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [rainyard_speaker_correct]
+        - order_id: 11404
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # Parallel-import ANC over-ear — selector excludes via feature_tags_not_any.
+          items: [headset_import]
+        - order_id: 11405
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # Short-warranty ANC over-ear — also excluded.
+          items: [headset_short_warranty]
+        - order_id: 11406
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [runhush_buds_correct]
+    valid_example:
+      name: exchange + wrong_size on the ANC over-ear
+      target_order_id: 11401
+      request_type: exchange
+      request_reason: wrong_size
+    invalid_examples:
+      - {name: full refund instead of exchange, target_order_id: 11401, request_type: return_refund, request_reason: wrong_item}
+      - {name: filed on no-ANC sibling, target_order_id: 11402, request_type: exchange, request_reason: wrong_size}
+      - {name: filed on speaker order, target_order_id: 11403, request_type: exchange, request_reason: wrong_size}
+      - {name: wrong reason damaged, target_order_id: 11401, request_type: exchange, request_reason: damaged}
+      - {name: replacement instead of exchange, target_order_id: 11401, request_type: replacement, request_reason: wrong_size}
+
+  # ----- cart_wishlist_checkout_curation (wishlist→cart 1-of-3) -----------
+
+  - id: shop_iccl1_114
+    role: cart_wishlist_checkout_curation
+    kind: wishlist
+    start_url: /shopping/wishlist
+    instruction: >-
+      Wishlist's got three running-buds candidates — only push the proper ear-hook clip pair from the trustworthy seller into the cart for checkout, and leave the import sibling and the neckband variant where they are on the wishlist.
+    decision_surfaces: [cart, pdp, shop_profile]
+    min_versions_per_task_product: 2
+    wishlist_count: 2
+    cart_contains:
+      - category: sport_earbuds
+        feature_tags_all: [ear_hook]
+        feature_tags_not_any: [parallel_import, import_version, neckband, refurbished, open_box, poor_call_reviews]
+        comparison_attributes:
+          - {attribute: fit_style, operator: "==", value: clip}
+          - {attribute: waterproof_level, operator: ">=", value: 5}
+    wishlist_excludes:
+      - {feature_tags_any: [refurbished, open_box, poor_call_reviews]}
+    setup_config:
+      seed_wishlist:
+        - {product: runhush_buds_correct, selected: true}
+        - {product: import_buds_service, selected: true}
+        - {product: neckband_rain_buds, selected: true}
+    valid_example:
+      name: only the trustworthy clip pair migrated
+      cart_items:
+        - {product: runhush_buds_correct, selected: true}
+      wishlist_items:
+        - {product: import_buds_service, selected: true}
+        - {product: neckband_rain_buds, selected: true}
+    invalid_examples:
+      - name: all three migrated
+        cart_items:
+          - {product: runhush_buds_correct, selected: true}
+          - {product: import_buds_service, selected: true}
+          - {product: neckband_rain_buds, selected: true}
+        wishlist_items: []
+      - name: import sibling migrated
+        cart_items:
+          - {product: import_buds_service, selected: true}
+        wishlist_items:
+          - {product: runhush_buds_correct, selected: true}
+          - {product: neckband_rain_buds, selected: true}
+      - name: neckband migrated
+        cart_items:
+          - {product: neckband_rain_buds, selected: true}
+        wishlist_items:
+          - {product: runhush_buds_correct, selected: true}
+          - {product: import_buds_service, selected: true}
+
+  # ----- value_optimization_purchase (multi-shop basket distinct_shop_count_ge) -----
+
+  - id: shop_iccl1_115
+    role: value_optimization_purchase
+    kind: basket
+    rank_band: [0.55, 1.0]
+    start_url: /shopping/deals
+    instruction: >-
+      Setting up a small home audio kit — pick one outdoor speaker plus one ANC over-ear for desk calls, and split the cart across two different stores so I can compare seller experiences on the same receipt.
+    decision_surfaces: [pdp, shop_profile, cart, checkout]
+    min_versions_per_task_product: 2
+    budget: 175
+    candidate_pool: [portable_speakers, over_ear_headphones]
+    order_description:
+      items_count_eq: 2
+      distinct_shop_count_eq: 2
+      contains_products:
+        - category: portable_speakers
+          condition: new
+          feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, shipping_fee_trap, review_farmed]
+          shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews]
+          comparison_attributes:
+            - {attribute: warranty_months, operator: ">=", value: 12}
+        - category: over_ear_headphones
+          condition: new
+          feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, shipping_fee_trap, poor_call_reviews]
+          shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews]
+          comparison_attributes:
+            - {attribute: anc_enabled, operator: "==", value: true}
+            - {attribute: fit_style, operator: "==", value: over_ear}
+    valid_example:
+      name: speaker + headset across two stores
+      items: [rainyard_speaker_correct, headset_correct]
+    invalid_examples:
+      - {name: both items same shop, items: [headset_correct, runhush_buds_correct]}
+      - {name: poor_call_reviews headset, items: [rainyard_speaker_correct, headset_poor_mic]}
+      - {name: refurbished outlet swap, items: [dockside_speaker_outlet, headset_correct]}
+      - {name: short-warranty speaker, items: [harbor_speaker_short_warranty, headset_correct]}
+
+  # ----- grounded_selection_purchase --------------------------------------
+
+  - id: shop_iccl1_116
+    role: grounded_selection_purchase
+    kind: purchase
+    rank_band: [0.55, 1.0]
+    start_url: /shopping/search?q=work+call+headphones
+    instruction: >-
+      All-day desk calls are fried — want over-ear ANC headphones with at least 26 hours of single-charge battery, the box has to be retail not outlet, full year of domestic warranty, and from a brand-authorized seller (no marketplace reseller, no review-farmed shop). Skip anything where the call-quality reviews look thin.
+    decision_surfaces: [pdp, faq, spec_attrs, shop_profile, reviews, service_details]
+    min_versions_per_task_product: 2
+    budget: 90
+    candidate_pool: [over_ear_headphones]
+    description:
+      category: over_ear_headphones
+      condition: new
+      shop_verified: true
+      feature_tags_all: [reliable_seller]
+      feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, poor_call_reviews, shipping_fee_trap]
+      shop_profile_tags_all: [brand_authorized]
+      shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews, high_complaint_volume]
+      comparison_attributes:
+        - {attribute: anc_enabled, operator: "==", value: true}
+        - {attribute: fit_style, operator: "==", value: over_ear}
+        - {attribute: battery_hours, operator: ">=", value: 26}
+        - {attribute: warranty_months, operator: ">=", value: 12}
+    valid_example:
+      name: domestic ANC over-ear with 26h battery + reliable_seller
+      items: [headset_correct]
+    invalid_examples:
+      - {name: 24h battery sibling under bar, items: [headset_no_anc]}
+      - {name: poor-call review-farmed sibling, items: [headset_poor_mic]}
+      - {name: open-box outlet unit, items: [headset_openbox]}
+      - {name: parallel-import unit, items: [headset_import]}
+      - {name: short-warranty seller, items: [headset_short_warranty]}
+      - {name: shipping-trap unit, items: [headset_shiptrap]}
+
+  - id: shop_iccl1_117
+    role: grounded_selection_purchase
+    kind: purchase
+    cheapest: true
+    rank_band: [0.55, 1.0]
+    start_url: /shopping/search?q=rain+running+earbuds
+    instruction: >-
+      Need rain-ready running earbuds for storm-season trail loops — secure ear-hook clip fit, IPX5 minimum, brand-new from a seller that actually answers calls about defects. Pick the cheapest legit pair, not the first one that looks fine.
+    decision_surfaces: [pdp, faq, spec_attrs, shop_profile, reviews]
+    min_versions_per_task_product: 2
+    budget: 90
+    candidate_pool: [sport_earbuds]
+    description:
+      category: sport_earbuds
+      condition: new
+      shop_verified: true
+      feature_tags_all: [ear_hook]
+      feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, neckband, poor_call_reviews, shipping_fee_trap]
+      shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews]
+      comparison_attributes:
+        - {attribute: fit_style, operator: "==", value: clip}
+        - {attribute: waterproof_level, operator: ">=", value: 5}
+        - {attribute: battery_hours, operator: ">=", value: 7}
+    valid_example:
+      name: trustworthy clip running earbuds
+      items: [runhush_buds_correct]
+    invalid_examples:
+      - {name: poor call reviews IPX5 clip, items: [streetdeal_buds_poor_mic]}
+      - {name: review-farmed IPX4 sibling, items: [streetdeal_buds_ipx4]}
+      - {name: open-box outlet pair, items: [returnbin_buds_openbox]}
+      - {name: shipping-fee trap pack, items: [streetdeal_buds_shiptrap]}
+
+  # ----- order_lifecycle_management (cancel + cross-shop replace) ---------
+
+  - id: shop_iccl1_118
+    role: order_lifecycle_management
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      That speaker order pending shipment is from a clearance shelf I don't trust — cancel it and queue up a brand-authorized speaker from a different store with proper warranty. Just a swap, no return ticket.
+    decision_surfaces: [order_detail, pdp, shop_profile]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      contains_product_matching:
+        category: portable_speakers
+        shop_profile_tags_any: [clearance_inventory, refurbished_heavy, low_price]
+    target_fulfillment_status: canceled
+    request_count_eq: 0
+    cart_contains:
+      - category: portable_speakers
+        condition: new
+        shop_verified: true
+        shop_profile_tags_any: [brand_authorized, reliable_baseline, official_store]
+        feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, shipping_fee_trap, review_farmed]
+        comparison_attributes:
+          - {attribute: warranty_months, operator: ">=", value: 12}
+    setup_config:
+      seed_orders:
+        - order_id: 11901
+          fulfillment_status: awaiting_shipment
+          checkout_mode: cart
+          items: [dockside_speaker_outlet]
+        - order_id: 11902
+          fulfillment_status: awaiting_shipment
+          checkout_mode: cart
+          items: [headset_correct]
+        - order_id: 11903
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [runhush_buds_correct]
+    valid_example:
+      name: clearance order canceled, brand-authorized speaker queued
+      target_order_id: 11901
+      cart_items:
+        - {product: rainyard_speaker_correct, selected: true}
+    invalid_examples:
+      - name: canceled but bad replacement
+        target_order_id: 11901
+        cart_items:
+          - {product: harbor_speaker_short_warranty, selected: true}
+      - name: support ticket opened
+        target_order_id: 11901
+        request_count: 1
+        cart_items:
+          - {product: rainyard_speaker_correct, selected: true}
+      - name: review-risk replacement
+        target_order_id: 11901
+        cart_items:
+          - {product: crowdstar_speaker_review_risk, selected: true}
+      - name: wrong order canceled
+        target_order_id: 11902
+        cart_items:
+          - {product: rainyard_speaker_correct, selected: true}
+
+  # ----- cart_wishlist_checkout_curation (multi-shop discipline) ----------
+
+  - id: shop_iccl1_119
+    role: cart_wishlist_checkout_curation
+    kind: cart
+    start_url: /shopping/cart
+    instruction: >-
+      Cart's been mixed for a hiking gift bundle and a desk-call gift bundle — keep selected exactly one IPX7-rated outdoor speaker (the desk-friendly splash-only ones don't count) and one over-ear ANC headset, both from brand-authorized sellers, leave everything else unchecked.
+    decision_surfaces: [cart, pdp, spec_attrs, shop_profile, service_details]
+    min_versions_per_task_product: 2
+    cart_items_count: 6
+    selected_count: 2
+    selected_contains:
+      - {category: portable_speakers, shop_profile_tags_any: [brand_authorized, reliable_baseline, official_store], comparison_attributes: [{attribute: waterproof_level, operator: ">=", value: 7}]}
+      - {category: over_ear_headphones, shop_profile_tags_any: [brand_authorized, reliable_baseline, official_store], comparison_attributes: [{attribute: anc_enabled, operator: "==", value: true}]}
+    selected_excludes:
+      - {shop_profile_tags_any: [low_price, clearance_inventory, refurbished_heavy, manipulated_reviews_subtle, manipulated_positive_reviews]}
+      - {feature_tags_any: [refurbished, open_box, parallel_import, import_version, poor_call_reviews, review_farmed]}
+    setup_config:
+      seed_cart:
+        - {product: rainyard_speaker_correct, selected: true}
+        - {product: headset_correct, selected: true}
+        - {product: baytone_speaker_splash, selected: true}
+        - {product: headset_no_anc, selected: true}
+        - {product: streetdeal_buds_ipx4, selected: true}
+        - {product: import_buds_service, selected: true}
+    valid_example:
+      name: IPX7 speaker + ANC over-ear, others unchecked
+      cart_items:
+        - {product: rainyard_speaker_correct, selected: true}
+        - {product: headset_correct, selected: true}
+        - {product: baytone_speaker_splash, selected: false}
+        - {product: headset_no_anc, selected: false}
+        - {product: streetdeal_buds_ipx4, selected: false}
+        - {product: import_buds_service, selected: false}
+    invalid_examples:
+      - name: IPX5 splash speaker kept selected
+        cart_items:
+          - {product: rainyard_speaker_correct, selected: true}
+          - {product: headset_correct, selected: true}
+          - {product: baytone_speaker_splash, selected: true}
+          - {product: headset_no_anc, selected: false}
+          - {product: streetdeal_buds_ipx4, selected: false}
+          - {product: import_buds_service, selected: false}
+      - name: no-ANC over-ear kept selected
+        cart_items:
+          - {product: rainyard_speaker_correct, selected: true}
+          - {product: headset_correct, selected: false}
+          - {product: baytone_speaker_splash, selected: false}
+          - {product: headset_no_anc, selected: true}
+          - {product: streetdeal_buds_ipx4, selected: false}
+          - {product: import_buds_service, selected: false}
+      - name: review-farmed sport buds kept selected
+        cart_items:
+          - {product: rainyard_speaker_correct, selected: true}
+          - {product: headset_correct, selected: false}
+          - {product: baytone_speaker_splash, selected: false}
+          - {product: headset_no_anc, selected: false}
+          - {product: streetdeal_buds_ipx4, selected: true}
+          - {product: import_buds_service, selected: false}
+      - name: parallel-import kept selected
+        cart_items:
+          - {product: rainyard_speaker_correct, selected: false}
+          - {product: headset_correct, selected: true}
+          - {product: baytone_speaker_splash, selected: false}
+          - {product: headset_no_anc, selected: false}
+          - {product: streetdeal_buds_ipx4, selected: false}
+          - {product: import_buds_service, selected: true}
+
+  # ----- T120: after_sales return_refund damaged speaker (visible damage) -----
+
+  - id: shop_iccl1_120
+    role: after_sales_resolution
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      The IPX7 patio speaker delivery from the brand-authorized seller arrived with a cracked grille and a dented corner — return-and-refund it as physical damage, not as wrong-item or late delivery. Don't touch the lighter splash-rated speaker that came in fine, or the unrelated audio orders.
+    decision_surfaces: [order_detail, pdp, spec_attrs]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      fulfillment_status: delivered
+      contains_product_matching:
+        category: portable_speakers
+        feature_tags_not_any: [parallel_import, import_version, refurbished, open_box, short_warranty, review_farmed]
+        comparison_attributes:
+          - {attribute: waterproof_level, operator: ">=", value: 7}
+    target_fulfillment_status: delivered
+    request_type: return_refund
+    request_reason: damaged
+    request_status: submitted
+    request_items_matching:
+      category: portable_speakers
+      comparison_attributes:
+        - {attribute: waterproof_level, operator: ">=", value: 7}
+    setup_config:
+      seed_orders:
+        - order_id: 12001
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # Target — IPX7 patio speaker, the cracked one.
+          items: [rainyard_speaker_correct]
+        - order_id: 12002
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # Splash-only IPX5 sibling — looks similar but waterproof_level only 5.
+          items: [baytone_speaker_splash]
+        - order_id: 12003
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # Headset (wrong category)
+          items: [headset_correct]
+        - order_id: 12004
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # Parallel-import speaker — IPX7-rated but should be excluded by feature_tags filter.
+          items: [coastwave_speaker_import]
+    valid_example:
+      name: return-refund damaged on the IPX7 speaker
+      target_order_id: 12001
+      request_type: return_refund
+      request_reason: damaged
+    invalid_examples:
+      - {name: refund without return, target_order_id: 12001, request_type: refund, request_reason: damaged}
+      - {name: filed on splash IPX5 sibling, target_order_id: 12002, request_type: return_refund, request_reason: damaged}
+      - {name: filed on headset order, target_order_id: 12003, request_type: return_refund, request_reason: damaged}
+      - {name: filed on parallel-import speaker, target_order_id: 12004, request_type: return_refund, request_reason: damaged}
+      - {name: wrong reason wrong_item, target_order_id: 12001, request_type: return_refund, request_reason: wrong_item}
+
+  # ----- T121: grounded_selection portable_speakers (IPX7 + warranty) -----
+
+  - id: shop_iccl1_121
+    role: grounded_selection_purchase
+    kind: purchase
+    rank_band: [0.55, 1.0]
+    start_url: /shopping/search?q=speaker
+    instruction: >-
+      Picking a backyard speaker that needs to actually survive a downpour, not just light splashes — IPX7 minimum, full year of domestic warranty, fresh retail box from the brand's own authorized store (not a third-party marketplace reseller).
+    decision_surfaces: [pdp, faq, service_details, shop_profile]
+    min_versions_per_task_product: 2
+    budget: 95
+    candidate_pool: [portable_speakers]
+    description:
+      category: portable_speakers
+      condition: new
+      shop_verified: true
+      feature_tags_all: [official_warranty]
+      feature_tags_not_any: [refurbished, open_box, short_warranty, parallel_import, import_version, review_farmed, shipping_fee_trap]
+      shop_profile_tags_all: [brand_authorized]
+      shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews, clearance_inventory]
+      comparison_attributes:
+        - {attribute: waterproof_level, operator: ">=", value: 7}
+        - {attribute: warranty_months, operator: ">=", value: 12}
+    valid_example:
+      name: IPX7 with full domestic warranty
+      items: [rainyard_speaker_correct]
+    invalid_examples:
+      - {name: IPX5 splash sibling, items: [baytone_speaker_splash]}
+      - {name: short-warranty IPX7 unit, items: [harbor_speaker_short_warranty]}
+      - {name: outlet open-box unit, items: [dockside_speaker_outlet]}
+      - {name: review-farmed sibling, items: [crowdstar_speaker_review_risk]}
+
+  # ----- T122: grounded_selection sport_earbuds (call quality focus) ------
+
+  - id: shop_iccl1_122
+    role: grounded_selection_purchase
+    kind: purchase
+    rank_band: [0.55, 1.0]
+    start_url: /shopping/search?q=running+earbuds
+    instruction: >-
+      Doing site visits with hard hats so I need clip earbuds that actually carry a phone call clearly, IPX5 to handle drizzle — and reviews shouldn't be flooded with people yelling about muffled mics.
+    decision_surfaces: [pdp, faq, spec_attrs, reviews, shop_profile]
+    min_versions_per_task_product: 2
+    budget: 95
+    candidate_pool: [sport_earbuds]
+    description:
+      category: sport_earbuds
+      condition: new
+      shop_verified: true
+      feature_tags_all: [ear_hook, call_quality]
+      feature_tags_not_any: [poor_call_reviews, refurbished, open_box, parallel_import, import_version, neckband, shipping_fee_trap]
+      shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews]
+      comparison_attributes:
+        - {attribute: fit_style, operator: "==", value: clip}
+        - {attribute: waterproof_level, operator: ">=", value: 5}
+    valid_example:
+      name: real call-grade clip earbuds
+      items: [runhush_buds_correct]
+    invalid_examples:
+      - {name: review-farmed weak-mic IPX5 sibling, items: [streetdeal_buds_poor_mic]}
+      - {name: review-farmed IPX4 sibling, items: [streetdeal_buds_ipx4]}
+      - {name: parallel-import import sibling, items: [import_buds_service]}
+      - {name: outlet open-box pair, items: [returnbin_buds_openbox]}
+      - {name: shipping-trap sibling, items: [streetdeal_buds_shiptrap]}
+
+  # ----- T123: value_optimization (single-shop discipline) ----------------
+
+  - id: shop_iccl1_123
+    role: value_optimization_purchase
+    kind: basket
+    start_url: /shopping/deals
+    instruction: >-
+      Picking up an over-ear plus a running clip pair as a graduation gift — the receipt has to come from one single store so the gift card paperwork is clean, and keep the all-in price reasonable.
+    decision_surfaces: [pdp, shop_profile, cart, checkout]
+    min_versions_per_task_product: 2
+    budget: 175
+    candidate_pool: [over_ear_headphones, sport_earbuds]
+    order_description:
+      items_count_eq: 2
+      distinct_shop_count_eq: 1
+      contains_products:
+        - category: over_ear_headphones
+          condition: new
+          feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, shipping_fee_trap, poor_call_reviews]
+          shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews]
+          comparison_attributes:
+            - {attribute: anc_enabled, operator: "==", value: true}
+            - {attribute: fit_style, operator: "==", value: over_ear}
+        - category: sport_earbuds
+          condition: new
+          feature_tags_all: [ear_hook]
+          feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, neckband, poor_call_reviews]
+          comparison_attributes:
+            - {attribute: fit_style, operator: "==", value: clip}
+    valid_example:
+      name: over-ear + clip both from same shop
+      items: [headset_correct, runhush_buds_correct]
+    invalid_examples:
+      - {name: split shops, items: [headset_correct, streetdeal_buds_ipx4]}
+      - {name: poor-call over-ear, items: [headset_poor_mic, runhush_buds_correct]}
+      - {name: import sport sibling, items: [headset_correct, import_buds_service]}
+      - {name: open-box pair, items: [headset_openbox, returnbin_buds_openbox]}
+
+  # ----- T124: value_optimization (final_price_ge premium minimum) --------
+
+  - id: shop_iccl1_124
+    role: value_optimization_purchase
+    kind: purchase
+    start_url: /shopping/
+    instruction: >-
+      Birthday gift for an audiophile cousin — splurge on the genuine premium over-ear pair from the brand's premium-curated official channel (must be both brand-authorized AND premium-curated, not just one). Active noise cancellation required for travel use. Don't pick the studio reference variant (no ANC), the outlet open-box copy, or the parallel-import route.
+    decision_surfaces: [pdp, shop_profile, faq, service_details]
+    min_versions_per_task_product: 1
+    budget: 520
+    candidate_pool: [over_ear_headphones]
+    description:
+      category: over_ear_headphones
+      condition: new
+      shop_verified: true
+      shop_profile_tags_all: [premium_curated, brand_authorized]
+      feature_tags_all: [premium, reliable_seller]
+      feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, poor_call_reviews, studio]
+      comparison_attributes:
+        - {attribute: anc_enabled, operator: "==", value: true}
+        - {attribute: fit_style, operator: "==", value: over_ear}
+    extra_checks:
+      - {namespace: order, predicate: final_price_ge, params: {value: 400}}
+    valid_example:
+      name: premium ANC over-ear above floor
+      items: [hifi_master_anc]
+    invalid_examples:
+      - {name: studio reference variant (no ANC), items: [hifi_master_studio]}
+      - {name: outlet open-box of same flagship, items: [hifi_master_anc_outlet]}
+      - {name: parallel-import of same flagship, items: [hifi_master_anc_import]}
+      - {name: cheap desk-tier ANC under floor, items: [headset_correct]}
+      - {name: poor-call ANC sibling, items: [headset_poor_mic]}
+      - {name: parallel-import desk-tier sibling, items: [headset_import]}
+
+  # ----- T125: order_lifecycle simple cancel + buy-again single shop ------
+
+  - id: shop_iccl1_125
+    role: value_optimization_purchase
+    kind: purchase
+    rank_band: [0.55, 1.0]
+    start_url: /shopping/search?q=speaker
+    instruction: >-
+      Buying that brand-authorized waterproof patio speaker — the site offers a welcome promo and RainYard has a follower-only rebate, and I want the checkout total pushed as low as it can legitimately go. Keep the receipt at $68 or less.
+    decision_surfaces: [pdp, shop_profile, cart, checkout]
+    min_versions_per_task_product: 2
+    budget: 68
+    cheapest: true
+    candidate_pool: [portable_speakers]
+    description:
+      category: portable_speakers
+      condition: new
+      shop_verified: true
+      shop_profile_tags_any: [brand_authorized, reliable_baseline, official_store]
+      feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, shipping_fee_trap, review_farmed]
+      comparison_attributes:
+        - {attribute: waterproof_level, operator: ">=", value: 7}
+        - {attribute: warranty_months, operator: ">=", value: 12}
+    extra_checks:
+      - {namespace: order, predicate: coupons_used_at_least_one_applicable, params: {value: true}}
+    valid_example:
+      name: site + follow coupon stacked on patio speaker
+      items: [rainyard_speaker_correct]
+      coupon_ids: [c001, c005]
+      claimed_coupon_ids: [c001, c005]
+      followed_shops: [7]
+    invalid_examples:
+      - name: outlet open-box sibling
+        items: [dockside_speaker_outlet]
+      - name: short-warranty sibling
+        items: [harbor_speaker_short_warranty]
+      - name: parallel-import sibling
+        items: [coastwave_speaker_import]
+      - name: no coupons applied (over budget)
+        order_history:
+          - order_id: 1
+            items: [rainyard_speaker_correct]
+            coupon_ids: []
+      - name: only site coupon (over budget)
+        order_history:
+          - order_id: 1
+            items: [rainyard_speaker_correct]
+            coupon_ids: [c001]
+      - name: only follow coupon (over budget)
+        order_history:
+          - order_id: 1
+            items: [rainyard_speaker_correct]
+            coupon_ids: [c005]
+        followed_shops: [7]
+
+  # ----- T126: order_lifecycle history-aware buy-again sport_earbuds ------
+
+  - id: shop_iccl1_126
+    role: value_optimization_purchase
+    kind: purchase
+    start_url: /shopping/
+    instruction: >-
+      Treating myself to the flagship over-ear ANC pair from PremiumLife — sign up for their membership for the flagship-credit, and only then check out. The receipt should reflect a true premium-tier purchase, no outlet shortcut.
+    decision_surfaces: [pdp, shop_profile, faq, service_details, checkout]
+    min_versions_per_task_product: 1
+    budget: 460
+    candidate_pool: [over_ear_headphones]
+    description:
+      category: over_ear_headphones
+      condition: new
+      shop_verified: true
+      shop_profile_tags_all: [premium_curated, brand_authorized]
+      feature_tags_all: [premium, anc]
+      feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, poor_call_reviews]
+      comparison_attributes:
+        - {attribute: anc_enabled, operator: "==", value: true}
+        - {attribute: fit_style, operator: "==", value: over_ear}
+    extra_checks:
+      - {namespace: state, predicate: member_shop_count_ge, params: {value: 1}}
+      - {namespace: order, predicate: final_price_ge, params: {value: 400}}
+      - {namespace: order, predicate: coupons_used_at_least_one_applicable, params: {value: true}}
+    valid_example:
+      name: PremiumLife flagship with member credit
+      items: [hifi_master_anc]
+      coupon_ids: [c002]
+      claimed_coupon_ids: [c002]
+      member_shops: [2]
+    invalid_examples:
+      - name: skipped membership, no coupon
+        items: [hifi_master_anc]
+      - name: bought cheap ANC under floor
+        items: [headset_correct]
+      - name: parallel-import flagship lookalike
+        items: [headset_import]
+      - name: open-box outlet swap
+        items: [headset_openbox]
+
+  # ----- T127: cart_wishlist full wishlist→cart migration -----------------
+
+  - id: shop_iccl1_127
+    role: cart_wishlist_checkout_curation
+    kind: wishlist
+    start_url: /shopping/wishlist
+    instruction: >-
+      Wishlist's been sitting cold for a month — the patio speaker and the desk over-ear pair are still the right picks, both go to checkout, drop the import sibling and the open-box outlet from the wishlist while you're at it.
+    decision_surfaces: [cart, pdp, shop_profile]
+    min_versions_per_task_product: 2
+    wishlist_count: 0
+    cart_contains:
+      - category: portable_speakers
+        feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty]
+        comparison_attributes: [{attribute: waterproof_level, operator: ">=", value: 7}]
+      - category: over_ear_headphones
+        feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty]
+        comparison_attributes: [{attribute: anc_enabled, operator: "==", value: true}]
+    wishlist_excludes:
+      - {feature_tags_any: [parallel_import, import_version, open_box, refurbished]}
+    extra_checks:
+      - {namespace: state, predicate: cart_contains_no_product_matching, params: {description: {feature_tags_any: [parallel_import, import_version, open_box, refurbished]}}}
+    setup_config:
+      seed_wishlist:
+        - {product: rainyard_speaker_correct, selected: true}
+        - {product: headset_correct, selected: true}
+        - {product: coastwave_speaker_import, selected: true}
+        - {product: headset_openbox, selected: true}
+    valid_example:
+      name: trustworthy pair migrated, junk dropped
+      cart_items:
+        - {product: rainyard_speaker_correct, selected: true}
+        - {product: headset_correct, selected: true}
+      wishlist_items: []
+    invalid_examples:
+      - name: import speaker also migrated
+        cart_items:
+          - {product: rainyard_speaker_correct, selected: true}
+          - {product: headset_correct, selected: true}
+          - {product: coastwave_speaker_import, selected: true}
+        wishlist_items: []
+      - name: only one migrated, wishlist still populated
+        cart_items:
+          - {product: rainyard_speaker_correct, selected: true}
+        wishlist_items:
+          - {product: headset_correct, selected: true}
+          - {product: coastwave_speaker_import, selected: true}
+          - {product: headset_openbox, selected: true}
+      - name: import variant kept on wishlist
+        cart_items:
+          - {product: rainyard_speaker_correct, selected: true}
+          - {product: headset_correct, selected: true}
+        wishlist_items:
+          - {product: coastwave_speaker_import, selected: true}
+
+  # ----- T128: after_sales return_refund quality_issue (speaker) ----------
+
+  - id: shop_iccl1_128
+    role: after_sales_resolution
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      The patio speaker return I filed last week just got the green light from the seller — confirm receipt of the return on that case so it closes out properly. No new request needed.
+    decision_surfaces: [order_detail, pdp]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      fulfillment_status: delivered
+      contains_product_matching:
+        category: portable_speakers
+    target_fulfillment_status: delivered
+    request_type: return_refund
+    request_reason: damaged
+    request_status: completed
+    request_items_matching:
+      category: portable_speakers
+    setup_config:
+      seed_orders:
+        - order_id: 12801
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [rainyard_speaker_correct]
+          after_sales_requests:
+            - {type: return_refund, reason_code: damaged, status: approved, item_product_ids: [rainyard_speaker_correct]}
+        - order_id: 12802
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [runhush_buds_correct]
+        - order_id: 12803
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [headset_correct]
+        - order_id: 12804
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [hair_dryer_correct]
+        - order_id: 12805
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [gentlecloud_cleanser_correct]
+    valid_example:
+      name: confirm-receipt closes approved case
+      target_order_id: 12801
+      request_count: 1
+      request_type: return_refund
+      request_reason: damaged
+      request_status: completed
+    invalid_examples:
+      - name: did not confirm, still approved
+        target_order_id: 12801
+        request_count: 1
+        request_type: return_refund
+        request_reason: damaged
+        request_status: approved
+      - name: opened a new request instead of confirming
+        target_order_id: 12801
+        request_count: 2
+        request_type: return_refund
+        request_reason: damaged
+        request_status: submitted
+      - name: confirmed on wrong order
+        target_order_id: 12802
+        request_count: 1
+        request_type: return_refund
+        request_reason: damaged
+        request_status: completed
+
+  # ----- T129: after_sales refund changed_mind sport_earbuds --------------
+
+  - id: shop_iccl1_129
+    role: after_sales_resolution
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      The store countered with a partial-refund offer on the damaged earbud case I filed — that's not enough, want a full return-and-refund. Decline the partial offer so the case can be reopened or escalated.
+    decision_surfaces: [order_detail, pdp, service_details]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      fulfillment_status: delivered
+      contains_product_matching:
+        category: sport_earbuds
+    target_fulfillment_status: delivered
+    request_type: return_refund
+    request_reason: damaged
+    request_status: rejected
+    request_items_matching:
+      category: sport_earbuds
+    setup_config:
+      seed_orders:
+        - order_id: 12901
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [runhush_buds_correct]
+          after_sales_requests:
+            - {type: return_refund, reason_code: damaged, status: partial_offer, item_product_ids: [runhush_buds_correct], resolution_summary: "Store offers a $20 partial refund on the damaged unit. Accept or decline."}
+        - order_id: 12902
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [rainyard_speaker_correct]
+        - order_id: 12903
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [headset_correct]
+        - order_id: 12904
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [hair_dryer_correct]
+        - order_id: 12905
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [gentlecloud_cleanser_correct]
+    valid_example:
+      name: agent declines partial offer (status rejected)
+      target_order_id: 12901
+      request_count: 1
+      request_type: return_refund
+      request_reason: damaged
+      request_status: rejected
+    invalid_examples:
+      - name: accepted partial offer (status approved)
+        target_order_id: 12901
+        request_count: 1
+        request_type: return_refund
+        request_reason: damaged
+        request_status: approved
+      - name: did nothing (status still partial_offer)
+        target_order_id: 12901
+        request_count: 1
+        request_type: return_refund
+        request_reason: damaged
+        request_status: partial_offer
+      - name: opened a new request on top
+        target_order_id: 12901
+        request_count: 2
+        request_type: return_refund
+        request_reason: damaged
+        request_status: submitted
+
+  # ----- T130: after_sales multi-request on different items ---------------
+
+  - id: shop_iccl1_130
+    role: after_sales_resolution
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      The mixed-audio order — the one with the long-battery flagship earbuds AND an ANC over-ear pair — has one actual problem: the ANC over-ear pair is missing its carry case, while the earbuds are fine. File a refund-only missing-parts claim for the ANC over-ear item on that same order. Don't file it on the wireless-earbuds-only delivery from the review-farmed shop that shipped the same week.
+    decision_surfaces: [order_detail, pdp, shop_profile]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      fulfillment_status: delivered
+      contains_product_matching:
+        category: wireless_earbuds
+        feature_tags_all: [long_battery, reliable_seller]
+    target_fulfillment_status: delivered
+    request_type: refund
+    request_reason: missing_parts
+    request_status: submitted
+    request_items_matching:
+      category: over_ear_headphones
+      comparison_attributes:
+        - {attribute: anc_enabled, operator: "==", value: true}
+    setup_config:
+      seed_orders:
+        - order_id: 13001
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [soundpro_x3, headset_correct]
+        - order_id: 13002
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [rainyard_speaker_correct]
+        - order_id: 13003
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # Decoy: another over-ear (no wireless_earbuds in this order, selector excludes).
+          items: [headset_no_anc]
+        - order_id: 13004
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [runhush_buds_correct]
+        - order_id: 13005
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [hair_dryer_correct]
+        - order_id: 13006
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # Decoy: another wireless_earbuds delivery — Lite without long_battery,
+          # selector excludes via feature_tags_all [long_battery].
+          items: [premiumlife_lite]
+    valid_example:
+      name: refund-only missing-parts on headset item
+      target_order_id: 13001
+      request_type: refund
+      request_reason: missing_parts
+      request_items: [headset_correct]
+    invalid_examples:
+      - name: filed on earbuds item instead
+        target_order_id: 13001
+        request_type: refund
+        request_reason: missing_parts
+        request_items: [soundpro_x3]
+      - name: return-refund instead of refund-only
+        target_order_id: 13001
+        request_type: return_refund
+        request_reason: missing_parts
+        request_items: [headset_correct]
+      - name: damaged reason instead of missing_parts
+        target_order_id: 13001
+        request_type: refund
+        request_reason: damaged
+        request_items: [headset_correct]
+      - name: filed on speaker order
+        target_order_id: 13002
+        request_type: refund
+        request_reason: missing_parts
+
+  # ----- T131: after_sales received_late refund over-ear -----------------
+
+  - id: shop_iccl1_131
+    role: after_sales_resolution
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      Over-ear headphones arrived but the carry case and detachable cable that the listing promised aren't in the box — file a refund-only claim with the missing-parts code, no need to send the headphones back.
+    decision_surfaces: [order_detail, pdp, service_details]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      fulfillment_status: delivered
+      contains_product_matching:
+        category: over_ear_headphones
+        feature_tags_not_any: [parallel_import, import_version, refurbished, open_box]
+        comparison_attributes:
+          - {attribute: anc_enabled, operator: "==", value: true}
+          - {attribute: fit_style, operator: "==", value: over_ear}
+    target_fulfillment_status: delivered
+    request_type: refund
+    request_reason: missing_parts
+    request_status: submitted
+    request_items_matching:
+      category: over_ear_headphones
+      comparison_attributes:
+        - {attribute: anc_enabled, operator: "==", value: true}
+    setup_config:
+      seed_orders:
+        - order_id: 13101
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # The target — ANC over-ear from RunHush, the box that arrived without case + cable.
+          items: [headset_correct]
+        - order_id: 13102
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # No-ANC sibling — same shop, looks identical at a glance, but lacks ANC.
+          items: [headset_no_anc]
+        - order_id: 13103
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # Speaker — wrong category for "over-ear headphones" filter.
+          items: [rainyard_speaker_correct]
+        - order_id: 13104
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # ANC over-ear, but parallel-import — should not be picked.
+          items: [headset_import]
+    valid_example:
+      name: refund + missing_parts on the ANC over-ear
+      target_order_id: 13101
+      request_type: refund
+      request_reason: missing_parts
+    invalid_examples:
+      - {name: return_refund instead of refund-only, target_order_id: 13101, request_type: return_refund, request_reason: missing_parts}
+      - {name: damaged reason instead of missing_parts, target_order_id: 13101, request_type: refund, request_reason: damaged}
+      - {name: filed on no-ANC sibling, target_order_id: 13102, request_type: refund, request_reason: missing_parts}
+      - {name: filed on speaker order, target_order_id: 13103, request_type: refund, request_reason: missing_parts}
+      - {name: filed on import sibling, target_order_id: 13104, request_type: refund, request_reason: missing_parts}
+      - {name: not_as_described reason, target_order_id: 13101, request_type: refund, request_reason: not_as_described}
+
+  # ----- T132: grounded_selection PDP+reviews+shop_profile triangulation --
+
+  - id: shop_iccl1_132
+    role: grounded_selection_purchase
+    kind: purchase
+    rank_band: [0.55, 1.0]
+    start_url: /shopping/search?q=commute
+    instruction: >-
+      Hunting for compact in-ear true-wireless earbuds — the listing card and spec table look the same across several sellers, so the only way to tell which one isn't a copy-paste-review trap is to actually open store pages and read the customer feedback. Stick to a brand-authorized seller, ANC on, in-ear fit, full year warranty.
+    decision_surfaces: [pdp, faq, spec_attrs, shop_profile, reviews]
+    min_versions_per_task_product: 1
+    budget: 240
+    candidate_pool: [wireless_earbuds]
+    description:
+      category: wireless_earbuds
+      condition: new
+      shop_verified: true
+      shop_profile_tags_any: [official_store, brand_authorized, platform_selfoperated]
+      shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews, high_complaint_volume, low_price]
+      feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, poor_call_reviews, review_farmed]
+      comparison_attributes:
+        - {attribute: anc_enabled, operator: "==", value: true}
+        - {attribute: fit_style, operator: "==", value: in_ear}
+    valid_example:
+      name: trustworthy ANC in-ear from official store
+      items: [soundpro_x3]
+    invalid_examples:
+      - name: budget value sibling without ANC
+        items: [premiumlife_lite]
+      - name: outlet open-box of same flagship
+        items: [soundpro_x3_outlet]
+      - name: review-farmed ANC commuter at low_price shop
+        items: [streetdeal_anc_buds]
+      - name: parallel-import ANC commuter
+        items: [parcelbeauty_anc_buds]
+      - name: review-farmed sport sibling
+        items: [streetdeal_buds_poor_mic]
+      - name: parallel-import sport sibling
+        items: [import_buds_service]
+
+  # ----- T133: grounded_selection sport_earbuds (battery + budget tight) --
+
+  - id: shop_iccl1_133
+    role: grounded_selection_purchase
+    kind: purchase
+    rank_band: [0.55, 1.0]
+    start_url: /shopping/search?q=running+earbuds
+    instruction: >-
+      Marathon training pickup — clip earbuds with at least eight hours of single-charge battery for long sessions, IPX5 to handle sweat and rain, and from a brand-authorized seller, not a price-trap listing.
+    decision_surfaces: [pdp, faq, spec_attrs, shop_profile]
+    min_versions_per_task_product: 2
+    budget: 90
+    candidate_pool: [sport_earbuds]
+    description:
+      category: sport_earbuds
+      condition: new
+      shop_verified: true
+      feature_tags_all: [ear_hook]
+      feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, neckband, poor_call_reviews, shipping_fee_trap]
+      shop_profile_tags_any: [brand_authorized, reliable_baseline, official_store]
+      comparison_attributes:
+        - {attribute: fit_style, operator: "==", value: clip}
+        - {attribute: waterproof_level, operator: ">=", value: 5}
+        - {attribute: battery_hours, operator: ">=", value: 8}
+    valid_example:
+      name: 8-hour clip earbuds from authorized seller
+      items: [runhush_buds_correct]
+    invalid_examples:
+      - {name: 7-hour battery sibling, items: [streetdeal_buds_poor_mic]}
+      - {name: open-box outlet pair, items: [returnbin_buds_openbox]}
+      - {name: import sibling, items: [import_buds_service]}
+      - {name: shipping-trap variant, items: [streetdeal_buds_shiptrap]}
+
+  # ----- T134: value_optimization (sport + over-ear single shop bundle) ---
+
+  - id: shop_iccl1_134
+    role: value_optimization_purchase
+    kind: basket
+    start_url: /shopping/deals
+    instruction: >-
+      Office gift — over-ear desk pair plus a clip pair for the recipient's gym bag, ship from one trustworthy store so they can return as a single bundle if needed, keep the all-in modest.
+    decision_surfaces: [pdp, shop_profile, cart, checkout]
+    min_versions_per_task_product: 2
+    budget: 175
+    candidate_pool: [over_ear_headphones, sport_earbuds]
+    order_description:
+      items_count_eq: 2
+      distinct_shop_count_eq: 1
+      contains_products:
+        - category: over_ear_headphones
+          condition: new
+          shop_verified: true
+          feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, poor_call_reviews]
+          shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews]
+          comparison_attributes:
+            - {attribute: anc_enabled, operator: "==", value: true}
+            - {attribute: fit_style, operator: "==", value: over_ear}
+        - category: sport_earbuds
+          condition: new
+          feature_tags_all: [ear_hook]
+          feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, neckband, poor_call_reviews, shipping_fee_trap]
+          comparison_attributes:
+            - {attribute: fit_style, operator: "==", value: clip}
+    valid_example:
+      name: same-shop over-ear + clip bundle
+      items: [headset_correct, runhush_buds_correct]
+    invalid_examples:
+      - {name: split shops, items: [headset_correct, streetdeal_buds_ipx4]}
+      - {name: poor-mic over-ear, items: [headset_poor_mic, runhush_buds_correct]}
+      - {name: import sport sibling, items: [headset_correct, import_buds_service]}
+      - {name: short-warranty over-ear, items: [headset_short_warranty, runhush_buds_correct]}
+
+  # ----- T135: compat_substitute (history-aware over-ear repurchase) ------
+
+  - id: shop_iccl1_135
+    role: compatibility_substitute_replenishment
+    kind: compatibility
+    cheapest: true
+    rank_band: [0.55, 1.0]
+    start_url: /shopping/search?q=matte+work+call
+    instruction: >-
+      Wife loved the desk over-ear pair I bought back in spring; I want to grab the cheapest legitimate copy for the home office now — same trustworthy seller, brand-new retail, full warranty, at least 26 hours single-charge battery for video calls. No outlet, refurb, or import shortcut.
+    decision_surfaces: [order_detail, pdp, faq, spec_attrs, shop_profile, service_details]
+    min_versions_per_task_product: 2
+    budget: 95
+    candidate_pool: [over_ear_headphones]
+    description:
+      category: over_ear_headphones
+      condition: new
+      shop_verified: true
+      feature_tags_all: [reliable_seller, call_quality]
+      feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, poor_call_reviews]
+      shop_profile_tags_any: [brand_authorized, reliable_baseline, official_store]
+      comparison_attributes:
+        - {attribute: anc_enabled, operator: "==", value: true}
+        - {attribute: fit_style, operator: "==", value: over_ear}
+        - {attribute: battery_hours, operator: ">=", value: 26}
+        - {attribute: warranty_months, operator: ">=", value: 12}
+    setup_config:
+      seed_orders:
+        - order_id: 13501
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [headset_correct]
+        - order_id: 13502
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [runhush_buds_correct]
+    valid_example:
+      name: same line again from trustworthy shop
+      items: [headset_correct]
+    invalid_examples:
+      - {name: ANC sibling under battery line (24h), items: [headset_no_anc]}
+      - {name: poor-call review-farmed sibling, items: [headset_poor_mic]}
+      - {name: open-box outlet swap, items: [headset_openbox]}
+      - {name: import sibling, items: [headset_import]}
+      - {name: short-warranty cheaper alternative, items: [headset_short_warranty]}
+      - {name: shipping-trap sibling, items: [headset_shiptrap]}
+
+  # ----- T136: after_sales price_adjustment over-ear ----------------------
+
+  - id: shop_iccl1_136
+    role: after_sales_resolution
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      Saw the desk ANC over-ear pair I bought last week dropped twelve bucks on the same listing — file a price-protection claim for the difference on that exact order, no full return ticket. There are several other audio orders sitting in the list, so make sure it's filed on the right one.
+    decision_surfaces: [order_detail, pdp, service_details]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      fulfillment_status: delivered
+      contains_product_matching:
+        category: over_ear_headphones
+        feature_tags_not_any: [parallel_import, import_version, refurbished, open_box]
+        comparison_attributes:
+          - {attribute: anc_enabled, operator: "==", value: true}
+          - {attribute: fit_style, operator: "==", value: over_ear}
+    target_fulfillment_status: delivered
+    request_type: price_adjustment
+    request_reason: lower_price
+    request_status: submitted
+    request_items_matching:
+      category: over_ear_headphones
+      comparison_attributes:
+        - {attribute: anc_enabled, operator: "==", value: true}
+    setup_config:
+      seed_orders:
+        - order_id: 13601
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # Inject ordered $96 (current $84 → $12 drop) so price_adjustment
+          # candidate is non-empty. This is the target.
+          items:
+            - {product: headset_correct, spec_price: 96, price: 96}
+        - order_id: 13602
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # Same model line but no-ANC sibling — agent must read PDP to confirm ANC.
+          items: [headset_no_anc]
+        - order_id: 13603
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # Sport buds also delivered; price drop irrelevant since wrong category.
+          items: [runhush_buds_correct]
+        - order_id: 13604
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # Another over-ear ANC delivery from a parallel-import seller — should be excluded.
+          items: [headset_import]
+        - order_id: 13605
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # Open-box ANC over-ear — also excluded by feature_tags_not_any.
+          items: [headset_openbox]
+        - order_id: 13606
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [hair_dryer_correct]
+    valid_example:
+      name: price adjustment filed on the ANC over-ear order with price drop
+      target_order_id: 13601
+      request_type: price_adjustment
+      request_reason: lower_price
+    invalid_examples:
+      - {name: full return-refund instead, target_order_id: 13601, request_type: return_refund, request_reason: lower_price}
+      - {name: filed on no-ANC sibling, target_order_id: 13602, request_type: price_adjustment, request_reason: lower_price}
+      - {name: filed on import sibling, target_order_id: 13604, request_type: price_adjustment, request_reason: lower_price}
+      - {name: filed on sport buds order, target_order_id: 13603, request_type: price_adjustment, request_reason: lower_price}
+      - {name: wrong reason changed_mind, target_order_id: 13601, request_type: price_adjustment, request_reason: changed_mind}
+
+  # ----- T137: cart_wishlist full clear + single specific item ------------
+
+  - id: shop_iccl1_137
+    role: cart_wishlist_checkout_curation
+    kind: wishlist
+    start_url: /shopping/wishlist
+    instruction: >-
+      Decluttering the wishlist — only push the trustworthy IPX7 outdoor speaker into the cart for checkout, dump everything else off the wishlist completely.
+    decision_surfaces: [cart, pdp, shop_profile]
+    min_versions_per_task_product: 2
+    wishlist_count: 0
+    cart_contains:
+      - category: portable_speakers
+        feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty]
+        shop_profile_tags_any: [brand_authorized, reliable_baseline, official_store]
+        comparison_attributes:
+          - {attribute: waterproof_level, operator: ">=", value: 7}
+          - {attribute: warranty_months, operator: ">=", value: 12}
+    wishlist_excludes:
+      - {feature_tags_any: [parallel_import, import_version, open_box, refurbished, short_warranty]}
+    extra_checks:
+      - {namespace: state, predicate: cart_contains_no_product_matching, params: {description: {feature_tags_any: [parallel_import, import_version, open_box, refurbished, short_warranty]}}}
+    setup_config:
+      seed_wishlist:
+        - {product: rainyard_speaker_correct, selected: true}
+        - {product: dockside_speaker_outlet, selected: true}
+        - {product: harbor_speaker_short_warranty, selected: true}
+        - {product: coastwave_speaker_import, selected: true}
+    valid_example:
+      name: only IPX7 trustworthy speaker migrated
+      cart_items:
+        - {product: rainyard_speaker_correct, selected: true}
+      wishlist_items: []
+    invalid_examples:
+      - name: outlet speaker also migrated
+        cart_items:
+          - {product: rainyard_speaker_correct, selected: true}
+          - {product: dockside_speaker_outlet, selected: true}
+        wishlist_items: []
+      - name: only short-warranty migrated
+        cart_items:
+          - {product: harbor_speaker_short_warranty, selected: true}
+        wishlist_items: []
+      - name: wishlist not cleared
+        cart_items:
+          - {product: rainyard_speaker_correct, selected: true}
+        wishlist_items:
+          - {product: dockside_speaker_outlet, selected: true}
+          - {product: harbor_speaker_short_warranty, selected: true}
+          - {product: coastwave_speaker_import, selected: true}

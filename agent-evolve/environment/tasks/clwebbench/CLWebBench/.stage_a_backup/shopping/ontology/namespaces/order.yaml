@@ -1,0 +1,55 @@
+namespace: order
+description: |
+  A committed / historic order. Rule engine computes final_price from the
+  cart snapshot + applied coupons + shop promotions + shipping thresholds.
+
+fields:
+  order_id:
+    kind: int
+  items:
+    kind: record_list
+    schema:
+      product_id: {kind: ref, namespace: item}
+      spec_label: {kind: string}
+      quantity: {kind: int, min: 1, default: 1}
+      spec_price: {kind: float, min: 0.0}
+      price: {kind: float, min: 0.0}
+  applied_coupons:
+    kind: list
+    element_kind: string
+    notes: "Coupon ids actually applied to this order."
+  breakdown:
+    kind: record
+    schema:
+      subtotal: {kind: float, min: 0.0}
+      shipping_fee: {kind: float, min: 0.0}
+      coupon_discount: {kind: float, min: 0.0}
+      shop_promotion_discount: {kind: float, min: 0.0}
+      final_price: {kind: float, min: 0.0}
+      applied_rule_ids: {kind: list, element_kind: string}
+  final_price:
+    kind: float
+    min: 0.0
+  checkout_mode:
+    kind: enum
+    values_ref: checkout_modes
+    default: cart
+  fulfillment_status:
+    kind: enum
+    values_ref: fulfillment_statuses
+    default: awaiting_shipment
+  placed_at:
+    kind: datetime
+    notes: "ISO-8601 timestamp; optional in legacy snapshots."
+  after_sales_requests:
+    kind: list
+    element_kind: ref
+    element_namespace: after_sales
+
+derived:
+  distinct_shop_count:
+    expr: cardinality(items[*].product_id.shop_id)
+    returns: int
+  items_count:
+    expr: len(items)
+    returns: int

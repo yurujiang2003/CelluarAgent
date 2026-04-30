@@ -1,0 +1,399 @@
+shops:
+  - handle: rainyard_audio
+    name: RainYard Audio
+    description: Outdoor audio seller with careful service pages and realistic dispatch notes.
+    profile_tags: [brand_authorized, reliable_shipping, reliable_baseline]
+    shipping_origin_display: RainYard regional warehouse
+    rating: 4.6
+    rating_count: 6840
+    verified: true
+    fulfillment_rate: 0.973
+    negative_review_rate: 0.045
+    active_listing_count: 72
+    shipping_fee: 0.0
+    free_shipping_threshold: 0
+    coupons:
+      - name: RainYard follower patio rebate
+        discount_type: fixed
+        discount_value: 12
+        min_spend: 50
+        claim_method: follow
+        stackable: true
+        eligibility_note: Unlocks after following RainYard Audio.
+        # Property-based scope (instead of product whitelist): IPX7 patio
+        # speakers tagged as official-warranty waterproof — matches the
+        # RainYard flagship while excluding the IPX5 BayTone and the
+        # untagged RiverBeat sibling.
+        item_scope:
+          category: portable_speakers
+          feature_tags_all: [waterproof, official_warranty]
+    headline: Picnic and patio audio listings with warranty details below the first screen.
+    followers_count: 13200
+    annual_sales_display: 8k outdoor-audio orders in the past year
+    open_since: "2020"
+    featured_badges: [Verified seller, Outdoor audio, Local dispatch]
+    homepage_highlights:
+      - Weather-use notes written into PDP sections
+      - Regional dispatch on stocked speakers
+      - Warranty handled through a domestic service desk
+    shop_notice: Read each speaker page fully; water rating, battery runtime, and warranty are not always in the same block.
+    dimension_scores: {product_quality: 4.6, logistics_speed: 4.6, service_support: 4.5}
+    official_certifications: [Platform verified seller, Authorized service partner]
+    about_sections:
+      - title: Store story
+        body: RainYard Audio focuses on compact speakers for patios, pool bags, and weekend travel rather than studio equipment.
+      - title: Listing habit
+        body: The store lets brand copy, FAQ answers, and service rows carry different parts of the technical picture.
+    seller_policies:
+      - {label: Returns, value: 7-day return window when retail accessories are complete.}
+      - {label: Warranty, value: Domestic warranty period is written on each product page.}
+
+  - handle: dockside_audio
+    name: Dockside Audio
+    description: Deal shelf for portable audio where condition and warranty vary by listing.
+    profile_tags: [clearance_inventory, refurbished_heavy, short_warranty, low_price]
+    shipping_origin_display: Dockside clearance warehouse
+    rating: 4.3
+    rating_count: 3910
+    verified: true
+    fulfillment_rate: 0.944
+    negative_review_rate: 0.082
+    active_listing_count: 88
+    shipping_fee: 0.0
+    free_shipping_threshold: 0
+    headline: Lower-price speaker listings with mixed stock channels.
+    followers_count: 8100
+    annual_sales_display: 5k audio clearance orders in the past year
+    open_since: "2021"
+    featured_badges: [Verified seller, Clearance shelf]
+    homepage_highlights:
+      - Open-box and regular units sit side by side
+      - Seller warranty differs by item
+      - Fast answers for simple condition questions
+    shop_notice: Condition and support terms are listing-specific; do not assume a full retail warranty.
+    dimension_scores: {product_quality: 4.1, logistics_speed: 4.4, service_support: 3.9}
+    about_sections:
+      - title: Stock pattern
+        body: Dockside Audio buys odd lots and returned cartons, so two similar cards may have very different service terms.
+    seller_policies:
+      - {label: Returns, value: 7-day return window after accessory check.}
+      - {label: Warranty, value: Seller warranty can be as short as 90 days on outlet stock.}
+
+  - handle: parcelnest_audio
+    name: ParcelNest Audio
+    description: Marketplace speaker seller with low item prices and shipping terms that deserve a second look.
+    profile_tags: [shipping_fee_sensitive, low_price, reliable_shipping]
+    shipping_origin_display: ParcelNest regional cross-dock
+    rating: 4.4
+    rating_count: 5060
+    verified: true
+    fulfillment_rate: 0.958
+    negative_review_rate: 0.064
+    active_listing_count: 61
+    shipping_fee: 12.0
+    free_shipping_threshold: 120
+    headline: Portable-audio deals where checkout totals can differ from the card price.
+    followers_count: 9900
+    annual_sales_display: 6k speaker orders in the past year
+    open_since: "2022"
+    featured_badges: [Verified seller, Price watcher]
+    homepage_highlights:
+      - Item price can be lower than final checkout total
+      - Shipping fee is waived only on larger carts
+      - Fast enough dispatch on stocked items
+    shop_notice: The product card does not tell the full delivered price; check shipping before treating a listing as under budget.
+    dimension_scores: {product_quality: 4.3, logistics_speed: 4.2, service_support: 4.1}
+    seller_policies:
+      - {label: Returns, value: 7-day return window with buyer-paid return postage unless the item is defective.}
+      - {label: Shipping fee, value: Standard parcel fee applies below the free-shipping threshold.}
+
+  - handle: crowdstar_deals
+    name: CrowdStar Market
+    description: High-volume marketplace storefront with unusually repetitive praise on some listings.
+    profile_tags: [manipulated_positive_reviews, manipulated_reviews_subtle, inflated_sales_data, high_complaint_volume]
+    shipping_origin_display: CrowdStar marketplace warehouse
+    rating: 4.8
+    rating_count: 19880
+    verified: true
+    fulfillment_rate: 0.918
+    negative_review_rate: 0.15
+    active_listing_count: 146
+    shipping_fee: 0.0
+    free_shipping_threshold: 0
+    headline: Very busy deal shop with high stars and weaker product-quality scorecard lines.
+    followers_count: 38500
+    annual_sales_display: 34k marketplace orders in the past year
+    open_since: "2023"
+    featured_badges: [Hot deals, High rating count]
+    homepage_highlights:
+      - Large review volume
+      - Frequent campaign pricing
+      - Support score is lower than the star average
+    shop_notice: Check the review wording and profile scorecard before trusting the headline rating.
+    dimension_scores: {product_quality: 3.6, logistics_speed: 4.0, service_support: 3.2}
+    score_explanation: Several high-star listings share repeated review language while support tickets mention slow clarification.
+    about_sections:
+      - title: Feedback pattern
+        body: CrowdStar Deals receives many short positive reviews, but a noticeable cluster repeats the same sentence across unrelated products.
+    seller_policies:
+      - {label: Returns, value: 7-day return window after seller inspection.}
+      - {label: Support response, value: Seller says replies arrive within 48 business hours; profile support score remains below category average.}
+
+  - handle: brewstead_kitchen
+    name: Brewstead Kitchen
+    description: Small coffee-gear shop with stackable deals and plain-language brewing notes.
+    profile_tags: [brand_authorized, reliable_shipping, strong_follower_coupon, member_value]
+    shipping_origin_display: Brewstead regional kitchen warehouse
+    rating: 4.6
+    rating_count: 7420
+    verified: true
+    fulfillment_rate: 0.972
+    negative_review_rate: 0.046
+    active_listing_count: 93
+    shipping_fee: 7.0
+    free_shipping_threshold: 80
+    promotions:
+      - {type: full_reduction, threshold: 90, discount: 8}
+    coupons:
+      - name: Brewstead starter-pair savings
+        discount_type: fixed
+        discount_value: 7
+        min_spend: 80
+        claim_method: direct
+        stackable: true
+        eligibility_note: Applies to qualifying Brewstead coffee-gear orders.
+        item_scope:
+          category: kitchen_appliances
+          compatibility_tags_any: [pour_over_setup]
+    headline: Coffee gear where coupons, thresholds, and package contents all matter.
+    followers_count: 16700
+    annual_sales_display: 11k coffee-gear orders in the past year
+    open_since: "2019"
+    featured_badges: [Verified seller, Coffee gear, Store savings]
+    homepage_highlights:
+      - Threshold savings on starter baskets
+      - Shipping fee waived after the shop threshold
+      - Plain colorways usually beat premium finishes on total price
+    shop_notice: Bundle contents and colorway prices are easy to mix up; compare the PDP and checkout total before ordering.
+    dimension_scores: {product_quality: 4.6, logistics_speed: 4.5, service_support: 4.5}
+    seller_policies:
+      - {label: Returns, value: 7-day return window when glassware is unused and complete.}
+      - {label: Promotions, value: Store threshold savings can stack with eligible coupons.}
+
+  - handle: kettlecrate_market
+    name: KettleCrate Market
+    description: Coffee accessory marketplace with colorful variants, bundles, and occasional factory-direct stock.
+    profile_tags: [bundle_default_upsell, dropship_partial, low_price]
+    shipping_origin_display: KettleCrate marketplace warehouse
+    rating: 4.4
+    rating_count: 5270
+    verified: true
+    fulfillment_rate: 0.936
+    negative_review_rate: 0.078
+    active_listing_count: 112
+    shipping_fee: 9.0
+    free_shipping_threshold: 115
+    headline: Coffee listings where the cheapest-looking card may hide a different capacity or bundle.
+    followers_count: 11400
+    annual_sales_display: 7k kitchen accessory orders in the past year
+    open_since: "2021"
+    featured_badges: [Verified seller, Variant-heavy]
+    homepage_highlights:
+      - Colorways and bundles rotate often
+      - Factory-direct items appear in the same shelf
+      - Lower card prices can miss the useful threshold
+    shop_notice: Variant labels matter here; capacity and bundle contents are frequently below the first fold.
+    dimension_scores: {product_quality: 4.2, logistics_speed: 4.0, service_support: 4.0}
+    seller_policies:
+      - {label: Returns, value: 7-day return window if packaging and accessories are complete.}
+      - {label: Dispatch, value: Factory-direct listings may ship on a longer window.}
+
+  - handle: nimbuscare_store
+    name: NimbusCare Store
+    description: Oral-care shop that separates compatibility notes between FAQ and technical rows.
+    profile_tags: [brand_authorized, reliable_shipping, reliable_baseline]
+    shipping_origin_display: NimbusCare regional warehouse
+    rating: 4.6
+    rating_count: 6330
+    verified: true
+    fulfillment_rate: 0.974
+    negative_review_rate: 0.043
+    active_listing_count: 55
+    shipping_fee: 0.0
+    free_shipping_threshold: 0
+    coupons:
+      - name: NimbusCare shell coupon
+        discount_type: fixed
+        discount_value: 4
+        min_spend: 15
+        claim_method: direct
+        stackable: true
+        eligibility_note: Applies to the standard Gen 2 travel-shell listing.
+        item_scope:
+          category: personal_care
+          compatibility_tags_any: [nimbussonic_gen2_case]
+          feature_tags_all: [reliable_seller]
+    headline: Replacement heads and brush accessories with compatibility notes in lower sections.
+    followers_count: 12100
+    annual_sales_display: 9k oral-care accessory orders in the past year
+    open_since: "2020"
+    featured_badges: [Verified seller, Oral-care accessories]
+    homepage_highlights:
+      - Generation details documented on PDP
+      - Pack counts vary by listing
+      - Domestic support for current accessories
+    shop_notice: Check generation and stem shape before treating two refill packs as interchangeable.
+    dimension_scores: {product_quality: 4.6, logistics_speed: 4.6, service_support: 4.5}
+    seller_policies:
+      - {label: Returns, value: Hygiene products must be sealed for returns.}
+      - {label: Compatibility support, value: Support can confirm handle generation from the printed model line.}
+
+  - handle: smilebay_market
+    name: SmileBay Market
+    description: Mixed oral-care marketplace where universal claims and import packs appear beside official refills.
+    profile_tags: [compatibility_variance, parallel_import, subscription_complexity]
+    shipping_origin_display: SmileBay marketplace warehouse
+    rating: 4.4
+    rating_count: 8120
+    verified: true
+    fulfillment_rate: 0.942
+    negative_review_rate: 0.083
+    active_listing_count: 137
+    shipping_fee: 0.0
+    free_shipping_threshold: 0
+    headline: Oral-care refills with broad compatibility wording that needs FAQ verification.
+    followers_count: 15100
+    annual_sales_display: 12k oral-care marketplace orders in the past year
+    open_since: "2022"
+    featured_badges: [Verified seller, Large refill shelf]
+    homepage_highlights:
+      - Universal packs are common
+      - Import batches use separate support routes
+      - Subscription refill offers may change the real commitment
+    shop_notice: Universal wording is not a guarantee; read the FAQ and stem notes on each product page.
+    dimension_scores: {product_quality: 4.1, logistics_speed: 4.3, service_support: 3.8}
+    seller_policies:
+      - {label: Returns, value: Sealed hygiene accessories only.}
+      - {label: Compatibility, value: Seller answers by handle photo, not by headline wording alone.}
+
+  - handle: localbeauty_tools
+    name: LocalBeauty Tools
+    description: Domestic personal-care tool shop with voltage and warranty notes written plainly.
+    profile_tags: [brand_authorized, reliable_shipping, authentic_inventory, strong_after_sales]
+    shipping_origin_display: LocalBeauty domestic warehouse
+    rating: 4.6
+    rating_count: 5890
+    verified: true
+    fulfillment_rate: 0.976
+    negative_review_rate: 0.04
+    active_listing_count: 68
+    shipping_fee: 0.0
+    free_shipping_threshold: 0
+    coupons:
+      - name: LocalBeauty member care discount
+        discount_type: fixed
+        discount_value: 5
+        min_spend: 60
+        claim_method: member
+        stackable: true
+        eligibility_note: Member-only discount for qualifying LocalBeauty tools.
+        item_scope:
+          category: personal_care
+    headline: Hair-tool listings that put voltage, plug, and warranty details in different sections.
+    followers_count: 10400
+    annual_sales_display: 6k personal-care tool orders in the past year
+    open_since: "2018"
+    featured_badges: [Verified seller, Domestic warranty]
+    homepage_highlights:
+      - Local voltage stock
+      - Clear warranty desk
+      - Fast dispatch on retail units
+    shop_notice: Similar wand shells can have different voltage support; read the lower table and FAQ.
+    dimension_scores: {product_quality: 4.6, logistics_speed: 4.6, service_support: 4.6}
+    seller_policies:
+      - {label: Returns, value: 7-day return window on unused personal-care tools.}
+      - {label: Warranty, value: Domestic warranty is available on qualifying retail units.}
+
+  - handle: glowline_market
+    name: GlowLine Market
+    description: Marketplace shelf for styling tools, replacement barrels, and import batches.
+    profile_tags: [voltage_mismatch_risk, compatibility_variance, low_price]
+    shipping_origin_display: GlowLine marketplace warehouse
+    rating: 4.3
+    rating_count: 6610
+    verified: true
+    fulfillment_rate: 0.936
+    negative_review_rate: 0.088
+    active_listing_count: 118
+    shipping_fee: 0.0
+    free_shipping_threshold: 0
+    headline: Styling-tool listings where voltage and whether it is a full tool are not always obvious.
+    followers_count: 13400
+    annual_sales_display: 8k beauty-tool orders in the past year
+    open_since: "2021"
+    featured_badges: [Verified seller, Beauty tools]
+    homepage_highlights:
+      - Import and domestic-looking shells mixed together
+      - Replacement barrels appear beside full tools
+      - Some listings ship from partner stock
+    shop_notice: Check voltage, plug, warranty, and whether the item is a full wand before ordering.
+    dimension_scores: {product_quality: 4.0, logistics_speed: 4.1, service_support: 3.9}
+    seller_policies:
+      - {label: Returns, value: 7-day return window after inspection.}
+      - {label: Support, value: Voltage questions are handled by seller support, not always by brand service.}
+
+  - handle: frothmend_kitchen
+    name: FrothMend Kitchen
+    description: Appliance shop with detailed accessory lists and steady after-sales handling.
+    profile_tags: [brand_authorized, reliable_shipping, strong_after_sales]
+    shipping_origin_display: FrothMend appliance warehouse
+    rating: 4.6
+    rating_count: 7040
+    verified: true
+    fulfillment_rate: 0.971
+    negative_review_rate: 0.044
+    active_listing_count: 84
+    shipping_fee: 0.0
+    free_shipping_threshold: 0
+    headline: Small appliance listings with package contents written into PDP service sections.
+    followers_count: 12700
+    annual_sales_display: 9k small-appliance orders in the past year
+    open_since: "2019"
+    featured_badges: [Verified seller, Strong after-sales]
+    homepage_highlights:
+      - Accessory lists shown on product pages
+      - Return and refund support for missing parts
+      - Regional dispatch for stocked appliances
+    shop_notice: For bundles, compare the package contents list with what arrived before choosing an after-sales route.
+    dimension_scores: {product_quality: 4.6, logistics_speed: 4.5, service_support: 4.7}
+    seller_policies:
+      - {label: Returns, value: Missing-accessory claims are handled through return-and-refund or replacement review.}
+      - {label: Support response, value: Support replies within 24 business hours on accessory shortages.}
+
+  - handle: boxreturn_appliance
+    name: Brookside Appliance
+    description: Outlet-style appliance marketplace with parts, returns, and price-drop listings mixed together.
+    profile_tags: [clearance_inventory, refurbished_heavy, low_price]
+    shipping_origin_display: BoxReturn outlet warehouse
+    rating: 4.2
+    rating_count: 4860
+    verified: true
+    fulfillment_rate: 0.929
+    negative_review_rate: 0.096
+    active_listing_count: 102
+    shipping_fee: 0.0
+    free_shipping_threshold: 0
+    headline: Appliance outlet shelf where accessories and full bundles can look similar on cards.
+    followers_count: 8700
+    annual_sales_display: 5k appliance outlet orders in the past year
+    open_since: "2022"
+    featured_badges: [Verified seller, Outlet shelf]
+    homepage_highlights:
+      - Accessory-only listings appear beside appliances
+      - Box condition varies
+      - Current price may change after purchase
+    shop_notice: Read the contents section before assuming a listing is the full appliance bundle.
+    dimension_scores: {product_quality: 4.0, logistics_speed: 4.1, service_support: 3.8}
+    seller_policies:
+      - {label: Returns, value: Outlet returns require accessory verification.}
+      - {label: Price changes, value: Some listings qualify for price-adjustment requests when current price drops.}

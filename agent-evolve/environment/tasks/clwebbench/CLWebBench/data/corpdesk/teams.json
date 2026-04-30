@@ -1,0 +1,77 @@
+[
+  {
+    "id": 1,
+    "name": "Service Desk",
+    "function": "frontline_triage"
+  },
+  {
+    "id": 2,
+    "name": "Access Management",
+    "function": "access_fulfillment"
+  },
+  {
+    "id": 3,
+    "name": "Design Systems",
+    "function": "design_apps"
+  },
+  {
+    "id": 4,
+    "name": "Analytics Platform",
+    "function": "analytics_apps"
+  },
+  {
+    "id": 5,
+    "name": "Developer Platform",
+    "function": "engineering_tools"
+  },
+  {
+    "id": 6,
+    "name": "Security Operations",
+    "function": "security_review"
+  },
+  {
+    "id": 7,
+    "name": "Revenue Systems",
+    "function": "business_apps"
+  },
+  {
+    "id": 8,
+    "name": "Workplace Engineering",
+    "function": "device_fulfillment"
+  },
+  {
+    "id": 9,
+    "name": "Identity Operations",
+    "function": "identity_and_auth"
+  },
+  {
+    "id": 10,
+    "name": "People Systems",
+    "function": "hr_apps"
+  },
+  {
+    "id": 11,
+    "name": "Finance Systems",
+    "function": "finance_apps"
+  },
+  {
+    "id": 12,
+    "name": "Meetings Platform",
+    "function": "conference_support"
+  },
+  {
+    "id": 13,
+    "name": "Network Operations",
+    "function": "network"
+  },
+  {
+    "id": 14,
+    "name": "Procurement",
+    "function": "procurement"
+  },
+  {
+    "id": 15,
+    "name": "Executive Approval",
+    "function": "director_approvals"
+  }
+]

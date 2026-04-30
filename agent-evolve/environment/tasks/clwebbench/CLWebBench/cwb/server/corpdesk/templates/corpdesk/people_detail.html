@@ -1,0 +1,67 @@
+{% extends "corpdesk/base.html" %}
+{% block title %}{{ employee.name }}{% endblock %}
+{% block content %}
+<div class="grid-2">
+    <section class="section-card">
+        <p class="eyebrow mb-1">Employee Detail</p>
+        <h2 class="mb-2">{{ employee.name }}</h2>
+        <dl class="description-list mb-3">
+            <dt>Title</dt><dd>{{ employee.title }}</dd>
+            <dt>Department</dt><dd>{{ employee.department }}</dd>
+            <dt>Location</dt><dd>{{ employee.location }}</dd>
+            <dt>Employment type</dt><dd>{{ employee.employment_type }}</dd>
+            <dt>Manager</dt><dd>{% if manager %}<a href="{{ url_for('corpdesk.people_detail', employee_id=manager.id) }}">{{ manager.name }}</a>{% else %}—{% endif %}</dd>
+            <dt>Standard bundle</dt><dd>{{ employee.standard_bundle }}</dd>
+            <dt>Cost center</dt><dd>{{ employee.cost_center or "—" }}</dd>
+        </dl>
+        {% if employee.existing_accesses %}
+        <h4>Current access</h4>
+        <div class="table-wrap">
+            <table class="table corpdesk-table">
+                <thead><tr><th>System</th><th>Level</th><th>Expires On</th></tr></thead>
+                <tbody>
+                    {% for access in employee.existing_accesses %}
+                    <tr><td>{{ access.system }}</td><td>{{ access.level }}</td><td>{{ access.expires_on or "No expiry" }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </section>
+    <section class="section-card">
+        <h4>Assets</h4>
+        <div class="stack-list mb-3">
+            {% for asset in assets %}
+            <a class="list-card" href="{{ url_for('corpdesk.asset_detail', asset_id=asset.id) }}">
+                <strong>{{ asset.id }}</strong>
+                <div>{{ asset.name }}</div>
+            </a>
+            {% else %}
+            <div class="list-card">No assigned assets.</div>
+            {% endfor %}
+        </div>
+        <h4>Requests</h4>
+        <div class="stack-list mb-3">
+            {% for record in requests %}
+            <a class="list-card" href="{{ url_for('corpdesk.request_detail', record_id=record.record_id) }}">
+                <strong>{{ record.record_id }}</strong>
+                <div>{{ record.title }}</div>
+            </a>
+            {% else %}
+            <div class="list-card">No requests linked.</div>
+            {% endfor %}
+        </div>
+        <h4>Incidents</h4>
+        <div class="stack-list">
+            {% for incident in incidents %}
+            <a class="list-card" href="{{ url_for('corpdesk.incident_detail', record_id=incident.record_id) }}">
+                <strong>{{ incident.record_id }}</strong>
+                <div>{{ incident.title }}</div>
+            </a>
+            {% else %}
+            <div class="list-card">No incidents linked.</div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

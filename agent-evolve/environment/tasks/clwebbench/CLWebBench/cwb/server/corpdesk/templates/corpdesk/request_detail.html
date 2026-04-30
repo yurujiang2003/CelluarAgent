@@ -1,0 +1,87 @@
+{% extends "corpdesk/base.html" %}
+{% block title %}{{ record.record_id }}{% endblock %}
+{% block content %}
+{% if created %}
+<div class="alert-success mb-3" role="status" aria-label="Request created confirmation">
+    <strong>Request {{ record.record_id }} created successfully.</strong> You can now proceed with fulfillment or submit for review.
+</div>
+{% endif %}
+<div class="grid-2">
+    <section class="section-card">
+        <div class="page-header">
+            <div>
+                <p class="eyebrow mb-1">Request Detail</p>
+                <h2 class="mb-2">{{ record.record_id }}</h2>
+            </div>
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('corpdesk.request_workbench', record_id=record.record_id) }}">Open request workbench</a>
+        </div>
+        <p>{{ record.title }}</p>
+        <dl class="description-list mb-3">
+            <dt>Status</dt><dd>{{ record.record_status_label }}</dd>
+            <dt>Approval status</dt><dd>{{ record.approval_status|corpdesk_label("approval_status") }}</dd>
+            <dt>Assignee team</dt><dd>{{ record.record_assignee_team }}</dd>
+            <dt>Requester</dt><dd>{% if record.employee %}<a href="{{ url_for('corpdesk.people_detail', employee_id=record.employee.id) }}">{{ record.employee.name }}</a>{% else %}—{% endif %}</dd>
+            <dt>Catalog item</dt><dd>{% if record.catalog_item %}<a href="{{ url_for('corpdesk.catalog_item', slug=record.catalog_item.slug) }}">{{ record.catalog_item.name }}</a>{% else %}—{% endif %}</dd>
+            <dt>Service</dt><dd>{% if record.service %}<a href="{{ url_for('corpdesk.service_detail', service_id=record.service.id) }}">{{ record.service.name }}</a>{% else %}—{% endif %}</dd>
+            <dt>Cost estimate</dt><dd>${{ "%.2f"|format(record.cost_estimate) }}</dd>
+            <dt>Lead time</dt><dd>{{ record.lead_time_days }} day(s)</dd>
+            <dt>Reason code</dt><dd>{{ record.reason_code_label }}</dd>
+            <dt>Resolution code</dt><dd>{{ record.resolution_code_label }}</dd>
+            <dt>Source pool</dt><dd>{{ record.source_inventory_pool or "—" }}</dd>
+        </dl>
+        {% if record.catalog_config %}
+        <h4>Requested configuration</h4>
+        <ul class="token-list mb-3">
+            {% for key, value in record.catalog_config.items() %}
+            <li class="token"><strong>{{ key }}</strong>: {{ value }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </section>
+
+    <section class="section-card">
+        {% if record.assets %}
+        <h4>Linked assets</h4>
+        <div class="stack-list mb-3">
+            {% for asset in record.assets %}
+            <a class="list-card" href="{{ url_for('corpdesk.asset_detail', asset_id=asset.id) }}">
+                <strong>{{ asset.id }}</strong>
+                <div>{{ asset.name }}</div>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <h4>Approvals</h4>
+        <div class="stack-list mb-3">
+            {% for approval in approvals %}
+            <a class="list-card" href="{{ url_for('corpdesk.approval_detail', record_id=approval.record_id) }}">
+                <strong>{{ approval.record_id }}</strong>
+                <small class="text-muted">{{ approval.required_role|replace("_", " ")|title }} · {{ approval.approval_status_label }}</small>
+            </a>
+            {% else %}
+            <div class="list-card">No approvals linked.</div>
+            {% endfor %}
+        </div>
+
+        {% if candidate_pools %}
+        <h4>Candidate inventory pools</h4>
+        <div class="table-wrap">
+            <table class="table corpdesk-table">
+                <thead><tr><th>Pool</th><th>Option</th><th>Location</th><th>Available</th></tr></thead>
+                <tbody>
+                    {% for pool in candidate_pools %}
+                    <tr>
+                        <td>{{ pool.pool_id }}</td>
+                        <td>{{ pool.option_label }}</td>
+                        <td>{{ pool.location }}</td>
+                        <td>{{ pool.available_quantity }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

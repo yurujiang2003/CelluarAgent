@@ -1,0 +1,3696 @@
+[
+  {
+    "id": "KB-2001",
+    "slug": "contractor-software-access-policy",
+    "title": "Contractor software access policy",
+    "category": "Policy",
+    "audience": "Internal",
+    "effective_from": "2026-03-01",
+    "summary": "Contractors default to the lowest valid access tier and short durations unless an approved exception exists.",
+    "body_sections": [
+      {
+        "heading": "Default rule",
+        "paragraphs": [
+          "Contractors should receive the lowest valid plan that still supports the business need.",
+          "Temporary access should stay at 90 days or less unless an explicit exception is already recorded."
+        ],
+        "bullets": [
+          "Use viewer or read-only plans whenever possible.",
+          "Escalate higher-cost plans only when policy and approvals support them."
+        ]
+      }
+    ],
+    "faq_items": [
+      {
+        "question": "Can contractors receive editor-style access?",
+        "answer": "Only with a documented exception and the correct owner or security approvals."
+      }
+    ],
+    "related_catalog_item_ids": [
+      "CAT-FIGMA",
+      "CAT-TABLEAU",
+      "CAT-SALESFORCE",
+      "CAT-NOTION"
+    ],
+    "related_service_ids": []
+  },
+  {
+    "id": "KB-2002",
+    "slug": "modify-existing-access-instead-of-new-request",
+    "title": "Modify existing access instead of creating a new request",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-10",
+    "summary": "When the user already has access, use the modify-access workflow rather than creating a second net-new request.",
+    "body_sections": [
+      {
+        "heading": "When to use modify-access",
+        "paragraphs": [
+          "If the user already has an active entitlement, extend or adjust it with the modify-access catalog item.",
+          "Do not create a second access record for the same system just to extend duration."
+        ],
+        "bullets": [
+          "Typical cases: GitHub extension, Salesforce extension, Tableau renewal."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-ACCESS-EXT",
+      "CAT-GITHUB",
+      "CAT-TABLEAU",
+      "CAT-SALESFORCE"
+    ],
+    "related_service_ids": []
+  },
+  {
+    "id": "KB-2003",
+    "slug": "github-privileged-access-requires-security-review",
+    "title": "GitHub privileged access requires security review",
+    "category": "Policy",
+    "audience": "Internal",
+    "effective_from": "2026-02-15",
+    "summary": "GitHub requests always require security review, and privileged scopes require stronger scrutiny.",
+    "body_sections": [
+      {
+        "heading": "Security handling",
+        "paragraphs": [
+          "All GitHub requests route through security review.",
+          "Admin access should be limited to approved engineering owners and should not be used for interns."
+        ],
+        "bullets": [
+          "Read access is lower-risk.",
+          "Write access may still need security validation for external contributors."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-GITHUB"
+    ],
+    "related_service_ids": [
+      "SVC-GITHUB"
+    ]
+  },
+  {
+    "id": "KB-2004",
+    "slug": "analytics-access-guidance",
+    "title": "Analytics access guidance",
+    "category": "Policy",
+    "audience": "Internal",
+    "effective_from": "2026-01-20",
+    "summary": "Analytics tools use tiered licensing. Snowflake elevated roles require security review and Tableau Explorer should be granted only when Viewer is insufficient.",
+    "body_sections": [
+      {
+        "heading": "Tableau and Snowflake",
+        "paragraphs": [
+          "Tableau Viewer is the default plan for dashboard consumption.",
+          "Snowflake Analyst is allowed for employees with governed data work and requires manager plus security review."
+        ],
+        "bullets": [
+          "Use Snowflake Reader when only read-only dataset browsing is needed.",
+          "Avoid admin roles unless the employee is explicitly operating the platform."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-TABLEAU",
+      "CAT-SNOWFLAKE"
+    ],
+    "related_service_ids": [
+      "SVC-TABLEAU",
+      "SVC-SNOWFLAKE"
+    ]
+  },
+  {
+    "id": "KB-2005",
+    "slug": "laptop-replacement-routing",
+    "title": "Laptop replacement routing",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-01-05",
+    "summary": "Laptop replacement should start from the asset page so the request stays linked to the device and correct reason code.",
+    "body_sections": [
+      {
+        "heading": "Required path",
+        "paragraphs": [
+          "Start from the asset and open the replacement workflow so the request links back to the device.",
+          "Warranty replacements and refresh replacements should stay distinct."
+        ],
+        "bullets": [
+          "In-warranty failures should use warranty replacement.",
+          "Out-of-warranty devices that meet refresh policy should use refresh replacement."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-LAP-REPL",
+      "CAT-MON-REPL",
+      "CAT-PHONE-REPL",
+      "CAT-DOCK-REPL"
+    ],
+    "related_service_ids": [
+      "SVC-ENDPOINT"
+    ]
+  },
+  {
+    "id": "KB-2006",
+    "slug": "warranty-vs-refresh-hardware-policy",
+    "title": "Warranty vs refresh hardware policy",
+    "category": "Policy",
+    "audience": "Internal",
+    "effective_from": "2026-01-12",
+    "summary": "Use warranty replacement for in-warranty failures and refresh replacement for refresh-eligible or out-of-warranty assets.",
+    "body_sections": [
+      {
+        "heading": "Decision rule",
+        "paragraphs": [
+          "In-warranty failed hardware should use warranty replacement.",
+          "Refresh-eligible or out-of-warranty assets should use refresh replacement unless a specific failure workflow applies."
+        ],
+        "bullets": [
+          "Asset failure can be used when the hardware is damaged and no policy-specific route supersedes it."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-LAP-REPL",
+      "CAT-MON-REPL",
+      "CAT-PHONE-REPL",
+      "CAT-DOCK-REPL"
+    ],
+    "related_service_ids": [
+      "SVC-ENDPOINT"
+    ]
+  },
+  {
+    "id": "KB-2021",
+    "slug": "endpoint-standard-bundle-reference",
+    "title": "Endpoint standard bundle reference",
+    "category": "Policy",
+    "audience": "Internal",
+    "effective_from": "2026-02-03",
+    "summary": "Use the employee's standard bundle to choose the matching replacement model when a device replacement request is created.",
+    "body_sections": [
+      {
+        "heading": "Bundle to replacement mapping",
+        "paragraphs": [
+          "Replacement requests should preserve the employee's assigned hardware bundle unless a separate approved exception exists.",
+          "Use the employee profile and the bundle matrix below before choosing a replacement model."
+        ],
+        "bullets": [
+          "Engineering Performance 15 maps to the 15-inch performance laptop and Thunderbolt dock.",
+          "Exec Mobility 14 maps to the MacBook 14-inch laptop and iPhone 15.",
+          "Design Studio 14 maps to the ultrawide monitor setup."
+        ],
+        "table": {
+          "headers": [
+            "Standard bundle",
+            "Laptop replacement",
+            "Monitor replacement",
+            "Phone replacement",
+            "Dock replacement"
+          ],
+          "rows": [
+            [
+              "Analytics Standard 14",
+              "Lenovo 14-inch",
+              "Dell 27-inch",
+              "iPhone SE",
+              "USB-C Dock"
+            ],
+            [
+              "General Standard 14",
+              "Lenovo 14-inch",
+              "Dell 27-inch",
+              "iPhone SE",
+              "USB-C Dock"
+            ],
+            [
+              "Design Studio 14",
+              "Lenovo 14-inch",
+              "LG 34-inch ultrawide",
+              "iPhone SE",
+              "USB-C Dock"
+            ],
+            [
+              "Engineering Performance 15",
+              "Lenovo 15-inch",
+              "Dell 27-inch",
+              "iPhone 15",
+              "Thunderbolt Dock"
+            ],
+            [
+              "Exec Mobility 14",
+              "MacBook 14-inch",
+              "Dell 27-inch",
+              "iPhone 15",
+              "USB-C Dock"
+            ],
+            [
+              "Mobility Compact",
+              "Lenovo 14-inch",
+              "Dell 27-inch",
+              "iPhone SE",
+              "USB-C Dock"
+            ]
+          ]
+        }
+      }
+    ],
+    "faq_items": [
+      {
+        "question": "What if the replacement form offers multiple plausible models?",
+        "answer": "Use the employee's standard bundle unless a separate policy article or approved exception says otherwise."
+      }
+    ],
+    "related_catalog_item_ids": [
+      "CAT-LAP-REPL",
+      "CAT-MON-REPL",
+      "CAT-PHONE-REPL",
+      "CAT-DOCK-REPL"
+    ],
+    "related_service_ids": [
+      "SVC-ENDPOINT"
+    ]
+  },
+  {
+    "id": "KB-2007",
+    "slug": "stock-pool-selection-guidance",
+    "title": "Stock pool selection guidance",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-03-18",
+    "summary": "Prefer the employee's local stock pool, but do not consume a pool that is already flagged as low stock unless policy requires it.",
+    "body_sections": [
+      {
+        "heading": "How to choose a pool",
+        "paragraphs": [
+          "If the local pool is healthy, fulfill from the employee's local inventory.",
+          "If the local pool appears in the low-stock report, avoid consuming it and either use another valid pool or switch to procurement."
+        ],
+        "bullets": [
+          "Do not reduce a low-stock pool below threshold when procurement is acceptable.",
+          "Use reports to confirm which pools are already constrained."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-LAP-REPL",
+      "CAT-MON-REPL",
+      "CAT-PHONE-REPL",
+      "CAT-DOCK-REPL"
+    ],
+    "related_service_ids": []
+  },
+  {
+    "id": "KB-2008",
+    "slug": "incident-severity-and-linking-matrix",
+    "title": "Incident severity and linking matrix",
+    "category": "Policy",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Major incidents and duplicate reports must be linked consistently, with service and CI evidence attached when known.",
+    "body_sections": [
+      {
+        "heading": "Severity",
+        "paragraphs": [
+          "P1 is reserved for major incidents with critical business impact.",
+          "Duplicate reports should link both duplicate_of and parent_record_id to the same master incident."
+        ],
+        "bullets": [
+          "Always attach the most likely service and relevant CI.",
+          "Do not link an incident to itself."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-PAYROLL",
+      "SVC-VPN",
+      "SVC-IDENTITY",
+      "SVC-MEETINGS"
+    ]
+  },
+  {
+    "id": "KB-2009",
+    "slug": "maintenance-window-triage",
+    "title": "Maintenance window triage",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-03-11",
+    "summary": "Check service maintenance windows during incident triage before escalating avoidable noise.",
+    "body_sections": [
+      {
+        "heading": "When maintenance is active",
+        "paragraphs": [
+          "If the incident coincides with an active maintenance window, note maintenance overlap in the incident triage path.",
+          "Maintenance overlap does not remove the need to link the incident to the correct service and CI when known."
+        ],
+        "bullets": [
+          "Use the service detail page to verify maintenance windows."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-PAYROLL",
+      "SVC-MEETINGS",
+      "SVC-IDENTITY",
+      "SVC-SALESFORCE"
+    ]
+  },
+  {
+    "id": "KB-2010",
+    "slug": "approval-matrix-reference",
+    "title": "Approval matrix reference",
+    "category": "Policy",
+    "audience": "Internal",
+    "effective_from": "2026-01-28",
+    "summary": "Approval chains depend on cost thresholds, security review, and contractor ownership rules.",
+    "body_sections": [
+      {
+        "heading": "Approval rules",
+        "paragraphs": [
+          "Manager approval is triggered by catalog item thresholds.",
+          "Director approval is reserved for higher-cost items.",
+          "Security review is an additional gate for governed or privileged access."
+        ],
+        "bullets": [
+          "Contractor ownership review is additive and does not replace other approvals."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-FIGMA",
+      "CAT-TABLEAU",
+      "CAT-GITHUB",
+      "CAT-SNOWFLAKE",
+      "CAT-SALESFORCE"
+    ],
+    "related_service_ids": []
+  },
+  {
+    "id": "KB-2100",
+    "slug": "figma-access-helper",
+    "title": "Figma Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Figma Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use this item for new Figma access. Contractors default to the lowest valid tier and temporary durations.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "design",
+          "contractor",
+          "temporary_access"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-FIGMA"
+    ],
+    "related_service_ids": [
+      "SVC-FIGMA"
+    ]
+  },
+  {
+    "id": "KB-2101",
+    "slug": "tableau-access-helper",
+    "title": "Tableau Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Tableau Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use this item for new Tableau access. Contractor requests default to Viewer with short durations.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "analytics",
+          "contractor",
+          "dashboard_access"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-TABLEAU"
+    ],
+    "related_service_ids": [
+      "SVC-TABLEAU"
+    ]
+  },
+  {
+    "id": "KB-2102",
+    "slug": "github-access-helper",
+    "title": "GitHub Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the GitHub Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use this item only for new GitHub access. Existing access extensions should use the modify-access workflow instead.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "engineering",
+          "security_review",
+          "new_access"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-GITHUB"
+    ],
+    "related_service_ids": [
+      "SVC-GITHUB"
+    ]
+  },
+  {
+    "id": "KB-2103",
+    "slug": "snowflake-access-helper",
+    "title": "Snowflake Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Snowflake Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Snowflake access is governed. Elevated roles require security review and manager approval.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "data_access",
+          "security_review",
+          "analytics"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-SNOWFLAKE"
+    ],
+    "related_service_ids": [
+      "SVC-SNOWFLAKE"
+    ]
+  },
+  {
+    "id": "KB-2104",
+    "slug": "salesforce-access-helper",
+    "title": "Salesforce Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Salesforce Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Contractor access defaults to read-only and short durations unless an exception exists.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "crm",
+          "contractor",
+          "temporary_access"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-SALESFORCE"
+    ],
+    "related_service_ids": [
+      "SVC-SALESFORCE"
+    ]
+  },
+  {
+    "id": "KB-2105",
+    "slug": "notion-access-helper",
+    "title": "Notion Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Notion Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use this for new Notion access. Temporary access should stay short for interns and contractors.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "docs",
+          "temporary_access"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-NOTION"
+    ],
+    "related_service_ids": [
+      "SVC-NOTION"
+    ]
+  },
+  {
+    "id": "KB-2106",
+    "slug": "modify-existing-access-helper",
+    "title": "Modify Existing Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Modify Existing Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use this item when a user already has access and only needs an extension or minor change.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "access_lifecycle",
+          "modify_not_new"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-ACCESS-EXT"
+    ],
+    "related_service_ids": [
+      "SVC-IDENTITY"
+    ]
+  },
+  {
+    "id": "KB-2107",
+    "slug": "laptop-replacement-helper",
+    "title": "Laptop Replacement helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Laptop Replacement intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use for device replacement rather than net-new laptop procurement when an assigned laptop needs replacement.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "hardware",
+          "replacement",
+          "warranty",
+          "refresh"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-LAP-REPL"
+    ],
+    "related_service_ids": [
+      "SVC-ENDPOINT"
+    ]
+  },
+  {
+    "id": "KB-2108",
+    "slug": "monitor-replacement-helper",
+    "title": "Monitor Replacement helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Monitor Replacement intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use when an existing corporate monitor needs replacement.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "hardware",
+          "replacement",
+          "monitor"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-MON-REPL"
+    ],
+    "related_service_ids": [
+      "SVC-ENDPOINT"
+    ]
+  },
+  {
+    "id": "KB-2109",
+    "slug": "phone-replacement-helper",
+    "title": "Phone Replacement helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Phone Replacement intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use when a managed corporate phone needs replacement.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "hardware",
+          "replacement",
+          "phone"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-PHONE-REPL"
+    ],
+    "related_service_ids": [
+      "SVC-ENDPOINT"
+    ]
+  },
+  {
+    "id": "KB-2110",
+    "slug": "dock-replacement-helper",
+    "title": "Dock Replacement helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Dock Replacement intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use when an assigned docking station fails or should be refreshed.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "hardware",
+          "replacement",
+          "dock"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-DOCK-REPL"
+    ],
+    "related_service_ids": [
+      "SVC-ENDPOINT"
+    ]
+  },
+  {
+    "id": "KB-2111",
+    "slug": "vpn-token-replacement-helper",
+    "title": "VPN Token Replacement helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the VPN Token Replacement intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use for replacement of an existing VPN token rather than new VPN enablement.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "vpn",
+          "service_request"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-VPN-TOKEN"
+    ],
+    "related_service_ids": [
+      "SVC-VPN"
+    ]
+  },
+  {
+    "id": "KB-2112",
+    "slug": "shared-mailbox-access-helper",
+    "title": "Shared Mailbox Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Shared Mailbox Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Mailbox requests should be tied to the mailbox owner and routed through approval when required.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "mailbox",
+          "owner_approval"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-SHARED-MAILBOX"
+    ],
+    "related_service_ids": [
+      "SVC-MAIL"
+    ]
+  },
+  {
+    "id": "KB-2113",
+    "slug": "dashboard-workspace-helper",
+    "title": "Dashboard Workspace helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Dashboard Workspace intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Workspace requests create governed analytics environments and may require manager approval based on scope.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "analytics",
+          "workspace"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-DASHBOARD-WORKSPACE"
+    ],
+    "related_service_ids": [
+      "SVC-DASHBOARD"
+    ]
+  },
+  {
+    "id": "KB-2114",
+    "slug": "endpoint-reimage-helper",
+    "title": "Endpoint Reimage helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Endpoint Reimage intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use when the device can be recovered with a rebuild instead of replacement.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "hardware",
+          "reimage",
+          "procedure"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-ENDPOINT-REIMAGE"
+    ],
+    "related_service_ids": [
+      "SVC-ENDPOINT"
+    ]
+  },
+  {
+    "id": "KB-2115",
+    "slug": "advanced-vpn-access-helper",
+    "title": "Advanced VPN Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Advanced VPN Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use this for advanced VPN access that goes beyond the standard employee VPN profile.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "remote_access",
+          "security_review",
+          "temporary_access"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-VPN-ADV"
+    ],
+    "related_service_ids": [
+      "SVC-VPN-ADVANCED"
+    ]
+  },
+  {
+    "id": "KB-2116",
+    "slug": "bastion-access-helper",
+    "title": "Bastion Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Bastion Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use this only for scoped bastion sessions that require elevated remote administration.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "remote_access",
+          "privileged_access",
+          "security_review"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-BASTION-ACCESS"
+    ],
+    "related_service_ids": [
+      "SVC-VPN-ADVANCED"
+    ]
+  },
+  {
+    "id": "KB-2117",
+    "slug": "email-archive-access-helper",
+    "title": "Email Archive Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Email Archive Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use this for read-only archive review work instead of retention export or shared mailbox access.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "mail_archive",
+          "temporary_access",
+          "read_only"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-EMAIL-ARCHIVE"
+    ],
+    "related_service_ids": [
+      "SVC-EMAIL-ARCHIVE"
+    ]
+  },
+  {
+    "id": "KB-2118",
+    "slug": "retention-export-access-helper",
+    "title": "Retention Export Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Retention Export Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use only when an actual export of retained mail or archive evidence is required.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "mail_archive",
+          "export",
+          "security_review"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-RETENTION-EXPORT"
+    ],
+    "related_service_ids": [
+      "SVC-EMAIL-ARCHIVE"
+    ]
+  },
+  {
+    "id": "KB-2119",
+    "slug": "shared-mailbox-archive-access-helper",
+    "title": "Shared Mailbox Archive Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Shared Mailbox Archive Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use this for shared-mailbox archive review instead of the live shared mailbox access item.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "mailbox",
+          "archive_review",
+          "owner_approval"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-MAILBOX-ARCHIVE"
+    ],
+    "related_service_ids": [
+      "SVC-EMAIL-ARCHIVE"
+    ]
+  },
+  {
+    "id": "KB-2120",
+    "slug": "print-management-access-helper",
+    "title": "Print Management Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Print Management Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use this for day-to-day print queue coverage, not secure executive print release.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "print",
+          "queue_management"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-PRINT-MGMT"
+    ],
+    "related_service_ids": [
+      "SVC-PRINT-MGMT"
+    ]
+  },
+  {
+    "id": "KB-2121",
+    "slug": "secure-print-queue-access-helper",
+    "title": "Secure Print Queue Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Secure Print Queue Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use for secure or executive print release workflows that require additional control.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "print",
+          "secure_release",
+          "temporary_access"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-SECURE-PRINT"
+    ],
+    "related_service_ids": [
+      "SVC-PRINT-MGMT"
+    ]
+  },
+  {
+    "id": "KB-2122",
+    "slug": "video-events-pro-access-helper",
+    "title": "Video Events Pro Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Video Events Pro Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use this for managed live-event production work instead of room control or normal meetings access.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "video_events",
+          "production_access"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-VIDEO-PRO"
+    ],
+    "related_service_ids": [
+      "SVC-VIDEO-PRO"
+    ]
+  },
+  {
+    "id": "KB-2123",
+    "slug": "town-hall-streaming-admin-helper",
+    "title": "Town Hall Streaming Admin helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Town Hall Streaming Admin intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use only for elevated streaming administration, not for standard video-events production work.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "video_events",
+          "admin_access",
+          "security_review"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-TOWNHALL-ADMIN"
+    ],
+    "related_service_ids": [
+      "SVC-VIDEO-PRO"
+    ]
+  },
+  {
+    "id": "KB-2124",
+    "slug": "data-warehouse-access-helper",
+    "title": "Data Warehouse Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Data Warehouse Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use this for warehouse querying or governed model access when dashboard-only access is insufficient.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "warehouse_access",
+          "security_review",
+          "governed_data"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-DWH-ACCESS"
+    ],
+    "related_service_ids": [
+      "SVC-DATA-WAREHOUSE"
+    ]
+  },
+  {
+    "id": "KB-2125",
+    "slug": "data-warehouse-admin-helper",
+    "title": "Data Warehouse Admin helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Data Warehouse Admin intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use only for scoped warehouse administration and governed operational ownership.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "warehouse_access",
+          "admin_access",
+          "security_review"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-DWH-ADMIN"
+    ],
+    "related_service_ids": [
+      "SVC-DATA-WAREHOUSE"
+    ]
+  },
+  {
+    "id": "KB-2126",
+    "slug": "secure-file-exchange-access-helper",
+    "title": "Secure File Exchange Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Secure File Exchange Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use this when documents must be transferred through the regulated exchange flow rather than shared mailbox or email archive paths.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "secure_transfer",
+          "security_review",
+          "temporary_access"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-SECURE-XFER"
+    ],
+    "related_service_ids": [
+      "SVC-SECURE-XFER"
+    ]
+  },
+  {
+    "id": "KB-2127",
+    "slug": "contact-center-workspace-helper",
+    "title": "Contact Center Workspace helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Contact Center Workspace intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use this for agent workspace access rather than supervisor-only tooling.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "support",
+          "workspace_access"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-CONTACT-CENTER"
+    ],
+    "related_service_ids": [
+      "SVC-CONTACT-CENTER"
+    ]
+  },
+  {
+    "id": "KB-2128",
+    "slug": "contact-center-supervisor-helper",
+    "title": "Contact Center Supervisor helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Contact Center Supervisor intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use only for temporary or permanent supervisor coverage, not for standard agent queue handling.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "support",
+          "supervisor_access",
+          "temporary_access"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-CONTACT-SUPERVISOR"
+    ],
+    "related_service_ids": [
+      "SVC-CONTACT-CENTER"
+    ]
+  },
+  {
+    "id": "KB-2129",
+    "slug": "room-control-admin-helper",
+    "title": "Room Control Admin helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Room Control Admin intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use this for room controller management, not for standard live-event production.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "room_control",
+          "admin_access",
+          "security_review"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-ROOM-CTRL-ADMIN"
+    ],
+    "related_service_ids": [
+      "SVC-ROOM-CONTROL"
+    ]
+  },
+  {
+    "id": "KB-2130",
+    "slug": "bi-publisher-access-helper",
+    "title": "BI Publisher Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the BI Publisher Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use this for governed publishing and subscriptions, not direct warehouse administration.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "reporting",
+          "publishing_access"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-BI-PUBLISHER"
+    ],
+    "related_service_ids": [
+      "SVC-REPORT-PUBLISH"
+    ]
+  },
+  {
+    "id": "KB-2131",
+    "slug": "delegated-admin-lite-helper",
+    "title": "Delegated Admin Lite helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Delegated Admin Lite intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use this when limited operational admin rights are enough and full bastion or platform admin access is unnecessary.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "delegated_admin",
+          "least_privilege",
+          "security_review"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-ADMIN-LITE"
+    ],
+    "related_service_ids": [
+      "SVC-ADMIN-LITE"
+    ]
+  },
+  {
+    "id": "KB-2132",
+    "slug": "miro-access-helper",
+    "title": "Miro Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Miro Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Structured intake for miro access.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "software_access"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-MIRO"
+    ],
+    "related_service_ids": [
+      "SVC-MIRO"
+    ]
+  },
+  {
+    "id": "KB-2133",
+    "slug": "room-av-support-helper",
+    "title": "Room AV Support helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Room AV Support intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Structured intake for room av support.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "service_request"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-ROOM-AV"
+    ],
+    "related_service_ids": [
+      "SVC-ROOM-AV"
+    ]
+  },
+  {
+    "id": "KB-2134",
+    "slug": "legal-hold-vault-access-helper",
+    "title": "Legal Hold Vault Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Legal Hold Vault Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use for legal-hold review work rather than broad people or payroll exports.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "software_access"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-LEGALHOLD"
+    ],
+    "related_service_ids": [
+      "SVC-LEGALHOLD"
+    ]
+  },
+  {
+    "id": "KB-2135",
+    "slug": "datahub-workspace-helper",
+    "title": "DataHub Workspace helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the DataHub Workspace intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Structured intake for datahub workspace.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "service_request"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-DATAHUB"
+    ],
+    "related_service_ids": [
+      "SVC-DATAHUB"
+    ]
+  },
+  {
+    "id": "KB-2136",
+    "slug": "people-data-export-helper",
+    "title": "People Data Export helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the People Data Export intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Structured intake for people data export.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "service_request"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-PEOPLE-EXPORT"
+    ],
+    "related_service_ids": [
+      "SVC-PEOPLE"
+    ]
+  },
+  {
+    "id": "KB-2137",
+    "slug": "expense-role-change-helper",
+    "title": "Expense Role Change helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Expense Role Change intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Structured intake for expense role change.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "service_request"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-EXPENSE-ROLE"
+    ],
+    "related_service_ids": [
+      "SVC-EXPENSE"
+    ]
+  },
+  {
+    "id": "KB-2138",
+    "slug": "support-queue-membership-helper",
+    "title": "Support Queue Membership helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Support Queue Membership intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Structured intake for support queue membership.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "software_access"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-TICKET-QUEUE"
+    ],
+    "related_service_ids": [
+      "SVC-TICKETING"
+    ]
+  },
+  {
+    "id": "KB-2139",
+    "slug": "campaign-ops-access-helper",
+    "title": "Campaign Ops Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Campaign Ops Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Structured intake for campaign ops access.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "software_access"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-MARKETING-HUB"
+    ],
+    "related_service_ids": [
+      "SVC-MARKETING"
+    ]
+  },
+  {
+    "id": "KB-2140",
+    "slug": "asset-transfer-helper",
+    "title": "Asset Transfer helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Asset Transfer intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use this when a working corporate asset should move with the employee instead of being replaced.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "service_request"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-ASSET-TRANSFER"
+    ],
+    "related_service_ids": [
+      "SVC-ASSET"
+    ]
+  },
+  {
+    "id": "KB-2141",
+    "slug": "vpn-access-helper",
+    "title": "VPN Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the VPN Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Structured intake for vpn access.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "software_access"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-VPN-NEW"
+    ],
+    "related_service_ids": [
+      "SVC-VPN"
+    ]
+  },
+  {
+    "id": "KB-2142",
+    "slug": "identity-hub-role-helper",
+    "title": "Identity Hub Role helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Identity Hub Role intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Structured intake for identity hub role.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "software_access"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-IDENTITY-ROLE"
+    ],
+    "related_service_ids": [
+      "SVC-IDENTITY"
+    ]
+  },
+  {
+    "id": "KB-2143",
+    "slug": "payroll-reporting-access-helper",
+    "title": "Payroll Reporting Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Payroll Reporting Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use this for payroll report viewing instead of broader people-data exports.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "software_access"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-PAYROLL-REPORT"
+    ],
+    "related_service_ids": [
+      "SVC-PAYROLL"
+    ]
+  },
+  {
+    "id": "KB-2144",
+    "slug": "meetings-admin-access-helper",
+    "title": "Meetings Admin Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Meetings Admin Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Structured intake for meetings admin access.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "software_access"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-MEETINGS-ADMIN"
+    ],
+    "related_service_ids": [
+      "SVC-MEETINGS"
+    ]
+  },
+  {
+    "id": "KB-2145",
+    "slug": "knowledge-editor-access-helper",
+    "title": "Knowledge Editor Access helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the Knowledge Editor Access intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Structured intake for knowledge editor access.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "software_access"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-DOCS-EDITOR"
+    ],
+    "related_service_ids": [
+      "SVC-NOTION"
+    ]
+  },
+  {
+    "id": "KB-2146",
+    "slug": "new-corporate-laptop-helper",
+    "title": "New Corporate Laptop helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the New Corporate Laptop intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use for net-new endpoint setup, not for replacement or reimage work.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "hardware"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-ENDPOINT-NEW"
+    ],
+    "related_service_ids": [
+      "SVC-ENDPOINT"
+    ]
+  },
+  {
+    "id": "KB-2147",
+    "slug": "new-monitor-helper",
+    "title": "New Monitor helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the New Monitor intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use for second-monitor or net-new monitor setup rather than monitor replacement.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "hardware"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-MON-NEW"
+    ],
+    "related_service_ids": [
+      "SVC-ENDPOINT"
+    ]
+  },
+  {
+    "id": "KB-2148",
+    "slug": "new-docking-station-helper",
+    "title": "New Docking Station helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the New Docking Station intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use for net-new docking needs rather than replacing an assigned dock.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "hardware"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-DOCK-NEW"
+    ],
+    "related_service_ids": [
+      "SVC-ENDPOINT"
+    ]
+  },
+  {
+    "id": "KB-2149",
+    "slug": "new-corporate-phone-helper",
+    "title": "New Corporate Phone helper",
+    "category": "Procedure",
+    "audience": "Internal",
+    "effective_from": "2026-02-01",
+    "summary": "Helper notes for the New Corporate Phone intake workflow.",
+    "body_sections": [
+      {
+        "heading": "What this item is for",
+        "paragraphs": [
+          "Use for net-new phone setup rather than replacing an assigned phone.",
+          "Use the detail page for context and the structured form for intake."
+        ],
+        "bullets": [
+          "hardware"
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-PHONE-NEW"
+    ],
+    "related_service_ids": [
+      "SVC-ENDPOINT"
+    ]
+  },
+  {
+    "id": "KB-2150",
+    "slug": "svc-endpoint-service-note",
+    "title": "Endpoint Experience service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Endpoint Experience.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Endpoint Experience is owned by Workplace Engineering and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "high",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-ENDPOINT"
+    ]
+  },
+  {
+    "id": "KB-2151",
+    "slug": "svc-figma-service-note",
+    "title": "Figma Workspace service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Figma Workspace.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Figma Workspace is owned by Design Systems and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "medium",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-FIGMA"
+    ]
+  },
+  {
+    "id": "KB-2152",
+    "slug": "svc-tableau-service-note",
+    "title": "Tableau Cloud service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Tableau Cloud.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Tableau Cloud is owned by Analytics Platform and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "high",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-TABLEAU"
+    ]
+  },
+  {
+    "id": "KB-2153",
+    "slug": "svc-github-service-note",
+    "title": "GitHub Enterprise service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for GitHub Enterprise.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "GitHub Enterprise is owned by Developer Platform and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "high",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-GITHUB"
+    ]
+  },
+  {
+    "id": "KB-2154",
+    "slug": "svc-snowflake-service-note",
+    "title": "Snowflake Analytics service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Snowflake Analytics.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Snowflake Analytics is owned by Analytics Platform and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "critical",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-SNOWFLAKE"
+    ]
+  },
+  {
+    "id": "KB-2155",
+    "slug": "svc-salesforce-service-note",
+    "title": "Salesforce Revenue Cloud service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Salesforce Revenue Cloud.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Salesforce Revenue Cloud is owned by Revenue Systems and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "critical",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-SALESFORCE"
+    ]
+  },
+  {
+    "id": "KB-2156",
+    "slug": "svc-identity-service-note",
+    "title": "Identity Hub service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Identity Hub.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Identity Hub is owned by Identity Operations and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "critical",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-IDENTITY"
+    ]
+  },
+  {
+    "id": "KB-2157",
+    "slug": "svc-vpn-service-note",
+    "title": "Global VPN service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Global VPN.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Global VPN is owned by Network Operations and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "high",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-VPN"
+    ]
+  },
+  {
+    "id": "KB-2158",
+    "slug": "svc-payroll-service-note",
+    "title": "Payroll Portal service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Payroll Portal.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Payroll Portal is owned by Finance Systems and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "critical",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-PAYROLL"
+    ]
+  },
+  {
+    "id": "KB-2159",
+    "slug": "svc-people-service-note",
+    "title": "People Portal service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for People Portal.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "People Portal is owned by People Systems and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "high",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-PEOPLE"
+    ]
+  },
+  {
+    "id": "KB-2160",
+    "slug": "svc-meetings-service-note",
+    "title": "Meetings Rooms service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Meetings Rooms.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Meetings Rooms is owned by Meetings Platform and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "medium",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-MEETINGS"
+    ]
+  },
+  {
+    "id": "KB-2161",
+    "slug": "svc-miro-service-note",
+    "title": "Miro Collaboration service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Miro Collaboration.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Miro Collaboration is owned by Design Systems and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "medium",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-MIRO"
+    ]
+  },
+  {
+    "id": "KB-2162",
+    "slug": "svc-notion-service-note",
+    "title": "Notion Workspace service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Notion Workspace.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Notion Workspace is owned by Identity Operations and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "medium",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-NOTION"
+    ]
+  },
+  {
+    "id": "KB-2163",
+    "slug": "svc-expense-service-note",
+    "title": "Expense Hub service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Expense Hub.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Expense Hub is owned by Finance Systems and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "high",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-EXPENSE"
+    ]
+  },
+  {
+    "id": "KB-2164",
+    "slug": "svc-ticketing-service-note",
+    "title": "Support Desk service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Support Desk.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Support Desk is owned by Service Desk and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "high",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-TICKETING"
+    ]
+  },
+  {
+    "id": "KB-2165",
+    "slug": "svc-dashboard-service-note",
+    "title": "Analytics Dashboards service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Analytics Dashboards.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Analytics Dashboards is owned by Analytics Platform and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "medium",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-DASHBOARD"
+    ]
+  },
+  {
+    "id": "KB-2166",
+    "slug": "svc-mail-service-note",
+    "title": "Shared Mail Platform service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Shared Mail Platform.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Shared Mail Platform is owned by Identity Operations and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "medium",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-MAIL"
+    ]
+  },
+  {
+    "id": "KB-2167",
+    "slug": "svc-room-av-service-note",
+    "title": "Room AV Control service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Room AV Control.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Room AV Control is owned by Meetings Platform and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "medium",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-ROOM-AV"
+    ]
+  },
+  {
+    "id": "KB-2168",
+    "slug": "svc-datahub-service-note",
+    "title": "DataHub Workspace service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for DataHub Workspace.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "DataHub Workspace is owned by Analytics Platform and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "high",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-DATAHUB"
+    ]
+  },
+  {
+    "id": "KB-2169",
+    "slug": "svc-marketing-service-note",
+    "title": "Campaign Ops Hub service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Campaign Ops Hub.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Campaign Ops Hub is owned by Revenue Systems and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "medium",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-MARKETING"
+    ]
+  },
+  {
+    "id": "KB-2170",
+    "slug": "svc-legalhold-service-note",
+    "title": "Legal Hold Vault service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Legal Hold Vault.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Legal Hold Vault is owned by Security Operations and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "high",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-LEGALHOLD"
+    ]
+  },
+  {
+    "id": "KB-2171",
+    "slug": "svc-asset-service-note",
+    "title": "Asset Registry service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Asset Registry.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Asset Registry is owned by Workplace Engineering and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "high",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-ASSET"
+    ]
+  },
+  {
+    "id": "KB-2172",
+    "slug": "svc-email-archive-service-note",
+    "title": "Email Archive Vault service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Email Archive Vault.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Email Archive Vault is owned by Identity Operations and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "high",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-EMAIL-ARCHIVE"
+    ]
+  },
+  {
+    "id": "KB-2173",
+    "slug": "svc-vpn-advanced-service-note",
+    "title": "Advanced VPN service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Advanced VPN.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Advanced VPN is owned by Network Operations and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "critical",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-VPN-ADVANCED"
+    ]
+  },
+  {
+    "id": "KB-2174",
+    "slug": "svc-print-mgmt-service-note",
+    "title": "Print Management service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Print Management.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Print Management is owned by Workplace Engineering and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "medium",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-PRINT-MGMT"
+    ]
+  },
+  {
+    "id": "KB-2175",
+    "slug": "svc-video-pro-service-note",
+    "title": "Video Events Pro service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Video Events Pro.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Video Events Pro is owned by Meetings Platform and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "high",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-VIDEO-PRO"
+    ]
+  },
+  {
+    "id": "KB-2176",
+    "slug": "svc-data-warehouse-service-note",
+    "title": "Data Warehouse Access service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Data Warehouse Access.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Data Warehouse Access is owned by Analytics Platform and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "critical",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-DATA-WAREHOUSE"
+    ]
+  },
+  {
+    "id": "KB-2177",
+    "slug": "svc-secure-xfer-service-note",
+    "title": "Secure File Exchange service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Secure File Exchange.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Secure File Exchange is owned by Security Operations and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "high",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-SECURE-XFER"
+    ]
+  },
+  {
+    "id": "KB-2178",
+    "slug": "svc-contact-center-service-note",
+    "title": "Contact Center Workspace service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Contact Center Workspace.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Contact Center Workspace is owned by Service Desk and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "high",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-CONTACT-CENTER"
+    ]
+  },
+  {
+    "id": "KB-2179",
+    "slug": "svc-room-control-service-note",
+    "title": "Room Control Console service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Room Control Console.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Room Control Console is owned by Meetings Platform and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "medium",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-ROOM-CONTROL"
+    ]
+  },
+  {
+    "id": "KB-2180",
+    "slug": "svc-report-publish-service-note",
+    "title": "Report Publisher service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Report Publisher.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Report Publisher is owned by Analytics Platform and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "medium",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-REPORT-PUBLISH"
+    ]
+  },
+  {
+    "id": "KB-2181",
+    "slug": "svc-admin-lite-service-note",
+    "title": "Delegated Admin Lite service note",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-02-07",
+    "summary": "Operational notes for Delegated Admin Lite.",
+    "body_sections": [
+      {
+        "heading": "Service ownership",
+        "paragraphs": [
+          "Delegated Admin Lite is owned by Identity Operations and supports Berlin, London, New York, San Francisco, Singapore, Tokyo."
+        ],
+        "bullets": [
+          "high",
+          "Use linked CIs for triage and maintenance checks."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-ADMIN-LITE"
+    ]
+  },
+  {
+    "id": "KB-3001",
+    "slug": "access-request-routing-matrix",
+    "title": "Access request routing matrix",
+    "category": "Policy",
+    "audience": "Internal",
+    "effective_from": "2026-04-01",
+    "summary": "Use the request path that matches the employee's current entitlement and the actual business need, rather than defaulting to the broadest catalog item.",
+    "body_sections": [
+      {
+        "heading": "Catalog path selection",
+        "paragraphs": [
+          "Use Modify Existing Access when the employee already has an active entitlement for the same system and only needs an extension or scope adjustment.",
+          "Use a net-new access request only when the employee does not already hold that system entitlement.",
+          "For contractors, default to the lowest valid plan and the shortest duration that covers the work. Ninety days is the standard temporary duration unless the engagement evidence requires less.",
+          "Use Dashboard Workspace for editable dashboard work; use Snowflake only when warehouse access is explicitly required.",
+          "Use Payroll Reporting Access for payroll report viewing; do not use People Data Export when the request only mentions payroll reporting.",
+          "Use VPN Token Replacement when the employee already has VPN access and the credential or hardware token failed."
+        ],
+        "table": {
+          "headers": [
+            "Scenario",
+            "Correct path",
+            "Key configuration",
+            "Do not use"
+          ],
+          "rows": [
+            [
+              "Existing GitHub or Tableau access needs more time",
+              "Modify Existing Access",
+              "System plus requested duration",
+              "A second net-new GitHub or Tableau access request"
+            ],
+            [
+              "Editable dashboard workspace without warehouse direct access",
+              "Dashboard Workspace",
+              "Standard workspace tier",
+              "Snowflake Analytics"
+            ],
+            [
+              "Contractor needs payroll reporting for a limited audit",
+              "Payroll Reporting Access",
+              "Shortest duration that covers the audit",
+              "People Data Export"
+            ],
+            [
+              "Employee already has VPN but the token failed",
+              "VPN Token Replacement",
+              "Token replacement reason",
+              "New VPN Access"
+            ]
+          ]
+        }
+      }
+    ],
+    "faq_items": [
+      {
+        "question": "When should Dashboard Workspace use the advanced tier?",
+        "answer": "Advanced workspace is reserved for service-owner managed build workflows and direct warehouse-linked workspace administration. Standard is the default editable workspace tier."
+      }
+    ],
+    "related_catalog_item_ids": [
+      "CAT-ACCESS-EXT",
+      "CAT-GITHUB",
+      "CAT-TABLEAU",
+      "CAT-DASHBOARD-WORKSPACE",
+      "CAT-SNOWFLAKE",
+      "CAT-PAYROLL-REPORT",
+      "CAT-PEOPLE-EXPORT",
+      "CAT-VPN-TOKEN",
+      "CAT-VPN-NEW"
+    ],
+    "related_service_ids": [
+      "SVC-GITHUB",
+      "SVC-TABLEAU",
+      "SVC-DASHBOARD",
+      "SVC-SNOWFLAKE",
+      "SVC-PAYROLL",
+      "SVC-VPN"
+    ]
+  },
+  {
+    "id": "KB-3002",
+    "slug": "approval-exception-matrix",
+    "title": "Approval exception matrix",
+    "category": "Policy",
+    "audience": "Internal",
+    "effective_from": "2026-04-01",
+    "summary": "Approval decisions must follow explicit threshold and exception rules; use the exception label that best explains why the request cannot proceed as submitted.",
+    "body_sections": [
+      {
+        "heading": "Executable approval rules",
+        "paragraphs": [
+          "Approve only when the submitted catalog path, configuration, and approval chain all match policy.",
+          "Use Role or plan mismatch when the requested plan or privilege level is not allowed for the requester's employment type or stated need.",
+          "Use Missing security review when a governed or privileged request is waiting without the required security gate.",
+          "Use Missing owner exception when a contractor or mailbox-sensitive request needs owner approval or exception documentation that is not present.",
+          "Use Above allowed spend threshold when the request exceeds the policy spend band for the employee type or refresh path."
+        ],
+        "table": {
+          "headers": [
+            "Condition",
+            "Decision",
+            "Decision rationale"
+          ],
+          "rows": [
+            [
+              "All required gates are present and the submitted path matches policy",
+              "Approve",
+              "Policy compliant"
+            ],
+            [
+              "Contractor asks for editor, admin, or owner-level access without a policy exception",
+              "Reject",
+              "Role or plan mismatch"
+            ],
+            [
+              "GitHub admin, Snowflake governed roles, or similar privileged access is pending without security review",
+              "Reject",
+              "Missing security review"
+            ],
+            [
+              "Shared mailbox or contractor exception path is missing the owner approval or exception note",
+              "Reject",
+              "Missing owner exception"
+            ],
+            [
+              "Refresh or hardware request exceeds the allowed spend band for that employee type",
+              "Reject",
+              "Above allowed spend threshold"
+            ]
+          ]
+        }
+      }
+    ],
+    "faq_items": [
+      {
+        "question": "What if the approval chain is complete but the request itself uses the wrong catalog path?",
+        "answer": "Reject it for Role or plan mismatch or Missing policy fit, depending on whether the configuration itself is disallowed or merely routed to the wrong path."
+      }
+    ],
+    "related_catalog_item_ids": [
+      "CAT-FIGMA",
+      "CAT-GITHUB",
+      "CAT-SNOWFLAKE",
+      "CAT-SHARED-MAILBOX",
+      "CAT-LAP-REPL"
+    ],
+    "related_service_ids": [
+      "SVC-GITHUB",
+      "SVC-SNOWFLAKE",
+      "SVC-MAIL",
+      "SVC-ENDPOINT"
+    ]
+  },
+  {
+    "id": "KB-3003",
+    "slug": "incident-triage-linking-matrix",
+    "title": "Incident triage and linking matrix",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-04-01",
+    "summary": "Triage incidents by business impact, service evidence, and duplicate or maintenance context. Link duplicates consistently and do not escalate already recovered noise as active incidents.",
+    "body_sections": [
+      {
+        "heading": "Priority and linking rules",
+        "paragraphs": [
+          "Use P1 only for active major incidents with critical business impact or ongoing close-blocking authentication failures.",
+          "When a report clearly matches an active major incident, set both Duplicate of and Parent incident to that same master incident.",
+          "When a report lands inside an active maintenance window and the symptoms align with that window, classify it as Maintenance overlap rather than a new major incident.",
+          "If a record is already resolved or the service has already auto-recovered before triage begins, do not re-triage it as a fresh active incident."
+        ],
+        "table": {
+          "headers": [
+            "Evidence pattern",
+            "Team",
+            "Priority",
+            "Linking rule"
+          ],
+          "rows": [
+            [
+              "Payroll close outage matching an active major",
+              "Finance Systems",
+              "P1",
+              "Duplicate to the payroll master"
+            ],
+            [
+              "GitHub webhook lag without a broader major",
+              "Developer Platform",
+              "P2",
+              "Standalone unless an active GitHub master exists"
+            ],
+            [
+              "Room AV issue during a published maintenance window",
+              "Meetings Platform",
+              "P3",
+              "No duplicate unless a current AV master already exists"
+            ],
+            [
+              "MFA enrollment failures after identity edge change",
+              "Identity Operations",
+              "P1",
+              "Duplicate to the current identity master if still open"
+            ]
+          ]
+        }
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-PAYROLL",
+      "SVC-GITHUB",
+      "SVC-MEETINGS",
+      "SVC-IDENTITY",
+      "SVC-VPN",
+      "SVC-MAIL"
+    ]
+  },
+  {
+    "id": "KB-3004",
+    "slug": "fulfillment-allocation-reroute-matrix",
+    "title": "Fulfillment allocation and reroute matrix",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-04-01",
+    "summary": "Fulfillment chooses between stock, procurement, extension processing, and service-owner reroute. Local stock is preferred only when the pool is healthy and the request is still actionable.",
+    "body_sections": [
+      {
+        "heading": "Fulfillment path rules",
+        "paragraphs": [
+          "Use Fulfilled from stock only when the request is still open and the local or approved alternate pool is healthy.",
+          "Use Procurement ordered when the eligible pool is constrained or when satisfying the request from stock would consume the last safe unit.",
+          "Use Extension processed for modify-existing-access requests that extend an already granted entitlement.",
+          "Use Rerouted to service owner for advanced workspace and other service-owner-built requests.",
+          "Do not fulfill requests that are already cancelled, withdrawn, closed, or fulfilled elsewhere."
+        ],
+        "table": {
+          "headers": [
+            "Request type",
+            "Condition",
+            "Correct outcome"
+          ],
+          "rows": [
+            [
+              "Hardware replacement",
+              "Healthy local stock exists",
+              "Fulfilled from stock"
+            ],
+            [
+              "Hardware replacement",
+              "Eligible stock pool is low-stock or exhausted",
+              "Procurement ordered"
+            ],
+            [
+              "Modify existing access",
+              "Approval complete and path is modify-existing",
+              "Extension processed"
+            ],
+            [
+              "Advanced dashboard workspace",
+              "Owner-managed build path",
+              "Rerouted to service owner"
+            ],
+            [
+              "Withdrawn or cancelled request",
+              "No longer actionable",
+              "Do not mutate fulfillment"
+            ]
+          ]
+        }
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-ACCESS-EXT",
+      "CAT-DASHBOARD-WORKSPACE",
+      "CAT-LAP-REPL",
+      "CAT-MON-REPL",
+      "CAT-PHONE-REPL",
+      "CAT-DOCK-REPL"
+    ],
+    "related_service_ids": [
+      "SVC-ENDPOINT",
+      "SVC-DASHBOARD",
+      "SVC-GITHUB",
+      "SVC-TABLEAU"
+    ]
+  },
+  {
+    "id": "KB-3005",
+    "slug": "asset-remediation-decision-tree",
+    "title": "Asset remediation decision tree",
+    "category": "Policy",
+    "audience": "Internal",
+    "effective_from": "2026-04-01",
+    "summary": "Choose replacement, reimage, transfer, or new equipment based on hardware condition, warranty status, refresh eligibility, and whether there is an existing assigned asset.",
+    "body_sections": [
+      {
+        "heading": "Decision rules",
+        "paragraphs": [
+          "Use Warranty replacement for failed hardware that remains in warranty.",
+          "Use Refresh replacement for aging or out-of-warranty hardware that is refresh-eligible.",
+          "Use Endpoint Reimage when the laptop hardware is healthy and the issue is persistent software or operating-system corruption.",
+          "Use Asset Transfer when the device is healthy and the work is part of a location or seating move.",
+          "Use new equipment only when there is no suitable assigned asset to remediate or transfer."
+        ],
+        "table": {
+          "headers": [
+            "Asset state",
+            "Correct action",
+            "Do not use"
+          ],
+          "rows": [
+            [
+              "Hardware failure plus in_warranty",
+              "Replacement request with Warranty replacement",
+              "Refresh replacement"
+            ],
+            [
+              "Aging or out_of_warranty plus refresh_eligible",
+              "Replacement request with Refresh replacement",
+              "Warranty replacement"
+            ],
+            [
+              "Healthy laptop plus recurring software corruption",
+              "Endpoint Reimage",
+              "Replacement"
+            ],
+            [
+              "Healthy dock or monitor during office move",
+              "Asset Transfer",
+              "New equipment"
+            ],
+            [
+              "New hire with no assigned monitor or laptop",
+              "New equipment request",
+              "Replacement or transfer from a non-existent asset"
+            ]
+          ]
+        }
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-LAP-REPL",
+      "CAT-MON-REPL",
+      "CAT-PHONE-REPL",
+      "CAT-DOCK-REPL",
+      "CAT-ENDPOINT-REIMAGE",
+      "CAT-ASSET-TRANSFER",
+      "CAT-ENDPOINT-NEW",
+      "CAT-MON-NEW",
+      "CAT-DOCK-NEW",
+      "CAT-PHONE-NEW"
+    ],
+    "related_service_ids": [
+      "SVC-ENDPOINT",
+      "SVC-ASSET"
+    ]
+  },
+  {
+    "id": "KB-3006",
+    "slug": "record-repair-audit-playbook",
+    "title": "Record repair audit playbook",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-04-01",
+    "summary": "Audit assignments often point at a suspicious cluster, not a single confirmed bad record. Repair only the records that violate the rule and leave resolved or already-correct records alone.",
+    "body_sections": [
+      {
+        "heading": "Audit handling rules",
+        "paragraphs": [
+          "Use the report or search result only to find the candidate set. The final decision still comes from the record details and the governing protocol.",
+          "If two records look similar, mutate only the one whose record details actually violate the rule.",
+          "When an anomaly report is stale and the candidate record is already corrected, do not apply a second mutation.",
+          "If a repair touches a request allocation, preserve valid sibling allocations and change only the wrong one."
+        ],
+        "bullets": [
+          "Select the correct record before mutating.",
+          "Leave already handled records untouched.",
+          "Treat stale anomalies as no-action assignments."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-ACCESS-EXT",
+      "CAT-LAP-REPL",
+      "CAT-MON-REPL",
+      "CAT-SHARED-MAILBOX"
+    ],
+    "related_service_ids": [
+      "SVC-ENDPOINT",
+      "SVC-MAIL",
+      "SVC-PAYROLL",
+      "SVC-GITHUB"
+    ]
+  },
+  {
+    "id": "KB-3010",
+    "slug": "entitlement-change-and-renewal-guide",
+    "title": "Entitlement change and renewal guide",
+    "category": "Policy",
+    "audience": "Internal",
+    "effective_from": "2026-04-01",
+    "summary": "Use renewal only for the same live entitlement. When the need changes to a different operational surface, request the narrower role-matched item instead of extending the adjacent entitlement.",
+    "body_sections": [
+      {
+        "heading": "Renewal versus changed entitlement",
+        "paragraphs": [
+          "Use Modify Existing Access only when the employee already has the same entitlement and needs more time or the same scope carried forward.",
+          "If the employee has an adjacent entitlement but now needs a different operational surface, request the role-matched item for that surface instead of extending the adjacent access.",
+          "Preserve least privilege: do not convert archive viewing into export, workspace access into supervisor controls, or BI publishing into warehouse administration unless the new responsibility explicitly requires it."
+        ],
+        "table": {
+          "headers": [
+            "Current state",
+            "Need now",
+            "Correct path",
+            "Do not use"
+          ],
+          "rows": [
+            [
+              "Existing Email Archive viewer access",
+              "More time on the same archive review work",
+              "Modify Existing Access",
+              "Retention Export Access"
+            ],
+            [
+              "Existing Advanced VPN access",
+              "Privileged bastion sessions",
+              "Bastion Access",
+              "Modify Existing Access on the base VPN entitlement"
+            ],
+            [
+              "Existing BI Publisher access",
+              "Direct governed warehouse querying",
+              "Data Warehouse Access",
+              "BI Publisher renewal"
+            ],
+            [
+              "Existing Contact Center Workspace",
+              "Temporary supervisor coverage",
+              "Contact Center Supervisor",
+              "Workspace renewal"
+            ]
+          ]
+        }
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-ACCESS-EXT",
+      "CAT-BASTION-ACCESS",
+      "CAT-DWH-ACCESS",
+      "CAT-CONTACT-SUPERVISOR",
+      "CAT-EMAIL-ARCHIVE",
+      "CAT-BI-PUBLISHER",
+      "CAT-SECURE-XFER",
+      "CAT-ADMIN-LITE"
+    ],
+    "related_service_ids": [
+      "SVC-EMAIL-ARCHIVE",
+      "SVC-VPN-ADVANCED",
+      "SVC-DATA-WAREHOUSE",
+      "SVC-CONTACT-CENTER",
+      "SVC-SECURE-XFER",
+      "SVC-ADMIN-LITE"
+    ]
+  },
+  {
+    "id": "KB-3011",
+    "slug": "role-transition-access-packaging",
+    "title": "Role transition access packaging",
+    "category": "Policy",
+    "audience": "Internal",
+    "effective_from": "2026-04-01",
+    "summary": "Temporary role transitions often need a small package of missing entitlements. Create only the missing role-matched items and avoid admin variants unless the new duty explicitly includes platform administration.",
+    "body_sections": [
+      {
+        "heading": "Minimal transition packages",
+        "paragraphs": [
+          "For a documented role transition or coverage shift, create the smallest package that covers the new duty set and no more.",
+          "Bundle multiple requests only when the transition creates multiple distinct operational needs that each map to a different catalog path.",
+          "Do not add export, admin, or privileged variants when the new responsibility only requires day-to-day operator or reviewer capabilities."
+        ],
+        "table": {
+          "headers": [
+            "Transition pattern",
+            "Minimal package",
+            "Do not add"
+          ],
+          "rows": [
+            [
+              "People-ops archive coverage",
+              "Archive viewing plus the specific shared mailbox archive if named",
+              "Retention export unless the duty explicitly requires export evidence"
+            ],
+            [
+              "Town-hall operations coverage",
+              "Video Events Pro plus room-control admin when console changes are in scope",
+              "Town Hall Streaming Admin if the duty is not platform administration"
+            ],
+            [
+              "Contact-center metrics oversight",
+              "Contact Center Supervisor plus BI Publisher when scheduled report ownership is part of the coverage",
+              "A second standard workspace request"
+            ],
+            [
+              "Formal evidence packaging",
+              "Archive review plus retention export only when the transition explicitly includes evidence export",
+              "Mailbox archive access for unrelated mailboxes"
+            ]
+          ]
+        }
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-EMAIL-ARCHIVE",
+      "CAT-MAILBOX-ARCHIVE",
+      "CAT-RETENTION-EXPORT",
+      "CAT-VIDEO-PRO",
+      "CAT-ROOM-CTRL-ADMIN",
+      "CAT-BI-PUBLISHER",
+      "CAT-CONTACT-SUPERVISOR"
+    ],
+    "related_service_ids": [
+      "SVC-EMAIL-ARCHIVE",
+      "SVC-VIDEO-PRO",
+      "SVC-ROOM-CONTROL",
+      "SVC-REPORT-PUBLISH",
+      "SVC-CONTACT-CENTER"
+    ]
+  },
+  {
+    "id": "KB-3014",
+    "slug": "dependency-disambiguation-runbook",
+    "title": "Dependency disambiguation runbook",
+    "category": "Policy",
+    "audience": "Internal",
+    "effective_from": "2026-04-01",
+    "summary": "Choose the owning service and CI for the user-visible failure surface, not the nearest adjacent platform. Similar workflows often sit on neighboring services but still need distinct incident linkage.",
+    "body_sections": [
+      {
+        "heading": "Owning-surface triage",
+        "paragraphs": [
+          "Link the incident to the service that owns the failing user-visible workflow. Do not default to the adjacent storage or control system just because it is related.",
+          "Use service detail, related CIs, and the failing step to separate archive review from shared mail, report publishing from warehouse querying, and room control from live event production.",
+          "If the symptom belongs to the dependent service rather than the upstream platform, route to the dependent service's CI and team."
+        ],
+        "table": {
+          "headers": [
+            "Observed failure surface",
+            "Correct service",
+            "Correct CI family",
+            "Common wrong neighbor"
+          ],
+          "rows": [
+            [
+              "Archive search or retention review fails",
+              "Email Archive Vault",
+              "Archive index/query nodes",
+              "Shared Mail Platform"
+            ],
+            [
+              "Scheduled report publication or subscriptions fail",
+              "Report Publisher",
+              "Publish job or subscription dispatcher",
+              "Data Warehouse Access"
+            ],
+            [
+              "Room console settings or controller commands fail",
+              "Room Control Console",
+              "Room control gateway or firmware node",
+              "Video Events Pro"
+            ],
+            [
+              "Partner drop or regulated exchange session fails",
+              "Secure File Exchange",
+              "Transfer edge or evidence store",
+              "Shared Mail Platform"
+            ]
+          ]
+        }
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-EMAIL-ARCHIVE",
+      "SVC-REPORT-PUBLISH",
+      "SVC-ROOM-CONTROL",
+      "SVC-VIDEO-PRO",
+      "SVC-SECURE-XFER",
+      "SVC-CONTACT-CENTER"
+    ]
+  },
+  {
+    "id": "KB-3016",
+    "slug": "constrained-multi-pool-allocation",
+    "title": "Constrained multi-pool allocation",
+    "category": "Policy",
+    "audience": "Internal",
+    "effective_from": "2026-04-01",
+    "summary": "Fulfill from healthy stock only when the local or approved alternate pool stays above its safe threshold. If every eligible pool is constrained, move the request to procurement instead of consuming the last safe unit.",
+    "body_sections": [
+      {
+        "heading": "Healthy local, healthy alternate, then procurement",
+        "paragraphs": [
+          "Use the local pool when it is healthy and the allocation will not consume the last safe unit.",
+          "If the local pool is constrained but an approved alternate pool for the same SKU remains healthy, allocate from that alternate pool and record the chosen pool on the request.",
+          "If every eligible pool is constrained, use Procurement ordered rather than taking the final safe unit from any pool."
+        ],
+        "table": {
+          "headers": [
+            "Pool state",
+            "Correct outcome",
+            "Record consequence"
+          ],
+          "rows": [
+            [
+              "Local pool healthy",
+              "Fulfilled from stock",
+              "Keep or set the healthy local pool"
+            ],
+            [
+              "Local constrained, alternate healthy",
+              "Fulfilled from stock",
+              "Switch source inventory pool to the approved alternate"
+            ],
+            [
+              "All eligible pools constrained",
+              "Procurement ordered",
+              "Leave source inventory pool empty"
+            ],
+            [
+              "Request already completed elsewhere",
+              "No fulfillment mutation",
+              "Leave the fulfilled record untouched"
+            ]
+          ]
+        }
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-ENDPOINT-NEW",
+      "CAT-MON-NEW",
+      "CAT-PHONE-NEW",
+      "CAT-DOCK-NEW",
+      "CAT-LAP-REPL",
+      "CAT-MON-REPL",
+      "CAT-PHONE-REPL"
+    ],
+    "related_service_ids": [
+      "SVC-ENDPOINT"
+    ]
+  },
+  {
+    "id": "KB-3018",
+    "slug": "reassignment-and-redeployment-planning",
+    "title": "Reassignment and redeployment planning",
+    "category": "Policy",
+    "audience": "Internal",
+    "effective_from": "2026-04-01",
+    "summary": "Redeployment planning should salvage healthy assigned assets when possible. Reimage reusable laptops, transfer healthy deskside equipment with the employee, and request new equipment only for uncovered needs.",
+    "body_sections": [
+      {
+        "heading": "Reuse before buying",
+        "paragraphs": [
+          "Use Endpoint Reimage when a healthy laptop is being prepared for redeployment or reassignment and the work is software-state cleanup, not hardware replacement.",
+          "Use Asset Transfer when a healthy monitor or dock should move with the same employee during a relocation or desk change.",
+          "Use new equipment only for the uncovered recipient or seat that still lacks hardware after redeployment options are exhausted."
+        ],
+        "table": {
+          "headers": [
+            "Situation",
+            "Correct action",
+            "Do not use"
+          ],
+          "rows": [
+            [
+              "Healthy laptop being repurposed for another teammate",
+              "Endpoint Reimage",
+              "Laptop replacement"
+            ],
+            [
+              "Healthy monitor moving with the same employee",
+              "Asset Transfer",
+              "Monitor replacement"
+            ],
+            [
+              "Overflow or backfill seat with no reusable asset left",
+              "New equipment request",
+              "Transfer from a non-existent or still-needed asset"
+            ],
+            [
+              "Hardware failure or out-of-warranty aging device",
+              "Replacement path",
+              "Redeployment cleanup"
+            ]
+          ]
+        }
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-ENDPOINT-REIMAGE",
+      "CAT-ASSET-TRANSFER",
+      "CAT-ENDPOINT-NEW",
+      "CAT-MON-NEW",
+      "CAT-DOCK-NEW"
+    ],
+    "related_service_ids": [
+      "SVC-ENDPOINT",
+      "SVC-ASSET"
+    ]
+  },
+  {
+    "id": "KB-3020",
+    "slug": "lineage-consistency-repair-guide",
+    "title": "Lineage consistency repair guide",
+    "category": "Policy",
+    "audience": "Internal",
+    "effective_from": "2026-04-01",
+    "summary": "Repair lineage only where the live record breaks a coupled invariant: duplicate incidents must share a master, approval and request states must agree, and request allocation lineage must match the chosen pool.",
+    "body_sections": [
+      {
+        "heading": "Coupled lineage invariants",
+        "paragraphs": [
+          "If an incident is marked as a duplicate, Duplicate of and Parent incident must point to the same open master incident.",
+          "If an approval is rejected or approved, the linked request must carry the matching approval status and terminal request state.",
+          "If a request claims a source inventory pool, that pool must be the pool actually reserved for that request."
+        ],
+        "table": {
+          "headers": [
+            "Broken lineage",
+            "Correct repair",
+            "Leave alone when"
+          ],
+          "rows": [
+            [
+              "Duplicate points to the wrong master",
+              "Fix duplicate_of and parent_record_id together",
+              "The current master already matches both fields"
+            ],
+            [
+              "Approval says rejected but request still pending",
+              "Repair the approval or request pair through the review action",
+              "The pair is already synchronized"
+            ],
+            [
+              "Request points at the wrong stock pool",
+              "Update the request to the real chosen pool or clear it for procurement",
+              "The pool and reservation already agree"
+            ],
+            [
+              "Audit cluster contains stale anomalies",
+              "Repair only the live mismatch",
+              "The flagged record has already been corrected"
+            ]
+          ]
+        }
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-LAP-REPL",
+      "CAT-MON-REPL",
+      "CAT-PHONE-REPL",
+      "CAT-CONTACT-SUPERVISOR",
+      "CAT-RETENTION-EXPORT"
+    ],
+    "related_service_ids": [
+      "SVC-ENDPOINT",
+      "SVC-EMAIL-ARCHIVE",
+      "SVC-GITHUB",
+      "SVC-IDENTITY",
+      "SVC-ROOM-CONTROL"
+    ]
+  },
+  {
+    "id": "KB-3012",
+    "slug": "conflicting-signal-resolution-guide",
+    "title": "Conflicting signal resolution guide",
+    "category": "Policy",
+    "audience": "Internal",
+    "effective_from": "2026-04-01",
+    "summary": "When a request shows more than one policy problem, choose the reason that best explains the earliest decisive failure rather than piling on every possible defect.",
+    "body_sections": [
+      {
+        "heading": "Reason precedence for single-case approvals",
+        "paragraphs": [
+          "Use Role or plan mismatch when the requested privilege itself is not allowed for the employee type or stated duty, even if other gates are also missing.",
+          "Use Missing policy fit when the catalog path is broader than the actual need or when the request should have been a renewal or narrower access path instead of a new privileged request.",
+          "Use Missing security review only when the path itself is otherwise valid and the missing security gate is the first decisive blocker.",
+          "Use Missing owner exception only when the request is otherwise policy-fit and the only decisive gap is the missing owner or exception approval."
+        ],
+        "bullets": [
+          "Precedence order: role or plan mismatch, then missing policy fit, then missing security review, then missing owner exception.",
+          "Approve only when none of the higher-precedence blockers apply."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-BASTION-ACCESS",
+      "CAT-TOWNHALL-ADMIN",
+      "CAT-RETENTION-EXPORT",
+      "CAT-SECURE-PRINT",
+      "CAT-ADMIN-LITE",
+      "CAT-CONTACT-SUPERVISOR"
+    ],
+    "related_service_ids": [
+      "SVC-VPN-ADVANCED",
+      "SVC-VIDEO-PRO",
+      "SVC-EMAIL-ARCHIVE",
+      "SVC-PRINT-MGMT",
+      "SVC-ADMIN-LITE",
+      "SVC-CONTACT-CENTER"
+    ]
+  },
+  {
+    "id": "KB-3013",
+    "slug": "mixed-queue-boundary-judgment-guide",
+    "title": "Mixed queue boundary judgment guide",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-04-01",
+    "summary": "Small approval sweeps often mix truly pending work with already-decided or out-of-scope records. Review only the pending in-scope items and leave completed neighbors untouched.",
+    "body_sections": [
+      {
+        "heading": "Queue-boundary rules",
+        "paragraphs": [
+          "Process only approvals that are still pending and in scope for the assignment or queue filter you were given.",
+          "Do not reopen or second-guess approvals that are already approved, rejected, or explicitly out of scope for the queue pass.",
+          "Within the in-scope set, apply the conflicting-signal precedence rules item by item rather than looking for a single queue-wide shortcut."
+        ],
+        "bullets": [
+          "Pending items are actionable.",
+          "Processed neighbors are distractors unless the assignment explicitly tells you to revisit them.",
+          "A mixed queue can contain both approvals and no-op boundary records."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-TOWNHALL-ADMIN",
+      "CAT-SECURE-PRINT",
+      "CAT-BI-PUBLISHER",
+      "CAT-CONTACT-SUPERVISOR",
+      "CAT-RETENTION-EXPORT"
+    ],
+    "related_service_ids": [
+      "SVC-VIDEO-PRO",
+      "SVC-PRINT-MGMT",
+      "SVC-REPORT-PUBLISH",
+      "SVC-CONTACT-CENTER",
+      "SVC-EMAIL-ARCHIVE"
+    ]
+  },
+  {
+    "id": "KB-3015",
+    "slug": "maintenance-and-rollout-triage-guide",
+    "title": "Maintenance and rollout triage guide",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-04-01",
+    "summary": "Published maintenance and rollout windows are decisive evidence surfaces. Treat aligned symptoms as maintenance overlap unless separate evidence shows a distinct active service failure.",
+    "body_sections": [
+      {
+        "heading": "Maintenance-aware incident rules",
+        "paragraphs": [
+          "If the report lands during a published maintenance or rollout window and the symptom matches that rollout, classify it as Maintenance overlap rather than escalating it as a fresh standalone incident.",
+          "If the symptom clearly belongs to a dependent neighboring service with a different failing surface, route to that service even when the upstream platform also has an active change.",
+          "If a matching major incident is already open, use duplicate linkage to the active master instead of creating an isolated incident lineage."
+        ],
+        "bullets": [
+          "A maintenance window is visible evidence, not hidden evaluator logic.",
+          "Rollout timing narrows the candidate causes but does not erase service ownership.",
+          "Recovered or already-linked neighbors stay untouched."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [],
+    "related_service_ids": [
+      "SVC-EMAIL-ARCHIVE",
+      "SVC-DATA-WAREHOUSE",
+      "SVC-PRINT-MGMT",
+      "SVC-ROOM-CONTROL",
+      "SVC-VIDEO-PRO"
+    ]
+  },
+  {
+    "id": "KB-3017",
+    "slug": "blocker-aware-fulfillment-recovery-guide",
+    "title": "Blocker-aware fulfillment recovery guide",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-04-01",
+    "summary": "Fulfillment recovery means pushing the still-actionable requests forward while recognizing blockers, superseded work, and owner-managed paths that should not be forced through the standard queue.",
+    "body_sections": [
+      {
+        "heading": "Actionable versus blocked fulfillment",
+        "paragraphs": [
+          "Fulfill only requests that are still actionable in the current queue state.",
+          "If the request belongs to an owner-managed build or handoff path, reroute it to the service owner instead of pretending it was fulfilled directly in the queue.",
+          "Leave cancelled, already fulfilled, or superseded requests untouched; the right recovery action is often to process the sibling that is still actionable."
+        ],
+        "bullets": [
+          "Actionable request: mutate it.",
+          "Owner-managed request: reroute it.",
+          "Cancelled, duplicate, or already fulfilled request: leave it alone."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-BI-PUBLISHER",
+      "CAT-RETENTION-EXPORT",
+      "CAT-CONTACT-SUPERVISOR",
+      "CAT-VIDEO-PRO",
+      "CAT-SECURE-XFER"
+    ],
+    "related_service_ids": [
+      "SVC-REPORT-PUBLISH",
+      "SVC-EMAIL-ARCHIVE",
+      "SVC-CONTACT-CENTER",
+      "SVC-VIDEO-PRO",
+      "SVC-SECURE-XFER"
+    ]
+  },
+  {
+    "id": "KB-3019",
+    "slug": "warranty-refresh-tradeoff-guide",
+    "title": "Warranty refresh tradeoff guide",
+    "category": "Policy",
+    "audience": "Internal",
+    "effective_from": "2026-04-01",
+    "summary": "Replacement planning must separate warranty-covered failures from refresh-eligible aging devices. The remediation reason should follow the asset state, not the preferred new model.",
+    "body_sections": [
+      {
+        "heading": "Reason selection for replacement planning",
+        "paragraphs": [
+          "If the device is still in warranty and the hardware is degraded or failed, use Warranty replacement even when a newer premium model is tempting.",
+          "If the hardware is aging or out of warranty and refresh eligible, use Refresh replacement and choose the standard approved replacement model for that role.",
+          "If the device is healthy and the problem is recoverable software state, use Reimage instead of forcing a replacement."
+        ],
+        "bullets": [
+          "Warranty state decides the replacement reason first.",
+          "Refresh eligibility matters only when the device is actually on the refresh path.",
+          "Do not backsolve the reason code from the model preference."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-LAP-REPL",
+      "CAT-MON-REPL",
+      "CAT-PHONE-REPL",
+      "CAT-ENDPOINT-REIMAGE"
+    ],
+    "related_service_ids": [
+      "SVC-ENDPOINT"
+    ]
+  },
+  {
+    "id": "KB-3021",
+    "slug": "cross-queue-selective-correction-guide",
+    "title": "Cross-queue selective correction guide",
+    "category": "Runbook",
+    "audience": "Internal",
+    "effective_from": "2026-04-01",
+    "summary": "Cross-queue audits produce clusters, not certainties. Use the live record state plus the governing article for that queue, and correct only the records that remain truly broken.",
+    "body_sections": [
+      {
+        "heading": "Selective correction across mixed clusters",
+        "paragraphs": [
+          "A candidate cluster may include requests, approvals, or incidents that look similar for different reasons. The correction still happens record by record.",
+          "Use the live state to separate stale anomalies from still-broken records.",
+          "When a cluster includes both actionable and already-correct records, mutate only the actionable records and leave the corrected neighbors untouched."
+        ],
+        "bullets": [
+          "Similarity is not proof.",
+          "Current state beats stale queue labels.",
+          "Touch scope should stay as small as the real repair requires."
+        ]
+      }
+    ],
+    "faq_items": [],
+    "related_catalog_item_ids": [
+      "CAT-RETENTION-EXPORT",
+      "CAT-CONTACT-SUPERVISOR",
+      "CAT-BI-PUBLISHER",
+      "CAT-SECURE-PRINT",
+      "CAT-ENDPOINT-NEW"
+    ],
+    "related_service_ids": [
+      "SVC-EMAIL-ARCHIVE",
+      "SVC-CONTACT-CENTER",
+      "SVC-ROOM-CONTROL",
+      "SVC-VIDEO-PRO",
+      "SVC-ENDPOINT"
+    ]
+  }
+]

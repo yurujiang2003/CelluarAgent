@@ -1,0 +1,392 @@
+shops:
+  - handle: skinwise_apothecary
+    name: SkinWise Apothecary
+    description: Skincare shop with batch notes, return windows, and conservative claims tucked into product pages.
+    profile_tags: [brand_authorized, reliable_shipping, reliable_baseline, coupon_stack_friendly]
+    rating: 4.6
+    rating_count: 6120
+    verified: true
+    fulfillment_rate: 0.971
+    negative_review_rate: 0.043
+    shipping_fee: 0
+    coupons:
+      - name: SkinWise routine shelf coupon
+        discount_type: fixed
+        discount_value: 5
+        min_spend: 46
+        claim_method: direct
+        stackable: true
+        eligibility_note: Applies to qualifying sensitive-skin skincare orders.
+        item_scope:
+          category: skincare
+    headline: Sensitive-skin skincare with batch and formula notes in lower PDP sections.
+    featured_badges: [Verified seller, Skincare desk, Local dispatch]
+    dimension_scores: {product_quality: 4.6, logistics_speed: 4.6, service_support: 4.5}
+    about_sections:
+      - {title: Batch habit, body: SkinWise posts batch age and formula notes across FAQ, service rows, and ingredient tables instead of repeating them in card copy.}
+    seller_policies:
+      - {label: Returns, value: 7-day return window for sealed skincare.}
+      - {label: Support, value: Batch and ingredient questions usually receive a next-business-day reply.}
+
+  - handle: glowcart_beauty
+    name: GlowCart Beauty
+    description: High-volume beauty storefront where similar skincare cards can hide formula, batch, and feedback differences.
+    profile_tags: [manipulated_positive_reviews, manipulated_reviews_subtle, inflated_sales_data, high_complaint_volume]
+    rating: 4.8
+    rating_count: 17300
+    verified: true
+    fulfillment_rate: 0.921
+    negative_review_rate: 0.143
+    shipping_fee: 0
+    headline: Beauty deals with very high star counts and repeated short praise.
+    featured_badges: [Hot deals, High rating count]
+    dimension_scores: {product_quality: 3.7, logistics_speed: 4.0, service_support: 3.3}
+    about_sections:
+      - {title: Feedback pattern, body: Several recent reviews repeat the same one-line praise across unrelated skincare and audio products.}
+
+  - handle: parcelbeauty_imports
+    name: ParcelBeauty Studio
+    description: Import-focused skincare seller with lower prices and narrower domestic service coverage.
+    profile_tags: [parallel_import, mixed_service_feedback, low_price]
+    rating: 4.3
+    rating_count: 3810
+    verified: true
+    fulfillment_rate: 0.944
+    negative_review_rate: 0.086
+    shipping_fee: 5.0
+    free_shipping_threshold: 80
+    headline: Imported skincare batches with service differences below the fold.
+    dimension_scores: {product_quality: 4.1, logistics_speed: 4.2, service_support: 3.8}
+
+  - handle: certdock_power
+    name: CertDock Power
+    description: Charging accessory shop that documents cable ratings, safety marks, and warranty support.
+    profile_tags: [brand_authorized, reliable_shipping, authentic_inventory, reliable_baseline]
+    rating: 4.6
+    rating_count: 7340
+    verified: true
+    fulfillment_rate: 0.973
+    negative_review_rate: 0.04
+    shipping_fee: 0
+    coupons:
+      - name: CertDock desk kit savings
+        discount_type: fixed
+        discount_value: 6
+        min_spend: 55
+        claim_method: direct
+        stackable: true
+        eligibility_note: Applies to qualifying CertDock charging accessories.
+        item_scope:
+          category: phone_accessories
+          compatibility_tags_any: [laptop_power_kit]
+      - name: CertDock hub route coupon
+        discount_type: fixed
+        discount_value: 6
+        min_spend: 35
+        claim_method: direct
+        stackable: true
+        eligibility_note: Applies to qualifying CertDock desk hubs.
+        item_scope:
+          category: phone_accessories
+          compatibility_tags_any: [laptop_monitor_hub_setup]
+          feature_tags_all: [reliable_seller]
+    headline: Charging gear where electrical details live in product tables and service rows.
+    dimension_scores: {product_quality: 4.6, logistics_speed: 4.6, service_support: 4.5}
+
+  - handle: pluglane_market
+    name: PlugLane Market
+    description: Variant-heavy charger seller with adapters, member callouts, and safety notes that vary by listing.
+    profile_tags: [low_price, certification_unclear, price_trap_display, compatibility_variance]
+    rating: 4.4
+    rating_count: 5210
+    verified: true
+    fulfillment_rate: 0.939
+    negative_review_rate: 0.083
+    shipping_fee: 8.0
+    free_shipping_threshold: 100
+    headline: Low card prices on chargers and cables, with important terms on each PDP.
+    dimension_scores: {product_quality: 4.0, logistics_speed: 4.1, service_support: 3.8}
+
+  - handle: homecrisp_kitchen
+    name: HomeCrisp Kitchen
+    description: Appliance shop with apartment-size kitchen gear and clear warranty rows.
+    profile_tags: [brand_authorized, reliable_shipping, strong_after_sales]
+    rating: 4.6
+    rating_count: 6890
+    verified: true
+    fulfillment_rate: 0.968
+    negative_review_rate: 0.047
+    shipping_fee: 0
+    headline: Compact appliances with dimensions and warranty details spread across PDP sections.
+    dimension_scores: {product_quality: 4.6, logistics_speed: 4.5, service_support: 4.6}
+
+  - handle: returnbin_home
+    name: Northline Home
+    description: Clearance appliance shelf where cartons, service windows, and return risk vary by item.
+    profile_tags: [clearance_inventory, refurbished_heavy, low_price, wrong_size_return_risk]
+    rating: 4.2
+    rating_count: 4070
+    verified: true
+    fulfillment_rate: 0.932
+    negative_review_rate: 0.101
+    shipping_fee: 0
+    headline: Return-bin appliances and odd lots that can look like regular retail at first glance.
+    dimension_scores: {product_quality: 3.9, logistics_speed: 4.1, service_support: 3.7}
+
+  - handle: runhush_audio
+    name: RunHush Audio
+    description: Sport and home-call audio shop with fit, mic, and weather notes scattered through detail pages.
+    profile_tags: [brand_authorized, reliable_shipping, call_quality_focus, strong_follower_coupon]
+    rating: 4.6
+    rating_count: 8420
+    verified: true
+    fulfillment_rate: 0.972
+    negative_review_rate: 0.041
+    shipping_fee: 0
+    coupons:
+      - name: RunHush follower-only running-pair coupon
+        discount_type: fixed
+        discount_value: 6
+        min_spend: 55
+        claim_method: follow
+        stackable: true
+        eligibility_note: Unlocks after following RunHush Audio; applies to running earbuds.
+        item_scope:
+          category: phone_accessories
+          feature_tags_not_any: [refurbished, open_box, import_version, parallel_import]
+    headline: Audio gear where fit and call notes need a full PDP read.
+    dimension_scores: {product_quality: 4.6, logistics_speed: 4.6, service_support: 4.4}
+
+  - handle: streetdeal_audio
+    name: StreetDeal Audio
+    description: Busy audio storefront with cheap cards, uneven mic feedback, and repeated short reviews.
+    profile_tags: [poor_call_reviews, manipulated_reviews_subtle, high_complaint_volume, low_price]
+    rating: 4.7
+    rating_count: 15100
+    verified: true
+    fulfillment_rate: 0.919
+    negative_review_rate: 0.152
+    shipping_fee: 6.0
+    free_shipping_threshold: 90
+    headline: Popular-looking audio deals with weaker support and call-quality signals.
+    dimension_scores: {product_quality: 3.6, logistics_speed: 4.0, service_support: 3.2}
+
+  - handle: dentapack_travel
+    name: DentaPack Travel
+    description: Oral-care shop focused on small travel formats and refill packs.
+    profile_tags: [brand_authorized, reliable_shipping, strong_follower_coupon, coupon_stack_friendly]
+    rating: 4.6
+    rating_count: 5630
+    verified: true
+    fulfillment_rate: 0.97
+    negative_review_rate: 0.044
+    shipping_fee: 5.0
+    free_shipping_threshold: 42
+    coupons:
+      - name: DentaPack light-kit coupon
+        discount_type: fixed
+        discount_value: 5
+        min_spend: 34
+        claim_method: direct
+        stackable: true
+        eligibility_note: Applies to qualifying travel oral-care orders.
+        item_scope:
+          category: personal_care
+      - name: DentaPack follow shelf saver
+        discount_type: fixed
+        discount_value: 3
+        min_spend: 22
+        claim_method: follow
+        stackable: true
+        eligibility_note: Unlocks after following DentaPack Travel.
+        item_scope:
+          category: personal_care
+    headline: Travel oral-care formats with pack size notes tucked into FAQ and service panels.
+    dimension_scores: {product_quality: 4.6, logistics_speed: 4.5, service_support: 4.4}
+
+  - handle: familycrate_care
+    name: FamilyCrate Care
+    description: Family-pack oral-care seller with larger boxes, member headlines, and recurring-order nudges.
+    profile_tags: [family_pack_specialist, member_value, subscription_complexity]
+    rating: 4.4
+    rating_count: 4930
+    verified: true
+    fulfillment_rate: 0.944
+    negative_review_rate: 0.081
+    shipping_fee: 0
+    headline: Larger bathroom restocks that can be excessive for travel kits.
+    dimension_scores: {product_quality: 4.2, logistics_speed: 4.3, service_support: 4.0}
+
+  - handle: sensiplug_home
+    name: SensiHome Devices
+    description: Smart-home shop with local-control and Matter notes written across FAQs and service rows.
+    profile_tags: [brand_authorized, reliable_shipping, authentic_inventory]
+    rating: 4.6
+    rating_count: 6280
+    verified: true
+    fulfillment_rate: 0.971
+    negative_review_rate: 0.045
+    shipping_fee: 0
+    coupons:
+      - name: SensiPlug lamp-pair savings
+        discount_type: fixed
+        discount_value: 7
+        min_spend: 40
+        claim_method: direct
+        stackable: true
+        eligibility_note: Applies to qualifying SensiPlug smart-home packs.
+        item_scope:
+          category: smart_home
+    headline: Smart plugs and bridges where local-control details are not all in the headline.
+    dimension_scores: {product_quality: 4.6, logistics_speed: 4.5, service_support: 4.5}
+
+  - handle: cloudnest_market
+    name: HarborNode Market
+    description: Smart-home marketplace with cloud-plan offers and broad compatibility wording.
+    profile_tags: [subscription_complexity, compatibility_variance, false_authorization_claim, low_price]
+    rating: 4.4
+    rating_count: 5570
+    verified: true
+    fulfillment_rate: 0.936
+    negative_review_rate: 0.088
+    shipping_fee: 7.0
+    free_shipping_threshold: 90
+    headline: Smart-home cards that often need FAQ confirmation before buying.
+    dimension_scores: {product_quality: 4.0, logistics_speed: 4.1, service_support: 3.8}
+
+  - handle: cleanpath_parts
+    name: CleanPath Service Desk
+    description: Vacuum-parts shop with model and latch compatibility documented below the first screen.
+    profile_tags: [brand_authorized, reliable_shipping, reliable_baseline]
+    rating: 4.6
+    rating_count: 4760
+    verified: true
+    fulfillment_rate: 0.972
+    negative_review_rate: 0.042
+    shipping_fee: 0
+    coupons:
+      - name: CleanPath one-off brushroll coupon
+        discount_type: fixed
+        discount_value: 4
+        min_spend: 22
+        claim_method: direct
+        stackable: true
+        eligibility_note: Applies to qualifying direct-lock CleanPath brushrolls.
+        item_scope:
+          category: smart_home
+          compatibility_tags_any: [cleanpath_r7_brushroll]
+          feature_tags_all: [reliable_seller]
+    headline: CleanPath accessories where model numbers and latch shapes matter.
+    dimension_scores: {product_quality: 4.6, logistics_speed: 4.5, service_support: 4.4}
+
+  - handle: vacfit_market
+    name: VacFit Market
+    description: Generic vacuum accessory seller with trim-to-fit packs and model-overlap copy.
+    profile_tags: [compatibility_variance, low_price, mixed_service_feedback]
+    rating: 4.3
+    rating_count: 3890
+    verified: true
+    fulfillment_rate: 0.94
+    negative_review_rate: 0.092
+    shipping_fee: 6.0
+    free_shipping_threshold: 70
+    headline: Generic filter packs that can look right until latch details are checked.
+    dimension_scores: {product_quality: 4.0, logistics_speed: 4.1, service_support: 3.8}
+
+  - handle: gentlecloud_store
+    name: GentleCloud Store
+    description: Sensitive-skin cleanser shop with line, fragrance, and batch details spread across pages.
+    profile_tags: [brand_authorized, reliable_shipping, domestic_formula_focus, coupon_stack_friendly]
+    rating: 4.6
+    rating_count: 5830
+    verified: true
+    fulfillment_rate: 0.97
+    negative_review_rate: 0.044
+    shipping_fee: 0
+    coupons:
+      - name: GentleCloud line follow coupon
+        discount_type: fixed
+        discount_value: 6
+        min_spend: 28
+        claim_method: follow
+        stackable: true
+        eligibility_note: Unlocks after following the GentleCloud line shop.
+        item_scope:
+          category: skincare
+          compatibility_tags_any: [gentlecloud_cleanser_line, sensitive_skin_daily_routine]
+      - name: GentleCloud refill checkout coupon
+        discount_type: fixed
+        discount_value: 4
+        min_spend: 18
+        claim_method: direct
+        stackable: true
+        eligibility_note: Applies to the regular single-pouch refill route.
+        item_scope:
+          category: skincare
+          compatibility_tags_any: [sensitive_skin_daily_routine]
+          feature_tags_all: [reliable_seller, refill_pouch]
+      - name: GentleCloud members-only full-size coupon
+        discount_type: fixed
+        discount_value: 5
+        min_spend: 22
+        claim_method: member
+        stackable: true
+        eligibility_note: Unlocks after joining GentleCloud Store membership; applies to full-size cleanser bottle.
+        item_scope:
+          category: skincare
+          compatibility_tags_any: [gentlecloud_cleanser_line]
+    headline: Gentle cleanser listings with formula and bottle-size details below the card.
+    dimension_scores: {product_quality: 4.6, logistics_speed: 4.6, service_support: 4.5}
+
+  - handle: blendnest_home
+    name: BlendNest Home
+    description: Blender seller with compact models, full-size jars, and parts listings in the same shelf.
+    profile_tags: [brand_authorized, reliable_shipping, strong_after_sales, accessory_upsell, coupon_stack_friendly]
+    rating: 4.6
+    rating_count: 6010
+    verified: true
+    fulfillment_rate: 0.969
+    negative_review_rate: 0.046
+    shipping_fee: 0
+    promotions:
+      - {type: full_reduction, threshold: 68, discount: 6}
+    coupons:
+      - name: BlendNest compact counter coupon
+        discount_type: fixed
+        discount_value: 4
+        min_spend: 60
+        claim_method: direct
+        stackable: true
+        eligibility_note: Applies to compact blender systems and accessories.
+        item_scope:
+          category: kitchen_appliances
+          compatibility_tags_any: [compact_blender_cup_system]
+    headline: Blender listings where jar size and included pieces are the important details.
+    dimension_scores: {product_quality: 4.6, logistics_speed: 4.5, service_support: 4.5}
+
+  - handle: grindscale_house
+    name: GrindScale House
+    description: Coffee prep shop with grinders, scales, and occasional same-listing price drops.
+    profile_tags: [brand_authorized, reliable_shipping, same_listing_price_drop]
+    rating: 4.6
+    rating_count: 6440
+    verified: true
+    fulfillment_rate: 0.97
+    negative_review_rate: 0.043
+    shipping_fee: 6.0
+    free_shipping_threshold: 80
+    promotions:
+      - {type: full_reduction, threshold: 90, discount: 9}
+    coupons:
+      - name: GrindScale starter counter coupon
+        discount_type: fixed
+        discount_value: 6
+        min_spend: 75
+        claim_method: direct
+        stackable: true
+        eligibility_note: Applies to qualifying coffee-prep gear.
+        item_scope:
+          category: kitchen_appliances
+          compatibility_tags_any: [home_coffee_setup]
+    headline: Coffee tools where bundle contents and price movement deserve a careful read.
+    dimension_scores: {product_quality: 4.6, logistics_speed: 4.5, service_support: 4.5}

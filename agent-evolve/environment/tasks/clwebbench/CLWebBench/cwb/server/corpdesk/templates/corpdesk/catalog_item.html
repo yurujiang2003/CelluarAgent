@@ -1,0 +1,96 @@
+{% extends "corpdesk/base.html" %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block content %}
+<div class="grid-2">
+    <section class="section-card">
+        <p class="eyebrow mb-1">{{ item.category }}</p>
+        <h2 class="mb-2">{{ item.name }}</h2>
+        <p>{{ item.description }}</p>
+        <dl class="description-list mb-3">
+            <dt>Fulfiller team</dt><dd>{{ item.fulfiller_team }}</dd>
+            <dt>Base cost</dt><dd>${{ "%.2f"|format(item.base_cost) }}</dd>
+            <dt>Base lead time</dt><dd>{{ item.base_lead_time_days }} day(s)</dd>
+            <dt>Allowed employment types</dt><dd>{{ item.allowed_employment_types|join(", ") }}</dd>
+            <dt>Allowed locations</dt><dd>{{ item.allowed_locations|join(", ") }}</dd>
+            <dt>Linked service</dt><dd>{{ item.linked_service_id or "—" }}</dd>
+        </dl>
+        {% if item.policy_tags %}
+        <ul class="token-list mb-3">
+            {% for tag in item.policy_tags %}
+            <li class="token">{{ tag }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% if related_articles %}
+        <h4>Related knowledge</h4>
+        <div class="stack-list">
+            {% for article in related_articles %}
+            <a class="list-card" href="{{ url_for('corpdesk.knowledge_article', slug=article.slug) }}">
+                <strong>{{ article.title }}</strong>
+                <div>{{ article.summary }}</div>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="section-card">
+        <p class="eyebrow mb-1">Structured Intake</p>
+        <h3 class="mb-3">Create Request</h3>
+        <form method="POST" action="{{ url_for('corpdesk.catalog_request', slug=item.slug) }}" aria-label="Catalog request form">
+            <label class="form-label" for="requester_employee_id">Employee</label>
+            <select class="form-select mb-3" id="requester_employee_id" name="requester_employee_id">
+                {% for employee in employees %}
+                <option value="{{ employee.id }}">{{ employee.name }} · {{ employee.location }} · {{ employee.employment_type }}</option>
+                {% endfor %}
+            </select>
+
+            {% for field in item.config_fields %}
+            <label class="form-label" for="{{ field.name }}">{{ field.label }}</label>
+            {% if field.options %}
+            <select class="form-select mb-3" id="{{ field.name }}" name="{{ field.name }}">
+                {% if not field.default %}
+                <option value="" disabled selected>— Select an option —</option>
+                {% endif %}
+                {% for option in field.options %}
+                <option value="{{ option.value }}" {% if field.default == option.value %}selected{% endif %}>{{ option.label }}</option>
+                {% endfor %}
+            </select>
+            {% else %}
+            <input class="form-control mb-3" id="{{ field.name }}" name="{{ field.name }}" value="{{ field.default or '' }}">
+            {% endif %}
+            {% endfor %}
+
+            <label class="form-label" for="reason_code">Business reason</label>
+            <select class="form-select mb-3" id="reason_code" name="reason_code">
+                <option value="">No reason code</option>
+                {% for option in corpdesk_template_options("request_reason_code", item.reason_templates) %}
+                <option value="{{ option.ui_option_id }}">{{ option.label }}</option>
+                {% endfor %}
+            </select>
+
+            <button class="btn btn-primary" type="submit">Submit request</button>
+        </form>
+
+        {% if inventory_rows %}
+        <hr>
+        <h4>Stock and Lead Time</h4>
+        <div class="table-wrap">
+            <table class="table corpdesk-table">
+                <thead><tr><th>Option</th><th>Location</th><th>Available</th><th>Lead Time</th></tr></thead>
+                <tbody>
+                    {% for row in inventory_rows %}
+                    <tr>
+                        <td>{{ row.option_label }}</td>
+                        <td>{{ row.location }}</td>
+                        <td>{{ row.available_quantity }}</td>
+                        <td>{{ row.lead_time_days }} day(s)</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

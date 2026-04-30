@@ -1,0 +1,146 @@
+{% extends "shopping/base.html" %}
+{% block title %}Order #{{ order.order_id }} - BestDeal{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-3">
+        <li class="breadcrumb-item"><a href="{{ url_for('shopping.orders') }}">Orders</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Order #{{ order.order_id }}</li>
+    </ol>
+</nav>
+
+<section class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <div class="fw-bold">Order #{{ order.order_id }}</div>
+            <div class="text-muted small">Placed {{ order.placed_at_display }}</div>
+        </div>
+        <span class="badge bg-info">{{ order.fulfillment_status_label }}</span>
+    </div>
+    <div class="card-body">
+        <div class="order-summary-grid mb-3">
+            <div>
+                <div class="text-muted small">Payment confirmed</div>
+                <div>{{ order.payment_confirmed_display }}</div>
+            </div>
+            <div>
+                <div class="text-muted small">Estimated delivery</div>
+                <div>{{ order.estimated_delivery_display }}</div>
+            </div>
+            <div>
+                <div class="text-muted small">Total paid</div>
+                <div class="fw-bold">${{ "%.2f"|format(order.final_price) }}</div>
+            </div>
+        </div>
+
+        <h5 class="mb-2">Order timeline</h5>
+        <ul class="timeline-list mb-3">
+            {% for event in order.timeline %}
+            <li class="timeline-item timeline-{{ event.state }}">
+                <div class="fw-bold">{{ event.title }}</div>
+                <div class="text-muted small">{{ event.detail }}</div>
+            </li>
+            {% endfor %}
+        </ul>
+
+        <h5 class="mb-2">Items</h5>
+        <table class="table table-sm mb-3">
+            <thead><tr><th>Product</th><th>Spec</th><th>Shop</th><th>Unit price</th><th>Qty</th><th>Subtotal</th></tr></thead>
+            <tbody>
+                {% for item in order["items"] %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.spec_label }}</td>
+                    <td>{{ item.shop_name }}</td>
+                    <td>${{ "%.2f"|format(item.spec_price) }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>${{ "%.2f"|format(item.spec_price * item.quantity) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h5 class="mb-2">Price summary</h5>
+        <table class="table table-sm mb-3">
+            <tbody>
+                <tr><th>Subtotal</th><td>${{ "%.2f"|format(order.breakdown.subtotal) }}</td></tr>
+                {% if order.breakdown.promo_discount > 0 %}
+                <tr><th>Shop promotions</th><td class="text-success">-${{ "%.2f"|format(order.breakdown.promo_discount) }}</td></tr>
+                {% endif %}
+                <tr>
+                    <th>Shipping</th>
+                    <td>
+                        {% if order.breakdown.shipping > 0 %}
+                        +${{ "%.2f"|format(order.breakdown.shipping) }}
+                        {% else %}
+                        <span class="text-success">Free</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% if order.breakdown.coupon_discount > 0 %}
+                <tr><th>Coupon discount</th><td class="text-success">-${{ "%.2f"|format(order.breakdown.coupon_discount) }}</td></tr>
+                {% endif %}
+                <tr class="fw-bold"><th>Total paid</th><td>${{ "%.2f"|format(order.final_price) }}</td></tr>
+            </tbody>
+        </table>
+
+        <section class="card support-card">
+            <div class="card-body">
+                <h5 class="mb-2">Support and after-sales</h5>
+                <p class="mb-1">{{ order.return_window_text }}</p>
+                <p class="mb-3">{{ order.price_adjustment_window_text }}</p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <form method="POST" action="{{ url_for('shopping.order_buy_again', oid=order.order_id) }}">
+                        <button type="submit" class="btn btn-danger btn-sm">Buy again</button>
+                    </form>
+                    {% if order.fulfillment_status == "awaiting_shipment" %}
+                    <form method="POST" action="{{ url_for('shopping.order_cancel', oid=order.order_id) }}">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Cancel order</button>
+                    </form>
+                    {% endif %}
+                    <a href="{{ url_for('shopping.order_after_sales', oid=order.order_id) }}" class="btn btn-outline-secondary btn-sm">
+                        Open after-sales options
+                    </a>
+                    {% if order.refund_request_available %}
+                    <a href="{{ url_for('shopping.order_after_sales_refund', oid=order.order_id) }}" class="btn btn-outline-warning btn-sm">
+                        Request return or refund
+                    </a>
+                    {% endif %}
+                    {% if order.price_adjustment_request_available %}
+                    <a href="{{ url_for('shopping.order_after_sales_price_adjustment', oid=order.order_id) }}" class="btn btn-outline-info btn-sm">
+                        Request price adjustment
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+    </div>
+</section>
+
+{% if order.after_sales_requests_visible %}
+<section class="card">
+    <div class="card-header">After-sales requests</div>
+    <div class="card-body">
+        <table class="table table-sm mb-0">
+            <thead><tr><th>Request</th><th>Reason</th><th>Items</th><th>Submitted</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for request_record in order.after_sales_requests_visible|reverse %}
+                <tr>
+                    <td>
+                        <div class="fw-bold">{{ request_record.type_label }}</div>
+                        {% if request_record.resolution_summary %}
+                        <div class="text-muted small">{{ request_record.resolution_summary }}</div>
+                        {% endif %}
+                    </td>
+                    <td>{{ request_record.reason_label }}</td>
+                    <td>{{ request_record.item_names|join(", ") }}</td>
+                    <td>{{ request_record.submitted_at_display }}</td>
+                    <td>{{ request_record.status_label }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

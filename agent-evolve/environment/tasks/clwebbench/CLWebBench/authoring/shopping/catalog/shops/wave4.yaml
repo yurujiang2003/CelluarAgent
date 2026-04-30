@@ -1,0 +1,102 @@
+shops:
+  - handle: routecell_power
+    name: RouteCell Power
+    description: Travel-power shop that keeps airline, cable, and battery notes on lower product sections instead of loud card copy.
+    profile_tags: [reliable_shipping, reliable_baseline, coupon_stack_friendly, shipping_fee_sensitive]
+    shipping_origin_display: RouteCell regional travel-power warehouse
+    rating: 4.5
+    rating_count: 4380
+    verified: true
+    fulfillment_rate: 0.966
+    negative_review_rate: 0.051
+    active_listing_count: 58
+    shipping_fee: 5.0
+    free_shipping_threshold: 70
+    coupons:
+      - name: RouteCell carry-on coupon
+        discount_type: fixed
+        discount_value: 3
+        min_spend: 50
+        claim_method: direct
+        stackable: true
+        eligibility_note: Applies to qualifying RouteCell travel-power packs.
+        item_scope:
+          category: phone_accessories
+          comparison_attributes:
+            accessory_type: power_bank
+    headline: Travel charging gear where the real airline and output facts are spread across FAQs, tables, and delivery notes.
+    featured_badges: [Verified seller, Travel charging, Checkout savings]
+    homepage_highlights:
+      - Carry-on battery notes on product pages
+      - Regular domestic dispatch
+      - Coupon shelf for travel-power accessories
+    shop_notice: Similar-looking battery packs can finish at different totals once shop coupons and shipping are counted.
+    dimension_scores: {product_quality: 4.5, logistics_speed: 4.5, service_support: 4.3}
+    about_sections:
+      - title: Store story
+        body: RouteCell Power focuses on compact travel accessories rather than big desktop charging stations.
+      - title: Listing habit
+        body: Watt-hour, laptop-output, and shipping details are often split across technical rows, FAQs, and service notes.
+    seller_policies:
+      - {label: Returns, value: 7-day return window on sealed travel-power retail packs.}
+      - {label: Support, value: Airline and charging questions usually get a next-business-day reply.}
+
+  - handle: cupcraft_kitchen
+    name: CupCraft Kitchen
+    description: Small appliance-accessory store with cups, lids, and add-on pieces mixed together on the same shelf.
+    profile_tags: [reliable_shipping, accessory_upsell, reliable_baseline]
+    shipping_origin_display: CupCraft kitchen accessory warehouse
+    rating: 4.5
+    rating_count: 3510
+    verified: true
+    fulfillment_rate: 0.964
+    negative_review_rate: 0.053
+    active_listing_count: 41
+    shipping_fee: 4.0
+    free_shipping_threshold: 45
+    headline: Blender add-ons where thread fit and pack shape matter more than the front-card price.
+    featured_badges: [Verified seller, Accessory shelf]
+    homepage_highlights:
+      - Compact blender add-ons
+      - Separate shipping on smaller accessory orders
+      - Fit notes repeated in FAQ sections
+    shop_notice: Cups and lids can look interchangeable on the shelf even when the actual thread or pack shape differs.
+    dimension_scores: {product_quality: 4.4, logistics_speed: 4.4, service_support: 4.3}
+    about_sections:
+      - title: Store story
+        body: CupCraft Kitchen carries accessory-heavy blender stock rather than full countertop appliances.
+      - title: Listing habit
+        body: Fit, count, and included-piece notes are often lower on the page than the first card summary.
+    seller_policies:
+      - {label: Returns, value: 7-day return window when cups and lids are unused and complete.}
+      - {label: Dispatch, value: Small accessory orders ship from the regional warehouse on the next business day.}
+
+  - handle: brushharbor_care
+    name: BrushHarbor Care
+    description: Oral-care accessory desk with quieter listings and straightforward fit notes for current-handle refills.
+    profile_tags: [reliable_shipping, reliable_baseline, authentic_inventory]
+    shipping_origin_display: BrushHarbor oral-care warehouse
+    rating: 4.5
+    rating_count: 3290
+    verified: true
+    fulfillment_rate: 0.968
+    negative_review_rate: 0.049
+    active_listing_count: 37
+    shipping_fee: 0.0
+    free_shipping_threshold: 0
+    headline: Brush-head and case listings where generation fit is documented in FAQ and spec rows rather than card blurbs.
+    featured_badges: [Verified seller, Oral-care accessories]
+    homepage_highlights:
+      - Current-handle refill stock
+      - Simple accessory dispatch
+      - Domestic support on regular retail packs
+    shop_notice: Similar-looking refill packs can still differ by generation or stem shape, so check the full product page before ordering.
+    dimension_scores: {product_quality: 4.5, logistics_speed: 4.5, service_support: 4.4}
+    about_sections:
+      - title: Store story
+        body: BrushHarbor Care keeps a narrow oral-care accessory catalog instead of a broad grooming marketplace.
+      - title: Listing habit
+        body: Generation, fit, and pack-count details are often split between the FAQ and the lower technical rows.
+    seller_policies:
+      - {label: Returns, value: Sealed refill packs qualify for the standard 7-day return window.}
+      - {label: Support, value: Compatibility questions usually receive a next-business-day reply.}

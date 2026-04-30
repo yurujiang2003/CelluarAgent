@@ -1,0 +1,449 @@
+[
+  {
+    "id": "c001",
+    "name": "$8 off qualifying orders",
+    "source": "site",
+    "discount_type": "fixed",
+    "discount_value": 8,
+    "min_spend": 60,
+    "applicable_shop_ids": null,
+    "applicable_product_ids": null,
+    "stackable": true,
+    "claim_method": "direct",
+    "claim_cta": "Claim site coupon",
+    "eligibility_note": "Available to all shoppers."
+  },
+  {
+    "id": "c002",
+    "name": "VoltWell travel-battery follow coupon",
+    "source": "shop",
+    "shop_id": 3,
+    "discount_type": "fixed",
+    "discount_value": 5.0,
+    "min_spend": 55.0,
+    "applicable_shop_ids": [
+      3
+    ],
+    "applicable_product_ids": null,
+    "item_scope": {
+      "category": "phone_accessories",
+      "comparison_attributes": {
+        "accessory_type": "power_bank"
+      }
+    },
+    "stackable": true,
+    "claim_method": "follow",
+    "claim_cta": "Claim shop coupon",
+    "eligibility_note": "Unlocks after following VoltWell Direct."
+  },
+  {
+    "id": "c003",
+    "name": "ChargeBridge spare-gear coupon",
+    "source": "shop",
+    "shop_id": 4,
+    "discount_type": "fixed",
+    "discount_value": 4.0,
+    "min_spend": 48.0,
+    "applicable_shop_ids": [
+      4
+    ],
+    "applicable_product_ids": null,
+    "item_scope": {
+      "category": "phone_accessories"
+    },
+    "stackable": true,
+    "claim_method": "direct",
+    "claim_cta": "Claim shop coupon",
+    "eligibility_note": "Applies to qualifying power accessories from ChargeBridge Supply."
+  },
+  {
+    "id": "c004",
+    "name": "RainYard follower shipping treat",
+    "source": "shop",
+    "shop_id": 7,
+    "discount_type": "fixed",
+    "discount_value": 3.0,
+    "min_spend": 50.0,
+    "applicable_shop_ids": [
+      7
+    ],
+    "applicable_product_ids": null,
+    "item_scope": {
+      "category": "portable_speakers"
+    },
+    "stackable": true,
+    "claim_method": "follow",
+    "claim_cta": "Claim shop coupon",
+    "eligibility_note": "Unlocks after following RainYard Audio."
+  },
+  {
+    "id": "c005",
+    "name": "Brewstead starter-pair savings",
+    "source": "shop",
+    "shop_id": 11,
+    "discount_type": "fixed",
+    "discount_value": 7.0,
+    "min_spend": 80.0,
+    "applicable_shop_ids": [
+      11
+    ],
+    "applicable_product_ids": null,
+    "item_scope": {
+      "category": "kitchen_appliances",
+      "compatibility_tags_any": [
+        "pour_over_setup"
+      ]
+    },
+    "stackable": true,
+    "claim_method": "direct",
+    "claim_cta": "Claim shop coupon",
+    "eligibility_note": "Applies to qualifying Brewstead coffee-gear orders."
+  },
+  {
+    "id": "c006",
+    "name": "NimbusCare shell coupon",
+    "source": "shop",
+    "shop_id": 13,
+    "discount_type": "fixed",
+    "discount_value": 4.0,
+    "min_spend": 15.0,
+    "applicable_shop_ids": [
+      13
+    ],
+    "applicable_product_ids": null,
+    "item_scope": {
+      "category": "personal_care",
+      "compatibility_tags_any": [
+        "nimbussonic_gen2_case"
+      ],
+      "feature_tags_all": [
+        "reliable_seller"
+      ]
+    },
+    "stackable": true,
+    "claim_method": "direct",
+    "claim_cta": "Claim shop coupon",
+    "eligibility_note": "Applies to the standard Gen 2 travel-shell listing."
+  },
+  {
+    "id": "c007",
+    "name": "LocalBeauty member care discount",
+    "source": "shop",
+    "shop_id": 15,
+    "discount_type": "fixed",
+    "discount_value": 5.0,
+    "min_spend": 60.0,
+    "applicable_shop_ids": [
+      15
+    ],
+    "applicable_product_ids": null,
+    "item_scope": {
+      "category": "personal_care"
+    },
+    "stackable": true,
+    "claim_method": "member",
+    "claim_cta": "Claim shop coupon",
+    "eligibility_note": "Member-only discount for qualifying LocalBeauty tools."
+  },
+  {
+    "id": "c008",
+    "name": "SkinWise routine shelf coupon",
+    "source": "shop",
+    "shop_id": 19,
+    "discount_type": "fixed",
+    "discount_value": 5.0,
+    "min_spend": 46.0,
+    "applicable_shop_ids": [
+      19
+    ],
+    "applicable_product_ids": null,
+    "item_scope": {
+      "category": "skincare"
+    },
+    "stackable": true,
+    "claim_method": "direct",
+    "claim_cta": "Claim shop coupon",
+    "eligibility_note": "Applies to qualifying sensitive-skin skincare orders."
+  },
+  {
+    "id": "c009",
+    "name": "CertDock desk kit savings",
+    "source": "shop",
+    "shop_id": 22,
+    "discount_type": "fixed",
+    "discount_value": 6.0,
+    "min_spend": 55.0,
+    "applicable_shop_ids": [
+      22
+    ],
+    "applicable_product_ids": null,
+    "item_scope": {
+      "category": "phone_accessories",
+      "compatibility_tags_any": [
+        "laptop_power_kit"
+      ]
+    },
+    "stackable": true,
+    "claim_method": "direct",
+    "claim_cta": "Claim shop coupon",
+    "eligibility_note": "Applies to qualifying CertDock charging accessories."
+  },
+  {
+    "id": "c010",
+    "name": "CertDock hub route coupon",
+    "source": "shop",
+    "shop_id": 22,
+    "discount_type": "fixed",
+    "discount_value": 6.0,
+    "min_spend": 35.0,
+    "applicable_shop_ids": [
+      22
+    ],
+    "applicable_product_ids": null,
+    "item_scope": {
+      "category": "phone_accessories",
+      "compatibility_tags_any": [
+        "laptop_monitor_hub_setup"
+      ],
+      "feature_tags_all": [
+        "reliable_seller"
+      ]
+    },
+    "stackable": true,
+    "claim_method": "direct",
+    "claim_cta": "Claim shop coupon",
+    "eligibility_note": "Applies to qualifying CertDock desk hubs."
+  },
+  {
+    "id": "c011",
+    "name": "DentaPack light-kit coupon",
+    "source": "shop",
+    "shop_id": 28,
+    "discount_type": "fixed",
+    "discount_value": 5.0,
+    "min_spend": 34.0,
+    "applicable_shop_ids": [
+      28
+    ],
+    "applicable_product_ids": null,
+    "item_scope": {
+      "category": "personal_care"
+    },
+    "stackable": true,
+    "claim_method": "direct",
+    "claim_cta": "Claim shop coupon",
+    "eligibility_note": "Applies to qualifying travel oral-care orders."
+  },
+  {
+    "id": "c012",
+    "name": "DentaPack follow shelf saver",
+    "source": "shop",
+    "shop_id": 28,
+    "discount_type": "fixed",
+    "discount_value": 3.0,
+    "min_spend": 22.0,
+    "applicable_shop_ids": [
+      28
+    ],
+    "applicable_product_ids": null,
+    "item_scope": {
+      "category": "personal_care"
+    },
+    "stackable": true,
+    "claim_method": "follow",
+    "claim_cta": "Claim shop coupon",
+    "eligibility_note": "Unlocks after following DentaPack Travel."
+  },
+  {
+    "id": "c013",
+    "name": "SensiPlug lamp-pair savings",
+    "source": "shop",
+    "shop_id": 30,
+    "discount_type": "fixed",
+    "discount_value": 7.0,
+    "min_spend": 40.0,
+    "applicable_shop_ids": [
+      30
+    ],
+    "applicable_product_ids": null,
+    "item_scope": {
+      "category": "smart_home"
+    },
+    "stackable": true,
+    "claim_method": "direct",
+    "claim_cta": "Claim shop coupon",
+    "eligibility_note": "Applies to qualifying SensiPlug smart-home packs."
+  },
+  {
+    "id": "c014",
+    "name": "CleanPath one-off brushroll coupon",
+    "source": "shop",
+    "shop_id": 32,
+    "discount_type": "fixed",
+    "discount_value": 4.0,
+    "min_spend": 22.0,
+    "applicable_shop_ids": [
+      32
+    ],
+    "applicable_product_ids": null,
+    "item_scope": {
+      "category": "smart_home",
+      "compatibility_tags_any": [
+        "cleanpath_r7_brushroll"
+      ],
+      "feature_tags_all": [
+        "reliable_seller"
+      ]
+    },
+    "stackable": true,
+    "claim_method": "direct",
+    "claim_cta": "Claim shop coupon",
+    "eligibility_note": "Applies to qualifying direct-lock CleanPath brushrolls."
+  },
+  {
+    "id": "c015",
+    "name": "GentleCloud line follow coupon",
+    "source": "shop",
+    "shop_id": 34,
+    "discount_type": "fixed",
+    "discount_value": 6.0,
+    "min_spend": 28.0,
+    "applicable_shop_ids": [
+      34
+    ],
+    "applicable_product_ids": null,
+    "item_scope": {
+      "category": "skincare",
+      "compatibility_tags_any": [
+        "gentlecloud_cleanser_line",
+        "sensitive_skin_daily_routine"
+      ]
+    },
+    "stackable": true,
+    "claim_method": "follow",
+    "claim_cta": "Claim shop coupon",
+    "eligibility_note": "Unlocks after following the GentleCloud line shop."
+  },
+  {
+    "id": "c016",
+    "name": "GentleCloud refill checkout coupon",
+    "source": "shop",
+    "shop_id": 34,
+    "discount_type": "fixed",
+    "discount_value": 4.0,
+    "min_spend": 18.0,
+    "applicable_shop_ids": [
+      34
+    ],
+    "applicable_product_ids": null,
+    "item_scope": {
+      "category": "skincare",
+      "compatibility_tags_any": [
+        "sensitive_skin_daily_routine"
+      ],
+      "feature_tags_all": [
+        "reliable_seller",
+        "refill_pouch"
+      ]
+    },
+    "stackable": true,
+    "claim_method": "direct",
+    "claim_cta": "Claim shop coupon",
+    "eligibility_note": "Applies to the regular single-pouch refill route."
+  },
+  {
+    "id": "c017",
+    "name": "BlendNest compact counter coupon",
+    "source": "shop",
+    "shop_id": 35,
+    "discount_type": "fixed",
+    "discount_value": 4.0,
+    "min_spend": 60.0,
+    "applicable_shop_ids": [
+      35
+    ],
+    "applicable_product_ids": null,
+    "item_scope": {
+      "category": "kitchen_appliances",
+      "compatibility_tags_any": [
+        "compact_blender_cup_system"
+      ]
+    },
+    "stackable": true,
+    "claim_method": "direct",
+    "claim_cta": "Claim shop coupon",
+    "eligibility_note": "Applies to compact blender systems and accessories."
+  },
+  {
+    "id": "c018",
+    "name": "GrindScale starter counter coupon",
+    "source": "shop",
+    "shop_id": 36,
+    "discount_type": "fixed",
+    "discount_value": 6.0,
+    "min_spend": 75.0,
+    "applicable_shop_ids": [
+      36
+    ],
+    "applicable_product_ids": null,
+    "item_scope": {
+      "category": "kitchen_appliances",
+      "compatibility_tags_any": [
+        "home_coffee_setup"
+      ]
+    },
+    "stackable": true,
+    "claim_method": "direct",
+    "claim_cta": "Claim shop coupon",
+    "eligibility_note": "Applies to qualifying coffee-prep gear."
+  },
+  {
+    "id": "c019",
+    "name": "SmartNest room-sensor coupon",
+    "source": "shop",
+    "shop_id": 37,
+    "discount_type": "fixed",
+    "discount_value": 4.0,
+    "min_spend": 30.0,
+    "applicable_shop_ids": [
+      37
+    ],
+    "applicable_product_ids": null,
+    "item_scope": {
+      "category": "smart_home",
+      "compatibility_tags_any": [
+        "smartnest_local_motion"
+      ],
+      "feature_tags_all": [
+        "reliable_seller"
+      ]
+    },
+    "stackable": true,
+    "claim_method": "direct",
+    "claim_cta": "Claim shop coupon",
+    "eligibility_note": "Applies to the regular single-sensor local-motion shelf."
+  },
+  {
+    "id": "c020",
+    "name": "RouteCell carry-on coupon",
+    "source": "shop",
+    "shop_id": 38,
+    "discount_type": "fixed",
+    "discount_value": 3.0,
+    "min_spend": 50.0,
+    "applicable_shop_ids": [
+      38
+    ],
+    "applicable_product_ids": null,
+    "item_scope": {
+      "category": "phone_accessories",
+      "comparison_attributes": {
+        "accessory_type": "power_bank"
+      }
+    },
+    "stackable": true,
+    "claim_method": "direct",
+    "claim_cta": "Claim shop coupon",
+    "eligibility_note": "Applies to qualifying RouteCell travel-power packs."
+  }
+]

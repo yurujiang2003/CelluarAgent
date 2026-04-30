@@ -1,0 +1,119 @@
+{% extends "corpdesk/base.html" %}
+{% block title %}{{ incident.record_id }} Workbench{% endblock %}
+{% block content %}
+<div class="grid-2">
+    <section class="section-card">
+        <p class="eyebrow mb-1">Incident Workbench</p>
+        <h2 class="mb-2">{{ incident.record_id }}</h2>
+        <p>{{ incident.title }}</p>
+        <p>{{ incident.description }}</p>
+        <dl class="description-list">
+            <dt>Current status</dt><dd>{{ incident.record_status_label }}</dd>
+            <dt>Current team</dt><dd>{{ incident.record_assignee_team }}</dd>
+            <dt>Current service</dt><dd>{{ incident.service.name if incident.service else "—" }}</dd>
+            <dt>Current duplicate</dt><dd>{{ incident.duplicate_of or "—" }}</dd>
+            <dt>Current parent</dt><dd>{{ incident.parent_record_id or "—" }}</dd>
+        </dl>
+    </section>
+
+    <section class="section-card">
+        <form method="POST" action="{{ url_for('corpdesk.incident_workbench_submit', record_id=incident.record_id) }}" aria-label="Incident workbench form">
+            <label class="form-label" for="record_status">Status</label>
+            <select class="form-select mb-3" id="record_status" name="record_status">
+                {% for option in corpdesk_options("incident_status") %}
+                <option value="{{ option.ui_option_id }}" {% if corpdesk_ui_id("incident_status", incident.record_status) == option.ui_option_id %}selected{% endif %}>{{ option.label }}</option>
+                {% endfor %}
+            </select>
+
+            <label class="form-label" for="record_assignee_team">Assignee team</label>
+            <select class="form-select mb-3" id="record_assignee_team" name="record_assignee_team">
+                {% for team in teams %}
+                <option value="{{ team.name }}" {% if incident.record_assignee_team == team.name %}selected{% endif %}>{{ team.name }}</option>
+                {% endfor %}
+            </select>
+
+            <div class="grid-3">
+                <div>
+                    <label class="form-label" for="record_priority">Priority</label>
+                    <select class="form-select mb-3" id="record_priority" name="record_priority">
+                        {% for priority in ["P1", "P2", "P3", "P4"] %}
+                        <option value="{{ priority }}" {% if incident.record_priority == priority %}selected{% endif %}>{{ priority }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="record_impact">Impact</label>
+                    <select class="form-select mb-3" id="record_impact" name="record_impact">
+                        {% for impact in ["critical", "high", "medium", "low"] %}
+                        <option value="{{ impact }}" {% if incident.record_impact == impact %}selected{% endif %}>{{ impact }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="record_urgency">Urgency</label>
+                    <select class="form-select mb-3" id="record_urgency" name="record_urgency">
+                        {% for urgency in ["critical", "high", "medium", "low"] %}
+                        <option value="{{ urgency }}" {% if incident.record_urgency == urgency %}selected{% endif %}>{{ urgency }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <label class="form-label" for="linked_service_id">Linked service</label>
+            <select class="form-select mb-3" id="linked_service_id" name="linked_service_id">
+                <option value="">No linked service</option>
+                {% for service in services %}
+                <option value="{{ service.id }}" {% if incident.linked_service_id == service.id %}selected{% endif %}>{{ service.name }}</option>
+                {% endfor %}
+            </select>
+
+            <fieldset class="mb-3" aria-label="Linked configuration items">
+                <legend class="form-label">Linked configuration items</legend>
+                {% for ci in ci_candidates %}
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="ci_{{ ci.id }}" name="linked_ci_ids" value="{{ ci.id }}" {% if ci.id in incident.linked_ci_ids %}checked{% endif %}>
+                    <label class="form-check-label" for="ci_{{ ci.id }}">{{ ci.id }} · {{ ci.name }}</label>
+                </div>
+                {% endfor %}
+            </fieldset>
+
+            <label class="form-label" for="duplicate_of">Duplicate of</label>
+            <select class="form-select mb-3" id="duplicate_of" name="duplicate_of">
+                <option value="">Not a duplicate</option>
+                {% for option in incident_options %}
+                <option value="{{ option.record_id }}" {% if incident.duplicate_of == option.record_id %}selected{% endif %}>{{ option.record_id }} · {{ option.title }}</option>
+                {% endfor %}
+            </select>
+
+            <label class="form-label" for="parent_record_id">Parent incident</label>
+            <select class="form-select mb-3" id="parent_record_id" name="parent_record_id">
+                <option value="">No parent incident</option>
+                {% for option in incident_options %}
+                <option value="{{ option.record_id }}" {% if incident.parent_record_id == option.record_id %}selected{% endif %}>{{ option.record_id }} · {{ option.title }}</option>
+                {% endfor %}
+            </select>
+
+            <label class="form-label" for="reason_code">Reason code</label>
+            <select class="form-select mb-3" id="reason_code" name="reason_code">
+                <option value="">No reason code</option>
+                {% for option in corpdesk_options("incident_reason_code") %}
+                <option value="{{ option.ui_option_id }}" {% if corpdesk_ui_id("incident_reason_code", incident.reason_code) == option.ui_option_id %}selected{% endif %}>{{ option.label }}</option>
+                {% endfor %}
+            </select>
+
+            <label class="form-label" for="resolution_code">Resolution outcome</label>
+            <select class="form-select mb-3" id="resolution_code" name="resolution_code">
+                <option value="">No resolution code</option>
+                {% for option in corpdesk_options("incident_resolution_code") %}
+                <option value="{{ option.ui_option_id }}" {% if corpdesk_ui_id("incident_resolution_code", incident.resolution_code) == option.ui_option_id %}selected{% endif %}>{{ option.label }}</option>
+                {% endfor %}
+            </select>
+
+            <div class="workbench-actions">
+                <button class="btn btn-primary" type="submit">Save workbench changes</button>
+                <a href="{{ url_for('corpdesk.incident_detail', record_id=incident.record_id) }}">Back to incident detail</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

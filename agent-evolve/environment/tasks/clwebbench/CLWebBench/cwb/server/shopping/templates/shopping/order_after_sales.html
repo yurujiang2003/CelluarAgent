@@ -1,0 +1,109 @@
+{% extends "shopping/base.html" %}
+{% block title %}After-sales options - Order #{{ order.order_id }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-3">
+        <li class="breadcrumb-item"><a href="{{ url_for('shopping.orders') }}">Orders</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('shopping.order_detail', oid=order.order_id) }}">Order #{{ order.order_id }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">After-sales options</li>
+    </ol>
+</nav>
+
+<section class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <div class="fw-bold">Order #{{ order.order_id }}</div>
+            <div class="text-muted small">Fulfillment status: {{ order.fulfillment_status_label }}</div>
+        </div>
+        <span class="badge bg-info">{{ order.fulfillment_status_label }}</span>
+    </div>
+    <div class="card-body">
+        <p class="mb-2">{{ order.return_window_text }}</p>
+        <p class="mb-3">{{ order.price_adjustment_window_text }}</p>
+
+        <div class="order-action-grid">
+            <article class="card">
+                <div class="card-body">
+                    <h5 class="mb-2">Return or refund</h5>
+                    <p class="text-muted mb-3">Select affected items, choose a reason, and submit a support request.</p>
+                    {% if order.refund_request_available %}
+                    <a href="{{ url_for('shopping.order_after_sales_refund', oid=order.order_id) }}" class="btn btn-outline-warning btn-sm">
+                        Request return or refund
+                    </a>
+                    {% else %}
+                    <p class="small text-muted mb-0">Not available yet. Return requests open after delivery.</p>
+                    {% endif %}
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="card-body">
+                    <h5 class="mb-2">Exchange or replacement</h5>
+                    <p class="text-muted mb-3">Send the item back for a swap (wrong size, wrong colorway) or warranty replacement instead of a refund.</p>
+                    {% if order.exchange_request_available %}
+                    <a href="{{ url_for('shopping.order_after_sales_exchange', oid=order.order_id) }}" class="btn btn-outline-warning btn-sm">
+                        Request exchange or replacement
+                    </a>
+                    {% else %}
+                    <p class="small text-muted mb-0">Not available yet. Exchange requests open after delivery.</p>
+                    {% endif %}
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="card-body">
+                    <h5 class="mb-2">Price adjustment</h5>
+                    <p class="text-muted mb-3">Request a price adjustment if the current in-site price is lower during the valid window.</p>
+                    {% if order.price_adjustment_request_available %}
+                    <a href="{{ url_for('shopping.order_after_sales_price_adjustment', oid=order.order_id) }}" class="btn btn-outline-info btn-sm">
+                        Request price adjustment
+                    </a>
+                    {% else %}
+                    <p class="small text-muted mb-0">No eligible price adjustment is available right now.</p>
+                    {% endif %}
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+{% if order.after_sales_requests_visible %}
+<section class="card">
+    <div class="card-header">Existing requests</div>
+    <div class="card-body">
+        <ul class="list-unstyled mb-0">
+            {% for request_record in order.after_sales_requests_visible|reverse %}
+            <li class="mb-3 pb-2 border-bottom">
+                <div>
+                    <span class="fw-bold">{{ request_record.type_label }}</span>
+                    <span class="text-muted">for {{ request_record.item_names|join(", ") }}</span>
+                    <span class="badge bg-secondary ms-2">{{ request_record.status_label }}</span>
+                </div>
+                {% if request_record.reason_label %}
+                <div class="small text-muted">Reason: {{ request_record.reason_label }}</div>
+                {% endif %}
+                {% if request_record.resolution_summary %}
+                <div class="small text-muted">{{ request_record.resolution_summary }}</div>
+                {% endif %}
+                {% if request_record.status == "approved" %}
+                <form method="POST" action="{{ url_for('shopping.order_after_sales_confirm_receipt', oid=order.order_id, rid=request_record.request_id) }}" class="mt-2">
+                    <button type="submit" class="btn btn-sm btn-outline-success">Confirm receipt</button>
+                </form>
+                {% elif request_record.status == "partial_offer" %}
+                <div class="mt-2 d-flex gap-2">
+                    <form method="POST" action="{{ url_for('shopping.order_after_sales_accept_offer', oid=order.order_id, rid=request_record.request_id) }}">
+                        <button type="submit" class="btn btn-sm btn-outline-primary">Accept partial offer</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('shopping.order_after_sales_decline_offer', oid=order.order_id, rid=request_record.request_id) }}">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Decline offer</button>
+                    </form>
+                </div>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

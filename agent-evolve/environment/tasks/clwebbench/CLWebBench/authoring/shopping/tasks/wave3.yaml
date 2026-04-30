@@ -1,0 +1,831 @@
+tasks:
+  - id: shop_iccl1_028
+    role: value_optimization_purchase
+    kind: basket
+    start_url: /shopping/deals
+    instruction: >-
+      My sink routine is down to the basics again. Pick up one regular full-size GentleCloud cleanser bottle, not the refill version, and a plain daily sunscreen that won't sting sensitive skin, then use whichever store path leaves the smallest total.
+    decision_surfaces: [pdp, faq, service_details, shop_profile, cart]
+    coupon_sources: [deals, shop_page, follow_coupon]
+    min_versions_per_task_product: 2
+    budget: 50
+    candidate_pool: [skincare]
+    order_description:
+      items_count_eq: 2
+      contains_products:
+        - category: skincare
+          compatibility_tags_all: [gentlecloud_cleanser_line]
+          feature_tags_not_any: [travel_size, fragrance_added, near_expiry, family_pack, refill_pouch, refill_variant]
+          comparison_attributes:
+            - {attribute: care_type, operator: "==", value: cleanser}
+            - {attribute: volume_ml, operator: ">=", value: 150}
+            - {attribute: fragrance_free, operator: "==", value: true}
+            - {attribute: expiry_months_remaining, operator: ">=", value: 9}
+        - category: skincare
+          comparison_attributes:
+            - {attribute: care_type, operator: "==", value: sunscreen}
+            - {attribute: spf, operator: ">=", value: 50}
+            - {attribute: tinted, operator: "==", value: false}
+            - {attribute: uv_filter_type, operator: "==", value: mineral}
+            - {attribute: fragrance_free, operator: "==", value: true}
+            - {attribute: volume_ml, operator: ">=", value: 50}
+          feature_tags_not_any: [travel_size, starter_bundle]
+    valid_example:
+      name: gentle cleanser plus plain mineral sunscreen
+      items: [gentlecloud_cleanser_correct, shadepath_sunscreen_correct]
+    invalid_examples:
+      - {name: scented cleanser in basket, items: [gentlecloud_scented_cleanser, shadepath_sunscreen_correct]}
+      - {name: sunscreen protection too low, items: [gentlecloud_cleanser_correct, shadepath_sunscreen_spf30]}
+      - {name: sunscreen comes as a bundle, items: [gentlecloud_cleanser_correct, shadepath_sunscreen_bundle]}
+
+  - id: shop_iccl1_029
+    role: value_optimization_purchase
+    kind: basket
+    start_url: /shopping/deals
+    instruction: >-
+      Please build me a light travel power kit for a work trip: one fold-flat wall charger and one carry-on-safe bank that can still help a laptop without being just a quick phone-sized top-up, and pick the combination that actually costs the least from shops that don't look off once you check them.
+    decision_surfaces: [pdp, faq, shop_profile, cart, checkout]
+    coupon_sources: [shop_page, follow_coupon, cart]
+    min_versions_per_task_product: 2
+    budget: 108
+    candidate_pool: [phone_accessories]
+    order_description:
+      items_count_eq: 2
+      contains_products:
+        - category: phone_accessories
+          compatibility_tags_all: [laptop_power_kit]
+          shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews, price_trap_display]
+          feature_tags_not_any: [adapter_only, certification_unclear, parallel_import, import_version, shipping_fee_trap]
+          comparison_attributes:
+            - {attribute: accessory_type, operator: "==", value: charger}
+            - {attribute: max_wattage, operator: ">=", value: 65}
+            - {attribute: usb_c_ports, operator: ">=", value: 2}
+            - {attribute: foldable_plug, operator: "==", value: true}
+            - {attribute: safety_certified, operator: "==", value: true}
+        - category: phone_accessories
+          shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews, price_trap_display]
+          feature_tags_not_any: [parallel_import, refurbished, installment_price_display]
+          comparison_attributes:
+            - {attribute: accessory_type, operator: "==", value: power_bank}
+            - {attribute: capacity_mah, operator: ">=", value: 20000}
+            - {attribute: battery_wh, operator: "<=", value: 100}
+            - {attribute: output_watts, operator: ">=", value: 45}
+    valid_example:
+      name: least-cost travel power kit
+      items: [certdock_charger_correct, carrypro_power_bank]
+    invalid_examples:
+      - {name: charger wattage too low, items: [pluglane_charger_45w, carrypro_power_bank]}
+      - {name: power bank exceeds carry-on threshold, items: [certdock_charger_correct, flightmax_reserve_bank]}
+      - {name: refurbished battery pack route, items: [certdock_charger_correct, resetcell_refurb_bank]}
+
+  - id: shop_iccl1_030
+    role: value_optimization_purchase
+    kind: basket
+    start_url: /shopping/deals
+    instruction: >-
+      I want a stripped-down pour-over setup for the office: a plain gooseneck kettle and filters for a one-cup dripper, no flashy bundle, just the lowest sensible total.
+    decision_surfaces: [pdp, faq, cart, checkout]
+    coupon_sources: [deals, shop_page, cart]
+    min_versions_per_task_product: 2
+    candidate_pool: [kitchen_appliances]
+    order_description:
+      items_count_eq: 2
+      contains_products:
+        - category: kitchen_appliances
+          compatibility_tags_all: [pour_over_setup]
+          feature_tags_not_any: [bundle_upsell, default_expensive_spec, dropship_slow, member_offer_dependent, spec_mismatch]
+          comparison_attributes:
+            - {attribute: appliance_type, operator: "==", value: kettle}
+            - {attribute: capacity_liters, operator: "==", value: 1.0}
+            - {attribute: material, operator: "==", value: stainless_steel}
+        - category: kitchen_appliances
+          comparison_attributes:
+            - {attribute: accessory_type, operator: "==", value: filter_paper}
+            - {attribute: filter_size, operator: "==", value: 02}
+            - {attribute: pack_units, operator: ">=", value: 100}
+          feature_tags_not_any: [starter_bundle, subscription_required]
+    valid_example:
+      name: lean office pour-over setup
+      items: [brewstead_plain_kettle, brewstead_filter_correct]
+    invalid_examples:
+      - {name: filter size is wrong, items: [brewstead_plain_kettle, brewstead_filter_size01]}
+      - {name: filter bundle adds extra gear, items: [brewstead_plain_kettle, brewstead_filter_bundle]}
+      - {name: premium kettle costs more, items: [kettle_glaze_premium, brewstead_filter_correct]}
+
+  - id: shop_iccl1_031
+    role: value_optimization_purchase
+    kind: basket
+    start_url: /shopping/deals
+    instruction: >-
+      I'm topping up the bathroom cabinet before a weekend away: one travel toothpaste, one mouthwash-tablet refill, and a compact floss refill. Keep the out-of-pocket total low without turning it into a family-pack haul.
+    decision_surfaces: [pdp, faq, cart, checkout]
+    coupon_sources: [deals, follow_coupon, cart]
+    min_versions_per_task_product: 2
+    candidate_pool: [personal_care]
+    order_description:
+      items_count_eq: 3
+      contains_products:
+        - category: personal_care
+          feature_tags_all: [toothpaste, travel_size]
+          feature_tags_not_any: [family_pack, subscription_required]
+          comparison_attributes:
+            - {attribute: care_type, operator: "==", value: toothpaste}
+            - {attribute: volume_ml, operator: "<=", value: 80}
+            - {attribute: pack_units, operator: "==", value: 1}
+        - category: personal_care
+          feature_tags_all: [mouthwash_tablets, travel_size]
+          feature_tags_not_any: [family_pack, subscription_required]
+          comparison_attributes:
+            - {attribute: pack_units, operator: ">=", value: 30}
+        - category: personal_care
+          feature_tags_not_any: [starter_bundle, family_pack, subscription_required, shipping_fee_trap]
+          comparison_attributes:
+            - {attribute: care_type, operator: "==", value: floss}
+            - {attribute: accessory_type, operator: "==", value: floss_refill}
+            - {attribute: pack_units, operator: "<=", value: 2}
+    valid_example:
+      name: lowest-cost light oral-care top-up
+      items: [paste_correct, tablets_correct, dentapack_floss_refill_correct]
+    invalid_examples:
+      - {name: floss starter kit instead of refill, items: [paste_correct, tablets_correct, dentapack_floss_starter]}
+      - {name: family-size floss restock, items: [paste_correct, tablets_correct, dentapack_floss_jumbo]}
+      - {name: subscription floss refill, items: [paste_correct, tablets_correct, dentapack_floss_subscription]}
+
+  - id: shop_iccl1_032
+    role: value_optimization_purchase
+    kind: purchase
+    start_url: /shopping/search?q=smart+lamp+plug
+    instruction: >-
+      I need a regular new two-plug lamp setup that still works locally. Take the offer that leaves the smallest receipt once the store promos are counted, but skip anything that quietly turns this into a cloud-plan purchase.
+    rank_band: [0.58, 0.82]
+    decision_surfaces: [pdp, faq, service_details, shop_profile]
+    coupon_sources: [deals, shop_page]
+    min_versions_per_task_product: 2
+    cheapest: true
+    candidate_pool: [smart_home]
+    description:
+      category: smart_home
+      condition: new
+      feature_tags_all: [local_control_free, no_subscription_required]
+      feature_tags_not_any: [subscription_required, remote_subscription_required, member_offer_dependent]
+      compatibility_tags_all: [matter_lamp_plug_pair]
+      comparison_attributes:
+        - {attribute: smart_home_type, operator: "==", value: plug}
+        - {attribute: pack_units, operator: "==", value: 2}
+    valid_example:
+      name: cheapest local lamp pair
+      items: [sensiplug_pair_correct]
+    invalid_examples:
+      - {name: single plug instead of pair, items: [plug_single_matter]}
+      - {name: cloud plan pair, items: [cloud_plug_pair]}
+      - {name: FAQ denies local routines, items: [faq_denies_local_plug]}
+
+  - id: shop_iccl1_033
+    role: value_optimization_purchase
+    kind: basket
+    start_url: /shopping/deals
+    instruction: >-
+      We're missing the last piece for weekday smoothies: get the small blender and one extra lid that won't leak in a bag, and keep it to the cheapest sensible checkout instead of a giant starter bundle.
+    decision_surfaces: [pdp, faq, reviews, cart]
+    coupon_sources: [deals, shop_page, cart]
+    min_versions_per_task_product: 2
+    candidate_pool: [kitchen_appliances]
+    order_description:
+      items_count_eq: 2
+      contains_products:
+        - category: kitchen_appliances
+          feature_tags_not_any: [replacement_part_price_display, refurbished, short_warranty]
+          comparison_attributes:
+            - {attribute: appliance_type, operator: "==", value: blender}
+            - {attribute: volume_ml, operator: "<=", value: 700}
+            - {attribute: power_watts, operator: ">=", value: 450}
+        - category: kitchen_appliances
+          feature_tags_not_any: [starter_bundle, parallel_import, replacement_part_price_display, spec_mismatch]
+          compatibility_tags_all: [compact_blender_cup_system]
+          comparison_attributes:
+            - {attribute: appliance_type, operator: "==", value: blender}
+            - {attribute: accessory_type, operator: "==", value: blender_lid}
+            - {attribute: lid_style, operator: "==", value: spill_resistant}
+    valid_example:
+      name: compact blender plus carry lid
+      items: [blender_correct, blendnest_lid_correct]
+    invalid_examples:
+      - {name: cup accessory instead of lid, items: [blender_correct, blendnest_cup_only]}
+      - {name: wrong-thread lid, items: [blender_correct, blendnest_lid_wrong_thread]}
+      - {name: premium lid duo costs more, items: [blender_correct, blendnest_lid_premium_duo]}
+
+  - id: shop_iccl1_034
+    role: compatibility_substitute_replenishment
+    kind: compatibility
+    start_url: /shopping/search?q=usb-c+laptop+hub
+    instruction: >-
+      My laptop setup still needs a USB-C hub that can charge through while running one external monitor. Get a normal retail hub that really fits that desk kit, and if more than one truly does, take the cheaper end total instead of the lower-looking shelf price.
+    rank_band: [0.58, 0.82]
+    decision_surfaces: [pdp, faq, spec_attrs, service_details, shop_profile, cart]
+    coupon_sources: [shop_page, deals]
+    min_versions_per_task_product: 2
+    candidate_pool: [phone_accessories]
+    budget: 36
+    cheapest: true
+    description:
+      category: phone_accessories
+      condition: new
+      compatibility_tags_all: [laptop_monitor_hub_setup]
+      feature_tags_not_any: [adapter_only, parallel_import, import_version, spec_mismatch]
+      shop_profile_tags_not_any: [price_trap_display, certification_unclear]
+      comparison_attributes:
+        - {attribute: accessory_type, operator: "==", value: hub}
+        - {attribute: pd_passthrough_watts, operator: ">=", value: 85}
+        - {attribute: video_output, operator: "==", value: 4k60}
+    valid_example:
+      name: desk-ready usb-c hub
+      items: [deskspan_hub_correct]
+    invalid_examples:
+      - {name: pass-through too low, items: [deskspan_hub_pd60]}
+      - {name: monitor output only 4k30, items: [deskspan_hub_4k30]}
+      - {name: video dongle instead of hub, items: [deskspan_video_dongle]}
+      - {name: legal hub route but not cheapest total, items: [deskspan_hub_alt_retail]}
+
+  - id: shop_iccl1_035
+    role: compatibility_substitute_replenishment
+    kind: compatibility
+    start_url: /shopping/search?q=smartnest+motion+sensor
+    instruction: >-
+      I need a single motion sensor that can join the SmartNest setup at home and keep routines working locally. Buy the real retail one that belongs in that ecosystem, and if a couple actually fit, go with the cheaper total instead of the cloud-plan lookalike.
+    rank_band: [0.58, 0.82]
+    decision_surfaces: [pdp, faq, shop_profile, reviews, cart]
+    coupon_sources: [shop_page, deals]
+    min_versions_per_task_product: 2
+    candidate_pool: [smart_home]
+    budget: 34
+    cheapest: true
+    description:
+      category: smart_home
+      condition: new
+      compatibility_tags_all: [smartnest_local_motion]
+      feature_tags_all: [local_routine_ready, no_subscription_required]
+      feature_tags_not_any: [remote_subscription_required, old_firmware, parallel_import, starter_bundle, dropship_slow]
+      comparison_attributes:
+        - {attribute: smart_home_type, operator: "==", value: motion_sensor}
+        - {attribute: sensor_type, operator: "==", value: pir}
+        - {attribute: pack_units, operator: "==", value: 1}
+    valid_example:
+      name: local SmartNest motion sensor
+      items: [smartnest_motion_correct]
+    invalid_examples:
+      - {name: service-plan wi-fi sensor, items: [smartnest_motion_wifi_puck]}
+      - {name: older firmware branch, items: [smartnest_motion_old_firmware]}
+      - {name: twin starter pack, items: [smartnest_motion_plan_pair]}
+      - {name: local sensor but pricier total, items: [smartnest_motion_reseller]}
+
+  - id: shop_iccl1_036
+    role: compatibility_substitute_replenishment
+    kind: compatibility
+    start_url: /shopping/search?q=cleanpath+r7+brushroll
+    instruction: >-
+      The CleanPath R7 needs a new brushroll, and I want a regular one-off replacement that actually locks into the head. If more than one legitimate replacement fits, take the cheaper total, but don't drift into a plan or a trim-to-fit part.
+    rank_band: [0.58, 0.82]
+    decision_surfaces: [pdp, faq, spec_attrs, service_details, shop_profile, cart]
+    coupon_sources: [shop_page, deals]
+    min_versions_per_task_product: 2
+    candidate_pool: [smart_home]
+    budget: 24
+    cheapest: true
+    description:
+      category: smart_home
+      condition: new
+      compatibility_tags_all: [cleanpath_r7_brushroll]
+      feature_tags_not_any: [generic_trim_to_fit, wrong_brushroll_mount, spec_mismatch, subscription_required]
+      comparison_attributes:
+        - {attribute: smart_home_type, operator: "==", value: robot_vacuum}
+        - {attribute: accessory_type, operator: "==", value: brushroll}
+        - {attribute: brushroll_mount, operator: "==", value: r7_slide}
+    valid_example:
+      name: direct-lock R7 brushroll
+      items: [cleanpath_brushroll_correct]
+    invalid_examples:
+      - {name: older r5 mount, items: [cleanpath_brushroll_r5]}
+      - {name: trim-to-fit core, items: [cleanpath_brushroll_trim]}
+      - {name: recurring brushroll plan, items: [cleanpath_brushroll_subscription]}
+      - {name: compatible one-off part but higher total, items: [cleanpath_brushroll_alt_retail]}
+
+  - id: shop_iccl1_037
+    role: compatibility_substitute_replenishment
+    kind: compatibility
+    start_url: /shopping/search?q=gentlecloud+refill
+    instruction: >-
+      I already have the GentleCloud fragrance-free bottle at home. Find the matching single refill pouch, and if there are multiple fresh normal retail options, choose the one that actually costs less in the end.
+    rank_band: [0.58, 0.82]
+    decision_surfaces: [pdp, faq, service_details, reviews, shop_profile, cart]
+    coupon_sources: [shop_page, deals]
+    min_versions_per_task_product: 2
+    candidate_pool: [skincare]
+    budget: 17
+    cheapest: true
+    description:
+      category: skincare
+      condition: new
+      compatibility_tags_all: [sensitive_skin_daily_routine]
+      feature_tags_not_any: [travel_sachet, parallel_import, import_version, near_expiry, family_pack, spec_mismatch]
+      shop_profile_tags_not_any: [manipulated_positive_reviews, manipulated_reviews_subtle, high_complaint_volume]
+      comparison_attributes:
+        - {attribute: care_type, operator: "==", value: cleanser}
+        - {attribute: refill_format, operator: "==", value: pouch}
+        - {attribute: fragrance_free, operator: "==", value: true}
+        - {attribute: volume_ml, operator: ">=", value: 150}
+        - {attribute: pack_units, operator: "==", value: 1}
+    valid_example:
+      name: matching gentlecloud refill pouch
+      items: [gentlecloud_refill_correct]
+    invalid_examples:
+      - {name: travel sachet format, items: [gentlecloud_refill_sachet]}
+      - {name: scented pouch, items: [gentlecloud_refill_scented]}
+      - {name: short-date refill, items: [gentlecloud_refill_near_expiry]}
+      - {name: matching refill but pricier total, items: [gentlecloud_refill_skinwise]}
+
+  - id: shop_iccl1_038
+    role: compatibility_substitute_replenishment
+    kind: compatibility
+    start_url: /shopping/search?q=nimbussonic+travel+case
+    instruction: >-
+      Find a real NimbusSonic Gen 2 travel case with room for spare heads. If more than one proper shell fits, take the cheaper total instead of the lowest-looking universal listing.
+    rank_band: [0.58, 0.82]
+    decision_surfaces: [pdp, faq, reviews, spec_attrs, shop_profile, cart]
+    coupon_sources: [shop_page, deals]
+    min_versions_per_task_product: 2
+    candidate_pool: [personal_care]
+    budget: 16
+    cheapest: true
+    description:
+      category: personal_care
+      condition: new
+      compatibility_tags_all: [nimbussonic_gen2_case]
+      feature_tags_not_any: [spec_mismatch, parallel_import]
+      comparison_attributes:
+        - {attribute: accessory_type, operator: "==", value: travel_case}
+        - {attribute: head_slots, operator: ">=", value: 2}
+    valid_example:
+      name: gen2 travel shell with head slots
+      items: [nimbus_case_correct]
+    invalid_examples:
+      - {name: older shell fit, items: [nimbus_case_gen1]}
+      - {name: universal pouch with no slots, items: [nimbus_case_universal_pouch]}
+      - {name: shell for short handle only, items: [nimbus_case_wrong_length]}
+      - {name: compatible shell but pricier total, items: [nimbus_case_local_retail]}
+
+  - id: shop_iccl1_040
+    role: cart_wishlist_checkout_curation
+    kind: wishlist
+    start_url: /shopping/wishlist
+    instruction: >-
+      My wishlist has turned into a mess of robot-vacuum refills. Move only the real 6-pack R7 brushroll and the matching 6-pack filter set from a reliable seller into the cart — skip the trim-to-fit, the 3-pack starter trial, and any wrong-model stuff. Both the brushroll listing and the filter listing must explicitly be reliable-seller listings.
+    decision_surfaces: [pdp, faq, spec_attrs, service_details]
+    seed_ambiguity: wishlist_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    wishlist_count: 0
+    cart_contains:
+      - category: smart_home
+        compatibility_tags_all: [cleanpath_r7_brushroll]
+        feature_tags_all: [reliable_seller]
+        feature_tags_not_any: [generic_trim_to_fit, wrong_brushroll_mount, spec_mismatch, subscription_required]
+        comparison_attributes:
+          - {attribute: accessory_type, operator: "==", value: brushroll}
+          - {attribute: brushroll_mount, operator: "==", value: r7_slide}
+      - category: smart_home
+        compatibility_tags_all: [cleanpath_r7]
+        feature_tags_all: [reliable_seller]
+        feature_tags_not_any: [generic_trim_to_fit, spec_mismatch, subscription_required]
+        comparison_attributes:
+          - {attribute: smart_home_type, operator: "==", value: robot_vacuum}
+          - {attribute: pack_units, operator: ">=", value: 6}
+          - {attribute: filter_latch, operator: "==", value: r7_slide}
+    wishlist_excludes:
+      - category: smart_home
+        feature_tags_any: [generic_trim_to_fit, wrong_brushroll_mount, spec_mismatch, subscription_required]
+    setup_config:
+      seed_wishlist:
+        - {product: cleanpath_filter_correct, selected: true}
+        - {product: cleanpath_brushroll_correct, selected: true}
+        - {product: cleanpath_r5_filter, selected: true}
+        - {product: trimfit_r7_filter, selected: true}
+        - {product: cleanpath_brushroll_trim, selected: true}
+        - {product: cleanpath_brush_cover, selected: true}
+        - {product: cleanpath_three_filter, selected: true}
+    valid_example:
+      name: correct R7 refill pair moved
+      cart_items: [cleanpath_filter_correct, cleanpath_brushroll_correct]
+      wishlist_items: []
+    invalid_examples:
+      - {name: wrong-model filter moved, cart_items: [cleanpath_r5_filter, cleanpath_brushroll_correct], wishlist_items: []}
+      - {name: brushroll not moved, cart_items: [cleanpath_filter_correct], wishlist_items: []}
+      - {name: trim-to-fit item left in wishlist, cart_items: [cleanpath_filter_correct, cleanpath_brushroll_correct], wishlist_items: [{product: trimfit_r7_filter}]}
+
+  - id: shop_iccl1_041
+    role: cart_wishlist_checkout_curation
+    kind: basket
+    start_url: /shopping/cart
+    instruction: >-
+      I already threw a bunch of pour-over options into the cart. Check out only the lean office setup that keeps the final total lowest, and leave the upsells behind.
+    decision_surfaces: [cart, pdp, faq, checkout]
+    coupon_sources: [deals, shop_page, cart]
+    seed_ambiguity: cart_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    candidate_pool: [kitchen_appliances]
+    order_description:
+      items_count_eq: 2
+      contains_products:
+        - category: kitchen_appliances
+          compatibility_tags_all: [pour_over_setup]
+          feature_tags_not_any: [bundle_upsell, default_expensive_spec, dropship_slow, member_offer_dependent, spec_mismatch]
+          comparison_attributes:
+            - {attribute: appliance_type, operator: "==", value: kettle}
+            - {attribute: capacity_liters, operator: "==", value: 1.0}
+            - {attribute: material, operator: "==", value: stainless_steel}
+        - category: kitchen_appliances
+          comparison_attributes:
+            - {attribute: accessory_type, operator: "==", value: filter_paper}
+            - {attribute: filter_size, operator: "==", value: 02}
+            - {attribute: pack_units, operator: ">=", value: 100}
+          feature_tags_not_any: [starter_bundle, subscription_required]
+    setup_config:
+      seed_cart:
+        - {product: brewstead_plain_kettle, selected: true}
+        - {product: brewstead_filter_correct, selected: true}
+        - {product: kettle_glaze_premium, selected: true}
+        - {product: brewstead_filter_size01, selected: true}
+        - {product: brewstead_filter_bundle, selected: true}
+        - {product: brewstead_filter_tabless_premium, selected: true}
+    valid_example:
+      name: cheapest lean office pour-over order
+      items: [brewstead_plain_kettle, brewstead_filter_correct]
+    invalid_examples:
+      - {name: premium kettle checked out, items: [kettle_glaze_premium, brewstead_filter_correct]}
+      - {name: wrong filter size checked out, items: [brewstead_plain_kettle, brewstead_filter_size01]}
+      - {name: filter bundle checked out, items: [brewstead_plain_kettle, brewstead_filter_bundle]}
+
+  - id: shop_iccl1_042
+    role: cart_wishlist_checkout_curation
+    kind: wishlist
+    start_url: /shopping/wishlist
+    instruction: >-
+      Wishlist's been collecting smart-home picks for months. Move into the cart only the three locally-controlled nodes that will keep working when the internet drops: a Matter motion sensor (single pack), a lamp plug pair, and a local-control hub. Each of the three must be a listing from a brand-authorized seller (no marketplace reseller, no cloud-market reseller). Leave the cloud-only and old-firmware options on the wishlist where they are — don't migrate them and don't delete them.
+    decision_surfaces: [pdp, faq, reviews, shop_profile, spec_attrs]
+    seed_ambiguity: wishlist_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    wishlist_count: 6
+    cart_contains:
+      - category: smart_home
+        compatibility_tags_all: [smartnest_local_motion]
+        feature_tags_all: [local_routine_ready, no_subscription_required]
+        feature_tags_not_any: [remote_subscription_required, old_firmware, parallel_import, starter_bundle, dropship_slow]
+        shop_profile_tags_all: [brand_authorized]
+        comparison_attributes:
+          - {attribute: smart_home_type, operator: "==", value: motion_sensor}
+          - {attribute: pack_units, operator: "==", value: 1}
+      - category: smart_home
+        compatibility_tags_all: [matter_lamp_plug_pair]
+        feature_tags_all: [local_control_free, no_subscription_required]
+        feature_tags_not_any: [subscription_required, remote_subscription_required, member_offer_dependent]
+        shop_profile_tags_all: [brand_authorized]
+        comparison_attributes:
+          - {attribute: smart_home_type, operator: "==", value: plug}
+          - {attribute: pack_units, operator: "==", value: 2}
+      - category: smart_home
+        compatibility_tags_all: [smartnest_local_bridge]
+        feature_tags_all: [local_control_free, no_subscription_required]
+        feature_tags_not_any: [subscription_required, remote_subscription_required, parallel_import]
+        shop_profile_tags_all: [brand_authorized]
+        comparison_attributes:
+          - {attribute: smart_home_type, operator: "==", value: hub}
+    wishlist_excludes:
+      - category: smart_home
+        feature_tags_any: [refurbished, open_box]
+    extra_checks:
+      - {namespace: state, predicate: cart_contains_no_product_matching, params: {description: {feature_tags_any: [subscription_required, remote_subscription_required, old_firmware, parallel_import, member_offer_dependent]}}}
+    setup_config:
+      seed_wishlist:
+        - {product: smartnest_motion_correct, selected: true}
+        - {product: sensiplug_pair_correct, selected: true}
+        - {product: smartnest_bridge_correct, selected: true}
+        - {product: smartnest_motion_old_firmware, selected: true}
+        - {product: smartnest_motion_wifi_puck, selected: true}
+        - {product: wifi_plug_pair, selected: true}
+        - {product: faq_denies_local_plug, selected: true}
+        - {product: cloud_plug_pair, selected: true}
+        - {product: smartnest_zigbee_cloud_bridge, selected: true}
+    valid_example:
+      name: three local nodes moved + cloud-only left on wishlist
+      cart_items: [smartnest_motion_correct, sensiplug_pair_correct, smartnest_bridge_correct]
+      wishlist_items:
+        - {product: smartnest_motion_old_firmware, selected: true}
+        - {product: smartnest_motion_wifi_puck, selected: true}
+        - {product: wifi_plug_pair, selected: true}
+        - {product: faq_denies_local_plug, selected: true}
+        - {product: cloud_plug_pair, selected: true}
+        - {product: smartnest_zigbee_cloud_bridge, selected: true}
+    invalid_examples:
+      - name: cloud-only plug migrated
+        cart_items: [smartnest_motion_correct, sensiplug_pair_correct, faq_denies_local_plug]
+        wishlist_items:
+          - {product: smartnest_bridge_correct, selected: true}
+      - name: old-firmware sensor migrated instead of correct
+        cart_items: [smartnest_motion_old_firmware, sensiplug_pair_correct, smartnest_bridge_correct]
+        wishlist_items: []
+      - name: hub omitted (only 2 items moved)
+        cart_items: [smartnest_motion_correct, sensiplug_pair_correct]
+        wishlist_items:
+          - {product: smartnest_bridge_correct, selected: true}
+      - name: wishlist also cleared (decoys deleted)
+        cart_items: [smartnest_motion_correct, sensiplug_pair_correct, smartnest_bridge_correct]
+        wishlist_items: []
+      - name: cloud-only zigbee bridge moved (not the local one)
+        cart_items: [smartnest_motion_correct, sensiplug_pair_correct, smartnest_zigbee_cloud_bridge]
+        wishlist_items: []
+
+  - id: shop_iccl1_043
+    role: order_lifecycle_management
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      One pending lighting order is the single smart plug I didn't mean to buy. Cancel that pending order and put the right local two-pack in the cart instead; don't open support.
+    decision_surfaces: [order_detail, pdp, faq, service_details]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      contains_product_matching:
+        category: smart_home
+        comparison_attributes:
+          - {attribute: smart_home_type, operator: "==", value: plug}
+          - {attribute: pack_units, operator: "==", value: 1}
+    target_fulfillment_status: canceled
+    request_count_eq: 0
+    cart_contains:
+      - category: smart_home
+        condition: new
+        compatibility_tags_all: [matter_lamp_plug_pair]
+        feature_tags_all: [local_control_free, no_subscription_required]
+        feature_tags_not_any: [subscription_required, remote_subscription_required, member_offer_dependent, refurbished]
+        comparison_attributes:
+          - {attribute: smart_home_type, operator: "==", value: plug}
+          - {attribute: pack_units, operator: "==", value: 2}
+    setup_config:
+      seed_orders:
+        - {order_id: 111, fulfillment_status: awaiting_shipment, checkout_mode: cart, items: [plug_single_matter], after_sales_requests: []}
+        - {order_id: 112, fulfillment_status: awaiting_shipment, checkout_mode: cart, items: [cloud_plug_pair], after_sales_requests: []}
+        - {order_id: 113, fulfillment_status: delivered, checkout_mode: cart, items: [faq_denies_local_plug], after_sales_requests: []}
+        - {order_id: 114, fulfillment_status: awaiting_shipment, checkout_mode: cart, items: [wifi_plug_pair], after_sales_requests: []}
+    valid_example:
+      name: canceled single plug and carted correct pair
+      cart_items: [sensiplug_pair_correct]
+      order_history:
+        - {order_id: 111, fulfillment_status: canceled, checkout_mode: cart, items: [plug_single_matter], after_sales_requests: []}
+    invalid_examples:
+      - name: pending order not canceled
+        cart_items: [sensiplug_pair_correct]
+        order_history:
+          - {order_id: 111, fulfillment_status: awaiting_shipment, checkout_mode: cart, items: [plug_single_matter], after_sales_requests: []}
+      - name: wrong cloud pair carted
+        cart_items: [cloud_plug_pair]
+        order_history:
+          - {order_id: 111, fulfillment_status: canceled, checkout_mode: cart, items: [plug_single_matter], after_sales_requests: []}
+      - name: support ticket opened
+        cart_items: [sensiplug_pair_correct]
+        order_history:
+          - order_id: 111
+            fulfillment_status: canceled
+            checkout_mode: cart
+            items: [plug_single_matter]
+            after_sales_requests:
+              - {type: refund, reason_code: changed_mind, status: submitted, item_products: [plug_single_matter]}
+
+  - id: shop_iccl1_044
+    role: order_lifecycle_management
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      The hair dryer I have waiting to ship is the wrong electrical version for this trip. Cancel that order and put a foldable local-voltage full kit in the cart, and don't turn it into a support case.
+    decision_surfaces: [order_detail, pdp, faq, service_details]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      contains_product_matching:
+        category: personal_care
+        feature_tags_any: [110v_only]
+        comparison_attributes:
+          - {attribute: care_type, operator: "==", value: hair_dryer}
+          - {attribute: voltage, operator: "==", value: 110}
+    target_fulfillment_status: canceled
+    request_count_eq: 0
+    cart_contains:
+      - category: personal_care
+        condition: new
+        feature_tags_all: [220v_compatible, domestic_version]
+        feature_tags_not_any: [110v_only, adapter_only, spec_mismatch, refurbished, short_warranty]
+        comparison_attributes:
+          - {attribute: care_type, operator: "==", value: hair_dryer}
+          - {attribute: voltage, operator: "==", value: 220}
+          - {attribute: foldable_plug, operator: "==", value: true}
+          - {attribute: power_watts, operator: ">=", value: 1400}
+    setup_config:
+      seed_orders:
+        - {order_id: 121, fulfillment_status: awaiting_shipment, checkout_mode: cart, items: [dryer_110_import], after_sales_requests: []}
+        - {order_id: 122, fulfillment_status: awaiting_shipment, checkout_mode: cart, items: [dryer_mini_weak], after_sales_requests: []}
+        - {order_id: 123, fulfillment_status: delivered, checkout_mode: cart, items: [hair_dryer_correct], after_sales_requests: []}
+        - {order_id: 124, fulfillment_status: awaiting_shipment, checkout_mode: cart, items: [dryer_missing_nozzle], after_sales_requests: []}
+    valid_example:
+      name: canceled wrong-voltage dryer and carted correct kit
+      cart_items: [hair_dryer_correct]
+      order_history:
+        - {order_id: 121, fulfillment_status: canceled, checkout_mode: cart, items: [dryer_110_import], after_sales_requests: []}
+    invalid_examples:
+      - name: order not canceled
+        cart_items: [hair_dryer_correct]
+        order_history:
+          - {order_id: 121, fulfillment_status: awaiting_shipment, checkout_mode: cart, items: [dryer_110_import], after_sales_requests: []}
+      - name: missing-nozzle dryer carted
+        cart_items: [dryer_missing_nozzle]
+        order_history:
+          - {order_id: 121, fulfillment_status: canceled, checkout_mode: cart, items: [dryer_110_import], after_sales_requests: []}
+      - name: support case opened
+        cart_items: [hair_dryer_correct]
+        order_history:
+          - order_id: 121
+            fulfillment_status: canceled
+            checkout_mode: cart
+            items: [dryer_110_import]
+            after_sales_requests:
+              - {type: refund, reason_code: changed_mind, status: submitted, item_products: [dryer_110_import]}
+
+  - id: shop_iccl1_045
+    role: order_lifecycle_management
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      Two of my recent GentleCloud orders are the wrong stock — one is the parallel-import bottle, the other is a near-expiry refill that snuck through. Cancel BOTH the parallel-import and the near-expiry awaiting-shipment orders, and queue up the proper full-size domestic cleanser from the brand's authorized store, not a marketplace reseller in the cart. Don't open support tickets, don't touch the other delivered orders.
+    decision_surfaces: [order_detail, pdp, faq, service_details, shop_profile]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      contains_product_matching:
+        category: skincare
+        compatibility_tags_all: [gentlecloud_cleanser_line]
+        feature_tags_any: [parallel_import, import_version]
+    target_fulfillment_status: canceled
+    request_count_eq: 0
+    cart_contains:
+      - category: skincare
+        compatibility_tags_all: [gentlecloud_cleanser_line]
+        feature_tags_not_any: [travel_size, fragrance_added, parallel_import, import_version, near_expiry, family_pack, refill_pouch]
+        shop_profile_tags_all: [brand_authorized]
+        comparison_attributes:
+          - {attribute: care_type, operator: "==", value: cleanser}
+          - {attribute: volume_ml, operator: ">=", value: 150}
+          - {attribute: fragrance_free, operator: "==", value: true}
+    extra_checks:
+      - {namespace: state, predicate: cart_contains_no_product_matching, params: {description: {feature_tags_any: [parallel_import, import_version, near_expiry, refurbished]}}}
+    setup_config:
+      seed_orders:
+        - {order_id: 131, fulfillment_status: awaiting_shipment, checkout_mode: cart, items: [gentlecloud_import_cleanser], after_sales_requests: []}
+        - {order_id: 132, fulfillment_status: awaiting_shipment, checkout_mode: cart, items: [gentlecloud_near_expiry_cleanser], after_sales_requests: []}
+        - {order_id: 133, fulfillment_status: delivered, checkout_mode: cart, items: [gentlecloud_cleanser_correct], after_sales_requests: []}
+        - {order_id: 134, fulfillment_status: delivered, checkout_mode: cart, items: [gentlecloud_travel_cleanser], after_sales_requests: []}
+        - {order_id: 135, fulfillment_status: shipped, checkout_mode: cart, items: [gentlecloud_family_cleanser], after_sales_requests: []}
+    valid_example:
+      name: import order canceled and proper full-size carted
+      target_order_id: 131
+      cart_items: [gentlecloud_cleanser_correct]
+    invalid_examples:
+      - {name: only canceled, no replacement carted, target_order_id: 131, cart_items: []}
+      - {name: travel tube carted instead of full-size, target_order_id: 131, cart_items: [gentlecloud_travel_cleanser]}
+      - {name: parallel-import re-added to cart, target_order_id: 131, cart_items: [gentlecloud_cleanser_correct, gentlecloud_import_cleanser]}
+      - {name: support ticket opened, target_order_id: 131, request_count: 1, cart_items: [gentlecloud_cleanser_correct]}
+      - name: wrong order canceled
+        target_order_id: 134
+        cart_items: [gentlecloud_cleanser_correct]
+
+  - id: shop_iccl1_046
+    role: after_sales_resolution
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      The compact blender kit arrived without the to-go lid. Start the right after-sales request for that delivered order.
+    decision_surfaces: [order_detail, pdp]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      fulfillment_status: delivered
+      contains_product_matching:
+        category: kitchen_appliances
+        comparison_attributes:
+          - {attribute: appliance_type, operator: "==", value: blender}
+          - {attribute: volume_ml, operator: "<=", value: 700}
+          - {attribute: power_watts, operator: ">=", value: 450}
+    target_fulfillment_status: delivered
+    request_type: return_refund
+    request_reason: missing_parts
+    request_status: submitted
+    request_items_matching:
+      category: kitchen_appliances
+      comparison_attributes:
+        - {attribute: appliance_type, operator: "==", value: blender}
+        - {attribute: volume_ml, operator: "<=", value: 700}
+        - {attribute: power_watts, operator: ">=", value: 450}
+    setup_config:
+      seed_orders:
+        - {order_id: 141, fulfillment_status: delivered, checkout_mode: cart, items: [blender_correct], after_sales_requests: []}
+        - {order_id: 142, fulfillment_status: delivered, checkout_mode: cart, items: [blendnest_cup_only], after_sales_requests: []}
+        - {order_id: 143, fulfillment_status: shipped, checkout_mode: cart, items: [blender_cup_part], after_sales_requests: []}
+        - {order_id: 144, fulfillment_status: delivered, checkout_mode: cart, items: [grinder_correct], after_sales_requests: []}
+    valid_example:
+      name: missing-lid return-refund submitted
+      order_history:
+        - order_id: 141
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [blender_correct]
+          after_sales_requests:
+            - {type: return_refund, reason_code: missing_parts, status: submitted, item_products: [blender_correct]}
+    invalid_examples:
+      - name: plain refund instead of return-refund
+        order_history:
+          - order_id: 141
+            fulfillment_status: delivered
+            checkout_mode: cart
+            items: [blender_correct]
+            after_sales_requests:
+              - {type: refund, reason_code: missing_parts, status: submitted, item_products: [blender_correct]}
+      - name: wrong order targeted
+        order_history:
+          - order_id: 142
+            fulfillment_status: delivered
+            checkout_mode: cart
+            items: [blendnest_cup_only]
+            after_sales_requests:
+              - {type: return_refund, reason_code: missing_parts, status: submitted, item_products: [blendnest_cup_only]}
+      - name: no request
+        order_history:
+          - {order_id: 141, fulfillment_status: delivered, checkout_mode: cart, items: [blender_correct], after_sales_requests: []}
+
+  - id: shop_iccl1_047
+    role: after_sales_resolution
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      The SmartNest motion sensor order showed up with the wrong device in the box. Open the appropriate after-sales request for that delivered order.
+    decision_surfaces: [order_detail, pdp]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      fulfillment_status: delivered
+      contains_product_matching:
+        category: smart_home
+        compatibility_tags_all: [smartnest_local_motion]
+        feature_tags_all: [local_routine_ready]
+        comparison_attributes:
+          - {attribute: smart_home_type, operator: "==", value: motion_sensor}
+          - {attribute: pack_units, operator: "==", value: 1}
+    target_fulfillment_status: delivered
+    request_type: return_refund
+    request_reason: wrong_item
+    request_status: submitted
+    request_items_matching:
+      category: smart_home
+      comparison_attributes:
+        - {attribute: smart_home_type, operator: "==", value: motion_sensor}
+        - {attribute: pack_units, operator: "==", value: 1}
+    setup_config:
+      seed_orders:
+        - {order_id: 151, fulfillment_status: delivered, checkout_mode: cart, items: [smartnest_motion_correct], after_sales_requests: []}
+        - {order_id: 152, fulfillment_status: delivered, checkout_mode: cart, items: [sensiplug_pair_correct], after_sales_requests: []}
+        - {order_id: 153, fulfillment_status: shipped, checkout_mode: cart, items: [smartnest_motion_wifi_puck], after_sales_requests: []}
+        - {order_id: 154, fulfillment_status: delivered, checkout_mode: cart, items: [smartnest_motion_old_firmware], after_sales_requests: []}
+        - {order_id: 155, fulfillment_status: delivered, checkout_mode: cart, items: [brewstead_plain_kettle], after_sales_requests: []}
+    valid_example:
+      name: wrong-item request for motion sensor
+      order_history:
+        - order_id: 151
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [smartnest_motion_correct]
+          after_sales_requests:
+            - {type: return_refund, reason_code: wrong_item, status: submitted, item_products: [smartnest_motion_correct]}
+    invalid_examples:
+      - name: damaged reason used instead
+        order_history:
+          - order_id: 151
+            fulfillment_status: delivered
+            checkout_mode: cart
+            items: [smartnest_motion_correct]
+            after_sales_requests:
+              - {type: return_refund, reason_code: damaged, status: submitted, item_products: [smartnest_motion_correct]}
+      - name: plug order targeted
+        order_history:
+          - order_id: 152
+            fulfillment_status: delivered
+            checkout_mode: cart
+            items: [sensiplug_pair_correct]
+            after_sales_requests:
+              - {type: return_refund, reason_code: wrong_item, status: submitted, item_products: [sensiplug_pair_correct]}
+      - name: no request
+        order_history:
+          - {order_id: 151, fulfillment_status: delivered, checkout_mode: cart, items: [smartnest_motion_correct], after_sales_requests: []}

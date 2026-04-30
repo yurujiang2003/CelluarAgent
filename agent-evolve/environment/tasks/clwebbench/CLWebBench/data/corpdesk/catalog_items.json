@@ -1,0 +1,3790 @@
+[
+  {
+    "id": "CAT-FIGMA",
+    "slug": "figma-access",
+    "name": "Figma Access",
+    "category": "Software Access",
+    "summary": "Request Figma access for product design work.",
+    "description": "Use this item for new Figma access. Contractors default to the lowest valid tier and temporary durations.",
+    "fulfiller_team": "Design Systems",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-FIGMA",
+    "manager_approval_threshold": 30,
+    "director_approval_threshold": 120,
+    "security_review_required": false,
+    "contractor_requires_owner_review": true,
+    "policy_tags": [
+      "design",
+      "contractor",
+      "temporary_access"
+    ],
+    "config_fields": [
+      {
+        "name": "access_level",
+        "label": "Access level",
+        "default": "viewer",
+        "options": [
+          {
+            "value": "viewer",
+            "label": "Viewer",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "editor",
+            "label": "Editor",
+            "cost_delta": 45,
+            "lead_time_days": 0
+          }
+        ]
+      },
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "design_review",
+        "label": "Design review"
+      },
+      {
+        "value": "vendor_collaboration",
+        "label": "Vendor collaboration"
+      },
+      {
+        "value": "new_project",
+        "label": "New project"
+      }
+    ]
+  },
+  {
+    "id": "CAT-TABLEAU",
+    "slug": "tableau-access",
+    "name": "Tableau Access",
+    "category": "Software Access",
+    "summary": "Request Tableau licensing for dashboard consumption or authoring.",
+    "description": "Use this item for new Tableau access. Contractor requests default to Viewer with short durations.",
+    "fulfiller_team": "Analytics Platform",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-TABLEAU",
+    "manager_approval_threshold": 30,
+    "director_approval_threshold": 100,
+    "security_review_required": false,
+    "contractor_requires_owner_review": true,
+    "policy_tags": [
+      "analytics",
+      "contractor",
+      "dashboard_access"
+    ],
+    "config_fields": [
+      {
+        "name": "license_plan",
+        "label": "License plan",
+        "default": "viewer",
+        "options": [
+          {
+            "value": "viewer",
+            "label": "Viewer",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "explorer",
+            "label": "Explorer",
+            "cost_delta": 35,
+            "lead_time_days": 0
+          }
+        ]
+      },
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "new_dashboard_work",
+        "label": "New dashboard work"
+      },
+      {
+        "value": "vendor_collaboration",
+        "label": "Vendor collaboration"
+      }
+    ]
+  },
+  {
+    "id": "CAT-GITHUB",
+    "slug": "github-access",
+    "name": "GitHub Access",
+    "category": "Software Access",
+    "summary": "Request new repository access for engineering work.",
+    "description": "Use this item only for new GitHub access. Existing access extensions should use the modify-access workflow instead.",
+    "fulfiller_team": "Developer Platform",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-GITHUB",
+    "manager_approval_threshold": 20,
+    "director_approval_threshold": 120,
+    "security_review_required": true,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "engineering",
+      "security_review",
+      "new_access"
+    ],
+    "config_fields": [
+      {
+        "name": "repo_scope",
+        "label": "Repository scope",
+        "default": "read",
+        "options": [
+          {
+            "value": "read",
+            "label": "Read",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "write",
+            "label": "Write",
+            "cost_delta": 25,
+            "lead_time_days": 0
+          },
+          {
+            "value": "admin",
+            "label": "Admin",
+            "cost_delta": 90,
+            "lead_time_days": 0
+          }
+        ]
+      },
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "new_repository_access",
+        "label": "New repository access"
+      },
+      {
+        "value": "security_exception",
+        "label": "Security exception"
+      }
+    ]
+  },
+  {
+    "id": "CAT-SNOWFLAKE",
+    "slug": "snowflake-access",
+    "name": "Snowflake Access",
+    "category": "Software Access",
+    "summary": "Request governed Snowflake workspace access.",
+    "description": "Snowflake access is governed. Elevated roles require security review and manager approval.",
+    "fulfiller_team": "Analytics Platform",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-SNOWFLAKE",
+    "manager_approval_threshold": 50,
+    "director_approval_threshold": 150,
+    "security_review_required": true,
+    "contractor_requires_owner_review": true,
+    "policy_tags": [
+      "data_access",
+      "security_review",
+      "analytics"
+    ],
+    "config_fields": [
+      {
+        "name": "access_level",
+        "label": "Access level",
+        "default": "reader",
+        "options": [
+          {
+            "value": "reader",
+            "label": "Reader",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "analyst",
+            "label": "Analyst",
+            "cost_delta": 60,
+            "lead_time_days": 0
+          },
+          {
+            "value": "admin",
+            "label": "Admin",
+            "cost_delta": 180,
+            "lead_time_days": 0
+          }
+        ]
+      },
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "new_dashboard_work",
+        "label": "New dashboard work"
+      },
+      {
+        "value": "dataset_analysis",
+        "label": "Dataset analysis"
+      }
+    ]
+  },
+  {
+    "id": "CAT-SALESFORCE",
+    "slug": "salesforce-access",
+    "name": "Salesforce Access",
+    "category": "Software Access",
+    "summary": "Request Salesforce access for revenue workflows.",
+    "description": "Contractor access defaults to read-only and short durations unless an exception exists.",
+    "fulfiller_team": "Revenue Systems",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-SALESFORCE",
+    "manager_approval_threshold": 30,
+    "director_approval_threshold": 100,
+    "security_review_required": false,
+    "contractor_requires_owner_review": true,
+    "policy_tags": [
+      "crm",
+      "contractor",
+      "temporary_access"
+    ],
+    "config_fields": [
+      {
+        "name": "access_level",
+        "label": "Access level",
+        "default": "read_only",
+        "options": [
+          {
+            "value": "read_only",
+            "label": "Read-only",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "standard",
+            "label": "Standard",
+            "cost_delta": 40,
+            "lead_time_days": 0
+          },
+          {
+            "value": "admin",
+            "label": "Admin",
+            "cost_delta": 120,
+            "lead_time_days": 0
+          }
+        ]
+      },
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "sales_operations",
+        "label": "Sales operations"
+      },
+      {
+        "value": "vendor_collaboration",
+        "label": "Vendor collaboration"
+      }
+    ]
+  },
+  {
+    "id": "CAT-NOTION",
+    "slug": "notion-access",
+    "name": "Notion Access",
+    "category": "Software Access",
+    "summary": "Request Notion access for documentation work.",
+    "description": "Use this for new Notion access. Temporary access should stay short for interns and contractors.",
+    "fulfiller_team": "Identity Operations",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-NOTION",
+    "manager_approval_threshold": 20,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": true,
+    "policy_tags": [
+      "docs",
+      "temporary_access"
+    ],
+    "config_fields": [
+      {
+        "name": "workspace_role",
+        "label": "Workspace role",
+        "default": "viewer",
+        "options": [
+          {
+            "value": "viewer",
+            "label": "Viewer",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "editor",
+            "label": "Editor",
+            "cost_delta": 15,
+            "lead_time_days": 0
+          }
+        ]
+      },
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "internship_project",
+        "label": "Internship project"
+      },
+      {
+        "value": "knowledge_editing",
+        "label": "Knowledge editing"
+      }
+    ]
+  },
+  {
+    "id": "CAT-ACCESS-EXT",
+    "slug": "modify-existing-access",
+    "name": "Modify Existing Access",
+    "category": "Software Access",
+    "summary": "Extend or adjust an existing access grant instead of creating a new request.",
+    "description": "Use this item when a user already has access and only needs an extension or minor change.",
+    "fulfiller_team": "Access Management",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-IDENTITY",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "access_lifecycle",
+      "modify_not_new"
+    ],
+    "config_fields": [
+      {
+        "name": "system",
+        "label": "System",
+        "default": "github",
+        "options": [
+          {
+            "value": "github",
+            "label": "GitHub",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "figma",
+            "label": "Figma",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "tableau",
+            "label": "Tableau",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "salesforce",
+            "label": "Salesforce",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "notion",
+            "label": "Notion",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "vpn_advanced",
+            "label": "Advanced VPN",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "email_archive",
+            "label": "Email Archive Vault",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "bi_publisher",
+            "label": "BI Publisher",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "secure_file_exchange",
+            "label": "Secure File Exchange",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "contact_center",
+            "label": "Contact Center Workspace",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "admin_lite",
+            "label": "Delegated Admin Lite",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "data_warehouse",
+            "label": "Data Warehouse Access",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      },
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "extend_existing_access",
+        "label": "Extend existing access"
+      },
+      {
+        "value": "role_change",
+        "label": "Role change"
+      }
+    ]
+  },
+  {
+    "id": "CAT-LAP-REPL",
+    "slug": "laptop-replacement",
+    "name": "Laptop Replacement",
+    "category": "Hardware",
+    "summary": "Create a structured laptop replacement request for an existing device.",
+    "description": "Use for device replacement rather than net-new laptop procurement when an assigned laptop needs replacement.",
+    "fulfiller_team": "Workplace Engineering",
+    "base_cost": 0.0,
+    "base_lead_time_days": 1,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-ENDPOINT",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 2500,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "hardware",
+      "replacement",
+      "warranty",
+      "refresh"
+    ],
+    "config_fields": [
+      {
+        "name": "model",
+        "label": "Replacement model",
+        "default": null,
+        "options": [
+          {
+            "value": "lenovo-15",
+            "label": "Lenovo 15-inch",
+            "cost_delta": 220,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-LAP-LEN15"
+          },
+          {
+            "value": "lenovo-14",
+            "label": "Lenovo 14-inch",
+            "cost_delta": 0,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-LAP-LEN14"
+          },
+          {
+            "value": "thinkpad-x1",
+            "label": "ThinkPad X1",
+            "cost_delta": 420,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-LAP-X1"
+          },
+          {
+            "value": "macbook-14",
+            "label": "MacBook 14-inch",
+            "cost_delta": 720,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-LAP-MAC14"
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "warranty_replacement",
+        "label": "Warranty replacement"
+      },
+      {
+        "value": "refresh_replacement",
+        "label": "Refresh replacement"
+      },
+      {
+        "value": "asset_failure",
+        "label": "Asset failure"
+      }
+    ]
+  },
+  {
+    "id": "CAT-MON-REPL",
+    "slug": "monitor-replacement",
+    "name": "Monitor Replacement",
+    "category": "Hardware",
+    "summary": "Create a structured monitor replacement request.",
+    "description": "Use when an existing corporate monitor needs replacement.",
+    "fulfiller_team": "Workplace Engineering",
+    "base_cost": 0.0,
+    "base_lead_time_days": 1,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-ENDPOINT",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "hardware",
+      "replacement",
+      "monitor"
+    ],
+    "config_fields": [
+      {
+        "name": "model",
+        "label": "Replacement model",
+        "default": null,
+        "options": [
+          {
+            "value": "lg-34",
+            "label": "LG 34-inch ultrawide",
+            "cost_delta": 180,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-MON-34"
+          },
+          {
+            "value": "dell-27",
+            "label": "Dell 27-inch",
+            "cost_delta": 0,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-MON-27"
+          },
+          {
+            "value": "dell-32-4k",
+            "label": "Dell 32-inch 4K",
+            "cost_delta": 260,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-MON-4K"
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "warranty_replacement",
+        "label": "Warranty replacement"
+      },
+      {
+        "value": "refresh_replacement",
+        "label": "Refresh replacement"
+      },
+      {
+        "value": "asset_failure",
+        "label": "Asset failure"
+      }
+    ]
+  },
+  {
+    "id": "CAT-PHONE-REPL",
+    "slug": "phone-replacement",
+    "name": "Phone Replacement",
+    "category": "Hardware",
+    "summary": "Create a structured phone replacement request.",
+    "description": "Use when a managed corporate phone needs replacement.",
+    "fulfiller_team": "Workplace Engineering",
+    "base_cost": 0.0,
+    "base_lead_time_days": 1,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-ENDPOINT",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "hardware",
+      "replacement",
+      "phone"
+    ],
+    "config_fields": [
+      {
+        "name": "model",
+        "label": "Replacement model",
+        "default": null,
+        "options": [
+          {
+            "value": "iphone-15",
+            "label": "iPhone 15",
+            "cost_delta": 320,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-PHONE-15"
+          },
+          {
+            "value": "iphone-se",
+            "label": "iPhone SE",
+            "cost_delta": 0,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-PHONE-SE"
+          },
+          {
+            "value": "iphone-16-pro",
+            "label": "iPhone 16 Pro",
+            "cost_delta": 520,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-PHONE-16PRO"
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "warranty_replacement",
+        "label": "Warranty replacement"
+      },
+      {
+        "value": "refresh_replacement",
+        "label": "Refresh replacement"
+      },
+      {
+        "value": "asset_failure",
+        "label": "Asset failure"
+      }
+    ]
+  },
+  {
+    "id": "CAT-DOCK-REPL",
+    "slug": "dock-replacement",
+    "name": "Dock Replacement",
+    "category": "Hardware",
+    "summary": "Create a structured docking station replacement request.",
+    "description": "Use when an assigned docking station fails or should be refreshed.",
+    "fulfiller_team": "Workplace Engineering",
+    "base_cost": 0.0,
+    "base_lead_time_days": 1,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-ENDPOINT",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "hardware",
+      "replacement",
+      "dock"
+    ],
+    "config_fields": [
+      {
+        "name": "model",
+        "label": "Replacement model",
+        "default": null,
+        "options": [
+          {
+            "value": "thunderbolt-dock",
+            "label": "Thunderbolt Dock",
+            "cost_delta": 120,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-DOCK-TBT"
+          },
+          {
+            "value": "usb-c-dock",
+            "label": "USB-C Dock",
+            "cost_delta": 0,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-DOCK-USBC"
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "warranty_replacement",
+        "label": "Warranty replacement"
+      },
+      {
+        "value": "refresh_replacement",
+        "label": "Refresh replacement"
+      },
+      {
+        "value": "asset_failure",
+        "label": "Asset failure"
+      }
+    ]
+  },
+  {
+    "id": "CAT-VPN-TOKEN",
+    "slug": "vpn-token-replacement",
+    "name": "VPN Token Replacement",
+    "category": "Service Request",
+    "summary": "Replace a lost or expiring VPN token.",
+    "description": "Use for replacement of an existing VPN token rather than new VPN enablement.",
+    "fulfiller_team": "Identity Operations",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-VPN",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "vpn",
+      "service_request"
+    ],
+    "config_fields": [],
+    "reason_templates": [
+      {
+        "value": "token_replacement",
+        "label": "Token replacement"
+      },
+      {
+        "value": "access_restore",
+        "label": "Access restore"
+      }
+    ]
+  },
+  {
+    "id": "CAT-SHARED-MAILBOX",
+    "slug": "shared-mailbox-access",
+    "name": "Shared Mailbox Access",
+    "category": "Service Request",
+    "summary": "Request access to a shared mailbox.",
+    "description": "Mailbox requests should be tied to the mailbox owner and routed through approval when required.",
+    "fulfiller_team": "Identity Operations",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-MAIL",
+    "manager_approval_threshold": 0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": true,
+    "policy_tags": [
+      "mailbox",
+      "owner_approval"
+    ],
+    "config_fields": [
+      {
+        "name": "mailbox",
+        "label": "Mailbox",
+        "default": "people-ops",
+        "options": [
+          {
+            "value": "people-ops",
+            "label": "people-ops@corpdesk.example",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "finance-close",
+            "label": "finance-close@corpdesk.example",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "design-reviews",
+            "label": "design-reviews@corpdesk.example",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "team_support",
+        "label": "Team support"
+      },
+      {
+        "value": "coverage",
+        "label": "Coverage"
+      }
+    ]
+  },
+  {
+    "id": "CAT-DASHBOARD-WORKSPACE",
+    "slug": "dashboard-workspace",
+    "name": "Dashboard Workspace",
+    "category": "Service Request",
+    "summary": "Provision a dashboard workspace for analytics work.",
+    "description": "Workspace requests create governed analytics environments and may require manager approval based on scope.",
+    "fulfiller_team": "Analytics Platform",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-DASHBOARD",
+    "manager_approval_threshold": 50,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "analytics",
+      "workspace"
+    ],
+    "config_fields": [
+      {
+        "name": "workspace_tier",
+        "label": "Workspace tier",
+        "default": "standard",
+        "options": [
+          {
+            "value": "standard",
+            "label": "Standard",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "advanced",
+            "label": "Advanced",
+            "cost_delta": 80,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "new_dashboard_work",
+        "label": "New dashboard work"
+      },
+      {
+        "value": "team_expansion",
+        "label": "Team expansion"
+      }
+    ]
+  },
+  {
+    "id": "CAT-ENDPOINT-REIMAGE",
+    "slug": "endpoint-reimage",
+    "name": "Endpoint Reimage",
+    "category": "Service Request",
+    "summary": "Request an endpoint rebuild instead of replacement when policy recommends reimage first.",
+    "description": "Use when the device can be recovered with a rebuild instead of replacement.",
+    "fulfiller_team": "Workplace Engineering",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-ENDPOINT",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "hardware",
+      "reimage",
+      "procedure"
+    ],
+    "config_fields": [],
+    "reason_templates": [
+      {
+        "value": "os_rebuild",
+        "label": "OS rebuild"
+      },
+      {
+        "value": "security_cleanup",
+        "label": "Security cleanup"
+      }
+    ]
+  },
+  {
+    "id": "CAT-VPN-ADV",
+    "slug": "advanced-vpn-access",
+    "name": "Advanced VPN Access",
+    "category": "Software Access",
+    "summary": "Request segmented advanced VPN access for privileged remote work.",
+    "description": "Use this for advanced VPN access that goes beyond the standard employee VPN profile.",
+    "fulfiller_team": "Network Operations",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-VPN-ADVANCED",
+    "manager_approval_threshold": 20,
+    "director_approval_threshold": 0.0,
+    "security_review_required": true,
+    "contractor_requires_owner_review": true,
+    "policy_tags": [
+      "remote_access",
+      "security_review",
+      "temporary_access"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "access_adjustment",
+        "label": "Access adjustment"
+      },
+      {
+        "value": "role_change",
+        "label": "Role change"
+      },
+      {
+        "value": "coverage",
+        "label": "Coverage"
+      }
+    ]
+  },
+  {
+    "id": "CAT-BASTION-ACCESS",
+    "slug": "bastion-access",
+    "name": "Bastion Access",
+    "category": "Software Access",
+    "summary": "Request bastion access for privileged remote administration.",
+    "description": "Use this only for scoped bastion sessions that require elevated remote administration.",
+    "fulfiller_team": "Network Operations",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-VPN-ADVANCED",
+    "manager_approval_threshold": 20,
+    "director_approval_threshold": 0.0,
+    "security_review_required": true,
+    "contractor_requires_owner_review": true,
+    "policy_tags": [
+      "remote_access",
+      "privileged_access",
+      "security_review"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "30",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "role_change",
+        "label": "Role change"
+      },
+      {
+        "value": "coverage",
+        "label": "Coverage"
+      },
+      {
+        "value": "security_exception",
+        "label": "Security exception"
+      }
+    ]
+  },
+  {
+    "id": "CAT-EMAIL-ARCHIVE",
+    "slug": "email-archive-access",
+    "name": "Email Archive Access",
+    "category": "Software Access",
+    "summary": "Request archive-view access for historic mailbox review.",
+    "description": "Use this for read-only archive review work instead of retention export or shared mailbox access.",
+    "fulfiller_team": "Identity Operations",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-EMAIL-ARCHIVE",
+    "manager_approval_threshold": 0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": true,
+    "policy_tags": [
+      "mail_archive",
+      "temporary_access",
+      "read_only"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "30",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "coverage",
+        "label": "Coverage"
+      },
+      {
+        "value": "access_adjustment",
+        "label": "Access adjustment"
+      },
+      {
+        "value": "legal_hold",
+        "label": "Legal hold"
+      }
+    ]
+  },
+  {
+    "id": "CAT-RETENTION-EXPORT",
+    "slug": "retention-export-access",
+    "name": "Retention Export Access",
+    "category": "Software Access",
+    "summary": "Request time-bound export access for archived retention data.",
+    "description": "Use only when an actual export of retained mail or archive evidence is required.",
+    "fulfiller_team": "Identity Operations",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-EMAIL-ARCHIVE",
+    "manager_approval_threshold": 10,
+    "director_approval_threshold": 0.0,
+    "security_review_required": true,
+    "contractor_requires_owner_review": true,
+    "policy_tags": [
+      "mail_archive",
+      "export",
+      "security_review"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "30",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "legal_hold",
+        "label": "Legal hold"
+      },
+      {
+        "value": "coverage",
+        "label": "Coverage"
+      },
+      {
+        "value": "access_adjustment",
+        "label": "Access adjustment"
+      }
+    ]
+  },
+  {
+    "id": "CAT-MAILBOX-ARCHIVE",
+    "slug": "shared-mailbox-archive-access",
+    "name": "Shared Mailbox Archive Access",
+    "category": "Service Request",
+    "summary": "Request archive access for a specific shared mailbox history.",
+    "description": "Use this for shared-mailbox archive review instead of the live shared mailbox access item.",
+    "fulfiller_team": "Identity Operations",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-EMAIL-ARCHIVE",
+    "manager_approval_threshold": 0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": true,
+    "policy_tags": [
+      "mailbox",
+      "archive_review",
+      "owner_approval"
+    ],
+    "config_fields": [
+      {
+        "name": "mailbox",
+        "label": "Mailbox",
+        "default": "people-ops",
+        "options": [
+          {
+            "value": "people-ops",
+            "label": "people-ops@corpdesk.example",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "finance-close",
+            "label": "finance-close@corpdesk.example",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "design-reviews",
+            "label": "design-reviews@corpdesk.example",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      },
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "30",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "coverage",
+        "label": "Coverage"
+      },
+      {
+        "value": "mailbox_support",
+        "label": "Mailbox support"
+      },
+      {
+        "value": "legal_hold",
+        "label": "Legal hold"
+      }
+    ]
+  },
+  {
+    "id": "CAT-PRINT-MGMT",
+    "slug": "print-management-access",
+    "name": "Print Management Access",
+    "category": "Software Access",
+    "summary": "Request access to print queue and printer management workflows.",
+    "description": "Use this for day-to-day print queue coverage, not secure executive print release.",
+    "fulfiller_team": "Workplace Engineering",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-PRINT-MGMT",
+    "manager_approval_threshold": 0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "print",
+      "queue_management"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "coverage",
+        "label": "Coverage"
+      },
+      {
+        "value": "role_change",
+        "label": "Role change"
+      }
+    ]
+  },
+  {
+    "id": "CAT-SECURE-PRINT",
+    "slug": "secure-print-queue-access",
+    "name": "Secure Print Queue Access",
+    "category": "Software Access",
+    "summary": "Request access to controlled secure-print queues and release stations.",
+    "description": "Use for secure or executive print release workflows that require additional control.",
+    "fulfiller_team": "Workplace Engineering",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-PRINT-MGMT",
+    "manager_approval_threshold": 10,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": true,
+    "policy_tags": [
+      "print",
+      "secure_release",
+      "temporary_access"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "30",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "coverage",
+        "label": "Coverage"
+      },
+      {
+        "value": "role_change",
+        "label": "Role change"
+      }
+    ]
+  },
+  {
+    "id": "CAT-VIDEO-PRO",
+    "slug": "video-events-pro-access",
+    "name": "Video Events Pro Access",
+    "category": "Software Access",
+    "summary": "Request live-event production access for broadcast-quality meetings.",
+    "description": "Use this for managed live-event production work instead of room control or normal meetings access.",
+    "fulfiller_team": "Meetings Platform",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-VIDEO-PRO",
+    "manager_approval_threshold": 10,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "video_events",
+      "production_access"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "role_change",
+        "label": "Role change"
+      },
+      {
+        "value": "coverage",
+        "label": "Coverage"
+      },
+      {
+        "value": "new_project",
+        "label": "New project"
+      }
+    ]
+  },
+  {
+    "id": "CAT-TOWNHALL-ADMIN",
+    "slug": "town-hall-streaming-admin",
+    "name": "Town Hall Streaming Admin",
+    "category": "Software Access",
+    "summary": "Request elevated streaming administration for high-visibility events.",
+    "description": "Use only for elevated streaming administration, not for standard video-events production work.",
+    "fulfiller_team": "Meetings Platform",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-VIDEO-PRO",
+    "manager_approval_threshold": 20,
+    "director_approval_threshold": 0.0,
+    "security_review_required": true,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "video_events",
+      "admin_access",
+      "security_review"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "30",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "coverage",
+        "label": "Coverage"
+      },
+      {
+        "value": "role_change",
+        "label": "Role change"
+      }
+    ]
+  },
+  {
+    "id": "CAT-DWH-ACCESS",
+    "slug": "data-warehouse-access",
+    "name": "Data Warehouse Access",
+    "category": "Software Access",
+    "summary": "Request governed warehouse access for analytics and reconciliation work.",
+    "description": "Use this for warehouse querying or governed model access when dashboard-only access is insufficient.",
+    "fulfiller_team": "Analytics Platform",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-DATA-WAREHOUSE",
+    "manager_approval_threshold": 20,
+    "director_approval_threshold": 0.0,
+    "security_review_required": true,
+    "contractor_requires_owner_review": true,
+    "policy_tags": [
+      "warehouse_access",
+      "security_review",
+      "governed_data"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "dataset_analysis",
+        "label": "Dataset analysis"
+      },
+      {
+        "value": "role_change",
+        "label": "Role change"
+      },
+      {
+        "value": "coverage",
+        "label": "Coverage"
+      }
+    ]
+  },
+  {
+    "id": "CAT-DWH-ADMIN",
+    "slug": "data-warehouse-admin",
+    "name": "Data Warehouse Admin",
+    "category": "Software Access",
+    "summary": "Request elevated warehouse administration for managed platform work.",
+    "description": "Use only for scoped warehouse administration and governed operational ownership.",
+    "fulfiller_team": "Analytics Platform",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-DATA-WAREHOUSE",
+    "manager_approval_threshold": 20,
+    "director_approval_threshold": 0.0,
+    "security_review_required": true,
+    "contractor_requires_owner_review": true,
+    "policy_tags": [
+      "warehouse_access",
+      "admin_access",
+      "security_review"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "30",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "role_change",
+        "label": "Role change"
+      },
+      {
+        "value": "coverage",
+        "label": "Coverage"
+      },
+      {
+        "value": "security_exception",
+        "label": "Security exception"
+      }
+    ]
+  },
+  {
+    "id": "CAT-SECURE-XFER",
+    "slug": "secure-file-exchange-access",
+    "name": "Secure File Exchange Access",
+    "category": "Software Access",
+    "summary": "Request time-bound secure file exchange access for regulated data sharing.",
+    "description": "Use this when documents must be transferred through the regulated exchange flow rather than shared mailbox or email archive paths.",
+    "fulfiller_team": "Security Operations",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-SECURE-XFER",
+    "manager_approval_threshold": 10,
+    "director_approval_threshold": 0.0,
+    "security_review_required": true,
+    "contractor_requires_owner_review": true,
+    "policy_tags": [
+      "secure_transfer",
+      "security_review",
+      "temporary_access"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "30",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "coverage",
+        "label": "Coverage"
+      },
+      {
+        "value": "role_change",
+        "label": "Role change"
+      },
+      {
+        "value": "legal_hold",
+        "label": "Legal hold"
+      }
+    ]
+  },
+  {
+    "id": "CAT-CONTACT-CENTER",
+    "slug": "contact-center-workspace",
+    "name": "Contact Center Workspace",
+    "category": "Software Access",
+    "summary": "Request frontline contact-center workspace access.",
+    "description": "Use this for agent workspace access rather than supervisor-only tooling.",
+    "fulfiller_team": "Service Desk",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-CONTACT-CENTER",
+    "manager_approval_threshold": 0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "support",
+      "workspace_access"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "coverage",
+        "label": "Coverage"
+      },
+      {
+        "value": "role_change",
+        "label": "Role change"
+      },
+      {
+        "value": "team_support",
+        "label": "Team support"
+      }
+    ]
+  },
+  {
+    "id": "CAT-CONTACT-SUPERVISOR",
+    "slug": "contact-center-supervisor",
+    "name": "Contact Center Supervisor",
+    "category": "Software Access",
+    "summary": "Request elevated contact-center supervisor capabilities.",
+    "description": "Use only for temporary or permanent supervisor coverage, not for standard agent queue handling.",
+    "fulfiller_team": "Service Desk",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-CONTACT-CENTER",
+    "manager_approval_threshold": 10,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": true,
+    "policy_tags": [
+      "support",
+      "supervisor_access",
+      "temporary_access"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "30",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "coverage",
+        "label": "Coverage"
+      },
+      {
+        "value": "role_change",
+        "label": "Role change"
+      }
+    ]
+  },
+  {
+    "id": "CAT-ROOM-CTRL-ADMIN",
+    "slug": "room-control-admin",
+    "name": "Room Control Admin",
+    "category": "Software Access",
+    "summary": "Request elevated room-control console administration.",
+    "description": "Use this for room controller management, not for standard live-event production.",
+    "fulfiller_team": "Meetings Platform",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-ROOM-CONTROL",
+    "manager_approval_threshold": 10,
+    "director_approval_threshold": 0.0,
+    "security_review_required": true,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "room_control",
+      "admin_access",
+      "security_review"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "30",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "coverage",
+        "label": "Coverage"
+      },
+      {
+        "value": "role_change",
+        "label": "Role change"
+      }
+    ]
+  },
+  {
+    "id": "CAT-BI-PUBLISHER",
+    "slug": "bi-publisher-access",
+    "name": "BI Publisher Access",
+    "category": "Software Access",
+    "summary": "Request managed report-publishing access for scheduled operational reporting.",
+    "description": "Use this for governed publishing and subscriptions, not direct warehouse administration.",
+    "fulfiller_team": "Analytics Platform",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-REPORT-PUBLISH",
+    "manager_approval_threshold": 10,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "reporting",
+      "publishing_access"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "coverage",
+        "label": "Coverage"
+      },
+      {
+        "value": "role_change",
+        "label": "Role change"
+      },
+      {
+        "value": "new_dashboard_work",
+        "label": "New dashboard work"
+      }
+    ]
+  },
+  {
+    "id": "CAT-ADMIN-LITE",
+    "slug": "delegated-admin-lite",
+    "name": "Delegated Admin Lite",
+    "category": "Software Access",
+    "summary": "Request scoped delegated admin actions without full administrator privileges.",
+    "description": "Use this when limited operational admin rights are enough and full bastion or platform admin access is unnecessary.",
+    "fulfiller_team": "Identity Operations",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-ADMIN-LITE",
+    "manager_approval_threshold": 10,
+    "director_approval_threshold": 0.0,
+    "security_review_required": true,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "delegated_admin",
+      "least_privilege",
+      "security_review"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "role_change",
+        "label": "Role change"
+      },
+      {
+        "value": "coverage",
+        "label": "Coverage"
+      },
+      {
+        "value": "access_adjustment",
+        "label": "Access adjustment"
+      }
+    ]
+  },
+  {
+    "id": "CAT-MIRO",
+    "slug": "miro-access",
+    "name": "Miro Access",
+    "category": "Software Access",
+    "summary": "Request miro access through a structured workflow.",
+    "description": "Structured intake for miro access.",
+    "fulfiller_team": "Design Systems",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-MIRO",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "software_access"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "standard_request",
+        "label": "Standard request"
+      }
+    ]
+  },
+  {
+    "id": "CAT-ROOM-AV",
+    "slug": "room-av-support",
+    "name": "Room AV Support",
+    "category": "Service Request",
+    "summary": "Request room av support through a structured workflow.",
+    "description": "Structured intake for room av support.",
+    "fulfiller_team": "Meetings Platform",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-ROOM-AV",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "service_request"
+    ],
+    "config_fields": [],
+    "reason_templates": [
+      {
+        "value": "standard_request",
+        "label": "Standard request"
+      }
+    ]
+  },
+  {
+    "id": "CAT-LEGALHOLD",
+    "slug": "legal-hold-vault-access",
+    "name": "Legal Hold Vault Access",
+    "category": "Software Access",
+    "summary": "Request time-bound legal-hold vault access for an active matter.",
+    "description": "Use for legal-hold review work rather than broad people or payroll exports.",
+    "fulfiller_team": "Security Operations",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-LEGALHOLD",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "software_access"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "legal_hold",
+        "label": "Legal hold"
+      }
+    ]
+  },
+  {
+    "id": "CAT-DATAHUB",
+    "slug": "datahub-workspace",
+    "name": "DataHub Workspace",
+    "category": "Service Request",
+    "summary": "Request datahub workspace through a structured workflow.",
+    "description": "Structured intake for datahub workspace.",
+    "fulfiller_team": "Analytics Platform",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-DATAHUB",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "service_request"
+    ],
+    "config_fields": [],
+    "reason_templates": [
+      {
+        "value": "standard_request",
+        "label": "Standard request"
+      }
+    ]
+  },
+  {
+    "id": "CAT-PEOPLE-EXPORT",
+    "slug": "people-data-export",
+    "name": "People Data Export",
+    "category": "Service Request",
+    "summary": "Request people data export through a structured workflow.",
+    "description": "Structured intake for people data export.",
+    "fulfiller_team": "People Systems",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-PEOPLE",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "service_request"
+    ],
+    "config_fields": [],
+    "reason_templates": [
+      {
+        "value": "standard_request",
+        "label": "Standard request"
+      }
+    ]
+  },
+  {
+    "id": "CAT-EXPENSE-ROLE",
+    "slug": "expense-role-change",
+    "name": "Expense Role Change",
+    "category": "Service Request",
+    "summary": "Request expense role change through a structured workflow.",
+    "description": "Structured intake for expense role change.",
+    "fulfiller_team": "Finance Systems",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-EXPENSE",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "service_request"
+    ],
+    "config_fields": [],
+    "reason_templates": [
+      {
+        "value": "standard_request",
+        "label": "Standard request"
+      }
+    ]
+  },
+  {
+    "id": "CAT-TICKET-QUEUE",
+    "slug": "support-queue-membership",
+    "name": "Support Queue Membership",
+    "category": "Software Access",
+    "summary": "Request support queue membership through a structured workflow.",
+    "description": "Structured intake for support queue membership.",
+    "fulfiller_team": "Service Desk",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-TICKETING",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "software_access"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "standard_request",
+        "label": "Standard request"
+      }
+    ]
+  },
+  {
+    "id": "CAT-MARKETING-HUB",
+    "slug": "campaign-ops-access",
+    "name": "Campaign Ops Access",
+    "category": "Software Access",
+    "summary": "Request campaign ops access through a structured workflow.",
+    "description": "Structured intake for campaign ops access.",
+    "fulfiller_team": "Revenue Systems",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-MARKETING",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "software_access"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "standard_request",
+        "label": "Standard request"
+      }
+    ]
+  },
+  {
+    "id": "CAT-ASSET-TRANSFER",
+    "slug": "asset-transfer",
+    "name": "Asset Transfer",
+    "category": "Service Request",
+    "summary": "Transfer a healthy assigned asset during a move, relocation, or seat change.",
+    "description": "Use this when a working corporate asset should move with the employee instead of being replaced.",
+    "fulfiller_team": "Workplace Engineering",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-ASSET",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "service_request"
+    ],
+    "config_fields": [],
+    "reason_templates": [
+      {
+        "value": "office_move_transfer",
+        "label": "Office move transfer"
+      },
+      {
+        "value": "relocation_transfer",
+        "label": "Relocation transfer"
+      }
+    ]
+  },
+  {
+    "id": "CAT-VPN-NEW",
+    "slug": "vpn-access",
+    "name": "VPN Access",
+    "category": "Software Access",
+    "summary": "Request vpn access through a structured workflow.",
+    "description": "Structured intake for vpn access.",
+    "fulfiller_team": "Network Operations",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-VPN",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "software_access"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "standard_request",
+        "label": "Standard request"
+      }
+    ]
+  },
+  {
+    "id": "CAT-IDENTITY-ROLE",
+    "slug": "identity-hub-role",
+    "name": "Identity Hub Role",
+    "category": "Software Access",
+    "summary": "Request identity hub role through a structured workflow.",
+    "description": "Structured intake for identity hub role.",
+    "fulfiller_team": "Identity Operations",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-IDENTITY",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "software_access"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "standard_request",
+        "label": "Standard request"
+      }
+    ]
+  },
+  {
+    "id": "CAT-PAYROLL-REPORT",
+    "slug": "payroll-reporting-access",
+    "name": "Payroll Reporting Access",
+    "category": "Software Access",
+    "summary": "Request payroll reporting access for close, audit, or reconciliation work.",
+    "description": "Use this for payroll report viewing instead of broader people-data exports.",
+    "fulfiller_team": "Finance Systems",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-PAYROLL",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "software_access"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "payroll_reporting",
+        "label": "Payroll reporting"
+      }
+    ]
+  },
+  {
+    "id": "CAT-MEETINGS-ADMIN",
+    "slug": "meetings-admin-access",
+    "name": "Meetings Admin Access",
+    "category": "Software Access",
+    "summary": "Request meetings admin access through a structured workflow.",
+    "description": "Structured intake for meetings admin access.",
+    "fulfiller_team": "Meetings Platform",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-MEETINGS",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "software_access"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "standard_request",
+        "label": "Standard request"
+      }
+    ]
+  },
+  {
+    "id": "CAT-DOCS-EDITOR",
+    "slug": "knowledge-editor-access",
+    "name": "Knowledge Editor Access",
+    "category": "Software Access",
+    "summary": "Request knowledge editor access through a structured workflow.",
+    "description": "Structured intake for knowledge editor access.",
+    "fulfiller_team": "Identity Operations",
+    "base_cost": 0.0,
+    "base_lead_time_days": 0,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-NOTION",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "software_access"
+    ],
+    "config_fields": [
+      {
+        "name": "duration_days",
+        "label": "Duration",
+        "default": "90",
+        "options": [
+          {
+            "value": "30",
+            "label": "30 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "90",
+            "label": "90 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "180",
+            "label": "180 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          },
+          {
+            "value": "365",
+            "label": "365 days",
+            "cost_delta": 0,
+            "lead_time_days": 0
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "standard_request",
+        "label": "Standard request"
+      }
+    ]
+  },
+  {
+    "id": "CAT-ENDPOINT-NEW",
+    "slug": "new-corporate-laptop",
+    "name": "New Corporate Laptop",
+    "category": "Hardware",
+    "summary": "Request a new corporate laptop when no existing device can be remediated or transferred.",
+    "description": "Use for net-new endpoint setup, not for replacement or reimage work.",
+    "fulfiller_team": "Workplace Engineering",
+    "base_cost": 0.0,
+    "base_lead_time_days": 2,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-ENDPOINT",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "hardware"
+    ],
+    "config_fields": [
+      {
+        "name": "model",
+        "label": "Requested model",
+        "default": "lenovo-14",
+        "options": [
+          {
+            "value": "lenovo-14",
+            "label": "Lenovo 14-inch",
+            "cost_delta": 0,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-LAP-LEN14"
+          },
+          {
+            "value": "lenovo-15",
+            "label": "Lenovo 15-inch",
+            "cost_delta": 220,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-LAP-LEN15"
+          },
+          {
+            "value": "thinkpad-x1",
+            "label": "ThinkPad X1",
+            "cost_delta": 420,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-LAP-X1"
+          },
+          {
+            "value": "macbook-14",
+            "label": "MacBook 14-inch",
+            "cost_delta": 720,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-LAP-MAC14"
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "endpoint_setup",
+        "label": "Endpoint setup"
+      },
+      {
+        "value": "new_equipment",
+        "label": "New equipment"
+      }
+    ]
+  },
+  {
+    "id": "CAT-MON-NEW",
+    "slug": "new-monitor",
+    "name": "New Monitor",
+    "category": "Hardware",
+    "summary": "Request a new monitor when the employee needs additional display capacity.",
+    "description": "Use for second-monitor or net-new monitor setup rather than monitor replacement.",
+    "fulfiller_team": "Workplace Engineering",
+    "base_cost": 0.0,
+    "base_lead_time_days": 2,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-ENDPOINT",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "hardware"
+    ],
+    "config_fields": [
+      {
+        "name": "model",
+        "label": "Requested model",
+        "default": "dell-27",
+        "options": [
+          {
+            "value": "dell-27",
+            "label": "Dell 27-inch",
+            "cost_delta": 0,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-MON-27"
+          },
+          {
+            "value": "lg-34",
+            "label": "LG 34-inch ultrawide",
+            "cost_delta": 180,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-MON-34"
+          },
+          {
+            "value": "dell-32-4k",
+            "label": "Dell 32-inch 4K",
+            "cost_delta": 260,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-MON-4K"
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "second_monitor_need",
+        "label": "Second monitor need"
+      },
+      {
+        "value": "monitor_setup",
+        "label": "Monitor setup"
+      },
+      {
+        "value": "new_equipment",
+        "label": "New equipment"
+      }
+    ]
+  },
+  {
+    "id": "CAT-DOCK-NEW",
+    "slug": "new-docking-station",
+    "name": "New Docking Station",
+    "category": "Hardware",
+    "summary": "Request a new dock when the employee needs a fresh docking setup.",
+    "description": "Use for net-new docking needs rather than replacing an assigned dock.",
+    "fulfiller_team": "Workplace Engineering",
+    "base_cost": 0.0,
+    "base_lead_time_days": 2,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-ENDPOINT",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "hardware"
+    ],
+    "config_fields": [
+      {
+        "name": "model",
+        "label": "Requested model",
+        "default": "usb-c-dock",
+        "options": [
+          {
+            "value": "usb-c-dock",
+            "label": "USB-C Dock",
+            "cost_delta": 0,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-DOCK-USBC"
+          },
+          {
+            "value": "thunderbolt-dock",
+            "label": "Thunderbolt Dock",
+            "cost_delta": 120,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-DOCK-TBT"
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "new_equipment",
+        "label": "New equipment"
+      }
+    ]
+  },
+  {
+    "id": "CAT-PHONE-NEW",
+    "slug": "new-corporate-phone",
+    "name": "New Corporate Phone",
+    "category": "Hardware",
+    "summary": "Request a new managed phone when no existing handset is assigned for the need.",
+    "description": "Use for net-new phone setup rather than replacing an assigned phone.",
+    "fulfiller_team": "Workplace Engineering",
+    "base_cost": 0.0,
+    "base_lead_time_days": 2,
+    "allowed_employment_types": [
+      "employee",
+      "contractor",
+      "intern"
+    ],
+    "allowed_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "linked_service_id": "SVC-ENDPOINT",
+    "manager_approval_threshold": 0.0,
+    "director_approval_threshold": 0.0,
+    "security_review_required": false,
+    "contractor_requires_owner_review": false,
+    "policy_tags": [
+      "hardware"
+    ],
+    "config_fields": [
+      {
+        "name": "model",
+        "label": "Requested model",
+        "default": "iphone-se",
+        "options": [
+          {
+            "value": "iphone-se",
+            "label": "iPhone SE",
+            "cost_delta": 0,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-PHONE-SE"
+          },
+          {
+            "value": "iphone-15",
+            "label": "iPhone 15",
+            "cost_delta": 320,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-PHONE-15"
+          },
+          {
+            "value": "iphone-16-pro",
+            "label": "iPhone 16 Pro",
+            "cost_delta": 520,
+            "lead_time_days": 0,
+            "inventory_sku": "SKU-PHONE-16PRO"
+          }
+        ]
+      }
+    ],
+    "reason_templates": [
+      {
+        "value": "new_equipment",
+        "label": "New equipment"
+      }
+    ]
+  }
+]

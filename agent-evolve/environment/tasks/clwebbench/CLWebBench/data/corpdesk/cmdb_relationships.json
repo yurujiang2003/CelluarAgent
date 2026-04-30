@@ -1,0 +1,192 @@
+[
+  {
+    "parent_service_id": "SVC-GITHUB",
+    "child_ci_id": "CI-GITHUB-WEB",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-GITHUB",
+    "child_ci_id": "CI-GITHUB-HOOK",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-SALESFORCE",
+    "child_ci_id": "CI-SALESFORCE-APP",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-SALESFORCE",
+    "child_ci_id": "CI-SALESFORCE-ETL",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-IDENTITY",
+    "child_ci_id": "CI-IDENTITY-AUTH",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-IDENTITY",
+    "child_ci_id": "CI-IDENTITY-SYNC",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-VPN",
+    "child_ci_id": "CI-VPN-GW",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-VPN",
+    "child_ci_id": "CI-VPN-AUTH",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-PAYROLL",
+    "child_ci_id": "CI-PAYROLL-WEB",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-PAYROLL",
+    "child_ci_id": "CI-PAYROLL-DB",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-MEETINGS",
+    "child_ci_id": "CI-MEETINGS-CTRL",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-MEETINGS",
+    "child_ci_id": "CI-MEETINGS-AV",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-EXPENSE",
+    "child_ci_id": "CI-EXPENSE-WEB",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-EXPENSE",
+    "child_ci_id": "CI-EXPENSE-JOB",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-DASHBOARD",
+    "child_ci_id": "CI-DASHBOARD-APP",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-DASHBOARD",
+    "child_ci_id": "CI-DASHBOARD-CACHE",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-MAIL",
+    "child_ci_id": "CI-MAIL-ROUTER",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-MAIL",
+    "child_ci_id": "CI-MAIL-STORE",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-DATAHUB",
+    "child_ci_id": "CI-DATAHUB-APP",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-DATAHUB",
+    "child_ci_id": "CI-DATAHUB-WORKER",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-EMAIL-ARCHIVE",
+    "child_ci_id": "CI-ARCHIVE-INDEX",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-EMAIL-ARCHIVE",
+    "child_ci_id": "CI-ARCHIVE-QUERY",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-VPN-ADVANCED",
+    "child_ci_id": "CI-ADVANCED-GW",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-VPN-ADVANCED",
+    "child_ci_id": "CI-ADVANCED-AUTH",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-PRINT-MGMT",
+    "child_ci_id": "CI-MGMT-QUEUE",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-PRINT-MGMT",
+    "child_ci_id": "CI-MGMT-CTRL",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-VIDEO-PRO",
+    "child_ci_id": "CI-PRO-STREAM",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-VIDEO-PRO",
+    "child_ci_id": "CI-PRO-ENC",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-DATA-WAREHOUSE",
+    "child_ci_id": "CI-WAREHOUSE-QUERY",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-DATA-WAREHOUSE",
+    "child_ci_id": "CI-WAREHOUSE-CTRL",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-SECURE-XFER",
+    "child_ci_id": "CI-XFER-EDGE",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-SECURE-XFER",
+    "child_ci_id": "CI-XFER-STORE",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-CONTACT-CENTER",
+    "child_ci_id": "CI-CENTER-ROUTER",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-CONTACT-CENTER",
+    "child_ci_id": "CI-CENTER-SUP",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-ROOM-CONTROL",
+    "child_ci_id": "CI-CONTROL-CTRL",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-ROOM-CONTROL",
+    "child_ci_id": "CI-CONTROL-FW",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-REPORT-PUBLISH",
+    "child_ci_id": "CI-PUBLISH-JOB",
+    "relation_type": "runs_on"
+  },
+  {
+    "parent_service_id": "SVC-REPORT-PUBLISH",
+    "child_ci_id": "CI-PUBLISH-SUB",
+    "relation_type": "runs_on"
+  }
+]

@@ -1,0 +1,123 @@
+{% extends "shopping/base.html" %}
+{% block title %}BestDeal - Home{% endblock %}
+
+{% block content %}
+<section class="home-shell">
+    <section class="section-card promo-strip-card" id="promo-strip">
+        <div class="promo-strip">
+            {% for promo in promo_strip %}
+            <a href="{{ promo.href }}" class="chip chip-neutral promo-chip">{{ promo.label }}</a>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="home-hero-grid">
+        <article class="section-card hero-primary">
+            <p class="label-eyebrow mb-1">{{ hero.main.eyebrow }}</p>
+            <h3 class="mb-2">{{ hero.main.title }}</h3>
+            <p class="text-muted mb-3">{{ hero.main.body }}</p>
+            <a class="btn btn-danger" href="{{ hero.main.href }}">{{ hero.main.cta }}</a>
+        </article>
+
+        <div class="hero-secondary-stack">
+            {% for card in hero.secondary %}
+            <article class="section-card hero-secondary">
+                <h5 class="mb-2">{{ card.title }}</h5>
+                <p class="text-muted mb-3">{{ card.body }}</p>
+                <a class="btn btn-outline-secondary btn-sm" href="{{ card.href }}">{{ card.cta }}</a>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="section-card" id="departments">
+        <div class="section-header">
+            <div>
+                <h4 class="mb-1">Departments</h4>
+                <p class="text-muted mb-0">Browse popular shopping categories and storefronts.</p>
+            </div>
+        </div>
+        <div class="department-rail">
+            {% for item in department_rail %}
+            <a href="{{ item.href }}" class="btn btn-outline-secondary">{{ item.label }}</a>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% for rail in collection_rails %}
+    <section class="section-card">
+        <div class="section-header">
+            <div>
+                <h4 class="mb-1">{{ rail.title }}</h4>
+            </div>
+            <a class="btn btn-outline-secondary btn-sm" href="{{ rail.href }}">Browse all</a>
+        </div>
+        <div class="listing-grid">
+            {% for product in rail.products %}
+            <article class="card listing-card">
+                <div class="card-body">
+                    <h5 class="card-title mb-1">
+                        <a href="{{ url_for('shopping.product_detail', pid=product.id) }}" class="text-decoration-none">{{ product.name }}</a>
+                    </h5>
+                    {% if product.subtitle %}
+                    <p class="text-muted small mb-2">{{ product.subtitle }}</p>
+                    {% endif %}
+                    <p class="text-danger fw-bold fs-5 mb-1">{{ product.display_price }}</p>
+                    <p class="text-muted small mb-1">{{ "%.1f"|format(product.rating_avg) }} / 5 · {{ "{:,}".format(product.rating_count) }} ratings</p>
+                    <p class="text-muted small mb-1">{{ product.monthly_sold_display }}</p>
+                    <p class="text-muted small mb-2">
+                        Sold by <a href="{{ url_for('shopping.shop_page', sid=product.shop_id) }}">{{ product.shop_name }}</a>
+                        {% if product.shop_official %}
+                        · Official Store
+                        {% elif product.shop_verified %}
+                        · Verified seller
+                        {% endif %}
+                    </p>
+                    {% if product.offer_teaser %}
+                    <p class="small mb-2">{{ product.offer_teaser }}</p>
+                    {% endif %}
+                    {% if product.listing_snippets %}
+                    <ul class="feature-list compact-list mb-0">
+                        {% for snippet in product.listing_snippets %}
+                        <li>{{ snippet }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endfor %}
+
+    <section class="section-card">
+        <div class="section-header">
+            <div>
+                <h4 class="mb-1">Featured stores</h4>
+                <p class="text-muted mb-0">Browse popular stores with active assortments and current offers.</p>
+            </div>
+        </div>
+        <div class="store-card-grid">
+            {% for shop in featured_stores %}
+            <article class="card store-card">
+                <div class="card-body">
+                    <h5 class="mb-1"><a href="{{ url_for('shopping.shop_page', sid=shop.id) }}">{{ shop.name }}</a></h5>
+                    <p class="text-muted small mb-2">{{ shop.description }}</p>
+                    <div class="chip-row mb-2">
+                        {% for badge in shop.featured_badges[:2] %}
+                        <span class="chip chip-neutral">{{ badge }}</span>
+                        {% endfor %}
+                    </div>
+                    <p class="text-muted small mb-1">{{ "%.1f"|format(shop.rating) }} store rating · {{ "{:,}".format(shop.followers_count) }} followers</p>
+                    <p class="text-muted small mb-2">{{ shop.annual_sales_display }}</p>
+                    {% if shop.homepage_highlights %}
+                    <p class="small mb-3">{{ shop.homepage_highlights[0] }}</p>
+                    {% endif %}
+                    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('shopping.shop_page', sid=shop.id) }}">Visit store</a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+</section>
+{% endblock %}

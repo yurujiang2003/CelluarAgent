@@ -1,0 +1,72 @@
+[
+  {
+    "id": "MW-9001",
+    "service_id": "SVC-PAYROLL",
+    "name": "Monthly payroll close window",
+    "starts_at": "2026-04-14 08:00",
+    "ends_at": "2026-04-16 20:00"
+  },
+  {
+    "id": "MW-9002",
+    "service_id": "SVC-MEETINGS",
+    "name": "APAC room firmware rollout",
+    "starts_at": "2026-04-15 09:00",
+    "ends_at": "2026-04-15 14:00"
+  },
+  {
+    "id": "MW-9003",
+    "service_id": "SVC-IDENTITY",
+    "name": "MFA edge deploy",
+    "starts_at": "2026-04-15 07:00",
+    "ends_at": "2026-04-15 10:00"
+  },
+  {
+    "id": "MW-9004",
+    "service_id": "SVC-SALESFORCE",
+    "name": "Revenue sync cutover",
+    "starts_at": "2026-04-15 11:00",
+    "ends_at": "2026-04-15 13:00"
+  },
+  {
+    "id": "MW-9005",
+    "service_id": "SVC-DASHBOARD",
+    "name": "Analytics cache refresh",
+    "starts_at": "2026-04-15 05:00",
+    "ends_at": "2026-04-15 06:30"
+  },
+  {
+    "id": "MW-9006",
+    "service_id": "SVC-VIDEO-PRO",
+    "name": "Town hall encoder patch window",
+    "starts_at": "2026-04-15 12:00",
+    "ends_at": "2026-04-15 15:00"
+  },
+  {
+    "id": "MW-9007",
+    "service_id": "SVC-DATA-WAREHOUSE",
+    "name": "Warehouse metadata reindex",
+    "starts_at": "2026-04-15 04:00",
+    "ends_at": "2026-04-15 07:00"
+  },
+  {
+    "id": "MW-9008",
+    "service_id": "SVC-PRINT-MGMT",
+    "name": "Follow-me print cutover",
+    "starts_at": "2026-04-15 09:30",
+    "ends_at": "2026-04-15 11:30"
+  },
+  {
+    "id": "MW-9009",
+    "service_id": "SVC-ROOM-CONTROL",
+    "name": "Room controller firmware rollout",
+    "starts_at": "2026-04-15 13:00",
+    "ends_at": "2026-04-15 16:00"
+  },
+  {
+    "id": "MW-9010",
+    "service_id": "SVC-EMAIL-ARCHIVE",
+    "name": "Archive indexing backfill",
+    "starts_at": "2026-04-15 06:00",
+    "ends_at": "2026-04-15 09:00"
+  }
+]

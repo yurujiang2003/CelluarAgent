@@ -1,0 +1,5 @@
+{
+  "schema_version": 1,
+  "note": "Captured by scripts/build_snapshot_baseline.py using the legacy evaluator. Phases 2/3/4/6 must match these outputs unless the deviation is listed in tests/fixtures/snapshot_allowed_drifts.yaml.",
+  "tasks": {}
+}

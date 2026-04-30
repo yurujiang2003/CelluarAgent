@@ -1,0 +1,192 @@
+{% extends "corpdesk/base.html" %}
+{% block content %}
+<section class="section-card">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow mb-1">Unified Search</p>
+            <h2 class="mb-2">Results for "{{ query }}"</h2>
+            <p class="mb-0">Search spans pages, knowledge, assignments, catalog, people, services, assets, requests, incidents, and approvals.</p>
+        </div>
+    </div>
+    <nav class="search-filter-bar" aria-label="Search result type filter">
+        {% for value, label in search_filters %}
+        <a
+            class="search-filter-chip{% if active_type == value %} is-active{% endif %}"
+            href="{{ url_for('corpdesk.search', q=query, type=value) }}"
+        >
+            {{ label }}
+        </a>
+        {% endfor %}
+    </nav>
+    {% if active_type in ['all', 'pages', 'assets'] %}
+    <div class="grid-2{% if active_type != 'all' %} mt-4{% endif %}">
+        {% if active_type in ['all', 'pages'] %}
+        <div>
+            <h4>Pages</h4>
+            <div class="stack-list">
+                {% for page in results.pages %}
+                <a class="list-card" href="{{ page.href }}">
+                    <strong>{{ page.title }}</strong>
+                    <div>{{ page.summary }}</div>
+                </a>
+                {% else %}
+                <p class="text-muted">No pages matched.</p>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        {% if active_type in ['all', 'assets'] %}
+        <div>
+            <h4>Assets</h4>
+            <div class="stack-list">
+                {% for asset in results.assets %}
+                <a class="list-card" href="{{ url_for('corpdesk.asset_detail', asset_id=asset.id) }}">
+                    <strong>{{ asset.id }}</strong>
+                    <div>{{ asset.name }}</div>
+                    <small class="text-muted">{{ asset.asset_kind }} · {{ asset.location }} · {{ asset.status }}</small>
+                </a>
+                {% else %}
+                <p class="text-muted">No assets matched.</p>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% if active_type in ['all', 'knowledge', 'catalog', 'people'] %}
+    <div class="grid-2 mt-4">
+        {% if active_type in ['all', 'knowledge'] %}
+        <div>
+            <h4>Knowledge</h4>
+            <div class="stack-list">
+                {% for article in results.articles %}
+                <a class="list-card" href="{{ url_for('corpdesk.knowledge_article', slug=article.slug) }}">
+                    <strong>{{ article.title }}</strong>
+                    <div>{{ article.summary }}</div>
+                </a>
+                {% else %}
+                <p class="text-muted">No knowledge articles matched.</p>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        {% if active_type in ['all', 'catalog'] %}
+        <div>
+            <h4>Catalog</h4>
+            <div class="stack-list">
+                {% for item in results.catalog_items %}
+                <a class="list-card" href="{{ url_for('corpdesk.catalog_item', slug=item.slug) }}">
+                    <strong>{{ item.name }}</strong>
+                    <div>{{ item.summary }}</div>
+                </a>
+                {% else %}
+                <p class="text-muted">No catalog items matched.</p>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        {% if active_type in ['all', 'people'] %}
+        <div>
+            <h4>People</h4>
+            <div class="stack-list">
+                {% for employee in results.people %}
+                <a class="list-card" href="{{ url_for('corpdesk.people_detail', employee_id=employee.id) }}">
+                    <strong>{{ employee.name }}</strong>
+                    <div>{{ employee.title }} · {{ employee.location }}</div>
+                </a>
+                {% else %}
+                <p class="text-muted">No people matched.</p>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% if active_type in ['all', 'services', 'requests', 'incidents', 'assignments'] %}
+    <div class="grid-2 mt-4">
+        {% if active_type in ['all', 'services'] %}
+        <div>
+            <h4>Services</h4>
+            <div class="stack-list">
+                {% for service in results.services %}
+                <a class="list-card" href="{{ url_for('corpdesk.service_detail', service_id=service.id) }}">
+                    <strong>{{ service.name }}</strong>
+                    <div>{{ service.description }}</div>
+                </a>
+                {% else %}
+                <p class="text-muted">No services matched.</p>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        {% if active_type in ['all', 'requests'] %}
+        <div>
+            <h4>Requests</h4>
+            <div class="stack-list">
+                {% for record in results.requests %}
+                <a class="list-card" href="{{ url_for('corpdesk.request_detail', record_id=record.record_id) }}">
+                    <strong>{{ record.record_id }}</strong>
+                    <div>{{ record.title }}</div>
+                    <small class="text-muted">{% if record.catalog_item %}{{ record.catalog_item.name }}{% endif %}{% if record.employee %} · {{ record.employee.name }}{% endif %} · {{ record.record_status_label }}</small>
+                </a>
+                {% else %}
+                <p class="text-muted">No requests matched.</p>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        {% if active_type in ['all', 'incidents'] %}
+        <div>
+            <h4>Incidents</h4>
+            <div class="stack-list">
+                {% for incident in results.incidents %}
+                <a class="list-card" href="{{ url_for('corpdesk.incident_detail', record_id=incident.record_id) }}">
+                    <strong>{{ incident.record_id }}</strong>
+                    <div>{{ incident.title }}</div>
+                    <small class="text-muted">{{ incident.record_status_label }}{% if incident.service %} · {{ incident.service.name }}{% endif %}</small>
+                </a>
+                {% else %}
+                <p class="text-muted">No incidents matched.</p>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        {% if active_type in ['all', 'assignments'] %}
+        <div>
+            <h4>Assignments</h4>
+            <div class="stack-list">
+                {% for brief in results.briefs %}
+                <a class="list-card" href="{{ url_for('corpdesk.assignment_detail', brief_id=brief.brief_id) }}">
+                    <strong>{{ brief.brief_id }}</strong>
+                    <div>{{ brief.title }}</div>
+                    <small class="text-muted">{{ brief.status_label }}</small>
+                </a>
+                {% else %}
+                <p class="text-muted">No assignments matched.</p>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% if active_type in ['all', 'approvals'] %}
+    <div class="grid-2 mt-4">
+        <div>
+            <h4>Approvals</h4>
+            <div class="stack-list">
+                {% for approval in results.approvals %}
+                <a class="list-card" href="{{ url_for('corpdesk.approval_detail', record_id=approval.record_id) }}">
+                    <strong>{{ approval.record_id }}</strong>
+                    <div>{{ approval.title }}</div>
+                    <small class="text-muted">{% if approval.target_request and approval.target_request.catalog_item %}{{ approval.target_request.catalog_item.name }}{% endif %}{% if approval.target_request and approval.target_request.employee %} · {{ approval.target_request.employee.name }}{% endif %} · {{ approval.approval_status_label }}</small>
+                </a>
+                {% else %}
+                <p class="text-muted">No approvals matched.</p>
+                {% endfor %}
+            </div>
+        </div>
+        <div></div>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

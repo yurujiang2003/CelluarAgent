@@ -1,0 +1,40 @@
+{% extends "corpdesk/base.html" %}
+{% block title %}{{ approval.record_id }}{% endblock %}
+{% block content %}
+<div class="grid-2">
+    <section class="section-card">
+        <div class="page-header">
+            <div>
+                <p class="eyebrow mb-1">Approval Detail</p>
+                <h2 class="mb-2">{{ approval.record_id }}</h2>
+            </div>
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('corpdesk.approval_workbench', record_id=approval.record_id) }}">Open approval workbench</a>
+        </div>
+        <dl class="description-list">
+            <dt>Status</dt><dd>{{ approval.approval_status_label }}</dd>
+            <dt>Required role</dt><dd>{{ approval.required_role|replace("_", " ")|title }}</dd>
+            <dt>Target request</dt><dd>{{ approval.target_record_id }}</dd>
+            <dt>Decision rationale</dt><dd>{{ approval.reason_code_label }}</dd>
+        </dl>
+    </section>
+    <section class="section-card">
+        <h4>Target request summary</h4>
+        {% if approval.target_request %}
+        <div class="list-card">
+            <strong><a href="{{ url_for('corpdesk.request_detail', record_id=approval.target_request.record_id) }}">{{ approval.target_request.record_id }}</a></strong>
+            <div>{{ approval.target_request.title }}</div>
+            <small class="text-muted">{{ approval.target_request.record_status_label }} · {{ approval.target_request.record_assignee_team }}</small>
+        </div>
+        {% if approval.target_request.catalog_config %}
+        <ul class="token-list mt-4">
+            {% for key, value in approval.target_request.catalog_config.items() %}
+            <li class="token">{{ key }}: {{ value }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% else %}
+        <p class="text-muted">No target request found.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

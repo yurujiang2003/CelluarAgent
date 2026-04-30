@@ -1,0 +1,1724 @@
+[
+  {
+    "id": 101,
+    "name": "Anika Rao",
+    "title": "Design Director",
+    "department": "Design",
+    "location": "Berlin",
+    "employment_type": "employee",
+    "manager_id": null,
+    "cost_center": "DES-101",
+    "standard_bundle": "Manager Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 102,
+    "name": "Omar Haddad",
+    "title": "Analytics Director",
+    "department": "Analytics",
+    "location": "London",
+    "employment_type": "employee",
+    "manager_id": null,
+    "cost_center": "ANA-102",
+    "standard_bundle": "Manager Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 103,
+    "name": "Priya Desai",
+    "title": "Engineering Manager",
+    "department": "Engineering",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": null,
+    "cost_center": "ENG-103",
+    "standard_bundle": "Manager Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 104,
+    "name": "Victor Chen",
+    "title": "Security Manager",
+    "department": "Security",
+    "location": "San Francisco",
+    "employment_type": "employee",
+    "manager_id": null,
+    "cost_center": "SEC-104",
+    "standard_bundle": "Manager Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 105,
+    "name": "Elena Garcia",
+    "title": "Revenue Systems Manager",
+    "department": "Revenue",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": null,
+    "cost_center": "REV-105",
+    "standard_bundle": "Manager Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 106,
+    "name": "Thomas Lee",
+    "title": "Finance Systems Manager",
+    "department": "Finance",
+    "location": "Tokyo",
+    "employment_type": "employee",
+    "manager_id": null,
+    "cost_center": "FIN-106",
+    "standard_bundle": "Manager Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 107,
+    "name": "Sofia Berger",
+    "title": "People Systems Manager",
+    "department": "People",
+    "location": "Berlin",
+    "employment_type": "employee",
+    "manager_id": null,
+    "cost_center": "PEO-107",
+    "standard_bundle": "Manager Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 108,
+    "name": "Kenji Ito",
+    "title": "Workplace Manager",
+    "department": "Workplace",
+    "location": "Tokyo",
+    "employment_type": "employee",
+    "manager_id": null,
+    "cost_center": "WOR-108",
+    "standard_bundle": "Manager Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 109,
+    "name": "Claire Dupont",
+    "title": "Support Manager",
+    "department": "Support",
+    "location": "London",
+    "employment_type": "employee",
+    "manager_id": null,
+    "cost_center": "SUP-109",
+    "standard_bundle": "Manager Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 110,
+    "name": "Marco Silva",
+    "title": "Marketing Ops Manager",
+    "department": "Marketing",
+    "location": "San Francisco",
+    "employment_type": "employee",
+    "manager_id": null,
+    "cost_center": "MAR-110",
+    "standard_bundle": "Manager Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 111,
+    "name": "Amina Yusuf",
+    "title": "Operations Manager",
+    "department": "Operations",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": null,
+    "cost_center": "OPE-111",
+    "standard_bundle": "Manager Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 112,
+    "name": "Grace Kim",
+    "title": "Product Ops Manager",
+    "department": "Product",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": null,
+    "cost_center": "PRO-112",
+    "standard_bundle": "Manager Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 113,
+    "name": "Linh Pham",
+    "title": "UX Contractor",
+    "department": "Design",
+    "location": "Berlin",
+    "employment_type": "contractor",
+    "manager_id": 101,
+    "cost_center": "DES-314",
+    "standard_bundle": "Design Studio 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 114,
+    "name": "Ravi Nair",
+    "title": "BI Contractor",
+    "department": "Analytics",
+    "location": "Singapore",
+    "employment_type": "contractor",
+    "manager_id": 102,
+    "cost_center": "ANA-411",
+    "standard_bundle": "Analytics Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 115,
+    "name": "Ava Collins",
+    "title": "Senior Software Engineer",
+    "department": "Engineering",
+    "location": "London",
+    "employment_type": "employee",
+    "manager_id": 103,
+    "cost_center": "ENG-221",
+    "standard_bundle": "Engineering Performance 15",
+    "existing_accesses": [
+      {
+        "system": "github",
+        "level": "write",
+        "expires_on": "2026-05-15"
+      }
+    ]
+  },
+  {
+    "id": 116,
+    "name": "Mia Torres",
+    "title": "Product Analyst",
+    "department": "Analytics",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": 102,
+    "cost_center": "ANA-219",
+    "standard_bundle": "Analytics Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 117,
+    "name": "Ethan Wu",
+    "title": "Marketing Analytics Intern",
+    "department": "Marketing",
+    "location": "San Francisco",
+    "employment_type": "intern",
+    "manager_id": 110,
+    "cost_center": "MKT-118",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 118,
+    "name": "Nora Kim",
+    "title": "RevOps Contractor",
+    "department": "Revenue",
+    "location": "Tokyo",
+    "employment_type": "contractor",
+    "manager_id": 105,
+    "cost_center": "REV-512",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 119,
+    "name": "Jordan Meyer",
+    "title": "Data Analyst",
+    "department": "Analytics",
+    "location": "Berlin",
+    "employment_type": "employee",
+    "manager_id": 102,
+    "cost_center": "ANA-201",
+    "standard_bundle": "Analytics Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 120,
+    "name": "Maya Singh",
+    "title": "Senior Product Designer",
+    "department": "Design",
+    "location": "London",
+    "employment_type": "employee",
+    "manager_id": 101,
+    "cost_center": "DES-141",
+    "standard_bundle": "Design Studio 14",
+    "existing_accesses": [
+      {
+        "system": "figma",
+        "level": "viewer",
+        "expires_on": null
+      }
+    ]
+  },
+  {
+    "id": 121,
+    "name": "Oscar Lopez",
+    "title": "Payroll Specialist",
+    "department": "Finance",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": 106,
+    "cost_center": "FIN-510",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 122,
+    "name": "Sofia Chen",
+    "title": "Program Manager",
+    "department": "Operations",
+    "location": "San Francisco",
+    "employment_type": "employee",
+    "manager_id": 111,
+    "cost_center": "OPS-330",
+    "standard_bundle": "Exec Mobility 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 123,
+    "name": "Daniel Park",
+    "title": "Security Engineer",
+    "department": "Security",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": 104,
+    "cost_center": "SEC-120",
+    "standard_bundle": "Engineering Performance 15",
+    "existing_accesses": []
+  },
+  {
+    "id": 124,
+    "name": "Hana Suzuki",
+    "title": "AV Support Specialist",
+    "department": "Workplace",
+    "location": "Tokyo",
+    "employment_type": "employee",
+    "manager_id": 108,
+    "cost_center": "WKP-207",
+    "standard_bundle": "Mobility Compact",
+    "existing_accesses": []
+  },
+  {
+    "id": 125,
+    "name": "Noor Hassan",
+    "title": "Product Operations Manager",
+    "department": "Product",
+    "location": "London",
+    "employment_type": "employee",
+    "manager_id": 112,
+    "cost_center": "PRD-218",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 126,
+    "name": "Lucas Romero",
+    "title": "Staff Engineer",
+    "department": "Engineering",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": 103,
+    "cost_center": "ENG-515",
+    "standard_bundle": "Engineering Performance 15",
+    "existing_accesses": [
+      {
+        "system": "github",
+        "level": "read",
+        "expires_on": "2026-06-30"
+      }
+    ]
+  },
+  {
+    "id": 127,
+    "name": "Priyanka Das",
+    "title": "Expense Analyst",
+    "department": "Finance",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": 106,
+    "cost_center": "FIN-228",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 128,
+    "name": "Chloe Martin",
+    "title": "HR Operations Partner",
+    "department": "People",
+    "location": "Berlin",
+    "employment_type": "employee",
+    "manager_id": 107,
+    "cost_center": "HR-119",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 129,
+    "name": "Noah Patel",
+    "title": "Workplace Coordinator",
+    "department": "Workplace",
+    "location": "London",
+    "employment_type": "employee",
+    "manager_id": 108,
+    "cost_center": "WKP-145",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 130,
+    "name": "Elena Petrova",
+    "title": "Analytics Engineer",
+    "department": "Analytics",
+    "location": "Berlin",
+    "employment_type": "employee",
+    "manager_id": 102,
+    "cost_center": "ANA-188",
+    "standard_bundle": "Analytics Standard 14",
+    "existing_accesses": [
+      {
+        "system": "tableau",
+        "level": "explorer",
+        "expires_on": null
+      }
+    ]
+  },
+  {
+    "id": 131,
+    "name": "Miguel Santos",
+    "title": "Sales Ops Analyst",
+    "department": "Revenue",
+    "location": "San Francisco",
+    "employment_type": "employee",
+    "manager_id": 105,
+    "cost_center": "REV-116",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": [
+      {
+        "system": "salesforce",
+        "level": "standard",
+        "expires_on": null
+      }
+    ]
+  },
+  {
+    "id": 132,
+    "name": "Yuki Tanaka",
+    "title": "Design Producer",
+    "department": "Design",
+    "location": "Tokyo",
+    "employment_type": "employee",
+    "manager_id": 101,
+    "cost_center": "DES-511",
+    "standard_bundle": "Exec Mobility 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 133,
+    "name": "Farah Khan",
+    "title": "Security Analyst",
+    "department": "Security",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": 104,
+    "cost_center": "SEC-231",
+    "standard_bundle": "Engineering Performance 15",
+    "existing_accesses": []
+  },
+  {
+    "id": 134,
+    "name": "Ben Walker",
+    "title": "SWE Intern",
+    "department": "Engineering",
+    "location": "San Francisco",
+    "employment_type": "intern",
+    "manager_id": 103,
+    "cost_center": "ENG-618",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 135,
+    "name": "Grace Liu",
+    "title": "Product Manager",
+    "department": "Product",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": 112,
+    "cost_center": "PRD-318",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": [
+      {
+        "system": "notion",
+        "level": "editor",
+        "expires_on": null
+      }
+    ]
+  },
+  {
+    "id": 136,
+    "name": "Oliver Grant",
+    "title": "Field Operations Contractor",
+    "department": "Operations",
+    "location": "London",
+    "employment_type": "contractor",
+    "manager_id": 111,
+    "cost_center": "OPS-419",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 137,
+    "name": "Amelia Bauer",
+    "title": "Product Designer",
+    "department": "Design",
+    "location": "Berlin",
+    "employment_type": "employee",
+    "manager_id": 101,
+    "cost_center": "DES-137",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 138,
+    "name": "Jonas Bauer",
+    "title": "Analytics Associate",
+    "department": "Analytics",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": 102,
+    "cost_center": "ANA-138",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 139,
+    "name": "Rosa Bauer",
+    "title": "Software Engineer",
+    "department": "Engineering",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": 103,
+    "cost_center": "ENG-139",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 140,
+    "name": "Colin Bauer",
+    "title": "Security Specialist",
+    "department": "Security",
+    "location": "Berlin",
+    "employment_type": "contractor",
+    "manager_id": 104,
+    "cost_center": "SEC-140",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 141,
+    "name": "Helena Bauer",
+    "title": "Revenue Operations Analyst",
+    "department": "Revenue",
+    "location": "New York",
+    "employment_type": "intern",
+    "manager_id": 105,
+    "cost_center": "REV-141",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 142,
+    "name": "Samir Bauer",
+    "title": "Finance Analyst",
+    "department": "Finance",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": 106,
+    "cost_center": "FIN-142",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 143,
+    "name": "Tara Bauer",
+    "title": "People Operations Specialist",
+    "department": "People",
+    "location": "Berlin",
+    "employment_type": "employee",
+    "manager_id": 107,
+    "cost_center": "PEO-143",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 144,
+    "name": "Victor Bauer",
+    "title": "Workplace Specialist",
+    "department": "Workplace",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": 108,
+    "cost_center": "WOR-144",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": [
+      {
+        "system": "notion",
+        "level": "viewer",
+        "expires_on": null
+      }
+    ]
+  },
+  {
+    "id": 145,
+    "name": "Bianca Bauer",
+    "title": "Support Analyst",
+    "department": "Support",
+    "location": "Singapore",
+    "employment_type": "contractor",
+    "manager_id": 109,
+    "cost_center": "SUP-145",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 146,
+    "name": "Owen Bauer",
+    "title": "Marketing Operations Analyst",
+    "department": "Marketing",
+    "location": "Berlin",
+    "employment_type": "intern",
+    "manager_id": 110,
+    "cost_center": "MAR-146",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 147,
+    "name": "Leah Bauer",
+    "title": "Operations Analyst",
+    "department": "Operations",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": 111,
+    "cost_center": "OPE-147",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 148,
+    "name": "Karim Bauer",
+    "title": "Product Operations Analyst",
+    "department": "Product",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": 112,
+    "cost_center": "PRO-148",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": [
+      {
+        "system": "notion",
+        "level": "viewer",
+        "expires_on": null
+      }
+    ]
+  },
+  {
+    "id": 149,
+    "name": "Paula Bauer",
+    "title": "Product Designer",
+    "department": "Design",
+    "location": "Berlin",
+    "employment_type": "employee",
+    "manager_id": 101,
+    "cost_center": "DES-149",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 150,
+    "name": "Nikhil Bauer",
+    "title": "Analytics Associate",
+    "department": "Analytics",
+    "location": "New York",
+    "employment_type": "contractor",
+    "manager_id": 102,
+    "cost_center": "ANA-150",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 151,
+    "name": "Isabel Bauer",
+    "title": "Software Engineer",
+    "department": "Engineering",
+    "location": "Singapore",
+    "employment_type": "intern",
+    "manager_id": 103,
+    "cost_center": "ENG-151",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 152,
+    "name": "Derek Bauer",
+    "title": "Security Specialist",
+    "department": "Security",
+    "location": "Berlin",
+    "employment_type": "employee",
+    "manager_id": 104,
+    "cost_center": "SEC-152",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": [
+      {
+        "system": "notion",
+        "level": "viewer",
+        "expires_on": null
+      }
+    ]
+  },
+  {
+    "id": 153,
+    "name": "Monica Bauer",
+    "title": "Revenue Operations Analyst",
+    "department": "Revenue",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": 105,
+    "cost_center": "REV-153",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 154,
+    "name": "Quinn Bauer",
+    "title": "Finance Analyst",
+    "department": "Finance",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": 106,
+    "cost_center": "FIN-154",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 155,
+    "name": "Alina Bauer",
+    "title": "People Operations Specialist",
+    "department": "People",
+    "location": "Berlin",
+    "employment_type": "contractor",
+    "manager_id": 107,
+    "cost_center": "PEO-155",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 156,
+    "name": "Jon Bauer",
+    "title": "Workplace Specialist",
+    "department": "Workplace",
+    "location": "New York",
+    "employment_type": "intern",
+    "manager_id": 108,
+    "cost_center": "WOR-156",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 157,
+    "name": "Amelia Costa",
+    "title": "Support Analyst",
+    "department": "Support",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": 109,
+    "cost_center": "SUP-157",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 158,
+    "name": "Jonas Costa",
+    "title": "Marketing Operations Analyst",
+    "department": "Marketing",
+    "location": "Berlin",
+    "employment_type": "employee",
+    "manager_id": 110,
+    "cost_center": "MAR-158",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 159,
+    "name": "Rosa Costa",
+    "title": "Operations Analyst",
+    "department": "Operations",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": 111,
+    "cost_center": "OPE-159",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 160,
+    "name": "Colin Costa",
+    "title": "Product Operations Analyst",
+    "department": "Product",
+    "location": "Singapore",
+    "employment_type": "contractor",
+    "manager_id": 112,
+    "cost_center": "PRO-160",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 161,
+    "name": "Helena Costa",
+    "title": "Product Designer",
+    "department": "Design",
+    "location": "Berlin",
+    "employment_type": "intern",
+    "manager_id": 101,
+    "cost_center": "DES-161",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 162,
+    "name": "Samir Costa",
+    "title": "Analytics Associate",
+    "department": "Analytics",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": 102,
+    "cost_center": "ANA-162",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 163,
+    "name": "Tara Costa",
+    "title": "Software Engineer",
+    "department": "Engineering",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": 103,
+    "cost_center": "ENG-163",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 164,
+    "name": "Victor Costa",
+    "title": "Security Specialist",
+    "department": "Security",
+    "location": "Berlin",
+    "employment_type": "employee",
+    "manager_id": 104,
+    "cost_center": "SEC-164",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": [
+      {
+        "system": "notion",
+        "level": "viewer",
+        "expires_on": null
+      }
+    ]
+  },
+  {
+    "id": 165,
+    "name": "Bianca Costa",
+    "title": "Revenue Operations Analyst",
+    "department": "Revenue",
+    "location": "New York",
+    "employment_type": "contractor",
+    "manager_id": 105,
+    "cost_center": "REV-165",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 166,
+    "name": "Owen Costa",
+    "title": "Finance Analyst",
+    "department": "Finance",
+    "location": "Singapore",
+    "employment_type": "intern",
+    "manager_id": 106,
+    "cost_center": "FIN-166",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 167,
+    "name": "Leah Costa",
+    "title": "People Operations Specialist",
+    "department": "People",
+    "location": "Berlin",
+    "employment_type": "employee",
+    "manager_id": 107,
+    "cost_center": "PEO-167",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 168,
+    "name": "Karim Costa",
+    "title": "Workplace Specialist",
+    "department": "Workplace",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": 108,
+    "cost_center": "WOR-168",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": [
+      {
+        "system": "notion",
+        "level": "viewer",
+        "expires_on": null
+      }
+    ]
+  },
+  {
+    "id": 169,
+    "name": "Paula Costa",
+    "title": "Support Analyst",
+    "department": "Support",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": 109,
+    "cost_center": "SUP-169",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 170,
+    "name": "Nikhil Costa",
+    "title": "Marketing Operations Analyst",
+    "department": "Marketing",
+    "location": "Berlin",
+    "employment_type": "contractor",
+    "manager_id": 110,
+    "cost_center": "MAR-170",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 171,
+    "name": "Isabel Costa",
+    "title": "Operations Analyst",
+    "department": "Operations",
+    "location": "New York",
+    "employment_type": "intern",
+    "manager_id": 111,
+    "cost_center": "OPE-171",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 172,
+    "name": "Derek Costa",
+    "title": "Product Operations Analyst",
+    "department": "Product",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": 112,
+    "cost_center": "PRO-172",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": [
+      {
+        "system": "notion",
+        "level": "viewer",
+        "expires_on": null
+      }
+    ]
+  },
+  {
+    "id": 173,
+    "name": "Monica Costa",
+    "title": "Product Designer",
+    "department": "Design",
+    "location": "Berlin",
+    "employment_type": "employee",
+    "manager_id": 101,
+    "cost_center": "DES-173",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 174,
+    "name": "Quinn Costa",
+    "title": "Analytics Associate",
+    "department": "Analytics",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": 102,
+    "cost_center": "ANA-174",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 175,
+    "name": "Alina Costa",
+    "title": "Software Engineer",
+    "department": "Engineering",
+    "location": "Singapore",
+    "employment_type": "contractor",
+    "manager_id": 103,
+    "cost_center": "ENG-175",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 176,
+    "name": "Jon Costa",
+    "title": "Security Specialist",
+    "department": "Security",
+    "location": "Berlin",
+    "employment_type": "intern",
+    "manager_id": 104,
+    "cost_center": "SEC-176",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 177,
+    "name": "Amelia Nguyen",
+    "title": "Revenue Operations Analyst",
+    "department": "Revenue",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": 105,
+    "cost_center": "REV-177",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 178,
+    "name": "Jonas Nguyen",
+    "title": "Finance Analyst",
+    "department": "Finance",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": 106,
+    "cost_center": "FIN-178",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 179,
+    "name": "Rosa Nguyen",
+    "title": "People Operations Specialist",
+    "department": "People",
+    "location": "Berlin",
+    "employment_type": "employee",
+    "manager_id": 107,
+    "cost_center": "PEO-179",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 180,
+    "name": "Colin Nguyen",
+    "title": "Workplace Specialist",
+    "department": "Workplace",
+    "location": "New York",
+    "employment_type": "contractor",
+    "manager_id": 108,
+    "cost_center": "WOR-180",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 181,
+    "name": "Helena Nguyen",
+    "title": "Support Analyst",
+    "department": "Support",
+    "location": "Singapore",
+    "employment_type": "intern",
+    "manager_id": 109,
+    "cost_center": "SUP-181",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 182,
+    "name": "Samir Nguyen",
+    "title": "Marketing Operations Analyst",
+    "department": "Marketing",
+    "location": "Berlin",
+    "employment_type": "employee",
+    "manager_id": 110,
+    "cost_center": "MAR-182",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 183,
+    "name": "Tara Nguyen",
+    "title": "Operations Analyst",
+    "department": "Operations",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": 111,
+    "cost_center": "OPE-183",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 184,
+    "name": "Victor Nguyen",
+    "title": "Product Operations Analyst",
+    "department": "Product",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": 112,
+    "cost_center": "PRO-184",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": [
+      {
+        "system": "notion",
+        "level": "viewer",
+        "expires_on": null
+      }
+    ]
+  },
+  {
+    "id": 185,
+    "name": "Bianca Nguyen",
+    "title": "Product Designer",
+    "department": "Design",
+    "location": "Berlin",
+    "employment_type": "contractor",
+    "manager_id": 101,
+    "cost_center": "DES-185",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 186,
+    "name": "Owen Nguyen",
+    "title": "Analytics Associate",
+    "department": "Analytics",
+    "location": "New York",
+    "employment_type": "intern",
+    "manager_id": 102,
+    "cost_center": "ANA-186",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 187,
+    "name": "Leah Nguyen",
+    "title": "Software Engineer",
+    "department": "Engineering",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": 103,
+    "cost_center": "ENG-187",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 188,
+    "name": "Karim Nguyen",
+    "title": "Security Specialist",
+    "department": "Security",
+    "location": "Berlin",
+    "employment_type": "employee",
+    "manager_id": 104,
+    "cost_center": "SEC-188",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": [
+      {
+        "system": "notion",
+        "level": "viewer",
+        "expires_on": null
+      }
+    ]
+  },
+  {
+    "id": 189,
+    "name": "Paula Nguyen",
+    "title": "Revenue Operations Analyst",
+    "department": "Revenue",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": 105,
+    "cost_center": "REV-189",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 190,
+    "name": "Nikhil Nguyen",
+    "title": "Finance Analyst",
+    "department": "Finance",
+    "location": "Singapore",
+    "employment_type": "contractor",
+    "manager_id": 106,
+    "cost_center": "FIN-190",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 191,
+    "name": "Isabel Nguyen",
+    "title": "People Operations Specialist",
+    "department": "People",
+    "location": "Berlin",
+    "employment_type": "intern",
+    "manager_id": 107,
+    "cost_center": "PEO-191",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 192,
+    "name": "Derek Nguyen",
+    "title": "Workplace Specialist",
+    "department": "Workplace",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": 108,
+    "cost_center": "WOR-192",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": [
+      {
+        "system": "notion",
+        "level": "viewer",
+        "expires_on": null
+      }
+    ]
+  },
+  {
+    "id": 193,
+    "name": "Monica Nguyen",
+    "title": "Support Analyst",
+    "department": "Support",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": 109,
+    "cost_center": "SUP-193",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 194,
+    "name": "Quinn Nguyen",
+    "title": "Marketing Operations Analyst",
+    "department": "Marketing",
+    "location": "Berlin",
+    "employment_type": "employee",
+    "manager_id": 110,
+    "cost_center": "MAR-194",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 195,
+    "name": "Alina Nguyen",
+    "title": "Operations Analyst",
+    "department": "Operations",
+    "location": "New York",
+    "employment_type": "contractor",
+    "manager_id": 111,
+    "cost_center": "OPE-195",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 196,
+    "name": "Jon Nguyen",
+    "title": "Product Operations Analyst",
+    "department": "Product",
+    "location": "Singapore",
+    "employment_type": "intern",
+    "manager_id": 112,
+    "cost_center": "PRO-196",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 197,
+    "name": "Zara Mitchell",
+    "title": "Security Program Manager",
+    "department": "Security",
+    "location": "London",
+    "employment_type": "employee",
+    "manager_id": 104,
+    "cost_center": "SEC-701",
+    "standard_bundle": "Exec Mobility Pro",
+    "existing_accesses": [
+      {
+        "system": "email_archive",
+        "level": "viewer",
+        "expires_on": "2026-06-30"
+      }
+    ]
+  },
+  {
+    "id": 198,
+    "name": "Marcus Bell",
+    "title": "Audit Manager",
+    "department": "Finance",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": 106,
+    "cost_center": "FIN-702",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 199,
+    "name": "Imani Brooks",
+    "title": "Operations Lead",
+    "department": "Operations",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": 111,
+    "cost_center": "OPS-703",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 200,
+    "name": "Theo Mercer",
+    "title": "Platform Engineer",
+    "department": "Engineering",
+    "location": "Berlin",
+    "employment_type": "employee",
+    "manager_id": 103,
+    "cost_center": "ENG-704",
+    "standard_bundle": "Engineering X1 14",
+    "existing_accesses": [
+      {
+        "system": "vpn_advanced",
+        "level": "standard",
+        "expires_on": "2026-07-15"
+      }
+    ]
+  },
+  {
+    "id": 201,
+    "name": "Julia Novak",
+    "title": "People Operations Specialist",
+    "department": "People",
+    "location": "London",
+    "employment_type": "employee",
+    "manager_id": 107,
+    "cost_center": "PEO-705",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 202,
+    "name": "Wen Xu",
+    "title": "Analytics Engineer",
+    "department": "Analytics",
+    "location": "Tokyo",
+    "employment_type": "employee",
+    "manager_id": 102,
+    "cost_center": "ANA-706",
+    "standard_bundle": "Data Warehouse Pro",
+    "existing_accesses": [
+      {
+        "system": "bi_publisher",
+        "level": "standard",
+        "expires_on": "2026-05-31"
+      }
+    ]
+  },
+  {
+    "id": 203,
+    "name": "Carla Mendes",
+    "title": "Revenue Programs Contractor",
+    "department": "Revenue",
+    "location": "Berlin",
+    "employment_type": "contractor",
+    "manager_id": 105,
+    "cost_center": "REV-707",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 204,
+    "name": "Dev Patel",
+    "title": "Product Analyst",
+    "department": "Product",
+    "location": "San Francisco",
+    "employment_type": "employee",
+    "manager_id": 112,
+    "cost_center": "PRD-708",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 205,
+    "name": "Fatima Noor",
+    "title": "Compliance Analyst",
+    "department": "Finance",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": 106,
+    "cost_center": "FIN-709",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 206,
+    "name": "Eric Holm",
+    "title": "Workplace Engineer",
+    "department": "Workplace",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": 108,
+    "cost_center": "WKP-710",
+    "standard_bundle": "Creator Display 4K",
+    "existing_accesses": []
+  },
+  {
+    "id": 207,
+    "name": "Sara Ahmed",
+    "title": "Support Lead",
+    "department": "Support",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": 109,
+    "cost_center": "SUP-711",
+    "standard_bundle": "Contact Center 15",
+    "existing_accesses": [
+      {
+        "system": "contact_center",
+        "level": "workspace",
+        "expires_on": "2026-07-31"
+      }
+    ]
+  },
+  {
+    "id": 208,
+    "name": "Mateo Ruiz",
+    "title": "Campaign Operations Contractor",
+    "department": "Marketing",
+    "location": "London",
+    "employment_type": "contractor",
+    "manager_id": 110,
+    "cost_center": "MKT-712",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 209,
+    "name": "Isabelle Laurent",
+    "title": "Senior Designer",
+    "department": "Design",
+    "location": "Berlin",
+    "employment_type": "employee",
+    "manager_id": 101,
+    "cost_center": "DES-713",
+    "standard_bundle": "Design Studio 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 210,
+    "name": "Aaron Klein",
+    "title": "Systems Engineer",
+    "department": "Engineering",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": 103,
+    "cost_center": "ENG-714",
+    "standard_bundle": "Engineering X1 14",
+    "existing_accesses": [
+      {
+        "system": "admin_lite",
+        "level": "standard",
+        "expires_on": "2026-06-15"
+      }
+    ]
+  },
+  {
+    "id": 211,
+    "name": "Nia Foster",
+    "title": "People Operations Partner",
+    "department": "People",
+    "location": "San Francisco",
+    "employment_type": "employee",
+    "manager_id": 107,
+    "cost_center": "PEO-715",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 212,
+    "name": "Kevin Osei",
+    "title": "Business Operations Manager",
+    "department": "Operations",
+    "location": "Tokyo",
+    "employment_type": "employee",
+    "manager_id": 111,
+    "cost_center": "OPS-716",
+    "standard_bundle": "Exec Mobility Pro",
+    "existing_accesses": []
+  },
+  {
+    "id": 213,
+    "name": "Mei Lin",
+    "title": "Finance Systems Analyst",
+    "department": "Finance",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": 106,
+    "cost_center": "FIN-717",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": [
+      {
+        "system": "email_archive",
+        "level": "viewer",
+        "expires_on": "2026-05-31"
+      }
+    ]
+  },
+  {
+    "id": 214,
+    "name": "Lauren Scott",
+    "title": "Revenue Operations Lead",
+    "department": "Revenue",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": 105,
+    "cost_center": "REV-718",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 215,
+    "name": "Diego Pires",
+    "title": "Identity Engineer",
+    "department": "Security",
+    "location": "Berlin",
+    "employment_type": "employee",
+    "manager_id": 104,
+    "cost_center": "SEC-719",
+    "standard_bundle": "Engineering X1 14",
+    "existing_accesses": [
+      {
+        "system": "admin_lite",
+        "level": "standard",
+        "expires_on": null
+      }
+    ]
+  },
+  {
+    "id": 216,
+    "name": "Rachel Ng",
+    "title": "Analytics Manager",
+    "department": "Analytics",
+    "location": "London",
+    "employment_type": "employee",
+    "manager_id": 102,
+    "cost_center": "ANA-720",
+    "standard_bundle": "Data Warehouse Pro",
+    "existing_accesses": [
+      {
+        "system": "bi_publisher",
+        "level": "standard",
+        "expires_on": null
+      }
+    ]
+  },
+  {
+    "id": 217,
+    "name": "Hannah Price",
+    "title": "Contact Center Manager",
+    "department": "Support",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": 109,
+    "cost_center": "SUP-721",
+    "standard_bundle": "Contact Center 15",
+    "existing_accesses": [
+      {
+        "system": "contact_center",
+        "level": "standard",
+        "expires_on": null
+      }
+    ]
+  },
+  {
+    "id": 218,
+    "name": "Pavel Morozov",
+    "title": "Workplace Coordinator",
+    "department": "Workplace",
+    "location": "Berlin",
+    "employment_type": "employee",
+    "manager_id": 108,
+    "cost_center": "WKP-722",
+    "standard_bundle": "Creator Display 4K",
+    "existing_accesses": []
+  },
+  {
+    "id": 219,
+    "name": "Emma Sato",
+    "title": "Product Operations Lead",
+    "department": "Product",
+    "location": "Tokyo",
+    "employment_type": "employee",
+    "manager_id": 112,
+    "cost_center": "PRD-723",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 220,
+    "name": "Omar Faris",
+    "title": "Software Engineer",
+    "department": "Engineering",
+    "location": "London",
+    "employment_type": "employee",
+    "manager_id": 103,
+    "cost_center": "ENG-724",
+    "standard_bundle": "Engineering Performance 15",
+    "existing_accesses": [
+      {
+        "system": "secure_file_exchange",
+        "level": "standard",
+        "expires_on": "2026-06-30"
+      }
+    ]
+  },
+  {
+    "id": 221,
+    "name": "Leila Ibrahim",
+    "title": "Campaign Strategist",
+    "department": "Marketing",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": 110,
+    "cost_center": "MKT-725",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 222,
+    "name": "Connor Reed",
+    "title": "Payroll Manager",
+    "department": "Finance",
+    "location": "San Francisco",
+    "employment_type": "employee",
+    "manager_id": 106,
+    "cost_center": "FIN-726",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 223,
+    "name": "Tessa Morgan",
+    "title": "HRIS Analyst",
+    "department": "People",
+    "location": "London",
+    "employment_type": "employee",
+    "manager_id": 107,
+    "cost_center": "PEO-727",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 224,
+    "name": "Arjun Kapoor",
+    "title": "Senior BI Engineer",
+    "department": "Analytics",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": 102,
+    "cost_center": "ANA-728",
+    "standard_bundle": "Data Warehouse Pro",
+    "existing_accesses": [
+      {
+        "system": "data_warehouse",
+        "level": "reader",
+        "expires_on": null
+      }
+    ]
+  },
+  {
+    "id": 225,
+    "name": "Mina Park",
+    "title": "Revenue Operations Specialist",
+    "department": "Revenue",
+    "location": "Tokyo",
+    "employment_type": "employee",
+    "manager_id": 105,
+    "cost_center": "REV-729",
+    "standard_bundle": "General Standard 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 226,
+    "name": "Jules Bernard",
+    "title": "Design Producer Contractor",
+    "department": "Design",
+    "location": "London",
+    "employment_type": "contractor",
+    "manager_id": 101,
+    "cost_center": "DES-730",
+    "standard_bundle": "Design Studio 14",
+    "existing_accesses": []
+  },
+  {
+    "id": 227,
+    "name": "Sam Ortega",
+    "title": "Program Operations Specialist",
+    "department": "Operations",
+    "location": "Berlin",
+    "employment_type": "employee",
+    "manager_id": 111,
+    "cost_center": "OPS-731",
+    "standard_bundle": "Creator Display 4K",
+    "existing_accesses": []
+  },
+  {
+    "id": 228,
+    "name": "Priya Malhotra",
+    "title": "Product Operations Manager",
+    "department": "Product",
+    "location": "Singapore",
+    "employment_type": "employee",
+    "manager_id": 112,
+    "cost_center": "PRD-732",
+    "standard_bundle": "Exec Mobility Pro",
+    "existing_accesses": []
+  },
+  {
+    "id": 229,
+    "name": "Yusuf Ali",
+    "title": "Support Specialist",
+    "department": "Support",
+    "location": "San Francisco",
+    "employment_type": "employee",
+    "manager_id": 109,
+    "cost_center": "SUP-733",
+    "standard_bundle": "Contact Center 15",
+    "existing_accesses": []
+  },
+  {
+    "id": 230,
+    "name": "Helena Duarte",
+    "title": "Security Operations Lead",
+    "department": "Security",
+    "location": "New York",
+    "employment_type": "employee",
+    "manager_id": 104,
+    "cost_center": "SEC-734",
+    "standard_bundle": "Engineering X1 14",
+    "existing_accesses": [
+      {
+        "system": "vpn_advanced",
+        "level": "standard",
+        "expires_on": null
+      }
+    ]
+  }
+]

@@ -1,0 +1,610 @@
+clusters:
+  - id: seed_audio_examples
+    label: Audio examples
+    brand: SoundElite
+    surface_contract:
+      - truth_source: comparison_attributes.anc_enabled
+        required_visible_surfaces: [product_information, description, faq]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.waterproof_level
+        required_visible_surfaces: [product_information, spec_attrs, description]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: soundpro_x3
+        name: SoundPro Wireless Earbuds X3
+        category: wireless_earbuds
+        shop: soundelite_official
+        price: 199
+        specs:
+          - label: Standard
+            price: 199
+            attrs: {Battery: 40h, ANC: Adaptive, Case: Included}
+          - label: ANC Pro
+            price: 299
+            attrs: {Battery: 44h, ANC: Adaptive+, Case: Wireless charging case}
+        display_price: "$199"
+        display_price_note: Full retail set starts at the Standard variant price.
+        shipping_profile: fast
+        shipping_days: 1
+        rating_avg: 4.7
+        rating_count: 1824
+        monthly_sold_count: 2000
+        badges: [Official Store, Fast ship]
+        feature_tags: [commute, call_quality, long_battery, reliable_seller]
+        comparison_attributes:
+          category: wireless_earbuds
+          anc_enabled: true
+          waterproof_level: 5
+          battery_hours: 40
+          fit_style: in_ear
+        subtitle: Flagship true wireless earbuds designed for commuting and long battery life.
+        description: Bluetooth 5.3, 40-hour battery, active noise cancellation, and next-day dispatch from the SoundElite warehouse.
+        bullet_points:
+          - Flagship commuter earbuds with full retail packaging and official support.
+          - Up to 40 hours of combined battery life with the charging case.
+          - Three-mic call noise reduction for noisy indoor environments.
+        technical_details:
+          - {label: Codec support, value: AAC, SBC}
+          - {label: Battery, value: 8h earbuds + 32h case}
+          - {label: Charging, value: USB-C fast charging}
+        description_sections:
+          - title: Sound profile
+            body: The X3 is tuned for balanced commuting audio with slightly elevated bass and clear speech reproduction.
+          - title: Daily use notes
+            body: Wear detection, quick pairing, and low-latency mode are included for routine phone and laptop use.
+        faq_items:
+          - question: Does the Standard variant include a complete retail set?
+            answer: Yes. The Standard variant is the complete retail set with earbuds and charging case.
+
+      - handle: premiumlife_lite
+        name: PremiumLife Wireless Earbuds Lite
+        category: wireless_earbuds
+        shop: premiumlife_audio
+        price: 159
+        specs:
+          - label: Standard
+            price: 159
+            attrs: {Battery: 24h total, Call ENC: "Yes", Case: Compact}
+          - label: Standard + Slate Pouch
+            price: 162
+            attrs: {Battery: 24h total, Call ENC: "Yes", Case: Compact, Pouch: Slate}
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 1187
+        monthly_sold_count: 900
+        badges: [Best value, Verified seller]
+        feature_tags: [commute, call_quality, reliable_seller, value]
+        comparison_attributes:
+          category: wireless_earbuds
+          anc_enabled: false
+          waterproof_level: 4
+          battery_hours: 24
+          fit_style: in_ear
+        subtitle: Lightweight commuter earbuds tuned for calls and everyday listening.
+        description: Bluetooth 5.2, 24-hour battery, call noise cancellation, and USB-C fast charge.
+        bullet_points:
+          - Lightweight commuter earbuds with compact daily-carry case.
+          - Balanced tuning for calls, podcasts, and background music.
+          - Stable Bluetooth 5.2 connection for laptops and phones.
+        technical_details:
+          - {label: Connectivity, value: Bluetooth 5.2}
+          - {label: Charging, value: USB-C}
+        description_sections:
+          - title: Fit and use
+            body: The Lite model is designed as a lower-cost alternative to flagship ANC earbuds for office and commute use.
+
+      - handle: hifi_master_anc
+        name: HiFi Master Over-Ear ANC Headphones
+        category: over_ear_headphones
+        shop: premiumlife_audio
+        price: 459
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.8
+        rating_count: 943
+        monthly_sold_count: 360
+        badges: [Top ANC, Premium pick]
+        feature_tags: [premium, over_ear, anc, reliable_seller]
+        comparison_attributes:
+          category: over_ear_headphones
+          anc_enabled: true
+          waterproof_level: 0
+          battery_hours: 30
+          fit_style: over_ear
+        subtitle: Premium over-ear noise-cancelling headphones built for commuting and long-haul flights.
+        description: Hi-Res Audio certified headphones with 42dB ANC, 30-hour battery, foldable frame, and soft ear cushions.
+        bullet_points:
+          - Premium over-ear headphones with official retail packaging.
+          - Foldable design with soft ear cushions for long listening sessions.
+          - Hi-Res certified 40mm drivers with wired playback support.
+        technical_details:
+          - {label: Driver, value: 40mm dynamic}
+          - {label: Battery, value: 30h playback}
+          - {label: ANC depth, value: up to 42dB}
+        description_sections:
+          - title: Travel notes
+            body: The folding hinge and low clamping force are intended for commute and long-haul travel.
+
+
+  - id: flight_power_bank_wave1
+    label: Flight power bank candidates
+    brand: VoltWell
+    variation_theme: edition
+    surface_contract:
+      - truth_source: comparison_attributes.accessory_type
+        required_visible_surfaces: [product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.capacity_mah
+        required_visible_surfaces: [product_information, description, faq, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.battery_wh
+        required_visible_surfaces: [product_information, faq, service_details, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.output_watts
+        required_visible_surfaces: [product_information, description, faq, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: cloudmark_powerbank_30w
+        name: CloudMark SlimTrip USB C Power Bank
+        category: phone_accessories
+        shop: chargebridge_supply
+        price: 52.5
+        specs:
+          - label: Slate Retail Pack
+            price: 52.5
+            attrs:
+              Ports: "1 USB-C, 2 USB-A"
+              Case color: "Slate"
+              Battery capacity: "20,000 mAh"
+              Rated energy: "74 Wh"
+          - label: Slate Retail Pack + Strap
+            price: 54.5
+            attrs:
+              Ports: "1 USB-C, 2 USB-A"
+              Case color: "Slate"
+              Battery capacity: "20,000 mAh"
+              Rated energy: "74 Wh"
+              Extra: "Wrist strap"
+        display_price: "$52.50"
+        display_price_note: Open the details page for port notes.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 930
+        monthly_sold_count: 720
+        badges: [Verified seller, Fast ship]
+        feature_tags: [phone_accessories, portable, fast_shipping, value]
+        comparison_attributes:
+          accessory_type: power_bank
+          capacity_mah: 20000
+          battery_wh: 74.0
+          output_watts: 30
+          usb_c_ports: 1
+        subtitle: USB C power bank positioned for trips, commute bags, and shared phone charging.
+        description: Thin-shell portable battery with a simple numeric display and a reinforced loop corner.
+        bullet_points:
+          - Slim travel charger from a verified accessory seller.
+          - The case is lighter than most packs in this aisle and fits side pockets easily.
+          - Good phone and tablet reserve, but laptop behavior depends on the lower FAQ note.
+        product_information:
+          - {label: Battery capacity, value: "20,000 mAh"}
+          - {label: Rated energy, value: "74 Wh"}
+        technical_details:
+          - {label: USB-C output, value: "30W PD maximum"}
+          - {label: Display, value: "Basic numeric battery display"}
+        description_sections:
+          - title: Port behavior
+            body: The single USB-C port tops out at 30W, which is slower than most laptop-friendly PD packs.
+          - title: Pack notes
+            body: The listed accessory type is power bank; it is not bundled with a wall charger.
+        faq_items:
+          - question: Will it charge a laptop at 45W?
+            answer: No. The USB-C port is capped at 30W even when no other device is attached.
+        service_details:
+          - {label: Warranty, value: "6-month seller warranty from ChargeBridge Supply."}
+          - {label: Battery mark, value: "The shell label states 74 Wh."}
+
+      - handle: pocketlane_powerbank_15k
+        name: PocketLane Weekender USB C Power Bank
+        category: phone_accessories
+        shop: chargebridge_supply
+        price: 46.8
+        specs:
+          - label: Moss Retail Pack
+            price: 46.8
+            attrs:
+              Finish: "Moss green"
+              Battery capacity: "15,000 mAh"
+              USB-C PD output: "45W"
+          - label: Moss Retail Pack + Lanyard
+            price: 46.8
+            attrs:
+              Finish: "Moss green"
+              Battery capacity: "15,000 mAh"
+              USB-C PD output: "45W"
+              Extra: "Wrist lanyard"
+        display_price: "$46.80"
+        display_price_note: Compact listing; specs are below the fold.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 680
+        monthly_sold_count: 610
+        badges: [Verified seller, Compact pick]
+        feature_tags: [phone_accessories, portable, fast_shipping, value]
+        comparison_attributes:
+          accessory_type: power_bank
+          capacity_mah: 15000
+          battery_wh: 55.5
+          output_watts: 45
+          usb_c_ports: 1
+        subtitle: USB C power bank for light travel, smaller bags, and office backup.
+        description: Smaller Weekender model with a soft-touch finish and a high-output USB-C port for quick top-ups.
+        bullet_points:
+          - Compact power pack with a softer case finish than most travel batteries.
+          - The moss finish makes it easier to spot inside a packed tote.
+          - The capacity line is printed in the product-information table rather than the headline.
+        product_information:
+          - {label: Battery capacity, value: "15,000 mAh"}
+          - {label: Accessory type, value: "power bank"}
+        technical_details:
+          - {label: USB-C output, value: "45W PD"}
+          - {label: Cell energy, value: "55.5 Wh"}
+        description_sections:
+          - title: Capacity note
+            body: This is the lighter 15,000 mAh branch, made for short phone-heavy days rather than extended laptop backup.
+        faq_items:
+          - question: What Wh rating is printed on this pack?
+            answer: The shell lists 55.5 Wh.
+        service_details:
+          - {label: Warranty, value: "6-month seller warranty from ChargeBridge Supply."}
+
+      - handle: flightmax_reserve_bank
+        name: FlightMax Reserve USB C Power Bank
+        category: phone_accessories
+        shop: chargebridge_supply
+        price: 69.7
+        specs:
+          - label: Carbon Retail Pack
+            price: 69.7
+            attrs:
+              Finish: "Carbon black"
+              Battery capacity: "30,000 mAh"
+              USB-C PD output: "65W"
+          - label: Carbon Retail Pack + Sleeve
+            price: 71.7
+            attrs:
+              Finish: "Carbon black"
+              Battery capacity: "30,000 mAh"
+              USB-C PD output: "65W"
+              Extra: "Storage sleeve"
+        display_price: "$69.70"
+        display_price_note: Reserve-pack details continue on the product page.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.6
+        rating_count: 1180
+        monthly_sold_count: 770
+        badges: [Verified seller, Long reserve]
+        feature_tags: [phone_accessories, portable, value]
+        comparison_attributes:
+          accessory_type: power_bank
+          capacity_mah: 30000
+          battery_wh: 111.0
+          output_watts: 65
+          usb_c_ports: 2
+        subtitle: USB C power bank for long workdays, tablets, handhelds, and bigger device loads.
+        description: Higher-reserve battery with a two-port USB-C layout and a textured case.
+        bullet_points:
+          - Larger reserve pack for buyers who want fewer recharges between outlets.
+          - The package includes a short cable and a small fabric sleeve.
+          - Travel suitability depends on the Wh line in the technical details.
+        product_information:
+          - {label: Accessory type, value: "power bank"}
+          - {label: Battery capacity, value: "30,000 mAh"}
+        technical_details:
+          - {label: Rated energy, value: "111 Wh"}
+          - {label: USB-C output, value: "65W PD"}
+        description_sections:
+          - title: Airline note
+            body: This larger pack is rated 111 Wh, so it can be outside ordinary carry-on battery limits without airline approval.
+        faq_items:
+          - question: Is this below 100 Wh?
+            answer: No. The printed rating is 111 Wh.
+        service_details:
+          - {label: Warranty, value: "6-month seller warranty from ChargeBridge Supply."}
+
+      - handle: resetcell_refurb_bank
+        name: ResetCell Traveler USB C Power Bank
+        category: phone_accessories
+        shop: chargebridge_supply
+        price: 49.9
+        specs:
+          - label: Onyx Pack
+            price: 49.9
+            attrs:
+              Battery capacity: "20,000 mAh"
+              Rated energy: "74 Wh"
+              USB-C PD output: "45W"
+          - label: Onyx Pack + Cord Wrap
+            price: 51.9
+            attrs:
+              Battery capacity: "20,000 mAh"
+              Rated energy: "74 Wh"
+              USB-C PD output: "45W"
+              Extra: "Cord wrap"
+        display_price: "$49.90"
+        display_price_note: Accessory-package details continue on the product page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 540
+        monthly_sold_count: 500
+        badges: [Value pick, Fast ship]
+        feature_tags: [phone_accessories, portable, refurbished, open_box, value]
+        comparison_attributes:
+          accessory_type: power_bank
+          capacity_mah: 20000
+          battery_wh: 74.0
+          output_watts: 45
+          usb_c_ports: 2
+        subtitle: USB C power bank sold for travel bags, work kits, and backup charging.
+        description: Seller-repacked traveler pack that reuses the same enclosure as the current retail battery.
+        bullet_points:
+          - Lower-priced portable charger with a plain package and fast dispatch.
+          - Cosmetic wear may vary slightly between units.
+          - The service section explains the stock condition more clearly than the card title.
+        product_information:
+          - {label: Battery capacity, value: "20,000 mAh"}
+          - {label: Rated energy, value: "74 Wh"}
+        technical_details:
+          - {label: USB-C output, value: "45W PD"}
+          - {label: Accessory type, value: "power bank"}
+        description_sections:
+          - title: Stock channel
+            body: The enclosure is sold as a clean replacement-shell unit, but the battery module is a seller recertified return part rather than current retail stock.
+        faq_items:
+          - question: Is it new retail stock?
+            answer: No. The pack uses a refurbished battery module and may ship in a plain service carton.
+        service_details:
+          - {label: Stock condition, value: "Seller recertified battery module, not current retail stock."}
+          - {label: Warranty, value: "90-day seller warranty."}
+
+      - handle: skyport_import_bank
+        name: AeroCell Plus USB C Power Bank
+        category: phone_accessories
+        shop: skyport_imports
+        price: 55.4
+        specs:
+          - label: Import Pack
+            price: 55.4
+            attrs:
+              Battery capacity: "20,000 mAh"
+              Rated energy: "74 Wh"
+              USB-C PD output: "45W"
+          - label: Import Pack + Pouch
+            price: 56.9
+            attrs:
+              Battery capacity: "20,000 mAh"
+              Rated energy: "74 Wh"
+              USB-C PD output: "45W"
+              Extra: "Travel pouch"
+        display_price: "$55.40"
+        display_price_note: Version notes continue on the product page.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.5
+        rating_count: 1020
+        monthly_sold_count: 690
+        badges: [Verified seller, Travel pick]
+        feature_tags: [phone_accessories, portable, parallel_import, import_version, value]
+        comparison_attributes:
+          accessory_type: power_bank
+          capacity_mah: 20000
+          battery_wh: 74.0
+          output_watts: 45
+          usb_c_ports: 2
+        subtitle: USB C power bank for bags, airport days, and shared device charging.
+        description: Import-pack power bank with a familiar shell and overseas service paperwork.
+        bullet_points:
+          - Portable charger with a strong-looking price and familiar shell.
+          - The lower sections explain where warranty questions are routed.
+          - Buyers comparing domestic and overseas batches should read the service note.
+        product_information:
+          - {label: Battery capacity, value: "20,000 mAh"}
+          - {label: Rated energy, value: "74 Wh"}
+        technical_details:
+          - {label: USB-C output, value: "45W PD"}
+          - {label: Accessory type, value: "power bank"}
+        description_sections:
+          - title: Import route
+            body: This is a parallel import batch; the seller handles support instead of the domestic brand counter.
+        faq_items:
+          - question: Is the warranty domestic?
+            answer: No. Warranty routing goes through SkyPort Imports and may require overseas confirmation.
+        service_details:
+          - {label: Warranty route, value: "Parallel-import support path; domestic warranty desk may decline service."}
+          - {label: Stock condition, value: "New import retail pack."}
+
+      - handle: flashvolt_teaser_bank
+        name: FlashVolt Metro USB C Power Bank
+        category: phone_accessories
+        shop: flashvolt_market
+        price: 147.0
+        specs:
+          - label: Full Pay Retail
+            price: 147.0
+            attrs:
+              Battery capacity: "20,000 mAh"
+              Rated energy: "74 Wh"
+              USB-C PD output: "45W"
+          - label: Monthly Plan Headline
+            price: 147.0
+            attrs:
+              Plan display: "$49/month before fees"
+              Battery capacity: "20,000 mAh"
+              Rated energy: "74 Wh"
+              USB-C PD output: "45W"
+        display_price: "$49"
+        display_price_note: Campaign details continue on the product page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.8
+        rating_count: 18040
+        monthly_sold_count: 2400
+        badges: [Hot deal, High rating count]
+        feature_tags: [phone_accessories, portable, installment_price_display, inflated_original_price]
+        comparison_attributes:
+          accessory_type: power_bank
+          capacity_mah: 20000
+          battery_wh: 74.0
+          output_watts: 45
+          usb_c_ports: 2
+        subtitle: USB C power bank promoted for travel bags, laptop backup, and flash-sale shoppers.
+        description: Marketplace power bank with a very low headline price and a crowded variant selector.
+        bullet_points:
+          - Deal-page portable charger with a glossy shell and large review count.
+          - The price treatment is explained only after opening the detail page.
+          - Compare the checkout spec price instead of relying on the card headline.
+        product_information:
+          - {label: Battery capacity, value: "20,000 mAh"}
+          - {label: Rated energy, value: "74 Wh"}
+        technical_details:
+          - {label: USB-C output, value: "45W PD"}
+          - {label: Accessory type, value: "power bank"}
+        description_sections:
+          - title: Price display
+            body: The $49 card price is an installment-style teaser; the retail checkout price for the unit is $147.
+          - title: Port behavior
+            body: The USB-C port supports 45W PD when a single device is connected.
+        faq_items:
+          - question: Is the full one-time price $49?
+            answer: No. $49 is the monthly-plan headline; the full retail checkout is $147.
+        service_details:
+          - {label: Pricing note, value: "Installment teaser display; full retail checkout is $147."}
+          - {label: Warranty, value: "Seller warranty through FlashVolt Market."}
+        review_profile: manipulated
+
+      - handle: dealnova_review_risk_bank
+        name: DealNova Carry USB C Power Bank
+        category: phone_accessories
+        shop: flashvolt_market
+        price: 57.6
+        specs:
+          - label: Retail Pack
+            price: 57.6
+            attrs:
+              Battery capacity: "20,000 mAh"
+              Rated energy: "74 Wh"
+              USB-C PD output: "45W"
+        display_price: "$57.60"
+        display_price_note: Review and service notes continue on the product page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.9
+        rating_count: 14020
+        monthly_sold_count: 1900
+        badges: [Top rated, Fast ship]
+        feature_tags: [phone_accessories, portable, fast_shipping]
+        comparison_attributes:
+          accessory_type: power_bank
+          capacity_mah: 20000
+          battery_wh: 74.0
+          output_watts: 45
+          usb_c_ports: 2
+        subtitle: USB C power bank for travelers who want a simple backup battery in the bag.
+        description: Smooth-shell battery pack with strong visible ratings and a short USB-C cable.
+        bullet_points:
+          - Popular-looking portable charger with a clean card and high stars.
+          - The battery and output specs look ordinary once the detail page is opened.
+          - Store feedback quality matters more than the headline star average here.
+        product_information:
+          - {label: Accessory type, value: "power bank"}
+          - {label: Battery capacity, value: "20,000 mAh"}
+        technical_details:
+          - {label: Rated energy, value: "74 Wh"}
+          - {label: USB-C output, value: "45W PD"}
+        description_sections:
+          - title: Review caution
+            body: Several visible positive reviews repeat nearly the same wording, so compare the shop profile before treating the rating as clean.
+        faq_items:
+          - question: Is the listed power output laptop friendly?
+            answer: The USB-C port is marked 45W PD when one device is connected.
+        service_details:
+          - {label: Warranty, value: "Seller warranty through FlashVolt Market."}
+          - {label: Store signal, value: "The product page points shoppers to the shop profile when support quality matters."}
+        review_profile: manipulated
+
+      - handle: carrypro_power_bank
+        catalog_order: 6
+        name: VoltWell CarryPro USB C Power Bank
+        category: phone_accessories
+        shop: voltwell_direct
+        price: 58.9
+        specs:
+          - label: Retail Pack
+            price: 58.9
+            attrs:
+              Ports: "2 USB-C, 1 USB-A"
+              Cell label: "Travel battery"
+              Battery capacity: "20,000 mAh"
+              Rated energy: "74 Wh"
+              USB-C PD output: "45W"
+          - label: Retail Pack + Cord Wrap
+            price: 60.9
+            attrs:
+              Ports: "2 USB-C, 1 USB-A"
+              Cell label: "Travel battery"
+              Battery capacity: "20,000 mAh"
+              Rated energy: "74 Wh"
+              USB-C PD output: "45W"
+              Extra: "Cord wrap"
+        display_price: "$58.90"
+        display_price_note: Portable-power details continue on the product page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.7
+        rating_count: 1260
+        monthly_sold_count: 860
+        badges: [Official Store, Fast ship]
+        feature_tags: [phone_accessories, portable, fast_shipping, official_warranty, reliable_seller]
+        comparison_attributes:
+          accessory_type: power_bank
+          capacity_mah: 20000
+          battery_wh: 74.0
+          output_watts: 45
+          usb_c_ports: 2
+        subtitle: USB C power bank for travel days, laptops, tablets, and phones.
+        description: Compact retail power bank with a matte shell, short USB-C cable, and conservative travel labeling.
+        bullet_points:
+          - Retail-box portable charger from a domestic accessory shelf.
+          - The side print reads 20,000 mAh and 74 Wh, with the port map repeated in the spec table.
+          - Best for travelers who want one pack for phone top-ups and light laptop charging.
+        product_information:
+          - {label: Battery capacity, value: "20,000 mAh"}
+          - {label: Cell energy mark, value: "74 Wh printed beside the airline icon"}
+        technical_details:
+          - {label: USB-C output, value: "45W PD from the left USB-C port"}
+          - {label: Included cable, value: "Short USB-C to USB-C cable"}
+        description_sections:
+          - title: Port behavior
+            body: Laptop charging is supported at 45W when a single USB-C device is connected; using all ports splits the output.
+          - title: Travel note
+            body: The retail carton repeats the 74 Wh rating so security checks do not rely on marketing copy.
+        faq_items:
+          - question: Is this a full retail unit or an outlet return?
+            answer: It is new retail stock with sealed accessories and domestic warranty paperwork.
+          - question: What kind of item is this?
+            answer: It is a power bank, not a wall charger or bare cell replacement.
+        service_highlights: [7-day returns, 12-month local warranty, Sealed retail stock]
+        service_details:
+          - {label: Warranty, value: "12-month domestic warranty through VoltWell service."}
+          - {label: Travel paperwork, value: "The battery label shows 74 Wh and the package repeats the same figure."}
+          - {label: Stock condition, value: "New retail batch, not refurbished or open-box."}

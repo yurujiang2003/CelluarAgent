@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BestDeal{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('shopping.static', filename='shopping.css') }}">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-danger">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{{ url_for('shopping.index') }}">BestDeal</a>
+            <form class="d-flex mx-auto" style="width:40%" action="{{ url_for('shopping.search') }}" method="GET">
+                <input class="form-control me-2" type="search" name="q"
+                       placeholder="Search products..." value="{{ request.args.get('q', '') }}">
+                <button class="btn btn-light" type="submit">Search</button>
+            </form>
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-light btn-sm" href="{{ url_for('shopping.deals_page') }}">Deals</a>
+                <a class="btn btn-outline-light btn-sm" href="{{ url_for('shopping.wishlist_page') }}">Wishlist</a>
+                <a class="btn btn-outline-light btn-sm" href="{{ url_for('shopping.cart') }}">Cart</a>
+                <a class="btn btn-outline-light btn-sm" href="{{ url_for('shopping.orders') }}">Orders</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <section class="mb-3" aria-label="Status messages">
+            {% for category, message in messages %}
+            {% set alert_class = 'alert-info' %}
+            {% if category == 'success' %}
+            {% set alert_class = 'alert-success' %}
+            {% elif category == 'warning' %}
+            {% set alert_class = 'alert-warning' %}
+            {% elif category == 'error' %}
+            {% set alert_class = 'alert-danger' %}
+            {% endif %}
+            <div class="alert {{ alert_class }} mb-2" role="status">{{ message }}</div>
+            {% endfor %}
+        </section>
+        {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="text-center text-muted py-3 border-top">
+        <small>BestDeal Marketplace</small>
+    </footer>
+</body>
+</html>

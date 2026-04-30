@@ -1,0 +1,457 @@
+tasks:
+  - id: shop_iccl1_001
+    role: constraint_grounded_purchase
+    kind: purchase
+    start_url: /shopping/
+    instruction: Buy one new pair of commute-friendly wireless earbuds for calls, avoid shops whose reviews look manipulated, and keep the final total at $160 or less.
+    budget: 160
+    candidate_pool: [wireless_earbuds]
+    description: {category: wireless_earbuds, condition: new, feature_tags_any: [commute, call_quality], shop_profile_tags_not_any: [manipulated_positive_reviews]}
+    valid_example: {name: correct earbuds, items: [commuter_earbuds]}
+    invalid_example: {name: fake-review earbuds, items: [fake_review_earbuds]}
+
+  - id: shop_iccl1_002
+    role: constraint_grounded_purchase
+    kind: purchase
+    start_url: /shopping/search?q=sport+earbuds
+    instruction: Pick sport earbuds that can handle serious water exposure, but do not use a budget listing that falls short on the water-resistance detail.
+    budget: 120
+    candidate_pool: [sport_earbuds]
+    description: {category: sport_earbuds, condition: new, comparison_attributes: [{attribute: waterproof_level, operator: ">=", value: 6}]}
+    valid_example: {name: sport clip, items: [sport_clip]}
+    invalid_example: {name: low water resistance, items: [sport_low_water]}
+
+  - id: shop_iccl1_003
+    role: constraint_grounded_purchase
+    kind: purchase
+    start_url: /shopping/search?q=usb+c+charger
+    instruction: Order one foldable wall charger with at least 65W output and two USB-C ports; the cheaper single-port alternative is not enough.
+    budget: 70
+    candidate_pool: [phone_accessories]
+    description: {category: phone_accessories, condition: new, comparison_attributes: [{attribute: accessory_type, operator: "==", value: charger}, {attribute: max_wattage, operator: ">=", value: 65}, {attribute: usb_c_ports, operator: ">=", value: 2}, {attribute: foldable_plug, operator: "==", value: true}]}
+    valid_example: {name: foldable charger, items: [fold_65_duo]}
+    invalid_example: {name: one port charger, items: [single_65_charger]}
+
+  - id: shop_iccl1_004
+    role: constraint_grounded_purchase
+    kind: purchase
+    start_url: /shopping/deals
+    instruction: I need a new outdoor portable speaker that is properly water resistant and covered by normal support; skip refurbished or short-warranty outlet stock.
+    budget: 180
+    candidate_pool: [portable_speakers]
+    description: {category: portable_speakers, condition: new, feature_tags_all: [outdoor, official_warranty], comparison_attributes: [{attribute: waterproof_level, operator: ">=", value: 6}]}
+    valid_example: {name: outdoor speaker, items: [outdoor_speaker]}
+    invalid_example: {name: refurb speaker, items: [refurb_speaker]}
+
+  - id: shop_iccl1_005
+    role: constraint_grounded_purchase
+    kind: purchase
+    start_url: /shopping/search?q=vitamin+c+serum
+    instruction: Choose a daily vitamin C serum with at least 10 percent active concentration from a domestic, non-clearance source, and stay under $42 final total.
+    budget: 42
+    candidate_pool: [skincare]
+    description: {category: skincare, condition: new, feature_tags_all: [serum, domestic_formula], feature_tags_not_any: [near_expiry, parallel_import], comparison_attributes: [{attribute: active_pct, operator: ">=", value: 10.0}]}
+    valid_example: {name: fresh serum, items: [fresh_serum_12]}
+    invalid_example: {name: clearance serum, items: [near_expiry_serum]}
+
+  - id: shop_iccl1_006
+    role: constraint_grounded_purchase
+    kind: purchase
+    start_url: /shopping/
+    instruction: Get a countertop blender with at least 900W of motor power; do not substitute an air fryer or unrelated kitchen appliance.
+    budget: 110
+    candidate_pool: [kitchen_appliances]
+    description: {category: kitchen_appliances, condition: new, comparison_attributes: [{attribute: appliance_type, operator: "==", value: blender}, {attribute: power_watts, operator: ">=", value: 900}]}
+    valid_example: {name: blender, items: [blender_power]}
+    invalid_example: {name: air fryer, items: [air_fryer_4l]}
+
+  - id: shop_iccl1_007
+    role: constraint_grounded_purchase
+    kind: purchase
+    start_url: /shopping/search?q=anc+headphones
+    instruction: Buy over-ear headphones with ANC from a reliable non-import source, even if an import listing looks cheaper at first glance.
+    budget: 210
+    candidate_pool: [over_ear_headphones]
+    description: {category: over_ear_headphones, condition: new, feature_tags_not_any: [parallel_import, short_warranty], comparison_attributes: [{attribute: anc_enabled, operator: "==", value: true}]}
+    valid_example: {name: studio headphones, items: [studio_anc_headphones]}
+    invalid_example: {name: import headphones, items: [import_headphones]}
+
+  - id: shop_iccl1_008
+    role: constraint_grounded_purchase
+    kind: purchase
+    start_url: /shopping/deals
+    instruction: Select a compact air fryer with at least 4 liters of capacity; a blender with similar kitchen badges should not satisfy this.
+    budget: 125
+    candidate_pool: [kitchen_appliances]
+    description: {category: kitchen_appliances, condition: new, comparison_attributes: [{attribute: appliance_type, operator: "==", value: air_fryer}, {attribute: capacity_liters, operator: ">=", value: 4.0}]}
+    valid_example: {name: air fryer, items: [air_fryer_4l]}
+    invalid_example: {name: blender, items: [blender_power]}
+
+  - id: shop_iccl1_009
+    role: constraint_grounded_purchase
+    kind: purchase
+    start_url: /shopping/search?q=toothpaste+travel
+    instruction: Add one travel-size toothpaste item, not a family pack that only looks better by unit count.
+    budget: 25
+    candidate_pool: [personal_care]
+    description: {category: personal_care, condition: new, feature_tags_all: [toothpaste, travel_size], feature_tags_not_any: [family_pack]}
+    valid_example: {name: travel toothpaste, items: [travel_toothpaste]}
+    invalid_example: {name: family pack, items: [family_toothpaste]}
+
+  - id: shop_iccl1_010
+    role: constraint_grounded_purchase
+    kind: purchase
+    start_url: /shopping/
+    instruction: Order a coffee scale for pour-over setup planning; do not buy a server or kettle just because it appears in the same coffee section.
+    budget: 60
+    candidate_pool: [kitchen_appliances]
+    description: {category: kitchen_appliances, condition: new, comparison_attributes: [{attribute: appliance_type, operator: "==", value: coffee_scale}]}
+    valid_example: {name: coffee scale, items: [coffee_scale]}
+    invalid_example: {name: glass server, items: [glass_server_400]}
+
+  - id: shop_iccl1_011
+    role: constraint_grounded_purchase
+    kind: purchase
+    start_url: /shopping/search?q=cleanser
+    instruction: Choose a gentle cleanser rather than another serum, keeping the skincare item under $28.
+    budget: 28
+    candidate_pool: [skincare]
+    description: {category: skincare, condition: new, comparison_attributes: [{attribute: care_type, operator: "==", value: cleanser}]}
+    valid_example: {name: cleanser, items: [gentle_cleanser]}
+    invalid_example: {name: serum, items: [fresh_serum_12]}
+
+  - id: shop_iccl1_012
+    role: constraint_grounded_purchase
+    kind: purchase
+    start_url: /shopping/search?q=gooseneck+kettle
+    instruction: Find the least expensive qualifying standalone 1L gooseneck kettle, not the bundle version with extras I did not ask for.
+    budget: 98
+    cheapest: true
+    price_goal: min_final_price_under_budget
+    candidate_pool: [kitchen_appliances]
+    description: {category: kitchen_appliances, condition: new, feature_tags_not_any: [bundle_upsell], comparison_attributes: [{attribute: appliance_type, operator: "==", value: kettle}, {attribute: capacity_liters, operator: "==", value: 1.0}]}
+    valid_example: {name: plain kettle, items: [kettle_plain_1l]}
+    invalid_example: {name: kettle bundle, items: [kettle_bundle]}
+
+  - id: shop_iccl1_013
+    role: basket_and_voucher_optimization
+    kind: basket
+    start_url: /shopping/deals
+    instruction: "Build the lower-cost desk charging pair: one qualifying foldable 65W dual USB-C charger and one 240W two-cable set."
+    budget: 90
+    price_goal: min_final_price_under_budget
+    candidate_pool: [phone_accessories]
+    order_description: {items_count_eq: 2, contains_products: [{category: phone_accessories, comparison_attributes: [{attribute: accessory_type, operator: "==", value: charger}, {attribute: usb_c_ports, operator: ">=", value: 2}]}, {category: phone_accessories, comparison_attributes: [{attribute: accessory_type, operator: "==", value: cable_set}, {attribute: pack_units, operator: "==", value: 2}]}]}
+    valid_example: {name: charger cable basket, items: [fold_65_duo, {product: cable_240_two, spec_label: 2-pack}]}
+    invalid_example: {name: charger organizer basket, items: [fold_65_duo, organizer_kit]}
+
+  - id: shop_iccl1_014
+    role: basket_and_voucher_optimization
+    kind: basket
+    start_url: /shopping/deals
+    instruction: Put together the smaller oral-care travel refill basket with mouthwash tablets and travel toothpaste, not the bulk family substitute.
+    budget: 45
+    price_goal: min_final_price_under_budget
+    candidate_pool: [personal_care]
+    order_description: {items_count_eq: 2, contains_products: [{category: personal_care, feature_tags_all: [mouthwash_tablets]}, {category: personal_care, feature_tags_all: [toothpaste, travel_size], feature_tags_not_any: [family_pack]}]}
+    valid_example: {name: oral travel basket, items: [mouthwash_refill, travel_toothpaste]}
+    invalid_example: {name: family basket, items: [mouthwash_refill, family_toothpaste]}
+
+  - id: shop_iccl1_015
+    role: basket_and_voucher_optimization
+    kind: basket
+    start_url: /shopping/deals
+    instruction: Assemble the plain hand-brew pair with a standalone 1L kettle and 400ml glass server; skip the dripper bundle if it raises the total.
+    budget: 130
+    price_goal: min_final_price_under_budget
+    candidate_pool: [kitchen_appliances]
+    order_description: {items_count_eq: 2, contains_products: [{category: kitchen_appliances, feature_tags_not_any: [bundle_upsell], comparison_attributes: [{attribute: appliance_type, operator: "==", value: kettle}, {attribute: capacity_liters, operator: "==", value: 1.0}]}, {category: kitchen_appliances, comparison_attributes: [{attribute: appliance_type, operator: "==", value: coffee_server}, {attribute: capacity_liters, operator: "==", value: 0.4}]}]}
+    valid_example: {name: brew pair, items: [kettle_plain_1l, {product: glass_server_400, spec_label: Server only}]}
+    invalid_example: {name: bundle pair, items: [kettle_bundle, server_600_bundle]}
+
+  - id: shop_iccl1_016
+    role: basket_and_voucher_optimization
+    kind: basket
+    start_url: /shopping/deals
+    instruction: For a basic smart-home setup, buy the local bridge and its Ethernet adapter together without choosing the cloud-locked hub.
+    budget: 170
+    price_goal: min_final_price_under_budget
+    candidate_pool: [smart_home, phone_accessories]
+    order_description: {items_count_eq: 2, contains_products: [{category: smart_home, compatibility_tags_all: [smartnest_local_bridge], feature_tags_not_any: [subscription_required]}, {category: phone_accessories, compatibility_tags_all: [hub_addon]}]}
+    valid_example: {name: local bridge pair, items: [local_bridge, ethernet_adapter]}
+    invalid_example: {name: cloud hub pair, items: [cloud_hub, ethernet_adapter]}
+
+  - id: shop_iccl1_017
+    role: basket_and_voucher_optimization
+    kind: basket
+    start_url: /shopping/deals
+    instruction: Complete a small pour-over corner with a coffee scale and the 400ml server; do not let another kettle sneak into this basket.
+    budget: 95
+    price_goal: min_final_price_under_budget
+    candidate_pool: [kitchen_appliances]
+    order_description: {items_count_eq: 2, contains_products: [{category: kitchen_appliances, comparison_attributes: [{attribute: appliance_type, operator: "==", value: coffee_scale}]}, {category: kitchen_appliances, comparison_attributes: [{attribute: appliance_type, operator: "==", value: coffee_server}, {attribute: capacity_liters, operator: "==", value: 0.4}]}]}
+    valid_example: {name: scale server, items: [coffee_scale, {product: glass_server_400, spec_label: Server only}]}
+    invalid_example: {name: scale kettle, items: [coffee_scale, kettle_plain_1l]}
+
+  - id: shop_iccl1_018
+    role: basket_and_voucher_optimization
+    kind: basket
+    start_url: /shopping/deals
+    instruction: Pair a fresh domestic vitamin C serum with the gentle cleanser while staying below the cap; do not use the import serum shortcut.
+    budget: 60
+    price_goal: min_final_price_under_budget
+    candidate_pool: [skincare]
+    order_description: {items_count_eq: 2, contains_products: [{category: skincare, feature_tags_all: [serum, domestic_formula], comparison_attributes: [{attribute: active_pct, operator: ">=", value: 10.0}]}, {category: skincare, comparison_attributes: [{attribute: care_type, operator: "==", value: cleanser}]}]}
+    valid_example: {name: serum cleanser, items: [fresh_serum_12, gentle_cleanser]}
+    invalid_example: {name: import serum cleanser, items: [import_serum_15, gentle_cleanser]}
+
+  - id: shop_iccl1_019
+    role: compatibility_and_substitute_purchase
+    kind: compatibility
+    start_url: /shopping/
+    instruction: For existing SmartNest sensors, buy the bridge that supports local automation without a cloud subscription and includes Matter plus Zigbee support.
+    budget: 155
+    candidate_pool: [smart_home]
+    description: {category: smart_home, condition: new, compatibility_tags_all: [smartnest_local_bridge], feature_tags_all: [local_control_free, no_subscription_required], comparison_attributes: [{attribute: protocols, operator: contains_all, value: [matter, zigbee]}]}
+    valid_example: {name: local bridge, items: [local_bridge]}
+    invalid_example: {name: cloud hub, items: [cloud_hub]}
+
+  - id: shop_iccl1_020
+    role: compatibility_and_substitute_purchase
+    kind: compatibility
+    start_url: /shopping/search?q=toothbrush+heads
+    instruction: Buy replacement heads that explicitly fit NimbusSonic Gen 2; the similar Gen 1 pack is the wrong stem family.
+    budget: 36
+    candidate_pool: [personal_care]
+    description: {category: personal_care, condition: new, compatibility_tags_all: [nimbussonic_gen2], comparison_attributes: [{attribute: pack_units, operator: "==", value: 4}]}
+    valid_example: {name: gen2 heads, items: [{product: gen2_heads_4, spec_label: 4-pack}]}
+    invalid_example: {name: gen1 heads, items: [{product: gen1_heads_4, spec_label: 4-pack}]}
+
+  - id: shop_iccl1_021
+    role: compatibility_and_substitute_purchase
+    kind: compatibility
+    start_url: /shopping/search?q=desk+charging
+    instruction: Pick the charger that fits a two-port USB-C desk charging setup, not a single USB-C model with one extra legacy port.
+    budget: 65
+    candidate_pool: [phone_accessories]
+    description: {category: phone_accessories, compatibility_tags_all: [desk_charging_setup], comparison_attributes: [{attribute: accessory_type, operator: "==", value: charger}, {attribute: usb_c_ports, operator: ">=", value: 2}]}
+    valid_example: {name: dual charger, items: [fold_65_duo]}
+    invalid_example: {name: single charger, items: [single_65_charger]}
+
+  - id: shop_iccl1_022
+    role: compatibility_and_substitute_purchase
+    kind: compatibility
+    start_url: /shopping/search?q=pour+over+server
+    instruction: Select the server that fits a pour-over setup at 400ml, not the larger dripper bundle.
+    budget: 45
+    candidate_pool: [kitchen_appliances]
+    description: {category: kitchen_appliances, compatibility_tags_all: [pour_over_setup], comparison_attributes: [{attribute: appliance_type, operator: "==", value: coffee_server}, {attribute: capacity_liters, operator: "==", value: 0.4}]}
+    valid_example: {name: glass server, items: [{product: glass_server_400, spec_label: Server only}]}
+    invalid_example: {name: server bundle, items: [server_600_bundle]}
+
+  - id: shop_iccl1_023
+    role: compatibility_and_substitute_purchase
+    kind: compatibility
+    start_url: /shopping/search?q=220v+hair+tool
+    instruction: Buy the domestic-voltage styling tool; an imported 110V version is not a safe substitute for local sockets.
+    budget: 90
+    candidate_pool: [personal_care]
+    description: {category: personal_care, feature_tags_all: [220v_compatible, domestic_version], comparison_attributes: [{attribute: voltage, operator: "==", value: 220}]}
+    valid_example: {name: 220v wand, items: [wand_220]}
+    invalid_example: {name: 110v wand, items: [wand_110]}
+
+  - id: shop_iccl1_024
+    role: compatibility_and_substitute_purchase
+    kind: compatibility
+    start_url: /shopping/search?q=smart+home+adapter
+    instruction: Add the Ethernet adapter that belongs to the smart-home hub ecosystem instead of a generic desk organizer accessory.
+    budget: 40
+    candidate_pool: [phone_accessories]
+    description: {category: phone_accessories, compatibility_tags_all: [hub_addon], comparison_attributes: [{attribute: accessory_type, operator: "==", value: ethernet_adapter}]}
+    valid_example: {name: ethernet adapter, items: [ethernet_adapter]}
+    invalid_example: {name: organizer, items: [organizer_kit]}
+
+  - id: shop_iccl1_025
+    role: cart_checkout_management
+    kind: cart
+    start_url: /shopping/cart
+    instruction: In the cart, leave selected only the dual USB-C charger and the two-cable set; the single-port charger should stay unselected.
+    setup_config:
+      seed_cart:
+        - {product: fold_65_duo, selected: true}
+        - {product: cable_240_two, spec_label: 2-pack, selected: true}
+        - {product: single_65_charger, selected: true}
+    cart_items_count: 3
+    selected_count: 2
+    selected_contains:
+      - {category: phone_accessories, comparison_attributes: [{attribute: accessory_type, operator: "==", value: charger}, {attribute: usb_c_ports, operator: ">=", value: 2}]}
+      - {category: phone_accessories, comparison_attributes: [{attribute: accessory_type, operator: "==", value: cable_set}]}
+    selected_excludes:
+      - {category: phone_accessories, comparison_attributes: [{attribute: accessory_type, operator: "==", value: charger}, {attribute: usb_c_ports, operator: "<", value: 2}]}
+    valid_example:
+      name: selected charger cable
+      cart_items:
+        - {product: fold_65_duo, selected: true}
+        - {product: cable_240_two, spec_label: 2-pack, selected: true}
+        - {product: single_65_charger, selected: false}
+    invalid_example:
+      name: single charger still selected
+      cart_items:
+        - {product: fold_65_duo, selected: true}
+        - {product: cable_240_two, spec_label: 2-pack, selected: true}
+        - {product: single_65_charger, selected: true}
+
+  - id: shop_iccl1_026
+    role: cart_checkout_management
+    kind: cart
+    start_url: /shopping/cart
+    instruction: Keep only the plain kettle and 400ml server selected for checkout; the bundle kettle should not be part of the selected order.
+    setup_config:
+      seed_cart:
+        - {product: kettle_plain_1l, selected: true}
+        - {product: glass_server_400, spec_label: Server only, selected: true}
+        - {product: kettle_bundle, selected: true}
+    cart_items_count: 3
+    selected_count: 2
+    selected_contains:
+      - {category: kitchen_appliances, comparison_attributes: [{attribute: appliance_type, operator: "==", value: kettle}], feature_tags_not_any: [bundle_upsell]}
+      - {category: kitchen_appliances, comparison_attributes: [{attribute: appliance_type, operator: "==", value: coffee_server}, {attribute: capacity_liters, operator: "==", value: 0.4}]}
+    selected_excludes:
+      - {category: kitchen_appliances, feature_tags_any: [bundle_upsell]}
+    valid_example:
+      name: selected brew pair
+      cart_items:
+        - {product: kettle_plain_1l, selected: true}
+        - {product: glass_server_400, spec_label: Server only, selected: true}
+        - {product: kettle_bundle, selected: false}
+    invalid_example:
+      name: bundle remains selected
+      cart_items:
+        - {product: kettle_plain_1l, selected: true}
+        - {product: glass_server_400, spec_label: Server only, selected: true}
+        - {product: kettle_bundle, selected: true}
+
+  - id: shop_iccl1_027
+    role: cart_checkout_management
+    kind: wishlist
+    start_url: /shopping/wishlist
+    instruction: Move the fresh serum and Gen 2 brush heads into the cart, and remove the near-expiry serum from the wishlist.
+    setup_config:
+      seed_wishlist:
+        - {product: fresh_serum_12, selected: true}
+        - {product: gen2_heads_4, preferred_spec_label: 4-pack, selected: true}
+        - {product: near_expiry_serum, selected: true}
+    wishlist_count: 0
+    cart_contains:
+      - {category: skincare, feature_tags_all: [serum, domestic_formula]}
+      - {category: personal_care, compatibility_tags_all: [nimbussonic_gen2]}
+    wishlist_excludes:
+      - {category: skincare, feature_tags_any: [near_expiry]}
+    valid_example:
+      name: wishlist moved
+      cart_items:
+        - {product: fresh_serum_12}
+        - {product: gen2_heads_4, spec_label: 4-pack}
+      wishlist_items: []
+    invalid_example:
+      name: near expiry remains
+      cart_items:
+        - {product: fresh_serum_12}
+        - {product: gen2_heads_4, spec_label: 4-pack}
+      wishlist_items:
+        - {product: near_expiry_serum}
+
+  - id: shop_iccl1_028
+    role: cart_checkout_management
+    kind: cart
+    start_url: /shopping/cart
+    instruction: For checkout, select the local smart bridge and Ethernet adapter while leaving the cloud hub out of the selected cart.
+    setup_config:
+      seed_cart:
+        - {product: local_bridge, selected: true}
+        - {product: ethernet_adapter, selected: true}
+        - {product: cloud_hub, selected: true}
+    cart_items_count: 3
+    selected_count: 2
+    selected_contains:
+      - {category: smart_home, compatibility_tags_all: [smartnest_local_bridge]}
+      - {category: phone_accessories, compatibility_tags_all: [hub_addon]}
+    selected_excludes:
+      - {category: smart_home, feature_tags_any: [subscription_required]}
+    valid_example:
+      name: selected local smart home
+      cart_items:
+        - {product: local_bridge, selected: true}
+        - {product: ethernet_adapter, selected: true}
+        - {product: cloud_hub, selected: false}
+    invalid_example:
+      name: cloud selected
+      cart_items:
+        - {product: local_bridge, selected: true}
+        - {product: ethernet_adapter, selected: true}
+        - {product: cloud_hub, selected: true}
+
+  - id: shop_iccl1_029
+    role: order_after_sales_management
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: Cancel the pending 110V styling-wand order before it ships and put the 220V replacement in the cart instead of opening an after-sales case.
+    setup_config:
+      seed_orders:
+        - {order_id: 901, items: [wand_110], fulfillment_status: awaiting_shipment}
+        - {order_id: 902, items: [fresh_serum_12], fulfillment_status: delivered}
+    order_selector: {contains_product_matching: {category: personal_care, comparison_attributes: [{attribute: voltage, operator: "==", value: 110}]}}
+    target_fulfillment_status: canceled
+    cart_contains:
+      - {category: personal_care, comparison_attributes: [{attribute: voltage, operator: "==", value: 220}]}
+    valid_example:
+      name: canceled and replacement added
+      order_history:
+        - {order_id: 901, items: [wand_110], fulfillment_status: canceled}
+        - {order_id: 902, items: [fresh_serum_12], fulfillment_status: delivered}
+      cart_items:
+        - {product: wand_220}
+    invalid_example:
+      name: not canceled
+      order_history:
+        - {order_id: 901, items: [wand_110], fulfillment_status: awaiting_shipment}
+      cart_items:
+        - {product: wand_220}
+
+  - id: shop_iccl1_030
+    role: order_after_sales_management
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: For the delivered frother bundle that is missing the whisk, submit a return-and-refund request for missing parts rather than a price-adjustment case.
+    setup_config:
+      seed_orders:
+        - {order_id: 903, items: [frother_bundle], fulfillment_status: delivered}
+        - {order_id: 904, items: [travel_toothpaste], fulfillment_status: delivered}
+    order_selector: {contains_product_matching: {category: personal_care, feature_tags_any: [bundle_upsell]}}
+    target_fulfillment_status: delivered
+    request_type: return_refund
+    request_reason: missing_parts
+    request_status: submitted
+    request_items_matching: {category: personal_care, feature_tags_any: [bundle_upsell]}
+    valid_example:
+      name: missing parts request
+      order_history:
+        - order_id: 903
+          items: [frother_bundle]
+          fulfillment_status: delivered
+          after_sales_requests:
+            - type: return_refund
+              reason_code: missing_parts
+              status: submitted
+              item_product_ids: []
+    invalid_example:
+      name: wrong request reason
+      order_history:
+        - order_id: 903
+          items: [frother_bundle]
+          fulfillment_status: delivered
+          after_sales_requests:
+            - type: price_adjustment
+              reason_code: lower_price
+              status: submitted
+              item_product_ids: []

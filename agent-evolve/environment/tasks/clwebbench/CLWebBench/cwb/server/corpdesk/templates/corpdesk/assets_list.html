@@ -1,0 +1,48 @@
+{% extends "corpdesk/base.html" %}
+{% block content %}
+<section class="section-card">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow mb-1">Asset Registry</p>
+            <h2 class="mb-2">Assets</h2>
+            <p class="mb-0">Assets include user devices and configuration items. Asset detail pages expose warranty, refresh, assignment, and related workflow history.</p>
+        </div>
+    </div>
+
+    <form class="grid-3 align-items-end mb-3" method="GET">
+        <div>
+            <label class="form-label" for="kind">Kind</label>
+            <select class="form-select" id="kind" name="kind">
+                <option value="">All kinds</option>
+                <option value="device" {% if active_kind == 'device' %}selected{% endif %}>Device</option>
+                <option value="ci" {% if active_kind == 'ci' %}selected{% endif %}>Configuration Item</option>
+            </select>
+        </div>
+        <div>
+            <label class="form-label" for="q">Search</label>
+            <input class="form-control" id="q" name="q" value="{{ active_query }}" placeholder="asset, employee, service, bundle">
+        </div>
+        <div>
+            <button class="btn btn-primary" type="submit">Filter</button>
+        </div>
+    </form>
+    <div class="table-wrap">
+        <table class="table corpdesk-table">
+            <thead><tr><th>Asset</th><th>Name</th><th>Kind</th><th>Status</th><th>Location</th></tr></thead>
+            <tbody>
+                {% for asset in assets %}
+                <tr>
+                    <td><a href="{{ url_for('corpdesk.asset_detail', asset_id=asset.id) }}">{{ asset.id }}</a></td>
+                    <td>{{ asset.name }}</td>
+                    <td>{{ asset.asset_kind }}</td>
+                    <td>{{ asset.status }}</td>
+                    <td>{{ asset.location }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-muted">No assets matched the current filter.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

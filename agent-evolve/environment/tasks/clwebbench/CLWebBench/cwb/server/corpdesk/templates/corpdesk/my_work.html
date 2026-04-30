@@ -1,0 +1,75 @@
+{% extends "corpdesk/base.html" %}
+{% block content %}
+<section class="section-card">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow mb-1">Execution Queue</p>
+            <h2 class="mb-2">My Work</h2>
+            <p class="mb-0">Review pending work items, open the right detail page to gather context, then use a workbench to make structured changes.</p>
+        </div>
+    </div>
+
+    <form class="filters-grid" method="GET">
+        <div>
+            <label class="form-label" for="type">Item type</label>
+            <select class="form-select" id="type" name="type">
+                <option value="">All</option>
+                <option value="approval" {% if active_type == 'approval' %}selected{% endif %}>Approval</option>
+                <option value="incident" {% if active_type == 'incident' %}selected{% endif %}>Incident</option>
+                <option value="request" {% if active_type == 'request' %}selected{% endif %}>Request</option>
+            </select>
+        </div>
+        <div>
+            <label class="form-label" for="team">Team</label>
+            <select class="form-select" id="team" name="team">
+                <option value="">All teams</option>
+                {% for team in teams %}
+                <option value="{{ team.name }}" {% if active_team == team.name %}selected{% endif %}>{{ team.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="form-label" for="status">Status</label>
+            <input class="form-control" id="status" name="status" value="{{ active_status }}" placeholder="pending, new, approved">
+        </div>
+        <div>
+            <label class="form-label" for="q">Search</label>
+            <div class="d-flex gap-2">
+                <input class="form-control" id="q" name="q" value="{{ active_query }}" placeholder="record id or title">
+                <button class="btn btn-primary" type="submit">Filter</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="table-wrap">
+        <table class="table corpdesk-table">
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Record</th>
+                    <th>Title</th>
+                    <th>Context</th>
+                    <th>Status</th>
+                    <th>Team</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in work_items %}
+                <tr>
+                    <td><span class="badge-soft">{{ item.item_type|title }}</span></td>
+                    <td><a href="{{ item.href }}">{{ item.record_id }}</a></td>
+                    <td>{{ item.title }}</td>
+                    <td>{% if item.catalog_name %}{{ item.catalog_name }}{% endif %}{% if item.requester_name %}{% if item.catalog_name %} · {% endif %}{{ item.requester_name }}{% endif %}</td>
+                    <td>{{ item.status_label }}</td>
+                    <td>{{ item.team or "Unassigned" }}</td>
+                    <td><a href="{{ item.workbench_href }}">Open workbench</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-muted">No work items matched the current filter.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

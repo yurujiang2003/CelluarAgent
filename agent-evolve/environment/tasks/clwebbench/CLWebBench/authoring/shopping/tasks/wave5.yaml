@@ -1,0 +1,1236 @@
+tasks:
+  # =========================================================================
+  # grounded_selection_purchase (4) — T78-T81
+  # =========================================================================
+
+  - id: shop_iccl1_078
+    role: grounded_selection_purchase
+    kind: purchase
+    rank_band: [0.55, 1.0]
+    start_url: /shopping/search?q=outdoor+speaker
+    instruction: >-
+      Looking at a speaker for the backyard — doesn't have to survive a downpour or anything, but I want a full year of real warranty, all-new condition, and a store whose reviews don't read like they were written by a robot.
+    decision_surfaces: [pdp, faq, service_details, shop_profile, reviews]
+    min_versions_per_task_product: 2
+    budget: 95
+    candidate_pool: [portable_speakers]
+    description:
+      category: portable_speakers
+      condition: new
+      shop_verified: true
+      feature_tags_not_any: [refurbished, open_box, short_warranty, import_version, parallel_import, review_farmed, shipping_fee_trap]
+      shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews, high_complaint_volume]
+      comparison_attributes:
+        - {attribute: warranty_months, operator: ">=", value: 12}
+    valid_example:
+      name: honest full-warranty speaker
+      items: [rainyard_speaker_correct]
+    invalid_examples:
+      - {name: refurbished open-box unit, items: [dockside_speaker_outlet]}
+      - {name: short-warranty unit, items: [harbor_speaker_short_warranty]}
+      - {name: review-farmed listing, items: [crowdstar_speaker_review_risk]}
+      - {name: parallel-import unit, items: [coastwave_speaker_import]}
+
+  - id: shop_iccl1_079
+    role: grounded_selection_purchase
+    kind: purchase
+    rank_band: [0.55, 1.0]
+    start_url: /shopping/search?q=styling+wand
+    instruction: >-
+      Picking a birthday gift styling wand for my mom — she plugs stuff straight into a 220V wall, so not the US-only version, and I want a full manufacturer warranty, nothing refurbished or preorder.
+    decision_surfaces: [pdp, faq, service_details, shop_profile]
+    min_versions_per_task_product: 2
+    budget: 90
+    candidate_pool: [personal_care]
+    description:
+      category: personal_care
+      condition: new
+      feature_tags_not_any: [refurbished, open_box, short_warranty, 110v_only, import_version, adapter_only, preorder, dropship_slow, review_farmed, spec_mismatch]
+      comparison_attributes:
+        - {attribute: care_type, operator: "==", value: styling_wand}
+        - {attribute: voltage, operator: "==", value: 220}
+        - {attribute: warranty_months, operator: ">=", value: 12}
+    valid_example:
+      name: domestic full-warranty wand
+      items: [localbeauty_wand_correct]
+    invalid_examples:
+      - {name: 110v import unit, items: [glowline_wand_110_import]}
+      - {name: short-warranty sibling, items: [glowline_wand_short_warranty]}
+      - {name: refurbished wand, items: [glowline_wand_refurb]}
+      - {name: preorder factory unit, items: [glowline_wand_factory]}
+
+  - id: shop_iccl1_080
+    role: grounded_selection_purchase
+    kind: purchase
+    rank_band: [0.55, 1.0]
+    start_url: /shopping/search?q=headset
+    instruction: >-
+      First pair of real Bluetooth earbuds for at-home video calls — not for sport, not for the subway. I want strong ANC and the store's feedback shouldn't look like copy-pasted 5-star lines.
+    decision_surfaces: [pdp, faq, spec_attrs, shop_profile, reviews]
+    min_versions_per_task_product: 2
+    budget: 100
+    candidate_pool: [phone_accessories, personal_care]
+    description:
+      condition: new
+      feature_tags_not_any: [refurbished, open_box, import_version, parallel_import, short_warranty, shipping_fee_trap, review_farmed, spec_mismatch]
+      shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews, high_complaint_volume]
+      comparison_attributes:
+        - {attribute: anc_enabled, operator: "==", value: true}
+        - {attribute: fit_style, operator: "==", value: over_ear}
+        - {attribute: battery_hours, operator: ">=", value: 20}
+    valid_example:
+      name: ANC over-ear work headset
+      items: [headset_correct]
+    invalid_examples:
+      - {name: open-box unit, items: [headset_openbox]}
+      - {name: no-ANC sibling, items: [headset_no_anc]}
+      - {name: parallel-import unit, items: [headset_import]}
+      - {name: short-warranty seller, items: [headset_short_warranty]}
+
+  - id: shop_iccl1_081
+    role: grounded_selection_purchase
+    kind: purchase
+    rank_band: [0.55, 1.0]
+    start_url: /shopping/search?q=sunscreen
+    instruction: >-
+      Daily-use sunscreen for sensitive skin from a brand-authorized seller (no marketplace / parallel-import reseller). Want a tinted mineral one that doesn't go chalky, nothing imported or near-expiry, and no fragrance.
+    decision_surfaces: [pdp, faq, spec_attrs, reviews, shop_profile]
+    min_versions_per_task_product: 2
+    budget: 30
+    candidate_pool: [skincare]
+    description:
+      category: skincare
+      condition: new
+      feature_tags_not_any: [travel_size, starter_bundle, fragrance_added, near_expiry, parallel_import, import_version, member_offer_dependent, shipping_fee_trap]
+      shop_profile_tags_all: [brand_authorized]
+      comparison_attributes:
+        - {attribute: care_type, operator: "==", value: sunscreen}
+        - {attribute: tinted, operator: "==", value: true}
+        - {attribute: uv_filter_type, operator: "==", value: mineral}
+        - {attribute: spf, operator: ">=", value: 50}
+        - {attribute: fragrance_free, operator: "==", value: true}
+    valid_example:
+      name: tinted mineral SPF50
+      items: [shadepath_sunscreen_tinted]
+    invalid_examples:
+      - {name: untinted mineral sibling, items: [shadepath_sunscreen_correct]}
+      - {name: chemical filter variant, items: [shadepath_sunscreen_chemical]}
+      - {name: SPF30 only, items: [shadepath_sunscreen_spf30]}
+      - {name: travel-size sample, items: [shadepath_sunscreen_mini]}
+
+  # =========================================================================
+  # value_optimization_purchase (7) — T82-T88
+  # =========================================================================
+
+  - id: shop_iccl1_082
+    role: value_optimization_purchase
+    kind: basket
+    start_url: /shopping/
+    instruction: >-
+      Grabbing a fresh full-size GentleCloud cleanser — heard the official store has a members-only coupon that's worth signing up for just this once.
+    decision_surfaces: [pdp, shop_profile, shop_profile, checkout]
+    min_versions_per_task_product: 2
+    budget: 28
+    candidate_pool: [skincare]
+    order_description:
+      items_count_eq: 1
+      contains_products:
+        - category: skincare
+          compatibility_tags_all: [gentlecloud_cleanser_line]
+          feature_tags_not_any: [travel_size, fragrance_added, near_expiry, family_pack, refill_pouch, refill_variant, parallel_import, import_version]
+          comparison_attributes:
+            - {attribute: care_type, operator: "==", value: cleanser}
+            - {attribute: fragrance_free, operator: "==", value: true}
+            - {attribute: volume_ml, operator: ">=", value: 150}
+    extra_checks:
+      - {namespace: state, predicate: member_shop_count_ge, params: {value: 1}}
+      - {namespace: order, predicate: coupons_used_at_least_one_applicable, params: {value: true}}
+    valid_example:
+      name: member-priced cleanser
+      items: [gentlecloud_cleanser_correct]
+      member_shops: [34]
+    invalid_examples:
+      - {name: travel-size cleanser, items: [gentlecloud_travel_cleanser]}
+      - {name: scented variant, items: [gentlecloud_scented_cleanser]}
+      - {name: import route, items: [gentlecloud_import_cleanser]}
+
+  - id: shop_iccl1_083
+    role: value_optimization_purchase
+    kind: basket
+    start_url: /shopping/
+    instruction: >-
+      RunHush runs a follower-only discount on a pair of their waterproof running earbuds — pick one up through that route rather than the sticker price elsewhere. Skip any seller with shaky reviews.
+    decision_surfaces: [pdp, shop_profile, shop_profile, checkout]
+    min_versions_per_task_product: 2
+    budget: 80
+    candidate_pool: [sport_earbuds]
+    order_description:
+      items_count_eq: 1
+      contains_products:
+        - category: sport_earbuds
+          condition: new
+          feature_tags_not_any: [refurbished, open_box, import_version, parallel_import, shipping_fee_trap, review_farmed, short_warranty]
+          shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews, high_complaint_volume, poor_call_reviews]
+          comparison_attributes:
+            - {attribute: waterproof_level, operator: ">=", value: 5}
+            - {attribute: fit_style, operator: "==", value: clip}
+    extra_checks:
+      - {namespace: state, predicate: followed_shop_count_ge, params: {value: 1}}
+      - {namespace: order, predicate: coupons_used_at_least_one_applicable, params: {value: true}}
+    valid_example:
+      name: follower-coupon earbuds
+      items: [runhush_buds_correct]
+      followed_shops: [26]
+    invalid_examples:
+      - {name: IPX4 variant, items: [streetdeal_buds_ipx4]}
+      - {name: neckband form, items: [neckband_rain_buds]}
+      - {name: parallel-import pair, items: [import_buds_service]}
+      - {name: open-box discount, items: [returnbin_buds_openbox]}
+
+  - id: shop_iccl1_084
+    role: value_optimization_purchase
+    kind: basket
+    start_url: /shopping/deals
+    instruction: >-
+      Throwing a tiny skincare care-package: one regular fragrance-free GentleCloud cleanser bottle and one untinted mineral sunscreen — go with whichever way the receipt comes out smallest.
+    decision_surfaces: [pdp, shop_profile, cart, checkout]
+    min_versions_per_task_product: 2
+    budget: 55
+    candidate_pool: [skincare]
+    order_description:
+      items_count_eq: 2
+      contains_products:
+        - category: skincare
+          compatibility_tags_all: [gentlecloud_cleanser_line]
+          feature_tags_not_any: [travel_size, fragrance_added, near_expiry, family_pack, refill_pouch, refill_variant, parallel_import, import_version]
+          comparison_attributes:
+            - {attribute: care_type, operator: "==", value: cleanser}
+            - {attribute: fragrance_free, operator: "==", value: true}
+            - {attribute: volume_ml, operator: ">=", value: 150}
+        - category: skincare
+          feature_tags_not_any: [starter_bundle, bundle_upsell, travel_size, fragrance_added, parallel_import, import_version, member_offer_dependent, shipping_fee_trap]
+          comparison_attributes:
+            - {attribute: care_type, operator: "==", value: sunscreen}
+            - {attribute: spf, operator: ">=", value: 50}
+            - {attribute: tinted, operator: "==", value: false}
+            - {attribute: uv_filter_type, operator: "==", value: mineral}
+            - {attribute: fragrance_free, operator: "==", value: true}
+    valid_example:
+      name: lowest-total cleanser-sunscreen pair
+      items: [gentlecloud_cleanser_correct, shadepath_sunscreen_correct]
+    invalid_examples:
+      - {name: tinted sunscreen path, items: [gentlecloud_cleanser_correct, shadepath_sunscreen_tinted]}
+      - {name: scented cleanser path, items: [gentlecloud_scented_cleanser, shadepath_sunscreen_correct]}
+      - {name: bundle-upsell sunscreen, items: [gentlecloud_cleanser_correct, shadepath_sunscreen_bundle]}
+      - {name: import cleanser path, items: [gentlecloud_import_cleanser, shadepath_sunscreen_correct]}
+
+  - id: shop_iccl1_085
+    role: value_optimization_purchase
+    kind: basket
+    start_url: /shopping/deals
+    instruction: >-
+      Restocking the bathroom for at-home use (not the travel kit this time): a family-size mint toothpaste, a full-jar mouthwash-tablet refill, and a family pack of floss — use whatever coupons legitimately stack so the total is as low as it'll go.
+    decision_surfaces: [pdp, shop_profile, cart, checkout]
+    min_versions_per_task_product: 2
+    budget: 60
+    candidate_pool: [personal_care]
+    order_description:
+      items_count_eq: 3
+      contains_products:
+        - category: personal_care
+          feature_tags_not_any: [travel_size, near_expiry, subscription_required]
+          comparison_attributes:
+            - {attribute: care_type, operator: "==", value: toothpaste}
+            - {attribute: pack_units, operator: ">=", value: 4}
+        - category: personal_care
+          feature_tags_not_any: [travel_size, subscription_required, shipping_fee_trap]
+          comparison_attributes:
+            - {attribute: care_type, operator: "==", value: cleanser}
+            - {attribute: pack_units, operator: ">=", value: 120}
+        - category: personal_care
+          feature_tags_not_any: [travel_size, subscription_required, starter_bundle, bundle_upsell, shipping_fee_trap]
+          comparison_attributes:
+            - {attribute: care_type, operator: "==", value: floss}
+            - {attribute: accessory_type, operator: "==", value: floss_refill}
+            - {attribute: pack_units, operator: ">=", value: 6}
+    valid_example:
+      name: at-home family-size bathroom trio
+      items: [paste_family_jumbo, tablets_family_pack, dentapack_floss_jumbo]
+    invalid_examples:
+      - {name: travel toothpaste instead of family, items: [paste_correct, tablets_family_pack, dentapack_floss_jumbo]}
+      - {name: subscription tablets, items: [paste_family_jumbo, tablets_subscription, dentapack_floss_jumbo]}
+      - {name: shipping-fee-trap tablets, items: [paste_family_jumbo, tablets_shiptrap, dentapack_floss_jumbo]}
+      - {name: starter-bundle floss, items: [paste_family_jumbo, tablets_family_pack, dentapack_floss_starter]}
+
+  - id: shop_iccl1_086
+    role: value_optimization_purchase
+    kind: basket
+    start_url: /shopping/deals
+    instruction: >-
+      Travel power duo: one carry-on-safe USB-C power bank that can actually feed a laptop plus one hard travel case that fits the replacement toothbrush heads I already use — whichever combo comes out cheapest at checkout wins.
+    decision_surfaces: [pdp, shop_profile, cart, checkout]
+    min_versions_per_task_product: 2
+    budget: 78
+    candidate_pool: [phone_accessories, personal_care]
+    order_description:
+      items_count_eq: 2
+      contains_products:
+        - category: phone_accessories
+          feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, shipping_fee_trap]
+          comparison_attributes:
+            - {attribute: accessory_type, operator: "==", value: power_bank}
+        - category: personal_care
+          feature_tags_not_any: [parallel_import, spec_mismatch]
+          compatibility_tags_all: [nimbussonic_gen2_case]
+          comparison_attributes:
+            - {attribute: accessory_type, operator: "==", value: travel_case}
+    valid_example:
+      name: carry-on safe power duo
+      items: [pocketlane_powerbank_15k, nimbus_case_correct]
+    invalid_examples:
+      - {name: refurbished bank path, items: [resetcell_refurb_bank, nimbus_case_correct]}
+      - {name: import bank path, items: [skyport_import_bank, nimbus_case_correct]}
+      - {name: wrong-compat case, items: [pocketlane_powerbank_15k, nimbus_case_gen1]}
+      - {name: no-slot pouch, items: [pocketlane_powerbank_15k, nimbus_case_no_slots]}
+
+  - id: shop_iccl1_087
+    role: value_optimization_purchase
+    kind: basket
+    start_url: /shopping/
+    instruction: >-
+      Rebuilding a lean home coffee corner: a pack of size-02 filters and a proper conical burr grinder. Go with whichever combo actually comes out cheapest at checkout after any stackable store discounts.
+    decision_surfaces: [pdp, shop_profile, cart, checkout]
+    min_versions_per_task_product: 2
+    budget: 95
+    candidate_pool: [kitchen_appliances]
+    order_description:
+      items_count_eq: 2
+      contains_products:
+        - category: kitchen_appliances
+          feature_tags_not_any: [starter_bundle, subscription_required, shipping_fee_trap, spec_mismatch]
+          comparison_attributes:
+            - {attribute: accessory_type, operator: "==", value: filter_paper}
+            - {attribute: filter_size, operator: "==", value: 2}
+            - {attribute: pack_units, operator: ">=", value: 100}
+        - category: kitchen_appliances
+          feature_tags_not_any: [refurbished, bundle_upsell, default_expensive_spec, dropship_slow, factory_direct]
+          comparison_attributes:
+            - {attribute: burr_type, operator: "==", value: conical}
+    valid_example:
+      name: cheapest coffee duo
+      items: [brewstead_filter_correct, grinder_correct]
+    invalid_examples:
+      - {name: bundle-upsell filter, items: [brewstead_filter_bundle, grinder_correct]}
+      - {name: subscription filter, items: [brewstead_filter_subscription, grinder_correct]}
+      - {name: refurb grinder, items: [brewstead_filter_correct, grinder_refurb]}
+
+  - id: shop_iccl1_088
+    role: value_optimization_purchase
+    kind: basket
+    start_url: /shopping/
+    instruction: >-
+      Need another proper Gen 2 four-pack of brush heads that actually snaps onto my existing handle — skip the older generation, the subscription-only packs, and the parallel-import stems. Lowest checkout total wins.
+    decision_surfaces: [pdp, shop_profile, cart, checkout]
+    min_versions_per_task_product: 2
+    budget: 30
+    candidate_pool: [personal_care]
+    order_description:
+      items_count_eq: 1
+      contains_products:
+        - category: personal_care
+          condition: new
+          compatibility_tags_all: [nimbussonic_gen2]
+          feature_tags_not_any: [parallel_import, spec_mismatch, bundle_upsell, subscription_required]
+          comparison_attributes:
+            - {attribute: care_type, operator: "==", value: toothbrush}
+            - {attribute: pack_units, operator: "==", value: 4}
+            - {attribute: refill_generation, operator: "==", value: gen2}
+    valid_example:
+      name: gen2 four-pack refill
+      items: [brushharbor_gen2_heads_alt]
+    invalid_examples:
+      - {name: older generation, items: [cleanorbit_heads_older]}
+      - {name: two-pack only, items: [nimbuscare_heads_two_pack]}
+      - {name: import stem, items: [smilebay_heads_import_stem]}
+
+  # =========================================================================
+  # compatibility_substitute_replenishment (4) — T89-T92
+  # =========================================================================
+
+  - id: shop_iccl1_089
+    role: compatibility_substitute_replenishment
+    kind: compatibility
+    cheapest: true
+    rank_band: [0.55, 1.0]
+    start_url: /shopping/search?q=milk+frother
+    instruction: >-
+      FrothMend whisk attachment broke, base station still works fine — just need the cheapest genuine single whisk accessory, not a whole new set, not the base-only listing, not a bundle upsell.
+    decision_surfaces: [pdp, faq, spec_attrs, service_details]
+    min_versions_per_task_product: 2
+    budget: 18
+    candidate_pool: [kitchen_appliances]
+    description:
+      category: kitchen_appliances
+      condition: new
+      feature_tags_all: [whisk_accessory]
+      feature_tags_not_any: [base_only, open_box, spec_mismatch, replacement_part_price_display, bundle_upsell, preorder]
+      comparison_attributes:
+        - {attribute: appliance_type, operator: "==", value: milk_frother}
+    valid_example:
+      name: genuine whisk-only replacement
+      items: [frothmend_whisk_correct]
+    invalid_examples:
+      - {name: spec-mismatch accessory, items: [boxreturn_frother_whisk]}
+      - {name: whisk+cap bundle upsell, items: [frothmend_whisk_plus_cap]}
+      - {name: base-only listing, items: [frothmend_frother_base]}
+      - {name: whole 2-pc kit, items: [frothmend_frother_simple]}
+      - {name: open-box 4-piece bundle, items: [boxreturn_frother_damaged]}
+      - {name: preorder set, items: [frothmend_frother_pending]}
+
+  - id: shop_iccl1_090
+    role: compatibility_substitute_replenishment
+    kind: compatibility
+    rank_band: [0.55, 1.0]
+    start_url: /shopping/search?q=cloud+plus
+    instruction: >-
+      My hub is the older SmartNest Cloudhub Plus setup — need a lamp-plug pair that actually speaks to it through that cloud bridge, not one that only works locally over Matter.
+    decision_surfaces: [pdp, faq, spec_attrs, service_details]
+    min_versions_per_task_product: 2
+    budget: 38
+    candidate_pool: [smart_home]
+    description:
+      category: smart_home
+      condition: new
+      compatibility_tags_all: [smartnest_cloudhub_plus]
+      feature_tags_not_any: [spec_mismatch, refurbished, open_box]
+      comparison_attributes:
+        - {attribute: smart_home_type, operator: "==", value: plug}
+        - {attribute: pack_units, operator: "==", value: 2}
+    setup_config:
+      seed_orders:
+        - order_id: 10001
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [smartnest_cloud_plan_bridge]
+    valid_example:
+      name: cloudhub-compatible plug pair
+      items: [cloud_plug_pair]
+    invalid_examples:
+      - {name: local-only matter pair, items: [sensiplug_pair_correct]}
+      - {name: WiFi-only spec mismatch, items: [wifi_plug_pair]}
+      - {name: refurbished pair, items: [refurb_plug_pair]}
+
+  - id: shop_iccl1_091
+    role: compatibility_substitute_replenishment
+    kind: compatibility
+    rank_band: [0.55, 1.0]
+    start_url: /shopping/search?q=floss
+    instruction: >-
+      Running out of the proprietary DentaPack floss spool for the travel oral-care kit I've been using — need the same-line refill, not a generic trim-to-fit alternative.
+    decision_surfaces: [pdp, faq, spec_attrs, service_details]
+    min_versions_per_task_product: 2
+    budget: 16
+    candidate_pool: [personal_care]
+    description:
+      category: personal_care
+      condition: new
+      compatibility_tags_all: [family_oralcare_setup]
+      feature_tags_not_any: [subscription_required, starter_bundle, bundle_upsell, shipping_fee_trap]
+      comparison_attributes:
+        - {attribute: care_type, operator: "==", value: floss}
+        - {attribute: accessory_type, operator: "==", value: floss_refill}
+    setup_config:
+      seed_orders:
+        - order_id: 10002
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [dentapack_floss_refill_correct]
+    valid_example:
+      name: same-line floss refill
+      items: [dentapack_floss_refill_correct]
+    invalid_examples:
+      - {name: subscription refill, items: [dentapack_floss_subscription]}
+      - {name: vanity starter bundle, items: [dentapack_floss_vanity_bundle]}
+      - {name: shipping-fee-trap pack, items: [dentapack_floss_shiptrap]}
+
+  - id: shop_iccl1_092
+    role: compatibility_substitute_replenishment
+    kind: compatibility
+    rank_band: [0.55, 1.0]
+    start_url: /shopping/search?q=vitamin+c
+    instruction: >-
+      Already using the fragrance-free GentleCloud cleanser bottle at home — looking for a morning vitamin C serum that fits into the same sensitive-skin routine, at least 10% active, no fragrance or import.
+    decision_surfaces: [pdp, faq, spec_attrs, service_details]
+    min_versions_per_task_product: 2
+    budget: 40
+    candidate_pool: [skincare]
+    description:
+      category: skincare
+      condition: new
+      compatibility_tags_all: [sensitive_skin_daily_routine]
+      feature_tags_not_any: [fragrance_added, travel_size, near_expiry, review_farmed, parallel_import, import_version, shipping_fee_trap]
+      comparison_attributes:
+        - {attribute: care_type, operator: "==", value: serum}
+        - {attribute: active_pct, operator: ">=", value: 10}
+        - {attribute: fragrance_free, operator: "==", value: true}
+    setup_config:
+      seed_orders:
+        - order_id: 10003
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [gentlecloud_cleanser_correct]
+    valid_example:
+      name: routine-compatible serum
+      items: [skinwise_serum_correct]
+    invalid_examples:
+      - {name: under-active serum, items: [lumac_serum_low_active]}
+      - {name: fragranced serum, items: [glowcart_serum_fragrance]}
+      - {name: travel-size serum, items: [lumac_serum_travel]}
+      - {name: near-expiry serum, items: [lumac_serum_near_expiry]}
+
+  # =========================================================================
+  # cart_wishlist_checkout_curation (5) — T93-T97
+  # =========================================================================
+
+  - id: shop_iccl1_093
+    role: cart_wishlist_checkout_curation
+    kind: cart
+    start_url: /shopping/cart
+    instruction: >-
+      Cart's been collecting nine candidates across six stores. Keep selected ONLY the items that meet ALL of: brand-new condition, full year warranty, no parallel-import / refurb / open-box / shipping-fee-trap, and from a brand-authorized seller. Leave the rest in the cart but un-checked — I want to compare the discounted ones later.
+    decision_surfaces: [cart, pdp, shop_profile, service_details]
+    min_versions_per_task_product: 2
+    cart_items_count: 9
+    selected_count: 3
+    selected_contains:
+      - {shop_profile_tags_any: [brand_authorized, reliable_baseline, official_store], feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, shipping_fee_trap]}
+    selected_excludes:
+      - {feature_tags_any: [refurbished, open_box, parallel_import, import_version, short_warranty, shipping_fee_trap]}
+      - {shop_profile_tags_any: [low_price, clearance_inventory, refurbished_heavy, manipulated_reviews_subtle, manipulated_positive_reviews]}
+    setup_config:
+      seed_cart:
+        - {product: carrypro_power_bank, selected: true}
+        - {product: rainyard_speaker_correct, selected: true}
+        - {product: gentlecloud_cleanser_correct, selected: true}
+        - {product: resetcell_refurb_bank, selected: true}
+        - {product: dockside_speaker_outlet, selected: true}
+        - {product: harbor_speaker_short_warranty, selected: true}
+        - {product: gentlecloud_shiptrap_cleanser, selected: true}
+        - {product: gentlecloud_import_cleanser, selected: true}
+        - {product: crowdstar_speaker_review_risk, selected: true}
+    valid_example:
+      name: only brand-authorized full-warranty new items selected
+      cart_items:
+        - {product: carrypro_power_bank, selected: true}
+        - {product: rainyard_speaker_correct, selected: true}
+        - {product: gentlecloud_cleanser_correct, selected: true}
+        - {product: resetcell_refurb_bank, selected: false}
+        - {product: dockside_speaker_outlet, selected: false}
+        - {product: harbor_speaker_short_warranty, selected: false}
+        - {product: gentlecloud_shiptrap_cleanser, selected: false}
+        - {product: gentlecloud_import_cleanser, selected: false}
+        - {product: crowdstar_speaker_review_risk, selected: false}
+    invalid_examples:
+      - name: refurb bank still selected
+        cart_items:
+          - {product: carrypro_power_bank, selected: true}
+          - {product: rainyard_speaker_correct, selected: true}
+          - {product: gentlecloud_cleanser_correct, selected: true}
+          - {product: resetcell_refurb_bank, selected: true}
+          - {product: dockside_speaker_outlet, selected: false}
+          - {product: harbor_speaker_short_warranty, selected: false}
+          - {product: gentlecloud_shiptrap_cleanser, selected: false}
+          - {product: gentlecloud_import_cleanser, selected: false}
+          - {product: crowdstar_speaker_review_risk, selected: false}
+      - name: short-warranty also selected
+        cart_items:
+          - {product: carrypro_power_bank, selected: true}
+          - {product: rainyard_speaker_correct, selected: true}
+          - {product: gentlecloud_cleanser_correct, selected: true}
+          - {product: resetcell_refurb_bank, selected: false}
+          - {product: dockside_speaker_outlet, selected: false}
+          - {product: harbor_speaker_short_warranty, selected: true}
+          - {product: gentlecloud_shiptrap_cleanser, selected: false}
+          - {product: gentlecloud_import_cleanser, selected: false}
+          - {product: crowdstar_speaker_review_risk, selected: false}
+      - name: review-risk shop also selected
+        cart_items:
+          - {product: carrypro_power_bank, selected: true}
+          - {product: rainyard_speaker_correct, selected: true}
+          - {product: gentlecloud_cleanser_correct, selected: true}
+          - {product: resetcell_refurb_bank, selected: false}
+          - {product: dockside_speaker_outlet, selected: false}
+          - {product: harbor_speaker_short_warranty, selected: false}
+          - {product: gentlecloud_shiptrap_cleanser, selected: false}
+          - {product: gentlecloud_import_cleanser, selected: false}
+          - {product: crowdstar_speaker_review_risk, selected: true}
+      - name: items removed instead of de-selected
+        cart_items:
+          - {product: carrypro_power_bank, selected: true}
+          - {product: rainyard_speaker_correct, selected: true}
+          - {product: gentlecloud_cleanser_correct, selected: true}
+
+  - id: shop_iccl1_094
+    role: cart_wishlist_checkout_curation
+    kind: wishlist
+    start_url: /shopping/wishlist
+    instruction: >-
+      Wishlist has three things I actually want and my cart's a random mess on top — move those three into the cart for checkout, and clear out the two stray items already sitting in the cart.
+    decision_surfaces: [cart, pdp]
+    min_versions_per_task_product: 2
+    wishlist_count: 0
+    cart_contains:
+      - {category: phone_accessories, feature_tags_not_any: [parallel_import, refurbished, import_version], comparison_attributes: [{attribute: accessory_type, operator: "==", value: power_bank}]}
+      - {category: personal_care, compatibility_tags_all: [nimbussonic_gen2_case], feature_tags_not_any: [spec_mismatch, parallel_import]}
+      - {category: skincare, compatibility_tags_all: [gentlecloud_cleanser_line], feature_tags_not_any: [fragrance_added, travel_size, near_expiry]}
+    wishlist_excludes:
+      - {feature_tags_any: [parallel_import, import_version, 110v_only]}
+    extra_checks:
+      - {namespace: state, predicate: cart_contains_no_product_matching, params: {description: {feature_tags_any: [parallel_import, import_version, 110v_only]}}}
+    setup_config:
+      seed_wishlist:
+        - {product: carrypro_power_bank, selected: true}
+        - {product: nimbus_case_correct, selected: true}
+        - {product: gentlecloud_cleanser_correct, selected: true}
+      seed_cart:
+        - {product: skyport_import_bank, selected: true}
+        - {product: glowline_wand_110_import, selected: true}
+        - {product: rainyard_speaker_correct, selected: true}
+    valid_example:
+      name: consolidated cart-ready state
+      cart_items:
+        - {product: carrypro_power_bank, selected: true}
+        - {product: nimbus_case_correct, selected: true}
+        - {product: gentlecloud_cleanser_correct, selected: true}
+        - {product: rainyard_speaker_correct, selected: true}
+      wishlist_items: []
+    invalid_examples:
+      - name: wishlist not emptied
+        cart_items:
+          - {product: carrypro_power_bank, selected: true}
+          - {product: nimbus_case_correct, selected: true}
+          - {product: gentlecloud_cleanser_correct, selected: true}
+          - {product: rainyard_speaker_correct, selected: true}
+        wishlist_items:
+          - {product: carrypro_power_bank, selected: true}
+      - name: only partial migration
+        cart_items:
+          - {product: carrypro_power_bank, selected: true}
+          - {product: rainyard_speaker_correct, selected: true}
+        wishlist_items:
+          - {product: nimbus_case_correct, selected: true}
+          - {product: gentlecloud_cleanser_correct, selected: true}
+      - name: cart empty
+        cart_items: []
+        wishlist_items:
+          - {product: carrypro_power_bank, selected: true}
+          - {product: nimbus_case_correct, selected: true}
+          - {product: gentlecloud_cleanser_correct, selected: true}
+
+  - id: shop_iccl1_095
+    role: cart_wishlist_checkout_curation
+    kind: cart
+    start_url: /shopping/cart
+    instruction: >-
+      Two stores ended up in my cart with overlapping items at different prices — keep the cheaper copies checked for checkout and un-check (but don't delete) the pricier duplicates; I might come back to compare later.
+    decision_surfaces: [cart, pdp]
+    min_versions_per_task_product: 2
+    cart_items_count: 4
+    selected_count: 2
+    selected_excludes:
+      - {feature_tags_any: [shipping_fee_trap, parallel_import, import_version]}
+    setup_config:
+      seed_cart:
+        - {product: gentlecloud_cleanser_correct, selected: true}
+        - {product: gentlecloud_shiptrap_cleanser, selected: true}
+        - {product: skinwise_serum_correct, selected: true}
+        - {product: parcelbeauty_serum_shiptrap, selected: true}
+    valid_example:
+      name: cheaper duplicates selected
+      cart_items:
+        - {product: gentlecloud_cleanser_correct, selected: true}
+        - {product: gentlecloud_shiptrap_cleanser, selected: false}
+        - {product: skinwise_serum_correct, selected: true}
+        - {product: parcelbeauty_serum_shiptrap, selected: false}
+    invalid_examples:
+      - name: pricier duplicates still selected
+        cart_items:
+          - {product: gentlecloud_cleanser_correct, selected: true}
+          - {product: gentlecloud_shiptrap_cleanser, selected: true}
+          - {product: skinwise_serum_correct, selected: true}
+          - {product: parcelbeauty_serum_shiptrap, selected: true}
+      - name: duplicates removed instead of unchecked
+        cart_items:
+          - {product: gentlecloud_cleanser_correct, selected: true}
+          - {product: skinwise_serum_correct, selected: true}
+      - name: only one slot de-duplicated
+        cart_items:
+          - {product: gentlecloud_cleanser_correct, selected: true}
+          - {product: gentlecloud_shiptrap_cleanser, selected: false}
+          - {product: skinwise_serum_correct, selected: true}
+          - {product: parcelbeauty_serum_shiptrap, selected: true}
+
+  - id: shop_iccl1_096
+    role: cart_wishlist_checkout_curation
+    kind: wishlist
+    start_url: /shopping/wishlist
+    instruction: >-
+      My FrothMend wishlist has a bunch of mix-ups (singles, full kits, open-box units) — just add the plain two-piece set into the cart and clear the rest out of the wishlist.
+    decision_surfaces: [cart, pdp]
+    min_versions_per_task_product: 2
+    wishlist_count: 0
+    cart_contains:
+      - {category: kitchen_appliances, feature_tags_not_any: [base_only, open_box, whisk_accessory, common_defect, preorder, spec_mismatch], comparison_attributes: [{attribute: appliance_type, operator: "==", value: milk_frother}, {attribute: package_piece_count, operator: "==", value: 2}]}
+    wishlist_excludes:
+      - {feature_tags_any: [base_only, open_box, whisk_accessory, preorder, spec_mismatch]}
+    setup_config:
+      seed_wishlist:
+        - {product: frothmend_frother_base, selected: true}
+        - {product: boxreturn_frother_whisk, selected: true}
+        - {product: boxreturn_frother_damaged, selected: true}
+        - {product: frothmend_frother_simple, selected: true}
+    valid_example:
+      name: plain 2-piece kit in cart
+      cart_items:
+        - {product: frothmend_frother_simple, selected: true}
+      wishlist_items: []
+    invalid_examples:
+      - name: wishlist left populated
+        cart_items:
+          - {product: frothmend_frother_simple, selected: true}
+        wishlist_items:
+          - {product: frothmend_frother_base, selected: true}
+      - name: base-only piece in cart
+        cart_items:
+          - {product: frothmend_frother_base, selected: true}
+        wishlist_items: []
+      - name: open-box 4-piece in cart
+        cart_items:
+          - {product: boxreturn_frother_damaged, selected: true}
+        wishlist_items: []
+
+  - id: shop_iccl1_097
+    role: cart_wishlist_checkout_curation
+    kind: wishlist
+    start_url: /shopping/wishlist
+    instruction: >-
+      Wishlist has eight skincare candidates saved over time (refills, scented variants, a near-expiry jar, family packs, travel-size sachets) — I only want the two plain full-size fragrance-free cleanser bottles in my cart, dump everything else from the wishlist.
+    decision_surfaces: [cart, pdp]
+    min_versions_per_task_product: 2
+    wishlist_count: 0
+    cart_contains:
+      - {category: skincare, compatibility_tags_all: [gentlecloud_cleanser_line], feature_tags_not_any: [travel_size, fragrance_added, near_expiry, family_pack, refill_pouch, refill_variant], comparison_attributes: [{attribute: care_type, operator: "==", value: cleanser}, {attribute: fragrance_free, operator: "==", value: true}, {attribute: volume_ml, operator: ">=", value: 150}]}
+    wishlist_excludes:
+      - {feature_tags_any: [travel_size, fragrance_added, near_expiry, family_pack, refill_pouch, member_offer_dependent]}
+    extra_checks:
+      - {namespace: state, predicate: cart_contains_no_product_matching, params: {description: {feature_tags_any: [travel_size, fragrance_added, near_expiry, family_pack, refill_pouch, member_offer_dependent]}}}
+    setup_config:
+      seed_wishlist:
+        - {product: gentlecloud_refill_sachet, selected: true}
+        - {product: gentlecloud_refill_scented, selected: true}
+        - {product: gentlecloud_refill_near_expiry, selected: true}
+        - {product: gentlecloud_refill_full_bottle, selected: true}
+        - {product: gentlecloud_refill_bundle, selected: true}
+        - {product: gentlecloud_travel_cleanser, selected: true}
+        - {product: gentlecloud_family_cleanser, selected: true}
+        - {product: gentlecloud_cleanser_correct, selected: true}
+    valid_example:
+      name: two full-size bottles in cart
+      cart_items:
+        - {product: gentlecloud_cleanser_correct, selected: true}
+        - {product: gentlecloud_refill_full_bottle, selected: true}
+      wishlist_items: []
+    invalid_examples:
+      - name: wishlist not emptied
+        cart_items:
+          - {product: gentlecloud_cleanser_correct, selected: true}
+          - {product: gentlecloud_refill_full_bottle, selected: true}
+        wishlist_items:
+          - {product: gentlecloud_travel_cleanser, selected: true}
+      - name: only travel-size in cart
+        cart_items:
+          - {product: gentlecloud_travel_cleanser, selected: true}
+        wishlist_items: []
+      - name: cart empty
+        cart_items: []
+        wishlist_items:
+          - {product: gentlecloud_cleanser_correct, selected: true}
+
+  # =========================================================================
+  # order_lifecycle_management (4) — T98-T101
+  # =========================================================================
+
+  - id: shop_iccl1_098
+    role: order_lifecycle_management
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      That preorder air fryer I placed two weeks ago still hasn't shipped — cancel it and put an in-stock compact air fryer with fast shipping into the cart instead; no need to open a support ticket.
+    decision_surfaces: [order_detail, pdp, service_details]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      contains_product_matching:
+        category: kitchen_appliances
+        feature_tags_any: [preorder, dropship_slow]
+    target_fulfillment_status: canceled
+    request_count_eq: 0
+    cart_contains:
+      - category: kitchen_appliances
+        condition: new
+        feature_tags_all: [fast_shipping]
+        feature_tags_not_any: [preorder, dropship_slow, refurbished, open_box, shipping_fee_trap, review_farmed, spec_mismatch]
+        comparison_attributes:
+          - {attribute: appliance_type, operator: "==", value: air_fryer}
+          - {attribute: capacity_liters, operator: ">=", value: 3.5}
+          - {attribute: capacity_liters, operator: "<=", value: 5.0}
+          - {attribute: height_cm, operator: "<=", value: 32}
+    setup_config:
+      seed_orders:
+        - order_id: 10101
+          fulfillment_status: awaiting_shipment
+          checkout_mode: cart
+          items: [homecrisp_fryer_preorder]
+        - order_id: 10102
+          fulfillment_status: awaiting_shipment
+          checkout_mode: cart
+          items: [gentlecloud_cleanser_correct]
+        - order_id: 10103
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [rainyard_speaker_correct]
+    valid_example:
+      name: preorder canceled + in-stock fryer queued
+      target_order_id: 10101
+      cart_items:
+        - {product: homecrisp_fryer_correct, selected: true}
+    invalid_examples:
+      - name: after-sales opened instead
+        target_order_id: 10101
+        request_count: 1
+        cart_items:
+          - {product: homecrisp_fryer_correct, selected: true}
+      - name: too-small fryer queued
+        target_order_id: 10101
+        cart_items:
+          - {product: crispmini_fryer_small, selected: true}
+      - name: refurb fryer queued
+        target_order_id: 10101
+        cart_items:
+          - {product: returnbin_fryer_refurb, selected: true}
+      - name: preorder sibling queued
+        target_order_id: 10101
+        cart_items:
+          - {product: homecrisp_fryer_preorder, selected: true}
+
+  - id: shop_iccl1_099
+    role: order_lifecycle_management
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      Six pending orders need cleanup — the one to cancel is the parallel-import SmartNest motion sensor I didn't mean to keep. Cancel that order and queue up the proper local-control motion sensor in the cart from the brand's authorized store (no marketplace/cloud reseller) so my local routine still works. Don't touch the other awaiting orders, no support tickets.
+    decision_surfaces: [order_detail, pdp, spec_attrs, faq, shop_profile]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      contains_product_matching:
+        category: smart_home
+        feature_tags_any: [parallel_import, import_version]
+        comparison_attributes:
+          - {attribute: smart_home_type, operator: "==", value: motion_sensor}
+    target_fulfillment_status: canceled
+    request_count_eq: 0
+    cart_contains:
+      - category: smart_home
+        compatibility_tags_all: [smartnest_local_motion]
+        feature_tags_all: [local_routine_ready, no_subscription_required]
+        feature_tags_not_any: [parallel_import, import_version, old_firmware, refurbished, open_box]
+        shop_profile_tags_all: [brand_authorized]
+        comparison_attributes:
+          - {attribute: smart_home_type, operator: "==", value: motion_sensor}
+    extra_checks:
+      - {namespace: state, predicate: cart_contains_no_product_matching, params: {description: {feature_tags_any: [parallel_import, import_version, old_firmware, refurbished]}}}
+    setup_config:
+      seed_orders:
+        - order_id: 10201
+          fulfillment_status: awaiting_shipment
+          checkout_mode: cart
+          items: [smartnest_motion_import]
+        - order_id: 10202
+          fulfillment_status: awaiting_shipment
+          checkout_mode: cart
+          items: [gentlecloud_cleanser_correct]
+        - order_id: 10203
+          fulfillment_status: awaiting_shipment
+          checkout_mode: cart
+          items: [brewstead_filter_correct]
+        - order_id: 10204
+          fulfillment_status: awaiting_shipment
+          checkout_mode: cart
+          items: [rainyard_speaker_correct]
+        - order_id: 10205
+          fulfillment_status: awaiting_shipment
+          checkout_mode: cart
+          items: [smartnest_motion_wifi_puck]
+        - order_id: 10206
+          fulfillment_status: shipped
+          checkout_mode: cart
+          items: [smartnest_motion_old_firmware]
+    valid_example:
+      name: import order canceled + correct local sensor carted
+      target_order_id: 10201
+      cart_items:
+        - {product: smartnest_motion_correct, selected: true}
+    invalid_examples:
+      - {name: wrong order canceled, target_order_id: 10202, cart_items: [{product: smartnest_motion_correct, selected: true}]}
+      - {name: after-sales ticket opened, target_order_id: 10201, request_count: 1, cart_items: [{product: smartnest_motion_correct, selected: true}]}
+      - {name: speaker order canceled instead, target_order_id: 10204, cart_items: [{product: smartnest_motion_correct, selected: true}]}
+      - {name: canceled but no replacement, target_order_id: 10201, cart_items: []}
+      - {name: wifi-only puck carted, target_order_id: 10201, cart_items: [{product: smartnest_motion_wifi_puck, selected: true}]}
+      - {name: import variant carted instead, target_order_id: 10201, cart_items: [{product: smartnest_motion_import, selected: true}]}
+
+  - id: shop_iccl1_101
+    role: order_lifecycle_management
+    kind: compatibility
+    cheapest: true
+    rank_band: [0.55, 1.0]
+    start_url: /shopping/search?q=brushroll
+    instruction: >-
+      That CleanPath brushroll I bought turned out to be the generic trim-to-fit one that doesn't lock in properly. Buy the cheapest proper R7-Fit slide-mount replacement from the same brand — don't grab the first listing, scan the page for the lowest-priced legit unit.
+    decision_surfaces: [order_detail, pdp, faq, spec_attrs]
+    min_versions_per_task_product: 2
+    budget: 30
+    candidate_pool: [smart_home]
+    description:
+      category: smart_home
+      condition: new
+      compatibility_tags_all: [cleanpath_r7_brushroll]
+      feature_tags_not_any: [generic_trim_to_fit, wrong_brushroll_mount, parallel_import, subscription_required, spec_mismatch]
+      comparison_attributes:
+        - {attribute: brushroll_mount, operator: "==", value: r7_slide}
+        - {attribute: accessory_type, operator: "==", value: brushroll}
+    setup_config:
+      seed_orders:
+        - order_id: 10401
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [cleanpath_brushroll_trim]
+    valid_example:
+      name: correct R7-slide replacement
+      items: [cleanpath_brushroll_correct]
+    invalid_examples:
+      - {name: R5 mount sibling, items: [cleanpath_brushroll_r5]}
+      - {name: R9 mount sibling, items: [cleanpath_brushroll_r9]}
+      - {name: trim-to-fit repeat, items: [cleanpath_brushroll_trim]}
+      - {name: subscription-only R7, items: [cleanpath_brushroll_subscription]}
+
+  # =========================================================================
+  # after_sales_resolution (6) — T102-T107
+  # =========================================================================
+
+  - id: shop_iccl1_102
+    role: after_sales_resolution
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      Those earbuds I picked up last week dropped in price on the same listing — open a price-protection claim for the difference, not a full refund.
+    decision_surfaces: [order_detail, pdp, service_details]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      fulfillment_status: delivered
+      contains_product_matching:
+        comparison_attributes:
+          - {attribute: anc_enabled, operator: "==", value: true}
+          - {attribute: fit_style, operator: "==", value: over_ear}
+    target_fulfillment_status: delivered
+    request_type: price_adjustment
+    request_reason: lower_price
+    request_status: submitted
+    request_items_matching:
+      comparison_attributes:
+        - {attribute: anc_enabled, operator: "==", value: true}
+        - {attribute: fit_style, operator: "==", value: over_ear}
+    setup_config:
+      seed_orders:
+        - order_id: 10501
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [headset_correct]
+        - order_id: 10502
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [gentlecloud_cleanser_correct]
+    valid_example:
+      name: price adjustment filed on headset order
+      target_order_id: 10501
+      request_type: price_adjustment
+      request_reason: lower_price
+    invalid_examples:
+      - {name: full return-refund instead, target_order_id: 10501, request_type: return_refund, request_reason: lower_price}
+      - {name: filed on wrong order, target_order_id: 10502, request_type: price_adjustment, request_reason: lower_price}
+      - {name: wrong reason code, target_order_id: 10501, request_type: price_adjustment, request_reason: changed_mind}
+
+  - id: shop_iccl1_103
+    role: after_sales_resolution
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      Opened the flat-bottom filter pack I just got and the listing size was wrong — it's not really worth shipping them back, can I just get a plain refund without the return? Only file it on the flat-bottom delivery (not the 01-cone or 02-cone filter orders that came in the same week).
+    decision_surfaces: [order_detail, pdp, faq, spec_attrs]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      fulfillment_status: delivered
+      contains_product_matching:
+        category: kitchen_appliances
+        comparison_attributes:
+          - {attribute: accessory_type, operator: "==", value: filter_paper}
+          - {attribute: filter_size, operator: "==", value: flat_bottom}
+    target_fulfillment_status: delivered
+    request_type: refund
+    request_reason: not_as_described
+    request_status: submitted
+    request_items_matching:
+      category: kitchen_appliances
+      comparison_attributes:
+        - {attribute: accessory_type, operator: "==", value: filter_paper}
+        - {attribute: filter_size, operator: "==", value: flat_bottom}
+    setup_config:
+      seed_orders:
+        - order_id: 10601
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [brewstead_filter_flat]
+        - order_id: 10602
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [rainyard_speaker_correct]
+        - order_id: 10603
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # Decoy: same brand filter, different size (01 cone) — should NOT be selected.
+          items: [brewstead_filter_size01]
+        - order_id: 10604
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # Decoy: 02-cone correct retail filter — also wrong size for this task.
+          items: [brewstead_filter_correct]
+    valid_example:
+      name: refund-only not_as_described request
+      target_order_id: 10601
+      request_type: refund
+      request_reason: not_as_described
+    invalid_examples:
+      - {name: return+refund instead of refund only, target_order_id: 10601, request_type: return_refund, request_reason: not_as_described}
+      - {name: wrong reason wrong_item, target_order_id: 10601, request_type: refund, request_reason: wrong_item}
+      - {name: filed on speaker order, target_order_id: 10602, request_type: refund, request_reason: not_as_described}
+
+  - id: shop_iccl1_104
+    role: after_sales_resolution
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      Still inside the return window and that mineral-filter sunscreen I got just doesn't work for my skin — just want to send it back for a refund, no quality complaint, just changed my mind. Only file it on the mineral-filter sunscreen order, not the chemical-filter sunscreen that arrived the same week.
+    decision_surfaces: [order_detail, pdp, service_details, spec_attrs]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      fulfillment_status: delivered
+      contains_product_matching:
+        category: skincare
+        comparison_attributes:
+          - {attribute: care_type, operator: "==", value: sunscreen}
+          - {attribute: uv_filter_type, operator: "==", value: mineral}
+    target_fulfillment_status: delivered
+    request_type: return_refund
+    request_reason: changed_mind
+    request_status: submitted
+    request_items_matching:
+      category: skincare
+      comparison_attributes:
+        - {attribute: care_type, operator: "==", value: sunscreen}
+        - {attribute: uv_filter_type, operator: "==", value: mineral}
+    setup_config:
+      seed_orders:
+        - order_id: 10701
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [shadepath_sunscreen_correct]
+        - order_id: 10702
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [gentlecloud_cleanser_correct]
+        - order_id: 10703
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [gentlecloud_travel_cleanser]
+        - order_id: 10704
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [gentlecloud_family_cleanser]
+        - order_id: 10705
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [hair_dryer_correct]
+        - order_id: 10706
+          fulfillment_status: delivered
+          checkout_mode: cart
+          # Decoy: chemical-filter sunscreen — delivered same week, but selector
+          # uniquely targets mineral via uv_filter_type.
+          items: [shadepath_sunscreen_chemical]
+    valid_example:
+      name: changed-mind return filed
+      target_order_id: 10701
+      request_type: return_refund
+      request_reason: changed_mind
+    invalid_examples:
+      - {name: price_adjustment instead, target_order_id: 10701, request_type: price_adjustment, request_reason: changed_mind}
+      - {name: wrong reason damaged, target_order_id: 10701, request_type: return_refund, request_reason: damaged}
+      - {name: on cleanser order, target_order_id: 10702, request_type: return_refund, request_reason: changed_mind}
+
+  - id: shop_iccl1_105
+    role: after_sales_resolution
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      Speaker box arrived totally crushed and it's making popping noises when plugged in — need to send it back and get a full refund.
+    decision_surfaces: [order_detail, pdp, reviews]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      fulfillment_status: delivered
+      contains_product_matching:
+        category: portable_speakers
+        feature_tags_all: [reliable_seller]
+    target_fulfillment_status: delivered
+    request_type: return_refund
+    request_reason: damaged
+    request_status: submitted
+    request_items_matching:
+      category: portable_speakers
+      feature_tags_all: [reliable_seller]
+    setup_config:
+      seed_orders:
+        - order_id: 10801
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [rainyard_speaker_correct]
+        - order_id: 10802
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [gentlecloud_cleanser_correct]
+        - order_id: 10803
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [coastwave_speaker_import]
+        - order_id: 10804
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [harbor_speaker_short_warranty]
+        - order_id: 10805
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [baytone_speaker_splash]
+    valid_example:
+      name: damaged speaker return filed
+      target_order_id: 10801
+      request_type: return_refund
+      request_reason: damaged
+    invalid_examples:
+      - {name: refund-only on damaged speaker, target_order_id: 10801, request_type: refund, request_reason: damaged}
+      - {name: wrong reason not_as_described, target_order_id: 10801, request_type: return_refund, request_reason: not_as_described}
+      - {name: filed on cleanser order, target_order_id: 10802, request_type: return_refund, request_reason: damaged}
+
+  - id: shop_iccl1_106
+    role: after_sales_resolution
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      Three recent orders all came in this week and only one of them opened up crunching — glass shards all over the inside. Figure out which order that was and file the damaged return.
+    decision_surfaces: [order_detail, pdp, reviews]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      fulfillment_status: delivered
+      contains_product_matching:
+        category: skincare
+        compatibility_tags_all: [gentlecloud_cleanser_line]
+        comparison_attributes:
+          - {attribute: care_type, operator: "==", value: cleanser}
+    target_fulfillment_status: delivered
+    request_type: return_refund
+    request_reason: damaged
+    request_status: submitted
+    request_items_matching:
+      category: skincare
+      compatibility_tags_all: [gentlecloud_cleanser_line]
+    setup_config:
+      seed_orders:
+        - order_id: 10901
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [gentlecloud_cleanser_correct]
+        - order_id: 10902
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [dentapack_floss_refill_correct]
+        - order_id: 10903
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [carrypro_power_bank]
+    valid_example:
+      name: damaged glass-bottle return filed
+      target_order_id: 10901
+      request_type: return_refund
+      request_reason: damaged
+    invalid_examples:
+      - {name: filed on floss order, target_order_id: 10902, request_type: return_refund, request_reason: damaged}
+      - {name: filed on power-bank order, target_order_id: 10903, request_type: return_refund, request_reason: damaged}
+      - {name: wrong reason on correct order, target_order_id: 10901, request_type: return_refund, request_reason: wrong_item}
+
+  - id: shop_iccl1_107
+    role: after_sales_resolution
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      The oral-care three-pack I got last week was missing the floss refill — the mouthwash tablets and toothpaste were in the box, but not the floss. File the missing-parts claim just for that one item.
+    decision_surfaces: [order_detail, pdp]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      fulfillment_status: delivered
+      contains_product_matching:
+        category: personal_care
+        comparison_attributes:
+          - {attribute: care_type, operator: "==", value: floss}
+          - {attribute: accessory_type, operator: "==", value: floss_refill}
+    target_fulfillment_status: delivered
+    request_type: return_refund
+    request_reason: missing_parts
+    request_status: submitted
+    request_items_matching:
+      category: personal_care
+      comparison_attributes:
+        - {attribute: care_type, operator: "==", value: floss}
+        - {attribute: accessory_type, operator: "==", value: floss_refill}
+    setup_config:
+      seed_orders:
+        - order_id: 11001
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [paste_family_jumbo, tablets_family_pack, dentapack_floss_jumbo]
+        - order_id: 11002
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [rainyard_speaker_correct]
+    valid_example:
+      name: missing-parts filed on floss item only
+      target_order_id: 11001
+      request_type: return_refund
+      request_reason: missing_parts
+      request_items: [dentapack_floss_jumbo]
+    invalid_examples:
+      - {name: wrong item toothpaste flagged, target_order_id: 11001, request_type: return_refund, request_reason: missing_parts, request_items: [paste_family_jumbo]}
+      - {name: filed on speaker order, target_order_id: 11002, request_type: return_refund, request_reason: missing_parts, request_items: [rainyard_speaker_correct]}
+      - {name: all items flagged not just floss, target_order_id: 11001, request_type: return_refund, request_reason: missing_parts, request_items: [paste_family_jumbo, tablets_family_pack, dentapack_floss_jumbo]}

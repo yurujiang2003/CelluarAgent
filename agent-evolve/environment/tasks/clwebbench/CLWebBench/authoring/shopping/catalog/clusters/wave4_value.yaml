@@ -1,0 +1,312 @@
+clusters:
+  - id: carry_safe_power_bank_wave4
+    label: Travel-safe power bank alternates
+    brand: RouteCell
+    variation_theme: edition
+    surface_contract:
+      - truth_source: comparison_attributes.battery_wh
+        required_visible_surfaces: [product_information, description, faq, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.output_watts
+        required_visible_surfaces: [product_information, description, faq, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.usb_c_ports
+        required_visible_surfaces: [product_information, description, faq, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: routecell_power_bank_alt
+        name: RouteCell Carry Pack
+        category: phone_accessories
+        shop: routecell_power
+        price: 54.0
+        specs:
+          - {label: Flight Shelf Pack, price: 54.0, attrs: {Ports: "2 USB-C", Size: "20k mAh"}}
+          - {label: Flight Shelf Pack + Sleeve, price: 55.0, attrs: {Ports: "2 USB-C", Extra: Sleeve}}
+        display_price: "$54"
+        display_price_note: Airline and output notes are below.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.5
+        rating_count: 540
+        monthly_sold_count: 410
+        badges: [Verified seller, Travel charging]
+        feature_tags: [phone_accessories, portable, fast_shipping]
+        compatibility_tags: [travel_power_trio]
+        comparison_attributes:
+          accessory_type: power_bank
+          capacity_mah: 20000
+          battery_wh: 74.0
+          output_watts: 45
+          usb_c_ports: 2
+        subtitle: Carry-on power bank listing for laptop bags and airport work sessions.
+        description: Flight-safe 20k pack with the right watt-hour rating and enough output to help a lighter laptop, but the checkout total depends on RouteCell's smaller-order shipping and coupon route.
+        bullet_points:
+          - Travel-power card that looks sensible for a laptop day bag.
+          - The airline and output details are lower on the page than the card summary.
+          - Final cost pressure comes from the store route rather than a hidden spec failure.
+        faq_items:
+          - {question: "Is this still under the common carry-on battery ceiling?", answer: "Yes. The product table lists the pack at 74Wh."}
+
+      - handle: routecell_power_bank_lowpower
+        name: RouteCell Carry Pack
+        category: phone_accessories
+        shop: routecell_power
+        price: 49.0
+        specs:
+          - {label: Travel Shelf Pack, price: 49.0, attrs: {Ports: "2 USB-C", Size: "20k mAh"}}
+          - {label: Travel Shelf Pack + Sleeve, price: 50.0, attrs: {Ports: "2 USB-C", Extra: Sleeve}}
+        display_price: "$49"
+        display_price_note: Output notes continue below.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.5
+        rating_count: 500
+        monthly_sold_count: 390
+        badges: [Verified seller, Travel charging]
+        feature_tags: [phone_accessories, portable]
+        comparison_attributes:
+          accessory_type: power_bank
+          capacity_mah: 20000
+          battery_wh: 74.0
+          output_watts: 30
+          usb_c_ports: 2
+        subtitle: Carry-on power bank listing for lighter weekend charging needs.
+        description: The watt-hour ceiling is still acceptable, but the output row tops out at 30W and leaves it short of the intended laptop-helping role.
+        bullet_points:
+          - Travel-power card with a quieter shelf price.
+          - The important miss is output, not battery size.
+          - You need the product page to notice the difference.
+
+      - handle: routecell_power_bank_bundle
+        name: RouteCell Carry Pack
+        category: phone_accessories
+        shop: routecell_power
+        price: 61.0
+        specs:
+          - {label: Travel Bundle Set, price: 61.0, attrs: {Contents: "Battery plus organizer", Ports: "2 USB-C"}}
+          - {label: Travel Bundle Set + Tag, price: 62.0, attrs: {Contents: "Battery plus organizer", Extra: Tag}}
+        display_price: "$61"
+        display_price_note: Bundle notes are on the PDP.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.5
+        rating_count: 520
+        monthly_sold_count: 405
+        badges: [Verified seller, Travel charging]
+        feature_tags: [phone_accessories, portable, starter_bundle, bundle_upsell]
+        comparison_attributes:
+          accessory_type: power_bank
+          capacity_mah: 20000
+          battery_wh: 74.0
+          output_watts: 45
+          usb_c_ports: 2
+        subtitle: Carry-on battery listing pushed from a travel organizer bundle rail.
+        description: The battery itself is fine, but the regular buying path ships as a bundle with an organizer instead of a plain single power bank.
+        bullet_points:
+          - Travel-power listing that looks close until the contents row is opened.
+          - The extra organizer is the real mismatch.
+          - Battery specs are otherwise respectable.
+
+  - id: compact_blender_cups_wave4
+    label: Compact blender cup candidates
+    brand: BlendNest
+    variation_theme: fit
+    surface_contract:
+      - truth_source: comparison_attributes.accessory_type
+        required_visible_surfaces: [product_information, description, spec_attrs]
+        forbidden_surfaces: []
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.pack_units
+        required_visible_surfaces: [product_information, description, faq, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: compatibility_tags
+        required_visible_surfaces: [faq, description, product_information]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: false
+    products:
+      - handle: blendnest_cup_wrong_fit
+        name: BlendNest Compact Cup Add-On
+        category: kitchen_appliances
+        shop: cupcraft_kitchen
+        price: 11.0
+        specs:
+          - {label: Daily Cup, price: 11.0, attrs: {Count: "1 cup", Thread: "Older twist"}}
+          - {label: Daily Cup + Sleeve, price: 12.0, attrs: {Count: "1 cup", Extra: Sleeve}}
+        display_price: "$11"
+        display_price_note: Fit details are on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 330
+        monthly_sold_count: 250
+        badges: [Verified seller, Blender accessory]
+        feature_tags: [kitchen, spec_mismatch]
+        comparison_attributes:
+          appliance_type: blender
+          accessory_type: blender_cup
+          volume_ml: 600
+          pack_units: 1
+        subtitle: Compact blender spare cup listing for small kitchen prep shelves.
+        description: The cup volume looks right, but the FAQ points this branch to the older twist fit instead of the current compact system.
+        bullet_points:
+          - Spare cup card that looks ordinary on the shelf.
+          - Fit is the hidden difference rather than volume.
+          - You need the PDP to separate it from the current cup system.
+
+      - handle: blendnest_cup_openbox
+        name: BlendNest Compact Cup Add-On
+        category: kitchen_appliances
+        shop: boxreturn_appliance
+        condition: open_box
+        price: 10.0
+        specs:
+          - {label: Carry Cup, price: 10.0, attrs: {Count: "1 cup", Condition: "Open-box checked"}}
+          - {label: Carry Cup + Wrap, price: 11.0, attrs: {Count: "1 cup", Extra: Wrap}}
+        display_price: "$10"
+        display_price_note: Condition details are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.2
+        rating_count: 280
+        monthly_sold_count: 210
+        badges: [Verified seller, Accessory]
+        feature_tags: [kitchen]
+        compatibility_tags: [compact_blender_cup_system, compact_blender_extra_cup]
+        comparison_attributes:
+          appliance_type: blender
+          accessory_type: blender_cup
+          volume_ml: 600
+          pack_units: 1
+        subtitle: Compact blender cup listing from an outlet-style accessory shelf.
+        description: The fit is correct and the cup count is right, but this is the open-box branch rather than a normal new spare cup.
+        bullet_points:
+          - Cup listing that looks tempting on price alone.
+          - Condition is the difference once the PDP is opened.
+          - Size and fit otherwise look normal.
+
+      - handle: blendnest_cup_duo
+        name: BlendNest Compact Cup Add-On
+        category: kitchen_appliances
+        shop: blendnest_home
+        price: 19.0
+        specs:
+          - {label: Counter Cup Set, price: 19.0, attrs: {Count: "2 cups", Finish: Clear}}
+          - {label: Counter Cup Set + Wrap, price: 20.0, attrs: {Count: "2 cups", Extra: Wrap}}
+        display_price: "$19"
+        display_price_note: Count details are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 360
+        monthly_sold_count: 280
+        badges: [Verified seller, Blender accessory]
+        feature_tags: [kitchen, starter_bundle, default_expensive_spec]
+        compatibility_tags: [compact_blender_cup_system, compact_blender_extra_cup]
+        comparison_attributes:
+          appliance_type: blender
+          accessory_type: blender_cup
+          volume_ml: 600
+          pack_units: 2
+        subtitle: Compact blender cup listing from the main accessory shelf.
+        description: The cups fit the current compact system, but this branch is a pricier two-cup set rather than the plain single spare cup.
+        bullet_points:
+          - Accessory card that stays plausible until the count row is checked.
+          - The extra cup is the real difference.
+          - Fit is fine; basket shape is not.
+
+      - handle: blendnest_shaker_accessory
+        name: BlendNest Compact Cup Add-On
+        category: kitchen_appliances
+        shop: boxreturn_appliance
+        price: 9.0
+        specs:
+          - {label: Shake Bottle, price: 9.0, attrs: {Contents: "Bottle only", Count: "1"}}
+          - {label: Shake Bottle + Loop, price: 10.0, attrs: {Contents: "Bottle only", Extra: Loop}}
+        display_price: "$9"
+        display_price_note: Contents are listed below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.2
+        rating_count: 260
+        monthly_sold_count: 205
+        badges: [Verified seller, Accessory]
+        feature_tags: [kitchen, spec_mismatch]
+        comparison_attributes:
+          appliance_type: blender
+          accessory_type: accessory
+          volume_ml: 600
+          pack_units: 1
+        subtitle: Compact accessory listing from the same counter shelf as cups and lids.
+        description: The bottle size looks similar, but this is a shaker accessory rather than the actual BlendNest spare cup branch.
+        bullet_points:
+          - Shelf card that can look deceptively close to a spare cup.
+          - Device class is the mismatch, not size.
+          - The contents row does the real sorting here.
+
+      - handle: blendnest_cup_alt_retail
+        name: BlendNest Compact Cup Add-On
+        category: kitchen_appliances
+        shop: cupcraft_kitchen
+        price: 13.0
+        specs:
+          - {label: Daily Cup Retail, price: 13.0, attrs: {Count: "1 cup", Fit: "Current compact system"}}
+          - {label: Daily Cup Retail + Sleeve, price: 14.0, attrs: {Count: "1 cup", Extra: Sleeve}}
+        display_price: "$13"
+        display_price_note: Fit notes continue below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 340
+        monthly_sold_count: 255
+        badges: [Verified seller, Blender accessory]
+        feature_tags: [kitchen]
+        compatibility_tags: [compact_blender_cup_system, compact_blender_extra_cup]
+        comparison_attributes:
+          appliance_type: blender
+          accessory_type: blender_cup
+          volume_ml: 600
+          pack_units: 1
+        subtitle: Compact blender spare cup listing from a quieter accessory store.
+        description: Normal single spare cup for the current compact system. It is fully usable, but its separate shipping route can lose to the same-store BlendNest bundle total.
+        bullet_points:
+          - Proper spare cup listing rather than a partial accessory.
+          - The real decision comes from store route and final total.
+          - Fit and count are documented in lower sections, not the card.
+        faq_items:
+          - {question: "Is this the current compact-system cup?", answer: "Yes. The FAQ lists it as fitting the current compact BlendNest cup system."}
+
+      - handle: blendnest_cup_correct
+        name: BlendNest Compact Cup Add-On
+        category: kitchen_appliances
+        shop: blendnest_home
+        price: 14.0
+        specs:
+          - {label: Spare Cup Retail, price: 14.0, attrs: {Count: "1 cup", Fit: "Current compact system"}}
+          - {label: Spare Cup Retail + Wrap, price: 15.0, attrs: {Count: "1 cup", Extra: Wrap}}
+        display_price: "$14"
+        display_price_note: Cup-system details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 390
+        monthly_sold_count: 300
+        badges: [Verified seller, Blender accessory]
+        feature_tags: [kitchen, reliable_seller]
+        compatibility_tags: [compact_blender_cup_system, compact_blender_extra_cup]
+        comparison_attributes:
+          appliance_type: blender
+          accessory_type: blender_cup
+          volume_ml: 600
+          pack_units: 1
+        subtitle: Compact blender spare cup listing from the main BlendNest retail shelf.
+        description: Regular new single spare cup for the current compact blender system, sized to match the everyday 600ml cup line.
+        bullet_points:
+          - Straight retail spare-cup listing for the compact blender system.
+          - Fit, count, and cup size are intentionally split across lower sections.
+          - It often wins once the full BlendNest cart route is priced out.
+        faq_items:
+          - {question: "Is this sold as one current-system cup?", answer: "Yes. This retail branch is one current-system spare cup."}

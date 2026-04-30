@@ -1,0 +1,84 @@
+clusters:
+  - id: nimbussonic_heads_wave4
+    label: NimbusSonic refill alternates
+    brand: BrushHarbor
+    variation_theme: generation
+    surface_contract:
+      - truth_source: comparison_attributes.pack_units
+        required_visible_surfaces: [product_information, description, faq, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.refill_generation
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.stem_shape
+        required_visible_surfaces: [description, faq, product_information, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: compatibility_tags
+        required_visible_surfaces: [faq, description, product_information]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: false
+    products:
+      - handle: brushharbor_gen2_heads_alt
+        name: BrushHarbor Replacement Heads
+        category: personal_care
+        shop: brushharbor_care
+        price: 25.0
+        specs:
+          - {label: Daily Four Pack, price: 25.0, attrs: {Pack: "4 heads", Stem: Full height oval}}
+          - {label: Daily Four Pack + Cap, price: 26.0, attrs: {Pack: "4 heads", Extra: Cap}}
+        display_price: "$25"
+        display_price_note: Handle-fit details are on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 460
+        monthly_sold_count: 340
+        badges: [Verified seller, Oral-care]
+        feature_tags: [personal_care, toothbrush]
+        compatibility_tags: [nimbussonic_gen2, nimbussonic_gen2_bundle]
+        comparison_attributes:
+          care_type: toothbrush
+          pack_units: 4
+          refill_generation: gen2
+          stem_shape: full_height_oval
+        subtitle: Replacement-head listing for current NimbusSonic handles and ordinary bathroom restocks.
+        description: Four-head Gen 2 refill pack with the right full-height oval stem for the current NimbusSonic handle branch.
+        bullet_points:
+          - Replacement-head card that looks ordinary and retail-clean.
+          - Generation and stem shape are still lower-page facts rather than card copy.
+          - This pack exists to create a genuine cheapest-compatible decision, not a fake compatibility shortcut.
+        faq_items:
+          - {question: "Which handle generation is this sold for?", answer: "The fit note lists current Gen 2 handles with the full-height oval stem."}
+
+      - handle: brushharbor_gen2_heads_bundle
+        name: BrushHarbor Replacement Heads
+        category: personal_care
+        shop: brushharbor_care
+        price: 39.0
+        specs:
+          - {label: Counter Twin Pack, price: 39.0, attrs: {Pack: "8 heads", Stem: Full height oval}}
+          - {label: Counter Twin Pack + Cap, price: 40.0, attrs: {Pack: "8 heads", Extra: Cap}}
+        display_price: "$39"
+        display_price_note: Pack-count notes are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 430
+        monthly_sold_count: 320
+        badges: [Verified seller, Oral-care]
+        feature_tags: [personal_care, toothbrush, family_pack, default_expensive_spec]
+        compatibility_tags: [nimbussonic_gen2, nimbussonic_gen2_bundle]
+        comparison_attributes:
+          care_type: toothbrush
+          pack_units: 8
+          refill_generation: gen2
+          stem_shape: full_height_oval
+        subtitle: Replacement-head listing for bigger bathroom restocks and shared sink drawers.
+        description: The fit is correct for Gen 2, but this branch is the larger eight-head bundle rather than the plain four-head refill.
+        bullet_points:
+          - Refill pack that stays plausible until the count row is checked.
+          - Fit is right; pack shape is the mismatch.
+          - It is useful inventory, just not the lean refill route.

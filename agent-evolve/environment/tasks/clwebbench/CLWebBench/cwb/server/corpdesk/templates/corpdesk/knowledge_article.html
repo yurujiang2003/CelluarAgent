@@ -1,0 +1,74 @@
+{% extends "corpdesk/base.html" %}
+{% block title %}{{ article.title }}{% endblock %}
+{% block content %}
+<section class="section-card">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow mb-1">{{ article.category }}</p>
+            <h2 class="mb-2">{{ article.title }}</h2>
+            <p class="mb-2">{{ article.summary }}</p>
+            <div class="inline-list">
+                <span class="badge-soft">effective {{ article.effective_from }}</span>
+                {% if article.audience %}
+                <span class="badge-soft">{{ article.audience }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if supersedes %}
+    <div class="alert-card alert-card-info">
+        This article supersedes <a href="{{ url_for('corpdesk.knowledge_article', slug=supersedes.slug) }}">{{ supersedes.title }}</a>.
+    </div>
+    {% endif %}
+
+    {% for section in article.body_sections %}
+    <section class="article-section">
+        <h4>{{ section.heading }}</h4>
+        {% for paragraph in section.paragraphs %}
+        <p>{{ paragraph }}</p>
+        {% endfor %}
+        {% if section.bullets %}
+        <ul>
+            {% for bullet in section.bullets %}
+            <li>{{ bullet }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% if section.table %}
+        <div class="table-wrap">
+            <table class="table corpdesk-table">
+                <thead>
+                    <tr>
+                        {% for header in section.table.headers %}
+                        <th>{{ header }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in section.table.rows %}
+                    <tr>
+                        {% for cell in row %}
+                        <td>{{ cell }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </section>
+    {% endfor %}
+    {% if article.faq_items %}
+    <h4 class="mt-4">FAQ</h4>
+    <div class="stack-list">
+        {% for faq in article.faq_items %}
+        <div class="list-card">
+            <strong>{{ faq.question }}</strong>
+            <div>{{ faq.answer }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

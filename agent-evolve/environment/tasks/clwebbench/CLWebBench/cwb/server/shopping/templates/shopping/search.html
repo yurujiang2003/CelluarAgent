@@ -1,0 +1,232 @@
+{% extends "shopping/base.html" %}
+{% block title %}Search: {{ query or "All products" }} - BestDeal{% endblock %}
+
+{% block content %}
+<section class="search-shell">
+    <aside class="section-card search-sidebar">
+        <div class="section-header mb-3">
+            <div>
+                <h5 class="mb-1">Filters</h5>
+                <p class="text-muted small mb-0">Refine catalog results with common shopping filters.</p>
+            </div>
+        </div>
+
+        <form method="GET" action="{{ url_for('shopping.search') }}" class="search-filter-form">
+            {% if filters.q %}
+            <input type="hidden" name="q" value="{{ filters.q }}">
+            {% endif %}
+
+            <div class="mb-3">
+                <label for="category" class="small text-muted">Category</label>
+                <select id="category" name="category" class="form-select">
+                    <option value="">All categories</option>
+                    {% for category in filter_options.categories %}
+                    <option value="{{ category }}" {% if filters.category == category %}selected{% endif %}>{{ category.replace('_', ' ')|title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="condition" class="small text-muted">Condition</label>
+                <select id="condition" name="condition" class="form-select">
+                    <option value="">Any condition</option>
+                    {% for condition in filter_options.conditions %}
+                    <option value="{{ condition }}" {% if filters.condition == condition %}selected{% endif %}>{{ condition.title() }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="price_max" class="small text-muted">Price ceiling</label>
+                <select id="price_max" name="price_max" class="form-select">
+                    <option value="">Any price</option>
+                    {% for price_max in filter_options.price_max_choices %}
+                    <option value="{{ price_max }}" {% if filters.price_max == price_max|string %}selected{% endif %}>Up to ${{ price_max }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="rating_min" class="small text-muted">Rating</label>
+                <select id="rating_min" name="rating_min" class="form-select">
+                    <option value="">Any rating</option>
+                    {% for rating_min in filter_options.rating_min_choices %}
+                    <option value="{{ rating_min }}" {% if filters.rating_min == rating_min|string %}selected{% endif %}>{{ rating_min }} and up</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="shipping_speed" class="small text-muted">Shipping speed</label>
+                <select id="shipping_speed" name="shipping_speed" class="form-select">
+                    <option value="">Any speed</option>
+                    {% for speed in filter_options.shipping_speed_choices %}
+                    <option value="{{ speed }}" {% if filters.shipping_speed == speed|string %}selected{% endif %}>Ships within {{ speed }} days</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="delivery_method" class="small text-muted">Delivery method</label>
+                <select id="delivery_method" name="delivery_method" class="form-select">
+                    <option value="">Any delivery method</option>
+                    {% for method in filter_options.delivery_methods %}
+                    <option value="{{ method }}" {% if filters.delivery_method == method %}selected{% endif %}>{{ method.replace('_', ' ')|title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="seller" class="small text-muted">Seller</label>
+                <select id="seller" name="seller" class="form-select">
+                    <option value="">Any seller</option>
+                    <option value="verified" {% if filters.seller == "verified" %}selected{% endif %}>Verified sellers</option>
+                    <option value="official" {% if filters.seller == "official" %}selected{% endif %}>Official stores</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="promo" class="small text-muted">Deals</label>
+                <select id="promo" name="promo" class="form-select">
+                    <option value="">Any deal</option>
+                    <option value="any" {% if filters.promo == "any" %}selected{% endif %}>Deals and savings</option>
+                    <option value="coupon" {% if filters.promo == "coupon" %}selected{% endif %}>Coupon offers</option>
+                    <option value="member" {% if filters.promo == "member" %}selected{% endif %}>Member pricing</option>
+                    <option value="shop_promo" {% if filters.promo == "shop_promo" %}selected{% endif %}>Store savings</option>
+                </select>
+            </div>
+
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="presale_exclude" name="presale" value="exclude" {% if filters.presale == "exclude" %}checked{% endif %}>
+                <label class="form-check-label" for="presale_exclude">Exclude presale listings</label>
+            </div>
+
+            <div class="stack-actions">
+                <button type="submit" class="btn btn-danger">Update results</button>
+                <a class="btn btn-outline-secondary" href="{{ clear_all_href }}">Clear all</a>
+            </div>
+        </form>
+    </aside>
+
+    <section class="search-results-panel">
+        <div class="section-card mb-3">
+            <div class="results-header">
+                <div>
+                    <h4 class="mb-1">
+                        {% if query %}
+                        Results for "{{ query }}"
+                        {% else %}
+                        All products
+                        {% endif %}
+                    </h4>
+                    <p class="text-muted mb-0">
+                        {% if pagination.total %}
+                        Showing {{ pagination.start_index }}-{{ pagination.end_index }} of {{ pagination.total }} results
+                        {% else %}
+                        No products matched the current filters
+                        {% endif %}
+                    </p>
+                </div>
+
+                <form method="GET" action="{{ url_for('shopping.search') }}" class="shop-sort-form">
+                    {% for key, value in sort_form_params.items() %}
+                    <input type="hidden" name="{{ key }}" value="{{ value }}">
+                    {% endfor %}
+                    <label for="sort" class="small text-muted">Sort by</label>
+                    <select id="sort" name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="default" {% if filters.sort == "default" %}selected{% endif %}>Relevance / default</option>
+                        <option value="sales" {% if filters.sort == "sales" %}selected{% endif %}>Best sellers</option>
+                        <option value="price_asc" {% if filters.sort == "price_asc" %}selected{% endif %}>Price: Low to high</option>
+                        <option value="price_desc" {% if filters.sort == "price_desc" %}selected{% endif %}>Price: High to low</option>
+                        <option value="rating" {% if filters.sort == "rating" %}selected{% endif %}>Rating</option>
+                        <option value="shipping" {% if filters.sort == "shipping" %}selected{% endif %}>Shipping speed</option>
+                    </select>
+                </form>
+            </div>
+
+            {% if active_chips %}
+            <div class="chip-row mt-3">
+                {% for chip in active_chips %}
+                <span class="chip chip-neutral">{{ chip.label }}</span>
+                {% endfor %}
+                <a href="{{ clear_all_href }}" class="small">Clear all</a>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if products %}
+        <div class="search-results-list">
+            {% for product in products %}
+            <article class="section-card result-card">
+                <div class="result-card-main">
+                    <div class="chip-row mb-2">
+                        {% if product.featured_label %}
+                        <span class="chip chip-accent">{{ product.featured_label }}</span>
+                        {% endif %}
+                        {% if product.badges %}
+                            {% for badge in product.badges[:2] %}
+                            <span class="chip chip-neutral">{{ badge }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <h5 class="mb-1">
+                        <a href="{{ url_for('shopping.product_detail', pid=product.id) }}" class="text-decoration-none">{{ product.name }}</a>
+                    </h5>
+                    {% if product.subtitle %}
+                    <p class="text-muted small mb-2">{{ product.subtitle }}</p>
+                    {% endif %}
+
+                    <div class="result-meta-row mb-2">
+                        <span>{{ "%.1f"|format(product.rating_avg) }} / 5</span>
+                        <span>{{ "{:,}".format(product.rating_count) }} ratings</span>
+                        <span>{{ product.monthly_sold_display }}</span>
+                    </div>
+
+                    <p class="text-muted small mb-2">
+                        Sold by <a href="{{ url_for('shopping.shop_page', sid=product.shop_id) }}">{{ product.shop_name }}</a>
+                        {% if product.shop_official %}
+                        · Official Store
+                        {% elif product.shop_verified %}
+                        · Verified seller
+                        {% endif %}
+                    </p>
+
+                    <p class="text-muted small mb-2">{{ product.shipping_summary }}</p>
+                </div>
+
+                <div class="result-card-side">
+                    <p class="text-danger fw-bold fs-4 mb-1">{{ product.display_price }}</p>
+                    <a class="btn btn-danger" href="{{ url_for('shopping.product_detail', pid=product.id) }}">View details</a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        {% if pagination.total_pages > 1 %}
+        <nav aria-label="Search result pages" class="section-card pagination-card mt-3">
+            <div class="pagination-row">
+                {% if pagination_links.has_prev %}
+                <a class="btn btn-outline-secondary btn-sm" href="{{ pagination_links.prev_href }}">Previous</a>
+                {% endif %}
+                <div class="chip-row">
+                    {% for page_link in pagination_links.pages %}
+                    <a href="{{ page_link.href }}" class="btn btn-sm {% if page_link.current %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
+                        {{ page_link.number }}
+                    </a>
+                    {% endfor %}
+                </div>
+                {% if pagination_links.has_next %}
+                <a class="btn btn-outline-secondary btn-sm" href="{{ pagination_links.next_href }}">Next</a>
+                {% endif %}
+            </div>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="section-card">
+            <p class="text-muted mb-0">No products matched the current search and filter combination.</p>
+        </div>
+        {% endif %}
+    </section>
+</section>
+{% endblock %}

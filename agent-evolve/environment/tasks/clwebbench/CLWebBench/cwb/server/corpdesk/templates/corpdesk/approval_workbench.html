@@ -1,0 +1,41 @@
+{% extends "corpdesk/base.html" %}
+{% block title %}{{ approval.record_id }} Workbench{% endblock %}
+{% block content %}
+<div class="grid-2">
+    <section class="section-card">
+        <p class="eyebrow mb-1">Approval Workbench</p>
+        <h2 class="mb-2">{{ approval.record_id }}</h2>
+        <p>{{ approval.title }}</p>
+        {% if approval.target_request %}
+        <div class="muted-panel">
+            <strong class="d-block mb-2">Target request</strong>
+            <div><a href="{{ url_for('corpdesk.request_detail', record_id=approval.target_request.record_id) }}">{{ approval.target_request.record_id }}</a></div>
+            <div>{{ approval.target_request.title }}</div>
+            <div class="text-muted small">{{ approval.target_request.record_status_label }} · {{ approval.target_request.record_assignee_team }}</div>
+        </div>
+        {% endif %}
+    </section>
+    <section class="section-card">
+        <form method="POST" action="{{ url_for('corpdesk.approval_workbench_submit', record_id=approval.record_id) }}" aria-label="Approval workbench form">
+            <label class="form-label" for="decision">Decision</label>
+            <select class="form-select mb-3" id="decision" name="decision">
+                {% for option in corpdesk_options("approval_decision") %}
+                <option value="{{ option.ui_option_id }}">{{ option.label }}</option>
+                {% endfor %}
+            </select>
+
+            <label class="form-label" for="reason_code">Decision rationale</label>
+            <select class="form-select mb-3" id="reason_code" name="reason_code">
+                {% for option in corpdesk_options("approval_reason_code") %}
+                <option value="{{ option.ui_option_id }}" {% if corpdesk_ui_id("approval_reason_code", approval.reason_code) == option.ui_option_id %}selected{% endif %}>{{ option.label }}</option>
+                {% endfor %}
+            </select>
+
+            <div class="workbench-actions">
+                <button class="btn btn-primary" type="submit">Submit approval review</button>
+                <a href="{{ url_for('corpdesk.approval_detail', record_id=approval.record_id) }}">Back to approval detail</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

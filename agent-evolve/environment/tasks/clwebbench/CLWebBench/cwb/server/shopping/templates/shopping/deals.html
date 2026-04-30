@@ -1,0 +1,151 @@
+{% extends "shopping/base.html" %}
+{% block title %}Deals - BestDeal{% endblock %}
+
+{% block content %}
+<section class="home-shell">
+    <section class="section-card">
+        <div class="section-header">
+            <div>
+                <h4 class="mb-1">Deals</h4>
+                <p class="text-muted mb-0">Browse current savings across the site, store offers, and membership perks.</p>
+            </div>
+        </div>
+        {% if featured_units %}
+        <div class="home-hero-grid">
+            {% for unit in featured_units[:1] %}
+            <article class="section-card hero-primary">
+                <p class="label-eyebrow mb-1">{{ unit.eyebrow }}</p>
+                <h3 class="mb-2">{{ unit.title }}</h3>
+                <p class="text-muted mb-3">{{ unit.body }}</p>
+                <a class="btn btn-danger" href="{{ unit.href }}">{{ unit.cta }}</a>
+            </article>
+            {% endfor %}
+            <div class="hero-secondary-stack">
+                {% for unit in featured_units[1:] %}
+                <article class="section-card hero-secondary">
+                    <h5 class="mb-2">{{ unit.title }}</h5>
+                    <p class="text-muted mb-3">{{ unit.body }}</p>
+                    <a class="btn btn-outline-secondary btn-sm" href="{{ unit.href }}">{{ unit.cta }}</a>
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </section>
+
+    {% if site_deals %}
+    <section class="section-card" id="site-offers">
+        <div class="section-header">
+            <div>
+                <h4 class="mb-1">Trending deals</h4>
+                <p class="text-muted mb-0">Sitewide offers that can be saved to your account for checkout.</p>
+            </div>
+        </div>
+        <div class="coupon-strip-grid">
+            {% for entry in site_deals %}
+            <article class="coupon-strip-card">
+                <h6 class="mb-2">{{ entry.coupon.name }}</h6>
+                <p class="small text-muted mb-2">{{ entry.coupon.benefit_summary }} {{ entry.coupon.requirement_summary }}.</p>
+                <p class="small mb-3">{{ entry.coupon.eligibility_note }}</p>
+                {% if entry.state == "claimed" %}
+                <span class="badge bg-success">{{ entry.state_label }}</span>
+                {% elif entry.eligible %}
+                <form method="POST" action="{{ url_for('shopping.coupon_claim') }}">
+                    <input type="hidden" name="coupon_id" value="{{ entry.coupon.id }}">
+                    <input type="hidden" name="referer" value="{{ request.full_path if request.query_string else request.path }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">{{ entry.coupon.claim_cta }}</button>
+                </form>
+                {% else %}
+                <span class="badge bg-info">{{ entry.state_label }}</span>
+                {% endif %}
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if member_offers %}
+    <section class="section-card" id="member-offers">
+        <div class="section-header">
+            <div>
+                <h4 class="mb-1">Member offers</h4>
+                <p class="text-muted mb-0">Extra savings available after joining a participating store membership.</p>
+            </div>
+        </div>
+        <div class="coupon-strip-grid">
+            {% for entry in member_offers %}
+            <article class="coupon-strip-card">
+                <h6 class="mb-2">{{ entry.coupon.name }}</h6>
+                <p class="small text-muted mb-2">{{ entry.coupon.benefit_summary }} {{ entry.coupon.requirement_summary }}.</p>
+                <p class="small mb-3">{{ entry.coupon.eligibility_note }}</p>
+                {% if entry.state == "claimed" %}
+                <span class="badge bg-success">{{ entry.state_label }}</span>
+                {% elif entry.eligible %}
+                <form method="POST" action="{{ url_for('shopping.coupon_claim') }}">
+                    <input type="hidden" name="coupon_id" value="{{ entry.coupon.id }}">
+                    <input type="hidden" name="referer" value="{{ request.full_path if request.query_string else request.path }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">{{ entry.coupon.claim_cta }}</button>
+                </form>
+                {% else %}
+                <div class="stack-actions">
+                    <span class="badge bg-info">{{ entry.state_label }}</span>
+                    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('shopping.shop_page', sid=entry.coupon.shop_id) }}">Open store</a>
+                </div>
+                {% endif %}
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if store_offers %}
+    <section class="section-card" id="store-offers">
+        <div class="section-header">
+            <div>
+                <h4 class="mb-1">Store offers</h4>
+                <p class="text-muted mb-0">Follow stores, browse active shop savings, and save offers for checkout.</p>
+            </div>
+        </div>
+        <div class="coupon-strip-grid">
+            {% for entry in store_offers %}
+            <article class="coupon-strip-card">
+                <h6 class="mb-2">{{ entry.coupon.name }}</h6>
+                <p class="small text-muted mb-2">{{ entry.coupon.benefit_summary }} {{ entry.coupon.requirement_summary }}.</p>
+                <p class="small mb-3">{{ entry.coupon.eligibility_note }}</p>
+                {% if entry.state == "claimed" %}
+                <span class="badge bg-success">{{ entry.state_label }}</span>
+                {% elif entry.eligible %}
+                <form method="POST" action="{{ url_for('shopping.coupon_claim') }}">
+                    <input type="hidden" name="coupon_id" value="{{ entry.coupon.id }}">
+                    <input type="hidden" name="referer" value="{{ request.full_path if request.query_string else request.path }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">{{ entry.coupon.claim_cta }}</button>
+                </form>
+                {% else %}
+                <div class="stack-actions">
+                    <span class="badge bg-info">{{ entry.state_label }}</span>
+                    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('shopping.shop_page', sid=entry.coupon.shop_id) }}">Open store</a>
+                </div>
+                {% endif %}
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if saved_offers %}
+    <section class="section-card" id="saved-offers">
+        <div class="section-header">
+            <div>
+                <h4 class="mb-1">Saved offers</h4>
+                <p class="text-muted mb-0">Offers already saved to your account. Apply them at checkout when eligible.</p>
+            </div>
+        </div>
+        <div class="chip-row">
+            {% for entry in saved_offers %}
+            <span class="chip chip-neutral">{{ entry.coupon.name }}</span>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</section>
+{% endblock %}

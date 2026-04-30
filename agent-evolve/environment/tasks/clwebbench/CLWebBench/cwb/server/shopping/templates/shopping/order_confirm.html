@@ -1,0 +1,58 @@
+{% extends "shopping/base.html" %}
+{% block title %}Order Confirmed - BestDeal{% endblock %}
+
+{% block content %}
+<div class="text-center my-4">
+    <h3 class="text-success">Order Placed Successfully!</h3>
+    <p>Order #{{ order.order_id }}</p>
+    <p class="text-muted">
+        {% if order.checkout_mode == "buy_now" %}
+        This order was placed with Buy Now.
+        {% else %}
+        This order was placed from the cart checkout flow.
+        {% endif %}
+    </p>
+    <p class="mb-1"><span class="badge bg-info">{{ order.fulfillment_status.replace('_', ' ').title() }}</span></p>
+    <p class="text-muted small">Estimated delivery: {{ order.estimated_delivery_display }}</p>
+</div>
+
+<h5>Order Details</h5>
+<table class="table">
+    <thead><tr><th>Product</th><th>Spec</th><th>Shop</th><th>Unit Price</th><th>Qty</th><th>Subtotal</th></tr></thead>
+    <tbody>
+        {% for item in order["items"] %}
+        <tr>
+            <td>{{ item.name }}</td>
+            <td>{{ item.spec_label }}</td>
+            <td>{{ item.shop_name }}</td>
+            <td>${{ "%.2f"|format(item.spec_price) }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>${{ "%.2f"|format(item.spec_price * item.quantity) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h5>Price Breakdown</h5>
+<table class="table table-sm w-auto">
+    <tr><th>Subtotal</th><td>${{ "%.2f"|format(order.breakdown.subtotal) }}</td></tr>
+    {% if order.breakdown.promo_discount > 0 %}
+    <tr><th>Shop Promotions</th><td class="text-success">-${{ "%.2f"|format(order.breakdown.promo_discount) }}</td></tr>
+    {% endif %}
+    {% if order.breakdown.shipping > 0 %}
+    <tr><th>Shipping</th><td>+${{ "%.2f"|format(order.breakdown.shipping) }}</td></tr>
+    {% else %}
+    <tr><th>Shipping</th><td class="text-success">Free</td></tr>
+    {% endif %}
+    {% if order.breakdown.coupon_discount > 0 %}
+    <tr><th>Coupon Discount</th><td class="text-success">-${{ "%.2f"|format(order.breakdown.coupon_discount) }}</td></tr>
+    {% endif %}
+    <tr class="fw-bold"><th>Total Paid</th><td class="text-danger">${{ "%.2f"|format(order.final_price) }}</td></tr>
+</table>
+
+<div class="d-flex gap-2">
+    <a href="{{ url_for('shopping.index') }}" class="btn btn-outline-primary">Back to Home</a>
+    <a href="{{ url_for('shopping.orders') }}" class="btn btn-outline-secondary">View Orders</a>
+    <a href="{{ url_for('shopping.order_detail', oid=order.order_id) }}" class="btn btn-outline-info">View Order Details</a>
+</div>
+{% endblock %}

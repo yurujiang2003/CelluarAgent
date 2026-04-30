@@ -1,0 +1,116 @@
+{
+  "promo_strip": [
+    {
+      "type": "coupon_claim",
+      "coupon_id": "c001",
+      "label": "Welcome savings",
+      "title": "Welcome savings",
+      "body": "A site coupon is available for qualifying orders.",
+      "cta": "See deal",
+      "href": "/shopping/deals#site-offers"
+    },
+    {
+      "type": "collection_link",
+      "label": "Fast delivery picks",
+      "title": "Fast delivery picks",
+      "body": "Compare products with shorter dispatch windows.",
+      "href": "/shopping/search?shipping_speed=2",
+      "cta": "See fast delivery",
+      "eyebrow": "Delivery"
+    }
+  ],
+  "hero_campaigns": {
+    "main": {
+      "type": "shop_offer",
+      "shop_id": 1,
+      "eyebrow": "BestDeal picks",
+      "title": "Compare details before checkout",
+      "body": "Open product pages to compare versions, service, reviews, and coupons.",
+      "cta": "Open store"
+    },
+    "secondary": [
+      {
+        "type": "collection_link",
+        "eyebrow": "Deals",
+        "title": "Current store offers",
+        "body": "Browse coupons and threshold promotions.",
+        "href": "/shopping/deals",
+        "cta": "See offers"
+      }
+    ]
+  },
+  "department_rail": [
+    {
+      "label": "Kitchen Appliances",
+      "href": "/shopping/search?category=kitchen_appliances"
+    },
+    {
+      "label": "Over Ear Headphones",
+      "href": "/shopping/search?category=over_ear_headphones"
+    },
+    {
+      "label": "Personal Care",
+      "href": "/shopping/search?category=personal_care"
+    },
+    {
+      "label": "Phone Accessories",
+      "href": "/shopping/search?category=phone_accessories"
+    },
+    {
+      "label": "Portable Speakers",
+      "href": "/shopping/search?category=portable_speakers"
+    },
+    {
+      "label": "Skincare",
+      "href": "/shopping/search?category=skincare"
+    },
+    {
+      "label": "Smart Home",
+      "href": "/shopping/search?category=smart_home"
+    },
+    {
+      "label": "Sport Earbuds",
+      "href": "/shopping/search?category=sport_earbuds"
+    },
+    {
+      "label": "Wireless Earbuds",
+      "href": "/shopping/search?category=wireless_earbuds"
+    }
+  ],
+  "collection_rails": [
+    {
+      "title": "Best sellers",
+      "strategy": "best_sellers",
+      "limit": 4,
+      "href": "/shopping/search?sort=sales"
+    },
+    {
+      "title": "Fast delivery",
+      "strategy": "fast_delivery",
+      "limit": 4,
+      "href": "/shopping/search?shipping_speed=2"
+    },
+    {
+      "title": "Budget picks",
+      "strategy": "budget_picks",
+      "limit": 4,
+      "href": "/shopping/search?sort=price_asc"
+    }
+  ],
+  "featured_store_ids": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "search_featured_product_ids": [
+    9,
+    48,
+    17,
+    113,
+    1,
+    11,
+    89,
+    31
+  ]
+}

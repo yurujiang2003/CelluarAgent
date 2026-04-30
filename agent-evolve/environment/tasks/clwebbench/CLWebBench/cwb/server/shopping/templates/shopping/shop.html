@@ -1,0 +1,134 @@
+{% extends "shopping/base.html" %}
+{% block title %}{{ shop.name }} - BestDeal{% endblock %}
+
+{% block content %}
+<section class="shop-shell">
+    <header class="section-card mb-3 shop-topbar">
+        <div class="shop-topbar-main">
+            <p class="label-eyebrow mb-1">Storefront</p>
+            <h3 class="mb-1">{{ shop.name }}</h3>
+            <p class="text-muted mb-2">{{ shop.description }}</p>
+
+            <div class="chip-row mb-2">
+                {% for badge in shop.featured_badges %}
+                <span class="chip chip-accent">{{ badge }}</span>
+                {% endfor %}
+                {% if shop.verified %}
+                <span class="chip chip-neutral">Verified seller</span>
+                {% endif %}
+            </div>
+
+            <div class="store-metrics">
+                <span><strong>{{ "%.1f"|format(shop.rating) }}</strong> store rating</span>
+                <span>{{ "{:,}".format(shop.rating_count) }} ratings</span>
+                <span>{{ "{:,}".format(shop.followers_count) }} followers</span>
+                <span>{{ shop.annual_sales_display }}</span>
+                <span>On BestDeal since {{ shop.open_since }}</span>
+            </div>
+        </div>
+
+        <div class="shop-topbar-actions">
+            <form method="POST" action="{{ url_for('shopping.shop_follow', sid=shop.id) }}">
+                <input type="hidden" name="referer" value="{{ request.full_path if request.query_string else request.path }}">
+                <button type="submit" class="btn {% if is_following %}btn-secondary{% else %}btn-outline-primary{% endif %}">
+                    {% if is_following %}Following{% else %}Follow shop{% endif %}
+                </button>
+            </form>
+            <form method="POST" action="{{ url_for('shopping.shop_membership', sid=shop.id) }}">
+                <input type="hidden" name="referer" value="{{ request.full_path if request.query_string else request.path }}">
+                <button type="submit" class="btn {% if is_member %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
+                    {% if is_member %}Membership active{% else %}Join membership{% endif %}
+                </button>
+            </form>
+            <a class="btn btn-outline-danger" href="{{ url_for('shopping.shop_profile_page', sid=shop.id) }}">View shop profile</a>
+        </div>
+    </header>
+
+    <section class="section-card mb-3">
+        <div class="shop-section-header">
+            <h5 class="mb-0">Store offers</h5>
+            <p class="text-muted small mb-0">Current savings and unlockable offers from this storefront.</p>
+        </div>
+        {% if coupon_groups %}
+        <div class="coupon-strip-grid">
+            {% for group in coupon_groups %}
+            <section class="coupon-strip-card">
+                <h6 class="mb-2">{{ group.title }}</h6>
+                {% for entry in group.coupons %}
+                <article class="coupon-strip-item">
+                    <div class="coupon-strip-copy">
+                        <strong>{{ entry.coupon.name }}</strong>
+                        <p class="small text-muted mb-1 mt-1">{{ entry.coupon.benefit_summary }} {{ entry.coupon.requirement_summary }}.</p>
+                        <p class="small text-muted mb-0">{{ entry.coupon.eligibility_note }}</p>
+                    </div>
+                    <div class="coupon-strip-actions">
+                        {% if entry.state == "claimed" %}
+                        <span class="badge bg-success">{{ entry.state_label }}</span>
+                        {% elif entry.eligible %}
+                        <form method="POST" action="{{ url_for('shopping.coupon_claim') }}">
+                            <input type="hidden" name="coupon_id" value="{{ entry.coupon.id }}">
+                            <input type="hidden" name="referer" value="{{ request.full_path if request.query_string else request.path }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">{{ entry.coupon.claim_cta }}</button>
+                        </form>
+                        {% else %}
+                        <span class="badge bg-info">{{ entry.state_label }}</span>
+                        {% endif %}
+                    </div>
+                </article>
+                {% endfor %}
+            </section>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No shop coupons are available right now.</p>
+        {% endif %}
+    </section>
+
+    <section class="section-card">
+        <div class="store-toolbar">
+            <nav aria-label="Store sections" class="collection-links">
+                {% for section in visible_sections %}
+                <a href="{{ url_for('shopping.shop_page', sid=shop.id, section=section.slug, sort=sort_by) }}" class="btn btn-sm {% if section.slug == active_section.slug %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
+                    {{ section.title }}
+                </a>
+                {% endfor %}
+            </nav>
+
+            <form method="GET" action="{{ url_for('shopping.shop_page', sid=shop.id) }}" class="shop-sort-form">
+                <input type="hidden" name="section" value="{{ active_section.slug }}">
+                <label for="sort" class="small text-muted">Sort by</label>
+                <select id="sort" name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="default" {% if sort_by == "default" %}selected{% endif %}>Default</option>
+                    <option value="sales" {% if sort_by == "sales" %}selected{% endif %}>Best sellers</option>
+                    <option value="price_asc" {% if sort_by == "price_asc" %}selected{% endif %}>Price: Low to high</option>
+                    <option value="price_desc" {% if sort_by == "price_desc" %}selected{% endif %}>Price: High to low</option>
+                </select>
+            </form>
+        </div>
+
+        <div class="recommendation-grid shop-product-grid">
+            {% for product in section_products %}
+            <article class="card recommendation-card">
+                <div class="card-body">
+                    <h6 class="mb-1"><a href="{{ url_for('shopping.product_detail', pid=product.id) }}">{{ product.name }}</a></h6>
+                    <p class="text-danger fw-bold mb-1">{{ product.display_price }}</p>
+                    <p class="small text-muted mb-1">{{ product.monthly_sold_display }}</p>
+                    {% if product.badges %}
+                    <div class="chip-row mb-1">
+                        {% for badge in product.badges[:2] %}
+                        <span class="chip chip-neutral">{{ badge }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    {% if product.condition != "new" %}
+                    <p class="small text-muted mb-0">Condition: {{ product.condition }}</p>
+                    {% endif %}
+                </div>
+            </article>
+            {% else %}
+            <p class="text-muted mb-0">No products are available in this section yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+</section>
+{% endblock %}

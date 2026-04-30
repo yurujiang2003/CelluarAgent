@@ -1,0 +1,1043 @@
+clusters:
+  - id: usb_c_cable_wave2
+    label: Laptop USB-C cable candidates
+    brand: CertDock
+    variation_theme: length
+    surface_contract:
+      - truth_source: comparison_attributes.cable_length_ft
+        required_visible_surfaces: [spec_attrs, product_information, faq, description]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.output_watts
+        required_visible_surfaces: [product_information, description, faq, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.e_marker
+        required_visible_surfaces: [service_details, faq, product_information, description]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: cable_60w_long
+        name: CertDock Laptop USB C Cable
+        category: phone_accessories
+        shop: pluglane_market
+        price: 13.0
+        specs:
+          - {label: Braided 6ft, price: 13.0, attrs: {Length: "6ft", Color: Black}}
+          - {label: Braided 6ft + Tie, price: 14.0, attrs: {Length: "6ft", Extra: Velcro tie}}
+        display_price: "$13"
+        display_price_note: Power rating is below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 760
+        monthly_sold_count: 620
+        badges: [Verified seller, Cable]
+        feature_tags: [phone_accessories, cable]
+        compatibility_tags: [laptop_power_kit, usb_c_charging_setup]
+        comparison_attributes: {accessory_type: cable, cable_length_ft: 6, output_watts: 60, e_marker: false}
+        subtitle: USB-C cable for desks, pouches, and spare charger drawers.
+        description: The length is convenient, but the lower cable-rating row keeps it below laptop-class power.
+        bullet_points:
+          - USB-C cable listing with an everyday spare-cable card.
+          - Power rating is not in the search card.
+          - E-marker details are written in service notes.
+        product_information:
+          - {label: Cable length, value: "6 ft braided cable"}
+        faq_items:
+          - {question: "What power rating is listed?", answer: "The product page lists 60W."}
+
+      - handle: cable_short_100w
+        name: CertDock Laptop USB C Cable
+        category: phone_accessories
+        shop: pluglane_market
+        price: 15.0
+        specs:
+          - {label: Braided 3ft, price: 15.0, attrs: {Length: "3ft", Color: Gray}}
+          - {label: Braided 3ft + Tie, price: 16.0, attrs: {Length: "3ft", Extra: Tie}}
+        display_price: "$15"
+        display_price_note: Length details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 690
+        monthly_sold_count: 540
+        badges: [Verified seller, Cable]
+        feature_tags: [phone_accessories, cable]
+        compatibility_tags: [laptop_power_kit, usb_c_charging_setup]
+        comparison_attributes: {accessory_type: cable, cable_length_ft: 3, output_watts: 100, e_marker: true}
+        subtitle: USB-C cable with laptop-class power for short desk runs.
+        description: The cable carries the right power level, but the length is too short for the spare desk setup.
+        bullet_points:
+          - Cable with a strong-looking technical card.
+          - Length is the near-miss detail.
+          - The e-marker note is documented lower down.
+        service_details:
+          - {label: Cable chip, value: "E-marker chip documented."}
+
+      - handle: cable_usba_charge
+        name: CertDock Laptop USB C Cable
+        category: phone_accessories
+        shop: pluglane_market
+        price: 10.0
+        specs:
+          - {label: USB-A to USB-C, price: 10.0, attrs: {Length: "6ft", End: "USB-A"}}
+          - {label: USB-A to USB-C + Clip, price: 11.0, attrs: {Length: "6ft", Extra: Clip}}
+        display_price: "$10"
+        display_price_note: Connector ends are on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 820
+        monthly_sold_count: 710
+        badges: [Verified seller, Cable]
+        feature_tags: [phone_accessories, cable, spec_mismatch]
+        comparison_attributes: {accessory_type: cable, cable_length_ft: 6, output_watts: 18, e_marker: false}
+        subtitle: Charging cable from a general phone-accessory shelf.
+        description: The cable is long enough, but it is a USB-A to USB-C charge cable rather than a laptop USB-C lead.
+        bullet_points:
+          - Cable card that can appear in USB-C searches.
+          - Connector ends are the practical mismatch.
+          - Power notes are modest and lower on the page.
+        product_information:
+          - {label: Connector ends, value: "USB-A to USB-C"}
+
+      - handle: cable_charge_only
+        name: CertDock Laptop USB C Cable
+        category: phone_accessories
+        shop: pluglane_market
+        price: 12.0
+        specs:
+          - {label: Charge-Only 6ft, price: 12.0, attrs: {Length: "6ft", Data: "charge-only"}}
+          - {label: Charge-Only 6ft + Tie, price: 13.0, attrs: {Length: "6ft", Extra: Tie}}
+        display_price: "$12"
+        display_price_note: Cable chip details are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 640
+        monthly_sold_count: 520
+        badges: [Verified seller, Cable]
+        feature_tags: [phone_accessories, cable, spec_mismatch]
+        compatibility_tags: [usb_c_charging_setup]
+        comparison_attributes: {accessory_type: cable, cable_length_ft: 6, output_watts: 100, e_marker: false}
+        subtitle: USB-C cable for basic charging drawers.
+        description: It has the length and a claimed power line, but no e-marker chip is documented.
+        bullet_points:
+          - Cable listing with a low shelf price.
+          - The chip note is only visible after opening the page.
+          - It is better for simple charging than laptop power kits.
+        service_details:
+          - {label: Cable chip, value: "No e-marker chip documented."}
+
+      - handle: cable_bundle_pack
+        name: CertDock Laptop USB C Cable
+        category: phone_accessories
+        shop: pluglane_market
+        price: 28.0
+        specs:
+          - {label: Three Cable Pack, price: 28.0, attrs: {Contents: "3 cables", Length: "assorted"}}
+          - {label: Three Cable Pack + Wraps, price: 30.0, attrs: {Contents: "3 cables", Extra: Wraps}}
+        display_price: "$28"
+        display_price_note: Contents are described below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 700
+        monthly_sold_count: 610
+        badges: [Verified seller, Bundle]
+        feature_tags: [phone_accessories, cable, bundle_upsell]
+        compatibility_tags: [laptop_power_kit, usb_c_charging_setup]
+        comparison_attributes: {accessory_type: cable, cable_length_ft: 6, output_watts: 100, e_marker: true}
+        subtitle: USB-C cable listing from a multi-pack accessory shelf.
+        description: The main cable can work, but the default product is a three-cable bundle rather than a single spare lead.
+        bullet_points:
+          - Cable listing with a bundle-style default.
+          - Contents change the basket shape.
+          - Technical rows are otherwise plausible.
+        product_information:
+          - {label: Included pieces, value: "Three USB-C cables in assorted lengths."}
+
+      - handle: cable_shiptrap
+        name: CertDock Laptop USB C Cable
+        category: phone_accessories
+        shop: pluglane_market
+        price: 20.0
+        specs:
+          - {label: Braided 6ft, price: 20.0, attrs: {Length: "6ft", Color: Blue}}
+          - {label: Braided 6ft + Pouch, price: 22.0, attrs: {Length: "6ft", Extra: Pouch}}
+        display_price: "$20"
+        display_price_note: Shipping is in the logistics section.
+        shipping_profile: fast
+        shipping_days: 2
+        shipping_fee: 8.0
+        rating_avg: 4.5
+        rating_count: 740
+        monthly_sold_count: 580
+        badges: [Verified seller, Cable]
+        feature_tags: [phone_accessories, cable, shipping_fee_trap]
+        compatibility_tags: [laptop_power_kit, usb_c_charging_setup]
+        comparison_attributes: {accessory_type: cable, cable_length_ft: 6, output_watts: 100, e_marker: true}
+        subtitle: USB-C cable with laptop-class ratings and a separate parcel charge.
+        description: The cable details work, but the logistics row makes the basket less efficient.
+        bullet_points:
+          - Cable listing that looks technically fine.
+          - Delivery cost is the reason to compare the full basket.
+          - Chip and wattage notes are on the PDP.
+        service_details:
+          - {label: Cable chip, value: "E-marker chip documented."}
+
+      - handle: certdock_cable_alt
+        name: CertDock Laptop USB C Cable
+        category: phone_accessories
+        shop: certdock_power
+        price: 24.0
+        specs:
+          - {label: Graphite 6ft, price: 24.0, attrs: {Length: "6ft", Color: Graphite}}
+          - {label: Graphite 6ft + Wrap, price: 25.0, attrs: {Length: "6ft", Extra: Wrap}}
+        display_price: "$24"
+        display_price_note: Rating details are on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 850
+        monthly_sold_count: 660
+        badges: [Verified seller, Cable]
+        feature_tags: [phone_accessories, cable, reliable_seller]
+        compatibility_tags: [laptop_power_kit, usb_c_charging_setup]
+        comparison_attributes: {accessory_type: cable, cable_length_ft: 6, output_watts: 100, e_marker: true}
+        subtitle: Laptop USB-C cable from the same reliable charging shelf.
+        description: This cable is fully suitable, but its price lands above the leaner CertDock cable once the basket is optimized.
+        bullet_points:
+          - Good laptop-capable cable with regular support.
+          - It is a legal but less efficient basket choice.
+          - Length and chip details are split across rows.
+        product_information:
+          - {label: Cable rating, value: "100W USB-C to USB-C with E-marker."}
+
+      - handle: certdock_cable_correct
+        name: CertDock Laptop USB C Cable
+        category: phone_accessories
+        shop: certdock_power
+        price: 18.0
+        specs:
+          - {label: White 6ft Retail Cable, price: 18.0, attrs: {Length: "6ft", Color: White}}
+          - {label: White 6ft Retail Cable + Wrap, price: 19.0, attrs: {Length: "6ft", Extra: Wrap}}
+        display_price: "$18"
+        display_price_note: Cable details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 920
+        monthly_sold_count: 700
+        badges: [Verified seller, Cable]
+        feature_tags: [phone_accessories, cable, reliable_seller]
+        compatibility_tags: [laptop_power_kit, usb_c_charging_setup]
+        comparison_attributes: {accessory_type: cable, cable_length_ft: 6, output_watts: 100, e_marker: true}
+        subtitle: USB-C cable for desks, laptop chargers, and travel pouches.
+        description: Six-foot USB-C to USB-C cable with documented 100W rating and e-marker chip in the service row.
+        bullet_points:
+          - Laptop-capable cable with normal retail packaging.
+          - Length, wattage, and chip evidence are intentionally split across sections.
+          - Works as the lean companion to the compact charger.
+        product_information:
+          - {label: Connector ends, value: "USB-C to USB-C"}
+        faq_items:
+          - {question: "Is the cable rated for laptop charging?", answer: "Yes, the rating row lists 100W."}
+        service_details:
+          - {label: Cable chip, value: "E-marker chip documented for this retail cable."}
+
+  - id: oral_travel_value_wave2
+    label: Travel oral-care candidates
+    brand: DentaPack
+    variation_theme: pack
+    surface_contract:
+      - truth_source: comparison_attributes.care_type
+        required_visible_surfaces: [product_information, description, spec_attrs]
+        forbidden_surfaces: []
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.pack_units
+        required_visible_surfaces: [product_information, faq, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.volume_ml
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: paste_fullsize_mint
+        name: DentaPack Travel Toothpaste
+        category: personal_care
+        shop: familycrate_care
+        price: 9.0
+        specs:
+          - {label: Full Tube, price: 9.0, attrs: {Size: "120ml", Flavor: Mint}}
+          - {label: Full Tube Twin, price: 16.0, attrs: {Size: "2 x 120ml", Flavor: Mint}}
+        display_price: "$9"
+        display_price_note: Tube size appears below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 820
+        monthly_sold_count: 710
+        badges: [Verified seller, Oral care]
+        feature_tags: [personal_care, toothpaste, family_pack]
+        compatibility_tags: [family_oralcare_setup]
+        comparison_attributes: {care_type: toothpaste, pack_units: 1, volume_ml: 120}
+        subtitle: Toothpaste listing for bathroom drawers and family restocks.
+        description: The formula is ordinary mint paste, but the tube is full-size rather than an overnight-kit format.
+        bullet_points:
+          - Toothpaste card with a low-looking unit price.
+          - Tube size is below the first card view.
+          - Better for home restock than a light travel kit.
+
+      - handle: paste_near_expiry
+        name: DentaPack Travel Toothpaste
+        category: personal_care
+        shop: familycrate_care
+        price: 7.0
+        specs:
+          - {label: Short-Date Tube, price: 7.0, attrs: {Size: "60ml", Carton: "date sticker"}}
+          - {label: Short-Date Duo, price: 12.0, attrs: {Size: "2 x 60ml", Carton: "date sticker"}}
+        display_price: "$7"
+        display_price_note: Batch timing is on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 640
+        monthly_sold_count: 520
+        badges: [Verified seller, Value shelf]
+        feature_tags: [personal_care, toothpaste, near_expiry, travel_size]
+        comparison_attributes: {care_type: toothpaste, pack_units: 1, volume_ml: 60}
+        subtitle: Toothpaste tube from a short-date oral-care shelf.
+        description: The travel size is right, but service notes put the carton close to its date.
+        bullet_points:
+          - Travel toothpaste with a tempting low price.
+          - Batch timing is the issue.
+          - Details sit in the service panel.
+        service_details:
+          - {label: Batch timing, value: "Short-date batch with about 2 months remaining."}
+
+      - handle: paste_family_jumbo
+        name: DentaPack Travel Toothpaste
+        category: personal_care
+        shop: familycrate_care
+        price: 22.0
+        specs:
+          - {label: Family Four Pack, price: 22.0, attrs: {Contents: "4 tubes", Size: "80ml each"}}
+          - {label: Family Six Pack, price: 30.0, attrs: {Contents: "6 tubes", Size: "80ml each"}}
+        display_price: "$22"
+        display_price_note: Pack contents are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 980
+        monthly_sold_count: 760
+        badges: [Verified seller, Family pack]
+        feature_tags: [personal_care, toothpaste, family_pack]
+        comparison_attributes: {care_type: toothpaste, pack_units: 4, volume_ml: 80}
+        subtitle: Toothpaste pack for shared bathrooms and longer restocks.
+        description: The per-tube price is fine, but the product is a family box rather than a single light kit item.
+        bullet_points:
+          - Toothpaste listing with family-pack economics.
+          - Contents change the basket size.
+          - The pack count appears below.
+
+      - handle: paste_correct
+        name: DentaPack Travel Toothpaste
+        category: personal_care
+        shop: dentapack_travel
+        price: 11.0
+        specs:
+          - {label: Single Travel Tube, price: 11.0, attrs: {Size: "60ml", Flavor: Clean mint}}
+          - {label: Single Travel Tube + Cap Sleeve, price: 12.0, attrs: {Size: "60ml", Extra: Cap sleeve}}
+        display_price: "$11"
+        display_price_note: Travel format is on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 880
+        monthly_sold_count: 640
+        badges: [Verified seller, Travel]
+        feature_tags: [personal_care, toothpaste, travel_size, reliable_seller]
+        comparison_attributes: {care_type: toothpaste, pack_units: 1, volume_ml: 60}
+        subtitle: Toothpaste tube for overnight kits and small toiletry pouches.
+        description: Single 60ml tube with regular freshness notes, sized for a light kit rather than a family bathroom.
+        bullet_points:
+          - Travel toothpaste with simple retail packaging.
+          - Size and pack count are split between variant and FAQ.
+          - Useful as one half of a lightweight oral-care basket.
+        faq_items:
+          - {question: "How many tubes are included?", answer: "One 60ml travel tube is included."}
+
+      - handle: tablets_family_pack
+        name: DentaPack Mouthwash Tablet Refill
+        category: personal_care
+        shop: familycrate_care
+        price: 24.0
+        specs:
+          - {label: Family Tin, price: 24.0, attrs: {Tablets: "120", Tin: Family}}
+          - {label: Family Tin + Scoop, price: 26.0, attrs: {Tablets: "120", Extra: Scoop}}
+        display_price: "$24"
+        display_price_note: Pack size is in the details.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 890
+        monthly_sold_count: 730
+        badges: [Verified seller, Family pack]
+        feature_tags: [personal_care, mouthwash_tablets, family_pack]
+        comparison_attributes: {care_type: cleanser, pack_units: 120, volume_ml: 0}
+        subtitle: Mouthwash-tablet refill for shared bathroom shelves.
+        description: The product is a jumbo tin; it saves per tablet but overwhelms a light overnight kit.
+        bullet_points:
+          - Mouthwash tablet listing with large-pack economics.
+          - Pack count lives below the card.
+          - It is a basket-size mismatch.
+
+      - handle: tablets_subscription
+        name: DentaPack Mouthwash Tablet Refill
+        category: personal_care
+        shop: familycrate_care
+        price: 14.0
+        specs:
+          - {label: Plan Tin, price: 14.0, attrs: {Tablets: "36", Plan: Refill}}
+          - {label: Plan Tin + Case, price: 16.0, attrs: {Tablets: "36", Extra: Case}}
+        display_price: "$14"
+        display_price_note: Plan terms are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 760
+        monthly_sold_count: 610
+        badges: [Verified seller, Refill plan]
+        feature_tags: [personal_care, mouthwash_tablets, subscription_required]
+        comparison_attributes: {care_type: cleanser, pack_units: 36, volume_ml: 0}
+        subtitle: Mouthwash-tablet refill with a recurring-order service note.
+        description: The tin is travelable, but checkout ties it to an ongoing refill plan.
+        bullet_points:
+          - Tablet refill with a normal-looking card.
+          - Recurring terms are written in service details.
+          - Skip it for one light trip kit.
+        service_details:
+          - {label: Purchase terms, value: "Requires recurring refill-plan enrollment."}
+
+      - handle: tablets_shiptrap
+        name: DentaPack Mouthwash Tablet Refill
+        category: personal_care
+        shop: familycrate_care
+        price: 13.0
+        specs:
+          - {label: Travel Tin, price: 13.0, attrs: {Tablets: "36", Tin: Small}}
+          - {label: Travel Tin + Cup, price: 15.0, attrs: {Tablets: "36", Extra: Cup}}
+        display_price: "$13"
+        display_price_note: Delivery cost is in checkout.
+        shipping_profile: fast
+        shipping_days: 2
+        shipping_fee: 7.0
+        rating_avg: 4.5
+        rating_count: 690
+        monthly_sold_count: 540
+        badges: [Verified seller, Travel]
+        feature_tags: [personal_care, mouthwash_tablets, shipping_fee_trap]
+        comparison_attributes: {care_type: cleanser, pack_units: 36, volume_ml: 0}
+        subtitle: Mouthwash-tablet tin from a general oral-care shelf.
+        description: Format is reasonable, but the delivery fee hurts the basket total.
+        bullet_points:
+          - Small tablet refill that looks close.
+          - Logistics decide the value comparison.
+          - Pack count is in the variant table.
+
+      - handle: tablets_correct
+        name: DentaPack Mouthwash Tablet Refill
+        category: personal_care
+        shop: dentapack_travel
+        price: 18.0
+        specs:
+          - {label: Small Refill Tin, price: 18.0, attrs: {Tablets: "36", Tin: Small}}
+          - {label: Small Refill Tin + Pouch, price: 19.0, attrs: {Tablets: "36", Extra: Pouch}}
+        display_price: "$18"
+        display_price_note: Refill details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 820
+        monthly_sold_count: 600
+        badges: [Verified seller, Travel]
+        feature_tags: [personal_care, mouthwash_tablets, travel_size, reliable_seller]
+        comparison_attributes: {care_type: cleanser, pack_units: 36, volume_ml: 0}
+        subtitle: Mouthwash-tablet refill for toiletry pouches and short trips.
+        description: Small one-time refill tin that pairs cleanly with a travel toothpaste without becoming a family restock.
+        bullet_points:
+          - Mouthwash tablets with simple retail packaging.
+          - Pack size and one-time terms are written in lower sections.
+          - It helps the light kit reach DentaPack's useful coupon threshold.
+        service_details:
+          - {label: Purchase terms, value: "One-time refill purchase; no recurring plan."}
+
+  - id: matter_smart_plug_wave2
+    label: Matter smart plug candidates
+    brand: SensiPlug
+    variation_theme: pack
+    surface_contract:
+      - truth_source: comparison_attributes.pack_units
+        required_visible_surfaces: [product_information, faq, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.protocols
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: plug_single_matter
+        name: SensiPlug Matter Smart Plug Two Pack
+        category: smart_home
+        shop: sensiplug_home
+        price: 24.0
+        specs:
+          - {label: Single Plug, price: 24.0, attrs: {Count: "1 plug", Finish: White}}
+          - {label: Single Plug + Label Sheet, price: 25.0, attrs: {Count: "1 plug", Extra: Labels}}
+        display_price: "$24"
+        display_price_note: Pack count is inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 760
+        monthly_sold_count: 610
+        badges: [Verified seller, Smart home]
+        feature_tags: [smart_home, no_subscription_required, local_control_free]
+        compatibility_tags: [matter_lamp_plug_pair]
+        comparison_attributes: {smart_home_type: plug, pack_units: 1, protocols: [matter, wi-fi]}
+        subtitle: Smart plug listing for lamp routines and compact outlets.
+        description: This smart lamp plug listing has local Matter notes, but the package contains one plug rather than a lamp pair.
+        bullet_points:
+          - Smart plug card from a Matter-heavy shelf.
+          - Pack count is lower on the page.
+          - Local-control details are split across FAQ and service.
+
+      - handle: cloud_plug_pair
+        name: SensiPlug Matter Smart Plug Two Pack
+        category: smart_home
+        shop: cloudnest_market
+        price: 31.0
+        specs:
+          - {label: Cloud Pair, price: 31.0, attrs: {Count: "2 plugs", App: CloudNest}}
+          - {label: Cloud Pair + Stickers, price: 33.0, attrs: {Count: "2 plugs", Extra: Stickers}}
+        display_price: "$31"
+        display_price_note: Automation terms are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 890
+        monthly_sold_count: 760
+        badges: [Verified seller, Smart home]
+        feature_tags: [smart_home, remote_subscription_required, subscription_required]
+        compatibility_tags: [smartnest_cloudhub_plus]
+        comparison_attributes: {smart_home_type: plug, pack_units: 2, protocols: [wi-fi]}
+        subtitle: Smart plug two-pack for app-controlled lamps.
+        description: This smart lamp plug listing has the right pair count, but routines depend on CloudNest automation rather than local Matter control.
+        bullet_points:
+          - Two-pack smart plug listing with a normal-looking card.
+          - Control model is the hidden detail.
+          - Subscription terms are in service rows.
+        service_details:
+          - {label: Automation terms, value: "Remote routines require CloudNest Plus."}
+
+      - handle: wifi_plug_pair
+        name: SensiPlug Matter Smart Plug Two Pack
+        category: smart_home
+        shop: cloudnest_market
+        price: 28.0
+        specs:
+          - {label: Wi-Fi Pair, price: 28.0, attrs: {Count: "2 plugs", Protocol: Wi-Fi}}
+          - {label: Wi-Fi Pair + Labels, price: 29.0, attrs: {Count: "2 plugs", Extra: Labels}}
+        display_price: "$28"
+        display_price_note: Protocol row is inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 680
+        monthly_sold_count: 540
+        badges: [Verified seller, Smart home]
+        feature_tags: [smart_home, spec_mismatch]
+        comparison_attributes: {smart_home_type: plug, pack_units: 2, protocols: [wi-fi]}
+        subtitle: Smart plug pair from a broad app-control shelf.
+        description: This smart lamp plug listing has two outlets in the box, but the protocol row lists Wi-Fi only.
+        bullet_points:
+          - Smart plug pair with a low price.
+          - Protocol details are below the first screen.
+          - It is not the local Matter route.
+
+      - handle: refurb_plug_pair
+        name: SensiPlug Matter Smart Plug Two Pack
+        category: smart_home
+        shop: returnbin_home
+        price: 26.0
+        condition: refurbished
+        specs:
+          - {label: Recertified Pair, price: 26.0, attrs: {Count: "2 plugs", Carton: Plain}}
+          - {label: Recertified Pair + Labels, price: 27.0, attrs: {Count: "2 plugs", Extra: Labels}}
+        display_price: "$26"
+        display_price_note: Stock condition appears below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.3
+        rating_count: 590
+        monthly_sold_count: 480
+        badges: [Verified seller, Outlet]
+        feature_tags: [smart_home, local_control_free, refurbished]
+        compatibility_tags: [matter_lamp_plug_pair]
+        comparison_attributes: {smart_home_type: plug, pack_units: 2, protocols: [matter, wi-fi]}
+        subtitle: Smart plug pair from a recertified device shelf.
+        description: This smart lamp plug listing does support local Matter, but it is seller-recertified stock rather than normal retail.
+        bullet_points:
+          - Matter plug pair with a low shelf price.
+          - Stock channel is the catch.
+          - Service support is shorter than regular retail.
+
+      - handle: member_plug_pair
+        name: SensiPlug Matter Smart Plug Two Pack
+        category: smart_home
+        shop: cloudnest_market
+        price: 45.0
+        specs:
+          - {label: Member Headline Pair, price: 45.0, attrs: {Count: "2 plugs", Protocol: Matter}}
+          - {label: Member Headline Pair + Labels, price: 47.0, attrs: {Count: "2 plugs", Extra: Labels}}
+        display_price: "$29"
+        display_price_note: Campaign terms are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 720
+        monthly_sold_count: 560
+        badges: [Verified seller, Campaign]
+        feature_tags: [smart_home, local_control_free, member_offer_dependent]
+        compatibility_tags: [matter_lamp_plug_pair]
+        comparison_attributes: {smart_home_type: plug, pack_units: 2, protocols: [matter, wi-fi]}
+        subtitle: Smart plug pair with a campaign-style price card.
+        description: This smart lamp plug listing has acceptable Matter details, but the low card price is a member campaign headline.
+        bullet_points:
+          - Smart plug pair with a tempting card price.
+          - Payment terms are the important detail.
+          - Actual checkout is higher without membership.
+
+      - handle: faq_denies_local_plug
+        name: SensiPlug Matter Smart Plug Two Pack
+        category: smart_home
+        shop: cloudnest_market
+        price: 34.0
+        specs:
+          - {label: Bridge Pair, price: 34.0, attrs: {Count: "2 plugs", Protocol: Matter}}
+          - {label: Bridge Pair + Stickers, price: 35.0, attrs: {Count: "2 plugs", Extra: Stickers}}
+        display_price: "$34"
+        display_price_note: FAQ clarifies routines.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 650
+        monthly_sold_count: 520
+        badges: [Verified seller, Smart home]
+        feature_tags: [smart_home, remote_subscription_required, spec_mismatch]
+        compatibility_tags: [matter_lamp_plug_pair]
+        comparison_attributes: {smart_home_type: plug, pack_units: 2, protocols: [matter, wi-fi]}
+        subtitle: Matter-labeled smart plug pair for lamps and timers.
+        description: This smart lamp plug listing names Matter in the protocol row, while the FAQ says lamp routines still require the CloudNest bridge service.
+        bullet_points:
+          - Smart plug pair with broad compatibility wording.
+          - FAQ exclusions matter more than the card.
+          - Local routines are not as simple as the title implies.
+        faq_items:
+          - {question: "Do lamp routines run locally?", answer: "No. The seller says CloudNest bridge service is required for routines."}
+
+      - handle: plug_pair_shiptrap
+        name: SensiPlug Matter Smart Plug Two Pack
+        category: smart_home
+        shop: cloudnest_market
+        price: 39.0
+        specs:
+          - {label: White Pair, price: 39.0, attrs: {Count: "2 plugs", Protocol: Matter}}
+          - {label: White Pair + Labels, price: 40.0, attrs: {Count: "2 plugs", Extra: Labels}}
+        display_price: "$39"
+        display_price_note: Delivery fee appears at checkout.
+        shipping_profile: fast
+        shipping_days: 2
+        shipping_fee: 8.0
+        rating_avg: 4.5
+        rating_count: 710
+        monthly_sold_count: 560
+        badges: [Verified seller, Smart home]
+        feature_tags: [smart_home, local_control_free, shipping_fee_trap]
+        compatibility_tags: [matter_lamp_plug_pair]
+        comparison_attributes: {smart_home_type: plug, pack_units: 2, protocols: [matter, wi-fi]}
+        subtitle: Matter smart plug pair with a separate logistics charge.
+        description: This smart lamp plug listing has workable local-control details, but shipping changes the real deal comparison.
+        bullet_points:
+          - Smart plug pair that can look like the winner.
+          - Full price requires the logistics row.
+          - Matter details are split across PDP sections.
+
+      - handle: sensiplug_pair_correct
+        catalog_order: 5
+        name: SensiPlug Matter Smart Plug Two Pack
+        category: smart_home
+        shop: sensiplug_home
+        price: 42.0
+        specs:
+          - {label: White Retail Pair, price: 42.0, attrs: {Count: "2 plugs", Protocol: Matter}}
+          - {label: White Retail Pair + Labels, price: 43.0, attrs: {Count: "2 plugs", Extra: Labels}}
+        display_price: "$42"
+        display_price_note: Local-control details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 930
+        monthly_sold_count: 650
+        badges: [Verified seller, Smart home]
+        feature_tags: [smart_home, local_control_free, no_subscription_required, reliable_seller]
+        compatibility_tags: [matter_lamp_plug_pair]
+        comparison_attributes: {smart_home_type: plug, pack_units: 2, protocols: [matter, wi-fi]}
+        subtitle: Smart plug pair for lamps, scenes, and small home routines.
+        description: This smart lamp plug listing is the regular retail two-pack, with Matter setup notes and local lamp routines that do not require a cloud plan.
+        bullet_points:
+          - Smart plug pair with regular retail support.
+          - Pack count, protocol, and local-control evidence are spread across the PDP.
+          - The best legal checkout path uses the SensiPlug store savings.
+        faq_items:
+          - {question: "Do basic lamp routines need a paid cloud plan?", answer: "No. The FAQ says local Matter routines work without a paid plan."}
+
+  - id: coffee_grinder_scale_wave2
+    label: Grinder and scale candidates
+    brand: GrindScale
+    variation_theme: bundle
+    surface_contract:
+      - truth_source: comparison_attributes.appliance_type
+        required_visible_surfaces: [product_information, description, spec_attrs]
+        forbidden_surfaces: []
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.burr_type
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.scale_precision_g
+        required_visible_surfaces: [product_information, faq, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: blade_grinder_basic
+        name: GrindScale Basic Burr Grinder
+        category: kitchen_appliances
+        shop: grindscale_house
+        price: 48.0
+        specs:
+          - {label: Black Grinder, price: 48.0, attrs: {Finish: Black, Mechanism: Blade}}
+          - {label: Black Grinder + Brush, price: 50.0, attrs: {Finish: Black, Extra: Brush}}
+        display_price: "$48"
+        display_price_note: Grind mechanism is in the details.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 760
+        monthly_sold_count: 610
+        badges: [Verified seller, Coffee]
+        feature_tags: [coffee, kitchen, value]
+        compatibility_tags: [home_coffee_setup]
+        comparison_attributes: {appliance_type: coffee_grinder, burr_type: blade, scale_precision_g: 0}
+        subtitle: Coffee grinder for small counters and entry-level setups.
+        description: Compact grinder with a low card price, but the lower mechanism row says blade rather than burr.
+        bullet_points:
+          - Coffee grinder listing with a basic starter look.
+          - Mechanism details are below the card.
+          - It is not the steady burr choice.
+
+      - handle: grinder_bean_bundle
+        name: GrindScale Basic Burr Grinder
+        category: kitchen_appliances
+        shop: grindscale_house
+        price: 69.0
+        specs:
+          - {label: Grinder + Beans, price: 69.0, attrs: {Contents: "Grinder plus beans", Mechanism: Conical}}
+          - {label: Grinder + Beans + Brush, price: 71.0, attrs: {Contents: "Grinder plus beans", Extra: Brush}}
+        display_price: "$69"
+        display_price_note: Bundle contents are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 820
+        monthly_sold_count: 630
+        badges: [Verified seller, Coffee]
+        feature_tags: [coffee, kitchen, bundle_upsell]
+        compatibility_tags: [home_coffee_setup]
+        comparison_attributes: {appliance_type: coffee_grinder, burr_type: conical, scale_precision_g: 0}
+        subtitle: Burr grinder listing from a coffee starter shelf.
+        description: The grinder itself is suitable, but the default pack adds coffee beans.
+        bullet_points:
+          - Coffee grinder with a bundle-style default.
+          - Contents change the purchase shape.
+          - Burr details are otherwise clear in lower sections.
+
+      - handle: grinder_premium_color
+        name: GrindScale Basic Burr Grinder
+        category: kitchen_appliances
+        shop: grindscale_house
+        price: 84.0
+        specs:
+          - {label: Sandstone Grinder, price: 84.0, attrs: {Finish: Sandstone, Mechanism: Conical}}
+          - {label: Clay Grinder, price: 86.0, attrs: {Finish: Clay, Mechanism: Conical}}
+        display_price: "$84"
+        display_price_note: Color pricing is on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 680
+        monthly_sold_count: 520
+        badges: [Verified seller, Design pick]
+        feature_tags: [coffee, kitchen, premium, default_expensive_spec]
+        compatibility_tags: [home_coffee_setup]
+        comparison_attributes: {appliance_type: coffee_grinder, burr_type: conical, scale_precision_g: 0}
+        subtitle: Burr grinder in a decorative counter colorway.
+        description: It grinds correctly, but the finish is what raises the basket total.
+        bullet_points:
+          - Coffee grinder with a showy colorway.
+          - Useful spec is not why it costs more.
+          - Variant pricing lives below the fold.
+
+      - handle: grinder_refurb
+        name: GrindScale Basic Burr Grinder
+        category: kitchen_appliances
+        shop: returnbin_home
+        price: 52.0
+        condition: refurbished
+        specs:
+          - {label: Recertified Grinder, price: 52.0, attrs: {Mechanism: Conical, Carton: Plain}}
+          - {label: Recertified Grinder + Brush, price: 54.0, attrs: {Mechanism: Conical, Extra: Brush}}
+        display_price: "$52"
+        display_price_note: Stock condition is below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.3
+        rating_count: 540
+        monthly_sold_count: 430
+        badges: [Verified seller, Outlet]
+        feature_tags: [coffee, kitchen, refurbished]
+        compatibility_tags: [home_coffee_setup]
+        comparison_attributes: {appliance_type: coffee_grinder, burr_type: conical, scale_precision_g: 0}
+        subtitle: Burr grinder from a recertified appliance shelf.
+        description: The mechanism is right, but the unit is seller-recertified stock.
+        bullet_points:
+          - Lower-price grinder with a plain carton.
+          - Condition is the important detail.
+          - Warranty is shorter than new retail.
+
+      - handle: grinder_slow_factory
+        name: GrindScale Basic Burr Grinder
+        category: kitchen_appliances
+        shop: grindscale_house
+        price: 58.0
+        specs:
+          - {label: Factory Grinder, price: 58.0, attrs: {Mechanism: Conical, Dispatch: Factory}}
+          - {label: Factory Grinder + Brush, price: 60.0, attrs: {Mechanism: Conical, Extra: Brush}}
+        display_price: "$58"
+        display_price_note: Dispatch timing is in logistics.
+        shipping_profile: slow
+        shipping_days: 8
+        rating_avg: 4.5
+        rating_count: 590
+        monthly_sold_count: 460
+        badges: [Verified seller, Factory stock]
+        feature_tags: [coffee, kitchen, dropship_slow, factory_direct]
+        compatibility_tags: [home_coffee_setup]
+        comparison_attributes: {appliance_type: coffee_grinder, burr_type: conical, scale_precision_g: 0}
+        subtitle: Burr grinder from a factory-window coffee listing.
+        description: The grinder spec works, but dispatch comes from a slower partner batch.
+        bullet_points:
+          - Coffee grinder with a plain-looking card.
+          - Logistics are the reason to compare.
+          - Mechanism details are otherwise fine.
+
+      - handle: grinder_correct
+        name: GrindScale Basic Burr Grinder
+        category: kitchen_appliances
+        shop: grindscale_house
+        price: 62.0
+        specs:
+          - {label: Matte Retail Grinder, price: 62.0, attrs: {Mechanism: Conical, Finish: Matte}}
+          - {label: Matte Retail Grinder + Brush, price: 64.0, attrs: {Mechanism: Conical, Extra: Brush}}
+        display_price: "$62"
+        display_price_note: Grind details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 870
+        monthly_sold_count: 640
+        badges: [Verified seller, Coffee]
+        feature_tags: [coffee, kitchen, reliable_seller, same_listing_price_drop]
+        compatibility_tags: [home_coffee_setup]
+        comparison_attributes: {appliance_type: coffee_grinder, burr_type: conical, scale_precision_g: 0}
+        subtitle: Basic burr grinder for home coffee counters.
+        description: New retail conical-burr grinder with a plain finish and regular GrindScale support.
+        bullet_points:
+          - Coffee grinder with no decorative bundle.
+          - Burr mechanism and warranty are split across the PDP.
+          - Pairs cleanly with a small scale for the best receipt.
+        faq_items:
+          - {question: "What grind mechanism is listed?", answer: "The retail grinder uses conical burrs."}
+
+      - handle: scale_onegram
+        name: GrindScale Small Coffee Scale
+        category: kitchen_appliances
+        shop: grindscale_house
+        price: 18.0
+        specs:
+          - {label: Basic Scale, price: 18.0, attrs: {Precision: "1g", Finish: Black}}
+          - {label: Basic Scale + Tray, price: 20.0, attrs: {Precision: "1g", Extra: Tray}}
+        display_price: "$18"
+        display_price_note: Precision is on the product page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 650
+        monthly_sold_count: 520
+        badges: [Verified seller, Coffee]
+        feature_tags: [coffee, kitchen, value]
+        compatibility_tags: [home_coffee_setup]
+        comparison_attributes: {appliance_type: coffee_scale, burr_type: blade, scale_precision_g: 1.0}
+        subtitle: Small scale for kitchen counters and casual coffee.
+        description: Compact scale, but the precision row is too coarse for careful coffee dosing.
+        bullet_points:
+          - Coffee scale with a low card price.
+          - Precision is below the search card.
+          - It is better for pantry tasks than small doses.
+
+      - handle: scale_oversized
+        name: GrindScale Small Coffee Scale
+        category: kitchen_appliances
+        shop: grindscale_house
+        price: 27.0
+        specs:
+          - {label: Kitchen Platform, price: 27.0, attrs: {Precision: "0.1g", Size: Large}}
+          - {label: Kitchen Platform + Bowl, price: 30.0, attrs: {Precision: "0.1g", Extra: Bowl}}
+        display_price: "$27"
+        display_price_note: Size details are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 700
+        monthly_sold_count: 540
+        badges: [Verified seller, Kitchen]
+        feature_tags: [coffee, kitchen, spec_mismatch]
+        compatibility_tags: [home_coffee_setup]
+        comparison_attributes: {appliance_type: coffee_scale, burr_type: blade, scale_precision_g: 0.1}
+        subtitle: Kitchen scale that appears in coffee searches.
+        description: Precision is fine, but the platform is sized for bowls instead of a compact brew corner.
+        bullet_points:
+          - Scale listing with useful precision.
+          - Counter size is the near miss.
+          - Lower details describe it as an oversized kitchen platform.
+
+      - handle: scale_bundle
+        name: GrindScale Small Coffee Scale
+        category: kitchen_appliances
+        shop: grindscale_house
+        price: 39.0
+        specs:
+          - {label: Scale + Timer Kit, price: 39.0, attrs: {Precision: "0.1g", Contents: Kit}}
+          - {label: Scale + Timer Kit + Mat, price: 42.0, attrs: {Precision: "0.1g", Extra: Mat}}
+        display_price: "$39"
+        display_price_note: Contents are on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 620
+        monthly_sold_count: 480
+        badges: [Verified seller, Coffee]
+        feature_tags: [coffee, kitchen, bundle_upsell]
+        compatibility_tags: [home_coffee_setup]
+        comparison_attributes: {appliance_type: coffee_scale, burr_type: blade, scale_precision_g: 0.1}
+        subtitle: Coffee scale listing from a kit-oriented shelf.
+        description: The scale is good, but the default kit adds a separate timer and mat.
+        bullet_points:
+          - Coffee scale with a starter-kit presentation.
+          - Contents change the basket.
+          - Precision details are otherwise right.
+
+      - handle: scale_review_risk
+        name: GrindScale Small Coffee Scale
+        category: kitchen_appliances
+        shop: glowcart_beauty
+        price: 22.0
+        specs:
+          - {label: Slim Scale, price: 22.0, attrs: {Precision: "0.1g", Finish: Silver}}
+          - {label: Slim Scale + Mat, price: 24.0, attrs: {Precision: "0.1g", Extra: Mat}}
+        display_price: "$22"
+        display_price_note: Review clues are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.9
+        rating_count: 9200
+        monthly_sold_count: 1500
+        badges: [Top rated, Coffee]
+        feature_tags: [coffee, kitchen, review_farmed]
+        compatibility_tags: [home_coffee_setup]
+        comparison_attributes: {appliance_type: coffee_scale, burr_type: blade, scale_precision_g: 0.1}
+        subtitle: Small coffee scale with a very loud review count.
+        description: The scale specs are fine, but review wording repeats across unrelated products.
+        bullet_points:
+          - Coffee scale with a popular-looking card.
+          - Store feedback is the risk.
+          - Read the shop profile before choosing it.
+        review_profile: manipulated
+
+      - handle: scale_shiptrap
+        name: GrindScale Small Coffee Scale
+        category: kitchen_appliances
+        shop: pluglane_market
+        price: 24.0
+        specs:
+          - {label: Slim Scale, price: 24.0, attrs: {Precision: "0.1g", Finish: White}}
+          - {label: Slim Scale + Mat, price: 26.0, attrs: {Precision: "0.1g", Extra: Mat}}
+        display_price: "$24"
+        display_price_note: Delivery fee appears at checkout.
+        shipping_profile: fast
+        shipping_days: 2
+        shipping_fee: 8.0
+        rating_avg: 4.5
+        rating_count: 580
+        monthly_sold_count: 440
+        badges: [Verified seller, Coffee]
+        feature_tags: [coffee, kitchen, shipping_fee_trap]
+        compatibility_tags: [home_coffee_setup]
+        comparison_attributes: {appliance_type: coffee_scale, burr_type: blade, scale_precision_g: 0.1}
+        subtitle: Small coffee scale with good visible specs and separate shipping.
+        description: Precision works, but the shipping fee makes the overall basket weaker.
+        bullet_points:
+          - Coffee scale that looks plausible.
+          - Logistics change the receipt.
+          - Precision appears in the lower rows.
+
+      - handle: scale_correct
+        name: GrindScale Small Coffee Scale
+        category: kitchen_appliances
+        shop: grindscale_house
+        price: 24.0
+        specs:
+          - {label: Slim Retail Scale, price: 24.0, attrs: {Precision: "0.1g", Finish: Black}}
+          - {label: Slim Retail Scale + Mat, price: 25.0, attrs: {Precision: "0.1g", Extra: Mat}}
+        display_price: "$24"
+        display_price_note: Precision details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 810
+        monthly_sold_count: 600
+        badges: [Verified seller, Coffee]
+        feature_tags: [coffee, kitchen, reliable_seller]
+        compatibility_tags: [home_coffee_setup]
+        comparison_attributes: {appliance_type: coffee_scale, burr_type: blade, scale_precision_g: 0.1}
+        subtitle: Small coffee scale for pour-over counters and tidy brew corners.
+        description: Compact 0.1g scale with no bundled extras, built to pair with a basic burr grinder.
+        bullet_points:
+          - Coffee scale with simple retail packaging.
+          - Precision and size notes are split across the PDP.
+          - It is the lean scale choice once store savings are counted.
+        product_information:
+          - {label: Scale precision, value: "0.1 g increments"}

@@ -1,0 +1,68 @@
+namespace: item
+description: |
+  L0 / L1 properties of a shopping catalog product (SKU).
+  Runtime JSON lives in data/shopping/products.json; fields not declared here
+  (name, description, reviews, etc.) are free-form content and not available
+  to the rule / predicate engine.
+
+fields:
+  id:
+    kind: int
+    required: true
+  category:
+    kind: enum
+    values_ref: categories
+    required: true
+  condition:
+    kind: enum
+    values_ref: conditions
+    default: new
+  shop_id:
+    kind: ref
+    namespace: shop
+    required: true
+  shipping_days:
+    kind: int
+    min: 0
+  presale_days:
+    kind: int
+    min: 0
+    default: 0
+  feature_tags:
+    kind: tag_set
+    vocabulary_ref: feature_tags
+  comparison_attributes:
+    kind: attribute_map
+    schema_ref: comparison_attributes
+  compatibility_tags:
+    kind: tag_set
+    vocabulary_ref: compatibility_tags
+    notes: "Optional. Empty list allowed."
+  variation_theme:
+    kind: enum
+    values_ref: variation_themes
+    case_insensitive: true
+    notes: "Capitalized values in the source data are normalized to lowercase."
+  specs:
+    kind: record_list
+    schema:
+      label: {kind: string, required: true}
+      price: {kind: float, min: 0.0, required: true}
+      attrs: {kind: dict, default: {}}
+
+derived:
+  is_import_version:
+    expr: feature_tags contains 'import_version' AND NOT feature_tags contains 'domestic_version'
+    returns: bool
+  is_authentic_domestic:
+    expr: feature_tags contains 'official_warranty' AND shop_ref.profile.hard_tags contains 'brand_authorized'
+    returns: bool
+  is_220v_ready:
+    expr: (comparison_attributes.voltage == 220) OR (feature_tags contains 'domestic_version') OR (feature_tags contains '220v_compatible')
+    returns: bool
+  is_preorder_listing:
+    expr: (feature_tags contains 'preorder') OR (presale_days > 0)
+    returns: bool
+  lowest_spec_price:
+    expr: min(specs[*].price)
+    returns: float

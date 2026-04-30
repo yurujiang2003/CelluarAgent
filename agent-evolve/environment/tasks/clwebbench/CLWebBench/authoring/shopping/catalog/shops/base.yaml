@@ -1,0 +1,261 @@
+shops:
+  - handle: soundelite_official
+    name: SoundElite Official
+    description: Premium audio brand with brand-run fulfillment and official after-sales support.
+    profile_tags: [official_store, brand_authorized, reliable_shipping]
+    shipping_origin_display: SoundElite brand warehouse
+    rating: 4.7
+    rating_count: 18240
+    verified: true
+    fulfillment_rate: 0.985
+    negative_review_rate: 0.03
+    active_listing_count: 148
+    shipping_fee: 0.0
+    free_shipping_threshold: 0
+    headline: Flagship audio storefront with fast dispatch and official support.
+    featured_badges: [Official Store, Fast dispatch, Top-rated audio brand]
+    homepage_highlights:
+      - Brand-operated inventory
+      - Next-day dispatch on core products
+      - Official warranty support
+    shop_notice: Official releases, accessories, and warranty support from SoundElite.
+    dimension_scores: {product_quality: 4.8, logistics_speed: 4.7, service_support: 4.8}
+    official_certifications: [Brand-operated store, Platform verified seller, Authorized warranty service]
+    about_sections:
+      - title: Store story
+        body: SoundElite runs this storefront directly for new releases and core warranty support.
+      - title: Fulfillment approach
+        body: Mainstream audio products ship from a self-operated warehouse with stable inventory.
+    seller_policies:
+      - {label: Returns, value: 7-day return window on complete retail packages.}
+      - {label: Warranty, value: Official warranty support for eligible products.}
+
+  - handle: premiumlife_audio
+    name: PremiumLife Audio
+    description: Curated audio shop focused on practical commuter gear and carefully documented listings.
+    profile_tags: [premium_curated, reliable_shipping, brand_authorized]
+    shipping_origin_display: PremiumLife regional warehouse
+    rating: 4.6
+    rating_count: 11870
+    verified: true
+    fulfillment_rate: 0.978
+    negative_review_rate: 0.04
+    active_listing_count: 96
+    shipping_fee: 0.0
+    free_shipping_threshold: 0
+    coupons:
+      - name: PremiumLife member flagship credit
+        discount_type: fixed
+        discount_value: 30
+        min_spend: 250
+        claim_method: member
+        stackable: true
+        eligibility_note: Members receive a flagship-tier credit after joining PremiumLife.
+        item_scope:
+          category: over_ear_headphones
+    headline: Everyday audio picks with clear variant and support notes.
+    featured_badges: [Verified seller, Curated audio, Reliable dispatch]
+    homepage_highlights:
+      - Well documented product pages
+      - Stable regional dispatch
+      - Practical commuter selection
+    shop_notice: Check variant tables and service notes before checkout.
+    dimension_scores: {product_quality: 4.6, logistics_speed: 4.6, service_support: 4.5}
+    official_certifications: [Platform verified seller, Authorized reseller]
+    about_sections:
+      - title: Store story
+        body: PremiumLife Audio keeps a small curated catalog instead of broad marketplace inventory.
+      - title: Listing approach
+        body: Product pages emphasize variant, support, and use-case notes rather than promotional copy.
+    seller_policies:
+      - {label: Returns, value: 7-day return window when accessories are complete.}
+      - {label: Support response, value: Support replies within 24 business hours.}
+
+  - handle: voltwell_direct
+    name: VoltWell Direct
+    description: Brand-run mobile-power storefront with conservative battery documentation and domestic warranty handling.
+    profile_tags: [official_store, brand_authorized, authentic_inventory, reliable_shipping, reliable_baseline, coupon_stack_friendly]
+    shipping_origin_display: VoltWell domestic battery warehouse
+    rating: 4.7
+    rating_count: 9640
+    verified: true
+    fulfillment_rate: 0.982
+    negative_review_rate: 0.035
+    active_listing_count: 64
+    shipping_fee: 0.0
+    free_shipping_threshold: 0
+    headline: Mobile-power shop that publishes airline, warranty, and output notes in the listing body.
+    followers_count: 18400
+    annual_sales_display: 12k portable-power orders in the past year
+    open_since: "2020"
+    featured_badges: [Official Store, Battery docs checked, Local warranty]
+    homepage_highlights:
+      - Domestic battery inventory
+      - Conservative Wh labeling
+      - Local warranty counter
+    shop_notice: Battery listings here may put watt-hour and port output details in different sections, so read the full product page.
+    dimension_scores: {product_quality: 4.7, logistics_speed: 4.6, service_support: 4.7}
+    official_certifications: [Platform verified seller, Brand-operated power accessories store, Domestic warranty desk]
+    rank_highlights:
+      - Repeat buyers often compare the technical table before checkout
+      - Fewer unresolved support tickets than category average
+    about_sections:
+      - title: Store story
+        body: VoltWell Direct sells its own current retail batches and keeps old airline notes visible for buyers who travel.
+      - title: Listing habits
+        body: The store does not force every battery fact into the same box; capacity, Wh rating, and port behavior can appear in table rows, FAQs, or service notes.
+    member_benefits:
+      - Members get restock alerts for current retail batches
+      - No paid membership is required for warranty coverage
+    fan_benefits:
+      - Follow for battery recall and batch notices
+    coupons:
+      - name: VoltWell travel-battery follow coupon
+        discount_type: fixed
+        discount_value: 5
+        min_spend: 55
+        claim_method: follow
+        stackable: true
+        eligibility_note: Unlocks after following VoltWell Direct.
+        item_scope:
+          category: phone_accessories
+          comparison_attributes:
+            accessory_type: power_bank
+    seller_policies:
+      - {label: Returns, value: 7-day return window on sealed retail power-bank packages.}
+      - {label: Warranty, value: 12-month domestic warranty handled by VoltWell service.}
+      - {label: Battery paperwork, value: Watt-hour labeling is printed on the package and repeated somewhere in the product page.}
+
+  - handle: chargebridge_supply
+    name: ChargeBridge Supply
+    description: Practical accessory seller with mixed brands and clear enough dispatch notes.
+    profile_tags: [reliable_shipping, reliable_baseline, low_price, coupon_stack_friendly]
+    shipping_origin_display: ChargeBridge regional accessory warehouse
+    rating: 4.5
+    rating_count: 5120
+    verified: true
+    fulfillment_rate: 0.964
+    negative_review_rate: 0.055
+    active_listing_count: 118
+    shipping_fee: 0.0
+    free_shipping_threshold: 0
+    headline: Everyday charging gear where the useful specs are spread across tables and lower-page notes.
+    followers_count: 9200
+    annual_sales_display: 9k accessory orders in the past year
+    open_since: "2019"
+    featured_badges: [Verified seller, Fast accessory dispatch, Value shelf]
+    homepage_highlights:
+      - Budget charging accessories
+      - Regional dispatch
+      - Specs checked at receiving
+    shop_notice: Similar-looking power banks may use different cells or ports; verify the lower product details before ordering.
+    dimension_scores: {product_quality: 4.4, logistics_speed: 4.5, service_support: 4.3}
+    official_certifications: [Platform verified seller]
+    rank_highlights:
+      - Strong volume on lower-cost charging accessories
+      - Support is adequate when the listing notes are followed
+    about_sections:
+      - title: Store story
+        body: ChargeBridge buys practical cable and battery lines from several distributors instead of carrying only one brand.
+      - title: Service pattern
+        body: Questions about port wattage usually get answered, but older listings may bury the answer below the first screen.
+    member_benefits:
+      - Member alerts for flash accessory drops
+    fan_benefits:
+      - Follow for price-drop notices
+    coupons:
+      - name: ChargeBridge spare-gear coupon
+        discount_type: fixed
+        discount_value: 4
+        min_spend: 48
+        claim_method: direct
+        stackable: true
+        eligibility_note: Applies to qualifying power accessories from ChargeBridge Supply.
+        item_scope:
+          category: phone_accessories
+    seller_policies:
+      - {label: Returns, value: 7-day return window if the battery pack is not scratched or swollen.}
+      - {label: Warranty, value: Seller warranty varies by listing and is described on each product page.}
+
+  - handle: skyport_imports
+    name: SkyPort Market
+    description: Import accessory desk with low headline prices and overseas warranty routing.
+    profile_tags: [parallel_import, mixed_service_feedback, compatibility_variance]
+    shipping_origin_display: Consolidated import warehouse
+    rating: 4.3
+    rating_count: 4380
+    verified: true
+    fulfillment_rate: 0.938
+    negative_review_rate: 0.09
+    active_listing_count: 76
+    shipping_fee: 0.0
+    free_shipping_threshold: 0
+    headline: Import-focused charging shop where warranty and labeling details deserve a second read.
+    followers_count: 7600
+    annual_sales_display: 7k import accessory orders in the past year
+    open_since: "2022"
+    featured_badges: [Verified seller, Import shelf, Low headline prices]
+    homepage_highlights:
+      - Parallel-import accessory lines
+      - Batch-by-batch documentation
+      - Overseas support routing
+    shop_notice: Some listings are import batches; local service counters may refuse them even when the core specs look familiar.
+    dimension_scores: {product_quality: 4.2, logistics_speed: 4.1, service_support: 3.7}
+    official_certifications: [Platform verified seller]
+    rank_highlights:
+      - Popular with buyers comparing headline price
+      - More warranty-routing questions than domestic stores
+    about_sections:
+      - title: Store story
+        body: SkyPort Imports sources overseas accessory batches and keeps the import route disclosed in service notes.
+      - title: Support limits
+        body: Battery warranty questions are handled through the seller, not the domestic brand counter.
+    member_benefits:
+      - Member notices for new import batches
+    fan_benefits:
+      - Follow for import restock alerts
+    seller_policies:
+      - {label: Returns, value: 7-day return window after seller inspection.}
+      - {label: Warranty, value: Overseas warranty route; domestic brand service is not guaranteed.}
+
+  - handle: flashvolt_market
+    name: FlashVolt Market
+    description: Aggressive deal shop with crowded power-bank listings and unusually repetitive positive feedback.
+    profile_tags: [manipulated_reviews_subtle, manipulated_positive_reviews, price_trap_display, inflated_sales_data, high_complaint_volume]
+    shipping_origin_display: FlashVolt marketplace warehouse
+    rating: 4.8
+    rating_count: 22040
+    verified: true
+    fulfillment_rate: 0.921
+    negative_review_rate: 0.14
+    active_listing_count: 143
+    shipping_fee: 0.0
+    free_shipping_threshold: 0
+    headline: Deal-heavy charging store with high ratings but weaker support and product-quality scorecard lines.
+    followers_count: 41000
+    annual_sales_display: 38k accessory orders in the past year
+    open_since: "2023"
+    featured_badges: [Hot deals, High rating count, Marketplace seller]
+    homepage_highlights:
+      - Fast-moving deal listings
+      - Large accessory catalog
+      - Frequent headline-price campaigns
+    shop_notice: Ratings are high, but the profile scorecard and review wording are worth checking before treating the store as low risk.
+    dimension_scores: {product_quality: 3.7, logistics_speed: 4.1, service_support: 3.3}
+    score_explanation: Store score mixes rating volume with product-quality and service-support signals; high stars do not erase weak support patterns.
+    official_certifications: [Platform verified seller]
+    rank_highlights:
+      - Review volume is high for a newer storefront
+      - Several top reviews repeat the same short praise
+    about_sections:
+      - title: Store story
+        body: FlashVolt Market rotates short-lived charging deals and often pushes a low headline price before variant details are checked.
+      - title: Feedback pattern
+        body: The visible score is strong, but many positive comments use the same phrasing while support tickets mention slow clarification.
+    member_benefits:
+      - Member messages for deal drops
+    fan_benefits:
+      - Follow for limited-time accessory campaigns
+    seller_policies:
+      - {label: Returns, value: 7-day return window after seller approval.}
+      - {label: Support response, value: Seller says most questions are answered within 48 business hours, though profile support score is lower than the star rating.}

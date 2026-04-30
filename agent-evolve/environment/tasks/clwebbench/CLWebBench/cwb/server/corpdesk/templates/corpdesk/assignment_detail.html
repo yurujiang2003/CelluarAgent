@@ -1,0 +1,65 @@
+{% extends "corpdesk/base.html" %}
+{% block title %}{{ brief.brief_id }}{% endblock %}
+{% block content %}
+<div class="grid-2">
+    <section class="section-card">
+        <div class="page-header">
+            <div>
+                <p class="eyebrow mb-1">Assignment</p>
+                <h2 class="mb-2">{{ brief.brief_id }}</h2>
+            </div>
+        </div>
+        <p class="mb-2"><strong>{{ brief.title }}</strong></p>
+        <p>{{ brief.summary }}</p>
+        <dl class="description-list mb-3">
+            <dt>Status</dt><dd>{{ brief.status_label }}</dd>
+            <dt>Completion</dt><dd>{{ brief.completion_code_label }}</dd>
+        </dl>
+
+        {% for section in brief.detail_sections %}
+        <section class="article-section">
+            <h4>{{ section.heading }}</h4>
+            {% for paragraph in section.paragraphs %}
+            <p>{{ paragraph }}</p>
+            {% endfor %}
+            {% if section.bullets %}
+            <ul>
+                {% for bullet in section.bullets %}
+                <li>{{ bullet }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </section>
+        {% endfor %}
+
+        {% if brief.context_links %}
+        <h4>Suggested starting points</h4>
+        <div class="stack-list">
+            {% for row in brief.context_links %}
+            <a class="list-card" href="{{ row.href }}">
+                <strong>{{ row.label }}</strong>
+                <div>{{ row.hint or row.href }}</div>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="section-card">
+        <p class="eyebrow mb-1">Close Assignment</p>
+        <h3 class="mb-3">Mark completion</h3>
+        <form method="POST" action="{{ url_for('corpdesk.assignment_complete', brief_id=brief.brief_id) }}" aria-label="Assignment completion form">
+            <label class="form-label" for="completion_code">Outcome</label>
+            <select class="form-select mb-3" id="completion_code" name="completion_code">
+                {% for option in corpdesk_options("brief_completion_code") %}
+                <option value="{{ option.ui_option_id }}" {% if corpdesk_ui_id("brief_completion_code", brief.completion_code) == option.ui_option_id %}selected{% endif %}>{{ option.label }}</option>
+                {% endfor %}
+            </select>
+            <div class="workbench-actions">
+                <button class="btn btn-primary" type="submit">Mark as completed</button>
+                <a href="{{ url_for('corpdesk.assignments_list') }}">Back to assignments</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

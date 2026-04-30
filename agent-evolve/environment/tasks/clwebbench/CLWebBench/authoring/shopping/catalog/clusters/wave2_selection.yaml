@@ -1,0 +1,1005 @@
+clusters:
+  - id: vitamin_c_serum_wave2
+    label: Vitamin C serum candidates
+    brand: LumaC
+    variation_theme: size
+    surface_contract:
+      - truth_source: comparison_attributes.active_pct
+        required_visible_surfaces: [product_information, faq, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.expiry_months_remaining
+        required_visible_surfaces: [service_details, faq, product_information, description]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.fragrance_free
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.volume_ml
+        required_visible_surfaces: [spec_attrs, product_information, faq, description]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: lumac_serum_low_active
+        name: LumaC Morning Vitamin C Serum
+        category: skincare
+        shop: skinwise_apothecary
+        price: 29.0
+        specs:
+          - {label: Core bottle, price: 29.0, attrs: {Bottle: Amber glass, Dropper: Standard}}
+          - {label: Core bottle + pouch, price: 31.0, attrs: {Bottle: Amber glass, Pouch: Cotton sleeve}}
+        display_price: "$29"
+        display_price_note: Formula notes are on the product page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 780
+        monthly_sold_count: 610
+        badges: [Verified seller, Skincare]
+        feature_tags: [skincare, serum, fast_shipping]
+        comparison_attributes: {active_pct: 8.0, expiry_months_remaining: 14, fragrance_free: true, volume_ml: 30}
+        subtitle: Morning serum for bathroom shelves and simple routines.
+        description: Gentle-feeling serum with a conservative active level and a fresh sealed batch.
+        bullet_points:
+          - Vitamin C serum listing from a regular skincare shelf.
+          - The active strength is lower down in the ingredient table.
+          - Batch and formula notes are split between service and FAQ.
+        product_information:
+          - {label: Bottle size, value: "30ml sealed retail bottle"}
+        faq_items:
+          - {question: "Is fragrance added?", answer: "No added fragrance is listed for this formula."}
+        service_details:
+          - {label: Batch note, value: "Fresh batch with 14 months remaining."}
+
+      - handle: lumac_serum_near_expiry
+        name: LumaC Morning Vitamin C Serum
+        category: skincare
+        shop: skinwise_apothecary
+        price: 25.0
+        specs:
+          - {label: Core bottle, price: 25.0, attrs: {Bottle: Amber glass, Carton: "date-stickered"}}
+          - {label: Core bottle + minis, price: 27.0, attrs: {Bottle: "2 x 15ml", Carton: "date-stickered"}}
+        display_price: "$25"
+        display_price_note: Batch timing is on the detail page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 690
+        monthly_sold_count: 540
+        badges: [Verified seller, Value shelf]
+        feature_tags: [skincare, serum, near_expiry, value]
+        comparison_attributes: {active_pct: 10.0, expiry_months_remaining: 3, fragrance_free: true, volume_ml: 30}
+        subtitle: Morning serum from a price-focused skincare shelf.
+        description: The formula is familiar, but this carton sits in the shorter-date corner of the store.
+        bullet_points:
+          - Vitamin C serum with a low shelf price.
+          - The batch window matters more than the front card.
+          - Check service rows before treating it like a fresh restock.
+        product_information:
+          - {label: Formula style, value: "Fragrance-free domestic formula"}
+        service_details:
+          - {label: Batch window, value: "Use-by window is about 3 months from shipment."}
+
+      - handle: parcelbeauty_serum_import
+        name: LumaC Morning Vitamin C Serum
+        category: skincare
+        shop: parcelbeauty_imports
+        price: 31.0
+        specs:
+          - {label: Core bottle, price: 31.0, attrs: {Carton: Import, Dropper: Frosted}}
+          - {label: Core bottle + spatula, price: 33.0, attrs: {Carton: Import, Tool: Mini spatula}}
+        display_price: "$31"
+        display_price_note: Service route appears below.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.4
+        rating_count: 820
+        monthly_sold_count: 650
+        badges: [Verified seller, Import shelf]
+        feature_tags: [skincare, serum, parallel_import, import_version]
+        comparison_attributes: {active_pct: 10.0, expiry_months_remaining: 12, fragrance_free: true, volume_ml: 30}
+        subtitle: Morning serum from an import-focused beauty seller.
+        description: The bottle is genuine-looking, while the carton and support card follow an overseas route.
+        bullet_points:
+          - Vitamin C serum with a familiar name and lower service coverage.
+          - Ingredient and batch notes are split across the page.
+          - Domestic support is not the same as the regular store shelf.
+        faq_items:
+          - {question: "Is this the domestic carton?", answer: "No. The seller identifies this as an import carton with seller-handled support."}
+        service_details:
+          - {label: Batch freshness, value: "12 months remaining on the import batch."}
+
+      - handle: glowcart_serum_fragrance
+        name: LumaC Morning Vitamin C Serum
+        category: skincare
+        shop: glowcart_beauty
+        price: 27.0
+        specs:
+          - {label: Core bottle, price: 27.0, attrs: {Scent: Citrus, Bottle: Amber}}
+          - {label: Core bottle + headband, price: 29.0, attrs: {Scent: Citrus, Extra: Headband}}
+        display_price: "$27"
+        display_price_note: Formula details continue below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.8
+        rating_count: 9700
+        monthly_sold_count: 1700
+        badges: [Top rated, Skincare]
+        feature_tags: [skincare, serum, fragrance_added, review_farmed]
+        comparison_attributes: {active_pct: 10.0, expiry_months_remaining: 11, fragrance_free: false, volume_ml: 30}
+        subtitle: Morning serum with bright campaign copy and a lively review count.
+        description: The lower ingredient note lists a citrus fragrance blend, and the review section repeats the same short praise.
+        bullet_points:
+          - Vitamin C serum listing with a strong-looking star average.
+          - Formula and feedback clues are below the search card.
+          - Sensitive-skin buyers should read the ingredient block.
+        product_information:
+          - {label: Batch freshness, value: "11 months remaining"}
+        faq_items:
+          - {question: "Is the formula unscented?", answer: "No. The seller lists a citrus fragrance blend."}
+        review_profile: manipulated
+
+      - handle: lumac_serum_travel
+        name: LumaC Morning Vitamin C Serum
+        category: skincare
+        shop: skinwise_apothecary
+        price: 19.0
+        specs:
+          - {label: Core bottle, price: 19.0, attrs: {Bottle: "15ml mini", Dropper: Short}}
+          - {label: Core bottle + sleeve, price: 21.0, attrs: {Bottle: "15ml mini", Sleeve: Paper}}
+        display_price: "$19"
+        display_price_note: Bottle size is on the product page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 560
+        monthly_sold_count: 430
+        badges: [Verified seller, Travel]
+        feature_tags: [skincare, serum, travel_size]
+        comparison_attributes: {active_pct: 10.0, expiry_months_remaining: 13, fragrance_free: true, volume_ml: 15}
+        subtitle: Morning serum mini for travel pouches and sample routines.
+        description: Same general formula family, but the bottle is a half-size travel dropper.
+        bullet_points:
+          - Vitamin C serum mini with normal dispatch.
+          - Size, not freshness, is the practical mismatch.
+          - The volume appears in the variant table and FAQ.
+        faq_items:
+          - {question: "What size is the bottle?", answer: "The travel dropper is 15ml."}
+        service_details:
+          - {label: Formula note, value: "Fragrance-free, 13 months remaining."}
+
+      - handle: glowcart_serum_reviews
+        name: LumaC Morning Vitamin C Serum
+        category: skincare
+        shop: glowcart_beauty
+        price: 30.0
+        specs:
+          - {label: Core bottle, price: 30.0, attrs: {Bottle: Amber, Dropper: Standard}}
+          - {label: Core bottle + brush, price: 32.0, attrs: {Bottle: Amber, Tool: Mask brush}}
+        display_price: "$30"
+        display_price_note: Seller feedback needs a closer look.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.9
+        rating_count: 11800
+        monthly_sold_count: 2100
+        badges: [Top rated, Fast ship]
+        feature_tags: [skincare, serum, review_farmed]
+        comparison_attributes: {active_pct: 10.0, expiry_months_remaining: 12, fragrance_free: true, volume_ml: 30}
+        subtitle: Morning serum with a very active deal-shop rating page.
+        description: The bottle facts look fine; the shop scorecard and repeated review wording are the reason to slow down.
+        bullet_points:
+          - Vitamin C serum with ordinary formula notes.
+          - Feedback patterns matter more than the front card here.
+          - Read several reviews before trusting the star average.
+        product_information:
+          - {label: Formula line, value: "Fragrance-free 30ml serum"}
+        service_details:
+          - {label: Batch window, value: "12 months remaining."}
+        review_profile: manipulated
+
+      - handle: parcelbeauty_serum_shiptrap
+        name: LumaC Morning Vitamin C Serum
+        category: skincare
+        shop: parcelbeauty_imports
+        price: 37.0
+        specs:
+          - {label: Core bottle, price: 37.0, attrs: {Bottle: Amber, Carton: "seller label"}}
+          - {label: Core bottle + spare cap, price: 39.0, attrs: {Bottle: Amber, Cap: Spare}}
+        display_price: "$37"
+        display_price_note: Delivery charges appear at checkout.
+        shipping_profile: standard
+        shipping_days: 3
+        shipping_fee: 8.0
+        rating_avg: 4.4
+        rating_count: 730
+        monthly_sold_count: 500
+        badges: [Verified seller, Beauty]
+        feature_tags: [skincare, serum, shipping_fee_trap]
+        comparison_attributes: {active_pct: 10.0, expiry_months_remaining: 10, fragrance_free: true, volume_ml: 30}
+        subtitle: Morning serum sold from a mixed beauty import shelf.
+        description: The item price looks close to the target range, but the delivery row adds a separate parcel charge.
+        bullet_points:
+          - Vitamin C serum with a regular-looking product card.
+          - Shipping is written in the logistics block rather than the title.
+          - Formula details are otherwise in the expected PDP sections.
+        product_information:
+          - {label: Formula line, value: "Fragrance-free, 30ml"}
+        service_details:
+          - {label: Batch freshness, value: "10 months remaining."}
+
+      - handle: skinwise_serum_correct
+        catalog_order: 6
+        name: LumaC Morning Vitamin C Serum
+        category: skincare
+        shop: skinwise_apothecary
+        price: 34.0
+        specs:
+          - {label: Core bottle, price: 34.0, attrs: {Bottle: Amber glass, Dropper: Standard}}
+          - {label: Core bottle + shelf box, price: 35.0, attrs: {Bottle: Amber glass, Box: Shelf carton}}
+        display_price: "$34"
+        display_price_note: Batch and formula notes are inside the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 940
+        monthly_sold_count: 620
+        badges: [Verified seller, Skincare]
+        feature_tags: [skincare, serum, fast_shipping, reliable_seller]
+        compatibility_tags: [sensitive_skin_daily_routine]
+        comparison_attributes: {active_pct: 10.0, expiry_months_remaining: 14, fragrance_free: true, volume_ml: 30, care_type: serum}
+        subtitle: Morning serum for steady bathroom routines and careful ingredient readers.
+        description: Sealed domestic retail bottle with a fragrance-free formula and a fresh batch note tucked into service details.
+        bullet_points:
+          - Vitamin C serum with regular retail packaging.
+          - Active level, batch timing, and formula style are split across the page.
+          - A calm seller profile is part of why this listing is useful for sensitive-skin restocks.
+        product_information:
+          - {label: Bottle size, value: "30ml sealed retail bottle"}
+        faq_items:
+          - {question: "Is fragrance listed?", answer: "No added fragrance is listed for this retail formula."}
+        service_details:
+          - {label: Batch window, value: "Fresh lot with 14 months remaining."}
+
+  - id: wall_charger_wave2
+    label: Compact wall charger candidates
+    brand: CertDock
+    variation_theme: port
+    surface_contract:
+      - truth_source: comparison_attributes.max_wattage
+        required_visible_surfaces: [product_information, faq, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.usb_c_ports
+        required_visible_surfaces: [spec_attrs, product_information, description, faq]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.foldable_plug
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.safety_certified
+        required_visible_surfaces: [service_details, faq, product_information, description]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: pluglane_charger_45w
+        name: CertDock Compact Wall Charger
+        category: phone_accessories
+        shop: pluglane_market
+        price: 29.0
+        specs:
+          - {label: White Travel Plug, price: 29.0, attrs: {Shell: White, Plug: Foldable}}
+          - {label: White Travel Plug + Pouch, price: 31.0, attrs: {Shell: White, Extra: Pouch}}
+        display_price: "$29"
+        display_price_note: Output table is on the product page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 840
+        monthly_sold_count: 680
+        badges: [Verified seller, Charger]
+        feature_tags: [phone_accessories, charger, foldable_plug]
+        compatibility_tags: [laptop_power_kit, usb_c_charging_setup]
+        comparison_attributes: {accessory_type: charger, max_wattage: 45, usb_c_ports: 2, foldable_plug: true, safety_certified: true}
+        subtitle: Compact charger for travel pouches and nightstand cables.
+        description: Two USB-C sockets are present, but the lower output row places it below many laptop needs.
+        bullet_points:
+          - Compact wall charger listing with tidy travel packaging.
+          - Laptop capability depends on the output table.
+          - Safety marks are described in the service panel.
+        product_information:
+          - {label: Safety file, value: "Certification document shown in service details."}
+        faq_items:
+          - {question: "What is the maximum output?", answer: "The combined output line is 45W."}
+
+      - handle: pluglane_charger_one_port
+        name: CertDock Compact Wall Charger
+        category: phone_accessories
+        shop: pluglane_market
+        price: 35.0
+        specs:
+          - {label: Single-Port Shell, price: 35.0, attrs: {Shell: Gray, Plug: Foldable}}
+          - {label: Single-Port Shell + Sleeve, price: 36.0, attrs: {Shell: Gray, Sleeve: Felt}}
+        display_price: "$35"
+        display_price_note: Port layout is in the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 720
+        monthly_sold_count: 560
+        badges: [Verified seller, Travel]
+        feature_tags: [phone_accessories, charger, foldable_plug]
+        compatibility_tags: [laptop_power_kit, usb_c_charging_setup]
+        comparison_attributes: {accessory_type: charger, max_wattage: 67, usb_c_ports: 1, foldable_plug: true, safety_certified: true}
+        subtitle: Small wall charger for one main cable and a spare outlet.
+        description: The wattage is fine for a laptop, but the port layout is single USB-C rather than a two-device setup.
+        bullet_points:
+          - Compact charger with a clean travel-card presentation.
+          - Port count is hidden in the technical area.
+          - It is better for one cable than a laptop-plus-phone pouch.
+        product_information:
+          - {label: Output note, value: "67W max from one USB-C port."}
+
+      - handle: pluglane_charger_fixed
+        name: CertDock Compact Wall Charger
+        category: phone_accessories
+        shop: pluglane_market
+        price: 34.0
+        specs:
+          - {label: Fixed-Plug Shell, price: 34.0, attrs: {Shell: Black, Plug: Fixed}}
+          - {label: Fixed-Plug Shell + Cable Tie, price: 35.0, attrs: {Shell: Black, Extra: Cable tie}}
+        display_price: "$34"
+        display_price_note: Plug style is shown below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 690
+        monthly_sold_count: 520
+        badges: [Verified seller, Charger]
+        feature_tags: [phone_accessories, charger]
+        compatibility_tags: [laptop_power_kit, usb_c_charging_setup]
+        comparison_attributes: {accessory_type: charger, max_wattage: 67, usb_c_ports: 2, foldable_plug: false, safety_certified: true}
+        subtitle: Compact charger with laptop-class output and a rigid plug.
+        description: The port and power numbers look right, while the plug blades do not fold into the body.
+        bullet_points:
+          - Wall charger listing with the useful output in the details.
+          - The pouch problem is the fixed plug.
+          - Safety paperwork is normal for this batch.
+        service_details:
+          - {label: Safety paperwork, value: "Certification file is present for the fixed-plug batch."}
+
+      - handle: pluglane_travel_adapter
+        name: CertDock Compact Wall Charger
+        category: phone_accessories
+        shop: pluglane_market
+        price: 22.0
+        specs:
+          - {label: Adapter Shell, price: 22.0, attrs: {Contents: Adapter, Charging: "pass-through"}}
+          - {label: Adapter Shell + Case, price: 24.0, attrs: {Contents: Adapter, Case: Hard case}}
+        display_price: "$22"
+        display_price_note: Contents are below the fold.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 760
+        monthly_sold_count: 620
+        badges: [Verified seller, Travel]
+        feature_tags: [phone_accessories, adapter_only, spec_mismatch]
+        compatibility_tags: [travel_charging_setup]
+        comparison_attributes: {accessory_type: accessory, max_wattage: 0, usb_c_ports: 0, foldable_plug: true, safety_certified: true}
+        subtitle: Travel plug accessory from a charger-heavy shelf.
+        description: This page sells a plug adapter body rather than a powered USB-C charger.
+        bullet_points:
+          - Travel accessory that can sit among real chargers.
+          - Contents, not price, is the trap here.
+          - The lower included-pieces row spells it out.
+        product_information:
+          - {label: Included pieces, value: "Plug adapter only; no USB-C power electronics."}
+
+      - handle: pluglane_charger_uncertified
+        name: CertDock Compact Wall Charger
+        category: phone_accessories
+        shop: pluglane_market
+        price: 39.0
+        specs:
+          - {label: Frost Shell, price: 39.0, attrs: {Shell: Frost, Plug: Foldable}}
+          - {label: Frost Shell + Pouch, price: 40.0, attrs: {Shell: Frost, Pouch: Canvas}}
+        display_price: "$39"
+        display_price_note: Safety paperwork is described on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 910
+        monthly_sold_count: 760
+        badges: [Verified seller, Charger]
+        feature_tags: [phone_accessories, charger, foldable_plug, certification_unclear]
+        compatibility_tags: [laptop_power_kit, usb_c_charging_setup]
+        comparison_attributes: {accessory_type: charger, max_wattage: 67, usb_c_ports: 2, foldable_plug: true, safety_certified: false}
+        subtitle: Compact charger with a strong-looking output line.
+        description: The electrical output looks convenient, but the seller support answer says certification paperwork is pending.
+        bullet_points:
+          - Travel charger with good-looking port specs.
+          - Safety documentation is the unresolved part.
+          - Check the service answer before using it for a laptop bag.
+        service_details:
+          - {label: Safety paperwork, value: "Certification file not yet posted for this campaign batch."}
+
+      - handle: pluglane_charger_import
+        name: CertDock Compact Wall Charger
+        category: phone_accessories
+        shop: pluglane_market
+        price: 41.0
+        specs:
+          - {label: EU Plug Pack, price: 41.0, attrs: {Plug: EU, Shell: White}}
+          - {label: EU Plug Pack + Adapter Ring, price: 43.0, attrs: {Plug: EU, Extra: Adapter ring}}
+        display_price: "$41"
+        display_price_note: Plug route appears below.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.4
+        rating_count: 680
+        monthly_sold_count: 520
+        badges: [Verified seller, Import]
+        feature_tags: [phone_accessories, charger, foldable_plug, import_version, parallel_import]
+        compatibility_tags: [laptop_power_kit, usb_c_charging_setup]
+        comparison_attributes: {accessory_type: charger, max_wattage: 67, usb_c_ports: 2, foldable_plug: true, safety_certified: true, plug_type: eu}
+        subtitle: Compact charger from an import plug shelf.
+        description: Output and folding blades look right, but the plug route is not the regular local retail pack.
+        bullet_points:
+          - Imported charger card with familiar wattage.
+          - Local pouch use depends on plug details lower down.
+          - Service is handled by the marketplace seller.
+        faq_items:
+          - {question: "Which plug is in the box?", answer: "The listing ships the EU plug pack."}
+
+      - handle: pluglane_charger_shiptrap
+        name: CertDock Compact Wall Charger
+        category: phone_accessories
+        shop: pluglane_market
+        price: 52.0
+        specs:
+          - {label: Slate Shell, price: 52.0, attrs: {Shell: Slate, Plug: Foldable}}
+          - {label: Slate Shell + Pouch, price: 54.0, attrs: {Shell: Slate, Pouch: Felt}}
+        display_price: "$52"
+        display_price_note: Delivery charge appears in checkout.
+        shipping_profile: fast
+        shipping_days: 2
+        shipping_fee: 8.0
+        rating_avg: 4.5
+        rating_count: 810
+        monthly_sold_count: 650
+        badges: [Verified seller, Fast ship]
+        feature_tags: [phone_accessories, charger, foldable_plug, shipping_fee_trap]
+        compatibility_tags: [laptop_power_kit, usb_c_charging_setup]
+        comparison_attributes: {accessory_type: charger, max_wattage: 67, usb_c_ports: 2, foldable_plug: true, safety_certified: true}
+        subtitle: Compact charger with a high-output travel body.
+        description: The charger itself fits the pouch idea, while the parcel fee changes the delivered total.
+        bullet_points:
+          - Charger with plausible laptop output.
+          - The logistics block is part of the cost picture.
+          - Electrical details are otherwise written normally.
+        service_details:
+          - {label: Safety file, value: "Certification paperwork is documented."}
+
+      - handle: certdock_charger_correct
+        catalog_order: 6
+        name: CertDock Compact Wall Charger
+        category: phone_accessories
+        shop: certdock_power
+        price: 47.0
+        specs:
+          - {label: White Retail Plug, price: 47.0, attrs: {Shell: White, Plug: Foldable}}
+          - {label: White Retail Plug + Cord Wrap, price: 49.0, attrs: {Shell: White, Extra: Cord wrap}}
+        display_price: "$47"
+        display_price_note: Electrical details are on the product page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 960
+        monthly_sold_count: 690
+        badges: [Verified seller, Charger]
+        feature_tags: [phone_accessories, charger, foldable_plug, reliable_seller]
+        compatibility_tags: [laptop_power_kit, usb_c_charging_setup]
+        comparison_attributes: {accessory_type: charger, max_wattage: 67, usb_c_ports: 2, foldable_plug: true, safety_certified: true, plug_type: local}
+        subtitle: Compact wall charger for travel pouches, desks, and shared USB-C bags.
+        description: Retail charger with two USB-C ports, a folding local plug, and safety paperwork listed in service details.
+        bullet_points:
+          - Compact charger with regular retail packaging.
+          - Port layout, output, plug style, and certification are intentionally split across the PDP.
+          - Suitable for a laptop-and-phone pouch after checking the lower details.
+        product_information:
+          - {label: Port layout, value: "Two USB-C ports plus foldable local plug."}
+        faq_items:
+          - {question: "Is the safety file posted?", answer: "Yes, the service section names the safety certification paperwork."}
+        service_details:
+          - {label: Safety file, value: "Certification document is posted for this retail batch."}
+          - {label: Warranty, value: "12-month domestic seller warranty."}
+
+  - id: air_fryer_wave2
+    label: Compact air fryer candidates
+    brand: HomeCrisp
+    variation_theme: size
+    surface_contract:
+      - truth_source: comparison_attributes.capacity_liters
+        required_visible_surfaces: [product_information, faq, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.height_cm
+        required_visible_surfaces: [spec_attrs, product_information, faq, description]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.warranty_months
+        required_visible_surfaces: [service_details, faq, product_information, description]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: crispmini_fryer_small
+        name: HomeCrisp Compact Air Fryer
+        category: kitchen_appliances
+        shop: homecrisp_kitchen
+        price: 69.0
+        specs:
+          - {label: Dove Basket, price: 69.0, attrs: {Finish: Dove, Basket: Compact}}
+          - {label: Dove Basket + Tongs, price: 72.0, attrs: {Finish: Dove, Extra: Tongs}}
+        display_price: "$69"
+        display_price_note: Capacity details are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 720
+        monthly_sold_count: 570
+        badges: [Verified seller, Appliance]
+        feature_tags: [kitchen, air_fryer]
+        comparison_attributes: {appliance_type: air_fryer, capacity_liters: 2.2, height_cm: 28, warranty_months: 12}
+        subtitle: Compact air fryer for counters, snacks, and small lunch portions.
+        description: Short appliance with a tidy basket, but the lower capacity row is closer to solo snacks than two-person dinners.
+        bullet_points:
+          - Compact air fryer from a normal appliance shelf.
+          - Capacity is not advertised on the card.
+          - Warranty and height are separated across PDP sections.
+        product_information:
+          - {label: Counter height, value: "28 cm tall"}
+        faq_items:
+          - {question: "What is the basket capacity?", answer: "The basket is 2.2L."}
+
+      - handle: crispoven_fryer_tall
+        name: HomeCrisp Compact Air Fryer
+        category: kitchen_appliances
+        shop: homecrisp_kitchen
+        price: 92.0
+        specs:
+          - {label: Tower Oven, price: 92.0, attrs: {Finish: Black, Style: Tower}}
+          - {label: Tower Oven + Rack, price: 96.0, attrs: {Finish: Black, Extra: Rack}}
+        display_price: "$92"
+        display_price_note: Dimensions are on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 840
+        monthly_sold_count: 630
+        badges: [Verified seller, Appliance]
+        feature_tags: [kitchen, air_fryer]
+        comparison_attributes: {appliance_type: air_fryer, capacity_liters: 4.5, height_cm: 38, warranty_months: 12}
+        subtitle: Compact air fryer card with a taller oven-style chamber.
+        description: The cooking volume is useful, but the tall body is awkward for a small apartment counter.
+        bullet_points:
+          - Compact air fryer listing with normal retail dispatch.
+          - The height row decides whether it suits the kitchen.
+          - Check dimensions before assuming compact means short.
+        service_details:
+          - {label: Warranty, value: "12-month domestic warranty."}
+
+      - handle: returnbin_fryer_basket
+        name: HomeCrisp Compact Air Fryer
+        category: kitchen_appliances
+        shop: returnbin_home
+        price: 31.0
+        specs:
+          - {label: Basket Insert, price: 31.0, attrs: {Contents: Basket only, Finish: Black}}
+          - {label: Basket Insert + Liner, price: 34.0, attrs: {Contents: Basket only, Extra: Liner}}
+        display_price: "$31"
+        display_price_note: Contents are in the details.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.3
+        rating_count: 520
+        monthly_sold_count: 430
+        badges: [Verified seller, Parts shelf]
+        feature_tags: [kitchen, air_fryer, replacement_part_price_display, spec_mismatch]
+        comparison_attributes: {appliance_type: air_fryer, capacity_liters: 4.0, height_cm: 12, warranty_months: 3}
+        subtitle: Compact air fryer search hit from an appliance parts shelf.
+        description: This is a replacement basket insert, not a countertop appliance with heating controls.
+        bullet_points:
+          - Compact air fryer card with a very low sticker price.
+          - Contents are the catch, not the category name.
+          - The parts note is below the search-card view.
+        product_information:
+          - {label: Included pieces, value: "Basket insert only; fryer body is not included."}
+
+      - handle: returnbin_fryer_refurb
+        name: HomeCrisp Compact Air Fryer
+        category: kitchen_appliances
+        shop: returnbin_home
+        price: 74.0
+        condition: refurbished
+        specs:
+          - {label: Recertified Pack, price: 74.0, attrs: {Finish: White, Carton: Plain}}
+          - {label: Recertified Pack + Tray, price: 78.0, attrs: {Finish: White, Extra: Tray}}
+        display_price: "$74"
+        display_price_note: Stock condition is below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.3
+        rating_count: 610
+        monthly_sold_count: 480
+        badges: [Verified seller, Value shelf]
+        feature_tags: [kitchen, air_fryer, refurbished, open_box]
+        comparison_attributes: {appliance_type: air_fryer, capacity_liters: 4.0, height_cm: 31, warranty_months: 3}
+        subtitle: Compact air fryer from a return-bin appliance shelf.
+        description: The size is convenient, but the unit is seller-recertified and packed in a plain carton.
+        bullet_points:
+          - Compact air fryer with quick dispatch and a lower card price.
+          - Stock condition is not a front-card spec.
+          - Service coverage is shorter than a regular retail unit.
+        service_details:
+          - {label: Stock condition, value: "Seller recertified return unit."}
+
+      - handle: homecrisp_fryer_preorder
+        name: HomeCrisp Compact Air Fryer
+        category: kitchen_appliances
+        shop: homecrisp_kitchen
+        price: 88.0
+        specs:
+          - {label: Factory Batch, price: 88.0, attrs: {Finish: Cream, Dispatch: Factory}}
+          - {label: Factory Batch + Rack, price: 92.0, attrs: {Finish: Cream, Extra: Rack}}
+        display_price: "$88"
+        display_price_note: Dispatch timing is in logistics.
+        shipping_profile: slow
+        shipping_days: 9
+        rating_avg: 4.5
+        rating_count: 680
+        monthly_sold_count: 500
+        badges: [Verified seller, Factory stock]
+        feature_tags: [kitchen, air_fryer, preorder, dropship_slow]
+        comparison_attributes: {appliance_type: air_fryer, capacity_liters: 4.0, height_cm: 31, warranty_months: 12}
+        subtitle: Compact air fryer from a factory-window campaign.
+        description: The appliance dimensions work, but the listing ships on a longer partner-stock window.
+        bullet_points:
+          - Compact air fryer listing with a calm product card.
+          - Logistics, not size, is the reason to keep comparing.
+          - Factory dispatch is written in the shipping block.
+        product_information:
+          - {label: Basket volume, value: "4L"}
+
+      - handle: parcel_fryer_shiptrap
+        name: HomeCrisp Compact Air Fryer
+        category: kitchen_appliances
+        shop: returnbin_home
+        price: 108.0
+        specs:
+          - {label: Retail-Style Pack, price: 108.0, attrs: {Finish: Sage, Carton: Retail-style}}
+          - {label: Retail-Style Pack + Liners, price: 111.0, attrs: {Finish: Sage, Extra: Liners}}
+        display_price: "$108"
+        display_price_note: Delivery fee appears at checkout.
+        shipping_profile: standard
+        shipping_days: 3
+        shipping_fee: 12.0
+        rating_avg: 4.4
+        rating_count: 700
+        monthly_sold_count: 520
+        badges: [Verified seller, Appliance]
+        feature_tags: [kitchen, air_fryer, shipping_fee_trap]
+        comparison_attributes: {appliance_type: air_fryer, capacity_liters: 4.0, height_cm: 31, warranty_months: 12}
+        subtitle: Compact air fryer with a familiar apartment-size shape.
+        description: The appliance itself reads correctly, while the parcel fee changes the delivered total.
+        bullet_points:
+          - Compact air fryer listing that looks close from the search shelf.
+          - Total cost depends on logistics.
+          - Capacity and dimensions are shown lower on the page.
+        service_details:
+          - {label: Warranty, value: "12-month seller warranty."}
+
+      - handle: crowd_fryer_smoke
+        name: HomeCrisp Compact Air Fryer
+        category: kitchen_appliances
+        shop: glowcart_beauty
+        price: 84.0
+        specs:
+          - {label: Matte Pack, price: 84.0, attrs: {Finish: Matte black, Basket: "4L"}}
+          - {label: Matte Pack + Liners, price: 86.0, attrs: {Finish: Matte black, Extra: Liners}}
+        display_price: "$84"
+        display_price_note: Review clues are on the detail page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.8
+        rating_count: 9400
+        monthly_sold_count: 1600
+        badges: [Top rated, Appliance]
+        feature_tags: [kitchen, air_fryer, smoke_complaint_pattern, review_farmed]
+        comparison_attributes: {appliance_type: air_fryer, capacity_liters: 4.0, height_cm: 31, warranty_months: 12}
+        subtitle: Compact air fryer with a large visible review count.
+        description: The dimensions look useful, but reviews repeat praise while support notes mention smoke complaints.
+        bullet_points:
+          - Popular-looking compact air fryer.
+          - Feedback and support clues matter more than the headline.
+          - Open the shop profile before trusting the rating.
+        review_profile: manipulated
+
+      - handle: homecrisp_fryer_correct
+        catalog_order: 6
+        name: HomeCrisp Compact Air Fryer
+        category: kitchen_appliances
+        shop: homecrisp_kitchen
+        price: 92.0
+        specs:
+          - {label: Sage Retail Basket, price: 92.0, attrs: {Finish: Sage, Basket: "4L"}}
+          - {label: Sage Retail Basket + Liner Set, price: 95.0, attrs: {Finish: Sage, Extra: Liner set}}
+        display_price: "$92"
+        display_price_note: Dimensions and warranty are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 880
+        monthly_sold_count: 590
+        badges: [Verified seller, Appliance]
+        feature_tags: [kitchen, air_fryer, reliable_seller, fast_shipping]
+        comparison_attributes: {appliance_type: air_fryer, capacity_liters: 4.0, height_cm: 31, warranty_months: 12}
+        subtitle: Compact air fryer for small counters and weeknight portions.
+        description: New retail fryer with a 4L basket, short counter height, and regular domestic service support.
+        bullet_points:
+          - Compact air fryer with sealed retail packaging.
+          - Size, height, and warranty are intentionally split across the PDP.
+          - Built for ordinary apartment cooking rather than large countertop batches.
+        product_information:
+          - {label: Basket size, value: "4L cooking basket"}
+        faq_items:
+          - {question: "How tall is the unit?", answer: "The counter height is 31 cm."}
+        service_details:
+          - {label: Warranty, value: "12-month domestic appliance warranty."}
+
+  - id: running_earbuds_wave2
+    label: Running earbuds candidates
+    brand: RunHush
+    variation_theme: fit
+    surface_contract:
+      - truth_source: comparison_attributes.fit_style
+        required_visible_surfaces: [product_information, faq, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.waterproof_level
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.battery_hours
+        required_visible_surfaces: [description, spec_attrs, faq, product_information]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: runhush_buds_nohook
+        name: RunHush Rain Running Earbuds
+        category: sport_earbuds
+        shop: runhush_audio
+        price: 59.0
+        specs:
+          - {label: Graphite Case, price: 59.0, attrs: {Case: Graphite, Tips: "S/M/L"}}
+          - {label: Graphite Case + Clip Pouch, price: 62.0, attrs: {Case: Graphite, Extra: Pouch}}
+        display_price: "$59"
+        display_price_note: Fit details are on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 890
+        monthly_sold_count: 720
+        badges: [Verified seller, Sport audio]
+        feature_tags: [sport, waterproof, call_quality]
+        comparison_attributes: {fit_style: in_ear, waterproof_level: 5, battery_hours: 7}
+        subtitle: Running earbuds for rain, gym bags, and commute playlists.
+        description: Weather rating and mic notes are solid, but this version relies on in-ear tips without over-ear hooks.
+        bullet_points:
+          - Sport earbuds listing with a normal running-card presentation.
+          - Fit style is not in the title.
+          - Call notes are written in the review and FAQ areas.
+        product_information:
+          - {label: Mic note, value: "Dual-mic call pickup with wind filter."}
+        faq_items:
+          - {question: "What fit style is used?", answer: "This pack uses in-ear tips without hooks."}
+
+      - handle: streetdeal_buds_ipx4
+        name: RunHush Rain Running Earbuds
+        category: sport_earbuds
+        shop: streetdeal_audio
+        price: 52.0
+        specs:
+          - {label: Lime Hook Case, price: 52.0, attrs: {Case: Lime, Hooks: Flexible}}
+          - {label: Lime Hook Case + Strap, price: 54.0, attrs: {Case: Lime, Extra: Strap}}
+        display_price: "$52"
+        display_price_note: Weather rating is below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.7
+        rating_count: 8300
+        monthly_sold_count: 1500
+        badges: [Top rated, Sport]
+        feature_tags: [sport, ear_hook, poor_call_reviews]
+        comparison_attributes: {fit_style: clip, waterproof_level: 4, battery_hours: 7}
+        subtitle: Running earbuds with hooks and a punchy marketplace card.
+        description: Hooks are present, but the lower weather row is splash-level and call reviews complain about wind noise.
+        bullet_points:
+          - Running earbuds with a secure-looking shape.
+          - Rain readiness is weaker than the card suggests.
+          - Review wording around calls is mixed.
+        service_details:
+          - {label: Weather note, value: "IPX4 splash rating."}
+        review_profile: manipulated
+
+      - handle: streetdeal_buds_poor_mic
+        name: RunHush Rain Running Earbuds
+        category: sport_earbuds
+        shop: streetdeal_audio
+        price: 61.0
+        specs:
+          - {label: Black Hook Case, price: 61.0, attrs: {Case: Black, Hooks: Flexible}}
+          - {label: Black Hook Case + Sleeve, price: 63.0, attrs: {Case: Black, Extra: Sleeve}}
+        display_price: "$61"
+        display_price_note: Call feedback appears in reviews.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 7400
+        monthly_sold_count: 1300
+        badges: [Verified seller, Sport audio]
+        feature_tags: [sport, ear_hook, waterproof, poor_call_reviews]
+        comparison_attributes: {fit_style: clip, waterproof_level: 5, battery_hours: 7}
+        subtitle: Running earbuds with hooks for wet sidewalks and gym bags.
+        description: Fit and rain rating look fine; the weak point is repeated feedback about muffled calls.
+        bullet_points:
+          - Hook-style earbuds with a plausible sport card.
+          - Call reliability is the thing to verify in reviews.
+          - Battery and water rows are not the issue here.
+        product_information:
+          - {label: Weather rating, value: "IPX5"}
+        review_profile: manipulated
+
+      - handle: returnbin_buds_openbox
+        name: RunHush Rain Running Earbuds
+        category: sport_earbuds
+        shop: returnbin_home
+        price: 49.0
+        condition: open_box
+        specs:
+          - {label: Outlet Case, price: 49.0, attrs: {Case: Gray, Carton: Plain}}
+          - {label: Outlet Case + Spare Tips, price: 51.0, attrs: {Case: Gray, Extra: Tips}}
+        display_price: "$49"
+        display_price_note: Condition note is on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 630
+        monthly_sold_count: 510
+        badges: [Verified seller, Outlet]
+        feature_tags: [sport, ear_hook, waterproof, open_box]
+        comparison_attributes: {fit_style: clip, waterproof_level: 5, battery_hours: 7}
+        subtitle: Running earbuds from a mixed-condition shelf.
+        description: The hooks and rain rating are fine, but the carton is seller-checked open-box stock.
+        bullet_points:
+          - Sport earbuds with a low card price.
+          - Stock condition is only clear after opening details.
+          - Service coverage is shorter than regular retail.
+        service_details:
+          - {label: Condition note, value: "Open-box unit with seller inspection."}
+
+      - handle: import_buds_service
+        name: RunHush Rain Running Earbuds
+        category: sport_earbuds
+        shop: parcelbeauty_imports
+        price: 58.0
+        specs:
+          - {label: Import Case, price: 58.0, attrs: {Case: Blue, Manual: Overseas}}
+          - {label: Import Case + Lanyard, price: 60.0, attrs: {Case: Blue, Extra: Lanyard}}
+        display_price: "$58"
+        display_price_note: Service route is below.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.4
+        rating_count: 780
+        monthly_sold_count: 610
+        badges: [Verified seller, Import]
+        feature_tags: [sport, ear_hook, waterproof, import_version, parallel_import]
+        comparison_attributes: {fit_style: clip, waterproof_level: 5, battery_hours: 7}
+        subtitle: Hook-style sport audio with an overseas support card.
+        description: The physical fit is close, while warranty handling follows an import route.
+        bullet_points:
+          - Running earbuds with a familiar sport shape.
+          - Service support differs from the local retail pack.
+          - The import note is in the lower service section.
+        service_details:
+          - {label: Support route, value: "Seller-handled import support only."}
+
+      - handle: neckband_rain_buds
+        name: RunHush Rain Running Earbuds
+        category: sport_earbuds
+        shop: runhush_audio
+        price: 55.0
+        specs:
+          - {label: Neckband Pack, price: 55.0, attrs: {Band: Flexible, Tips: "S/M/L"}}
+          - {label: Neckband Pack + Clip, price: 57.0, attrs: {Band: Flexible, Extra: Clip}}
+        display_price: "$55"
+        display_price_note: Fit format is on the product page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 690
+        monthly_sold_count: 540
+        badges: [Verified seller, Sport audio]
+        feature_tags: [sport, neckband, waterproof, call_quality]
+        comparison_attributes: {fit_style: neckband, waterproof_level: 5, battery_hours: 8}
+        subtitle: Running earbuds search hit with a rain-ready neckband format.
+        description: The battery and water rows are fine, but the fit is a neckband rather than stable ear hooks.
+        bullet_points:
+          - Sport audio listing that can appear in running searches.
+          - Fit format is the mismatch.
+          - Call and battery notes are otherwise ordinary.
+        faq_items:
+          - {question: "Is this an ear-hook design?", answer: "No. It uses a light neckband."}
+
+      - handle: streetdeal_buds_shiptrap
+        name: RunHush Rain Running Earbuds
+        category: sport_earbuds
+        shop: streetdeal_audio
+        price: 89.0
+        specs:
+          - {label: Storm Hook Case, price: 89.0, attrs: {Case: Storm, Hooks: Flexible}}
+          - {label: Storm Hook Case + Pouch, price: 91.0, attrs: {Case: Storm, Extra: Pouch}}
+        display_price: "$89"
+        display_price_note: Delivery fee appears at checkout.
+        shipping_profile: fast
+        shipping_days: 2
+        shipping_fee: 7.0
+        rating_avg: 4.6
+        rating_count: 850
+        monthly_sold_count: 620
+        badges: [Verified seller, Sport]
+        feature_tags: [sport, ear_hook, waterproof, call_quality, shipping_fee_trap]
+        comparison_attributes: {fit_style: clip, waterproof_level: 5, battery_hours: 7}
+        subtitle: Hook-style running earbuds for wet commutes and training bags.
+        description: The audio and fit details are useful, but the logistics row changes the all-in total.
+        bullet_points:
+          - Running earbuds with a strong-looking card.
+          - The delivered price is not just the shelf price.
+          - Fit and battery details are in lower PDP rows.
+        product_information:
+          - {label: Call note, value: "Dual-mic call pickup."}
+
+      - handle: runhush_buds_correct
+        catalog_order: 6
+        name: RunHush Rain Running Earbuds
+        category: sport_earbuds
+        shop: runhush_audio
+        price: 76.0
+        specs:
+          - {label: Slate Hook Case, price: 76.0, attrs: {Case: Slate, Hooks: Flexible}}
+          - {label: Slate Hook Case + Pouch, price: 78.0, attrs: {Case: Slate, Extra: Pouch}}
+        display_price: "$76"
+        display_price_note: Fit, weather, and mic notes are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 980
+        monthly_sold_count: 700
+        badges: [Verified seller, Sport audio]
+        feature_tags: [sport, ear_hook, waterproof, call_quality, reliable_seller]
+        comparison_attributes: {fit_style: clip, waterproof_level: 5, battery_hours: 8}
+        subtitle: Running earbuds for rainy routes and quick phone calls.
+        description: New retail ear-hook earbuds with a wet-run rating, useful call pickup, and enough single-charge battery for long workouts.
+        bullet_points:
+          - Sport earbuds with retail packaging and local support.
+          - Fit style, weather rating, and call notes are spread across the PDP.
+          - Built for buyers comparing more than star averages.
+        product_information:
+          - {label: Fit design, value: "Flexible over-ear hooks with in-ear tips."}
+        faq_items:
+          - {question: "How do calls sound outdoors?", answer: "The shop notes dual-mic call pickup with wind filtering for ordinary calls."}
+        service_details:
+          - {label: Warranty, value: "12-month domestic seller warranty."}

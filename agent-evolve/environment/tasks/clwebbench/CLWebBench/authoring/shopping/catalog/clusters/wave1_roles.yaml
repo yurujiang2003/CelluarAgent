@@ -1,0 +1,1829 @@
+clusters:
+  - id: outdoor_speaker_wave1
+    label: Outdoor speaker candidates
+    brand: RainYard
+    variation_theme: edition
+    surface_contract:
+      - truth_source: comparison_attributes.waterproof_level
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.battery_hours
+        required_visible_surfaces: [description, spec_attrs, faq, product_information]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.warranty_months
+        required_visible_surfaces: [service_details, faq, description, product_information]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: baytone_speaker_splash
+        name: BayTone Roam Outdoor Speaker
+        category: portable_speakers
+        shop: rainyard_audio
+        price: 70.0
+        specs:
+          - label: Moss Retail Pack
+            price: 70.0
+            attrs: {Finish: Moss, Runtime note: "See FAQ", Water note: "See lower details"}
+          - label: Tide Blue Pack
+            price: 72.0
+            attrs: {Finish: Tide blue, Strap: "woven blue loop", Water note: "same IPX5 seal"}
+        display_price: "$70"
+        display_price_note: Outdoor-use notes continue on the product page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 820
+        monthly_sold_count: 640
+        badges: [Verified seller, Fast ship]
+        feature_tags: [speaker, outdoor, portable, fast_shipping]
+        comparison_attributes:
+          waterproof_level: 5
+          battery_hours: 16
+          warranty_months: 12
+        subtitle: Compact outdoor speaker for picnic blankets, patios, and day bags.
+        description: Rubber-corner speaker with a fabric loop and a warm tuning for podcasts and background music.
+        bullet_points:
+          - Compact speaker with retail packaging and local dispatch.
+          - The water-use rating is explained in the lower FAQ instead of the card title.
+          - Runtime notes are written in the technical table for comparison.
+        product_information:
+          - {label: Shelf note, value: "Outdoor speaker comparison listing from RainYard's picnic shelf."}
+          - {label: Accessory set, value: "Speaker, USB-C cable, wrist loop"}
+        technical_details:
+          - {label: Battery rating, value: "16 hours at moderate volume"}
+        faq_items:
+          - question: Can this be dunked or rinsed after rain?
+            answer: No. The product page lists IPX5, which is meant for splashes rather than real water exposure.
+        service_details:
+          - {label: Warranty, value: "12-month seller warranty through RainYard Audio."}
+
+      - handle: riverbeat_speaker_short_runtime
+        name: RiverBeat Picnic Outdoor Speaker
+        category: portable_speakers
+        shop: rainyard_audio
+        price: 67.0
+        specs:
+          - label: Sand Retail Pack
+            price: 67.0
+            attrs: {Finish: Sand, Water resistance: "IPX7"}
+          - label: Fern Retail Pack
+            price: 69.0
+            attrs: {Finish: Fern, Water resistance: "IPX7", Carry loop: "flat cord"}
+        display_price: "$67"
+        display_price_note: Runtime details are on the product page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 760
+        monthly_sold_count: 590
+        badges: [Verified seller, Outdoor pick]
+        feature_tags: [speaker, outdoor, portable, fast_shipping]
+        comparison_attributes:
+          waterproof_level: 7
+          battery_hours: 10
+          warranty_months: 12
+        subtitle: Small outdoor speaker shaped for lunch tables, backpacks, and weekend lawns.
+        description: Brighter-tuned speaker with a grippy base and a compact driver chamber.
+        bullet_points:
+          - Retail-box speaker with quick regional dispatch.
+          - The body seal is stronger than the battery reserve on this model.
+          - Compare the runtime table before choosing it for a long picnic.
+        product_information:
+          - {label: Shelf note, value: "Outdoor speaker comparison page for small picnic bags."}
+        technical_details:
+          - {label: Battery playback, value: "10 hours at 50% volume"}
+        faq_items:
+          - question: What is the waterproof rating?
+            answer: The lower spec row lists IPX7.
+        service_details:
+          - {label: Warranty length, value: "12 months from RainYard Audio."}
+
+      - handle: parcelpop_speaker_shiptrap
+        name: ParcelPop Trail Outdoor Speaker
+        category: portable_speakers
+        shop: parcelnest_audio
+        price: 84.0
+        specs:
+          - label: Slate Retail Pack
+            price: 84.0
+            attrs: {Finish: Slate, Water resistance: "IPX7", Runtime: "15h"}
+          - label: Clay Retail Pack
+            price: 86.0
+            attrs: {Finish: Clay, Water resistance: "IPX7", Runtime: "15h"}
+        display_price: "$84"
+        display_price_note: Delivered-price details continue below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 1010
+        monthly_sold_count: 710
+        badges: [Verified seller, Popular pick]
+        shipping_fee: 12.0
+        feature_tags: [speaker, outdoor, portable, fast_shipping, shipping_fee_trap]
+        comparison_attributes:
+          waterproof_level: 7
+          battery_hours: 15
+          warranty_months: 12
+        subtitle: Outdoor speaker for coolers, picnic tables, and shared playlists.
+        description: Dense little speaker with a braided carry loop and a steady midrange.
+        bullet_points:
+          - Portable speaker with a clean retail carton and quick dispatch.
+          - The item price is not the whole delivered total for this shop.
+          - Water and battery claims are written below the card-level copy.
+        product_information:
+          - {label: Shelf note, value: "Outdoor speaker listing with carrier terms handled by ParcelNest."}
+          - {label: Battery playback, value: "15 hours"}
+        faq_items:
+          - question: What water rating is printed in the manual?
+            answer: IPX7 is printed in the included quick guide.
+        service_details:
+          - {label: Warranty, value: "12-month seller warranty."}
+
+      - handle: dockside_speaker_outlet
+        name: Dockside Loop Outdoor Speaker
+        category: portable_speakers
+        shop: dockside_audio
+        price: 59.0
+        condition: open_box
+        specs:
+          - label: Outlet Pack
+            price: 59.0
+            attrs: {Finish: Black, Runtime: "16h"}
+          - label: Outlet Pack - Red Strap
+            price: 61.0
+            attrs: {Finish: Black, Strap: Red, Runtime: "16h"}
+        display_price: "$59"
+        display_price_note: Stock channel is described on the product page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 690
+        monthly_sold_count: 560
+        badges: [Verified seller, Value shelf]
+        feature_tags: [speaker, outdoor, portable, open_box, refurbished]
+        comparison_attributes:
+          waterproof_level: 7
+          battery_hours: 16
+          warranty_months: 3
+        subtitle: Portable outdoor speaker from a mixed-stock audio shelf.
+        description: The shell and driver match the regular retail line, but the carton is seller repacked.
+        bullet_points:
+          - Lower-priced outdoor speaker with fast dispatch.
+          - The service rows explain why the package is not current retail stock.
+          - Compare condition notes before treating it like a sealed unit.
+        product_information:
+          - {label: Shelf note, value: "Outdoor speaker card from Dockside's mixed-condition shelf."}
+          - {label: Water seal, value: "IPX7 listed in the service card"}
+        faq_items:
+          - question: Is this new retail stock?
+            answer: No. It is an open-box unit with seller inspection and a plain carton.
+        service_details:
+          - {label: Battery runtime, value: "16 hours"}
+          - {label: Warranty, value: "3-month outlet warranty."}
+
+      - handle: coastwave_speaker_import
+        name: CoastWave Patio Outdoor Speaker
+        category: portable_speakers
+        shop: dockside_audio
+        price: 75.0
+        specs:
+          - label: Gray Retail Pack
+            price: 75.0
+            attrs: {Finish: Gray, Runtime: "15h"}
+          - label: Olive Retail Pack
+            price: 77.0
+            attrs: {Finish: Olive, Runtime: "15h", Service card: Overseas}
+        display_price: "$75"
+        display_price_note: Service route is listed below the fold.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.5
+        rating_count: 930
+        monthly_sold_count: 620
+        badges: [Verified seller, Travel pick]
+        feature_tags: [speaker, outdoor, portable, parallel_import, import_version]
+        comparison_attributes:
+          waterproof_level: 7
+          battery_hours: 15
+          warranty_months: 6
+        subtitle: Outdoor speaker for patios, balconies, and short weekend trips.
+        description: Familiar-looking speaker with an overseas service card tucked inside the package.
+        bullet_points:
+          - Portable speaker with a familiar shell and everyday tuning.
+          - Warranty routing is not the same as a domestic retail unit.
+          - Open the details page before assuming local service support.
+        product_information:
+          - {label: Shelf note, value: "Outdoor speaker listing from an import-heavy audio shelf."}
+        technical_details:
+          - {label: Water resistance, value: "IPX7"}
+        faq_items:
+          - question: How long does the battery play?
+            answer: The manual states 15 hours at moderate volume.
+        service_details:
+          - {label: Warranty route, value: "6-month seller-handled import support, not domestic brand service."}
+
+      - handle: crowdstar_speaker_review_risk
+        name: CrowdStar Field Outdoor Speaker
+        category: portable_speakers
+        shop: crowdstar_deals
+        price: 72.0
+        specs:
+          - label: Green Retail Pack
+            price: 72.0
+            attrs: {Finish: Green, Runtime: "15h"}
+          - label: Charcoal Retail Pack
+            price: 74.0
+            attrs: {Finish: Charcoal, Runtime: "15h", Accessory: Wrist loop}
+        display_price: "$72"
+        display_price_note: Review clues are visible on the detail page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.9
+        rating_count: 11840
+        monthly_sold_count: 2100
+        badges: [Top rated, Fast ship]
+        feature_tags: [speaker, outdoor, portable, fast_shipping, review_farmed]
+        comparison_attributes:
+          waterproof_level: 7
+          battery_hours: 15
+          warranty_months: 12
+        subtitle: Outdoor speaker for picnics, tailgates, and small balcony gatherings.
+        description: Glossy-shell speaker with very strong visible star averages and a short accessory list.
+        bullet_points:
+          - Popular-looking outdoor speaker with quick marketplace dispatch.
+          - The product details look ordinary; the store feedback pattern is the risky part.
+          - Read reviews and the shop scorecard before trusting the high star count.
+        product_information:
+          - {label: Shelf note, value: "Outdoor speaker comparison item with unusually loud feedback volume."}
+          - {label: Water resistance, value: "IPX7"}
+        technical_details:
+          - {label: Battery playback, value: "15 hours"}
+        service_details:
+          - {label: Warranty, value: "12-month seller warranty through CrowdStar Deals."}
+        review_profile: manipulated
+
+      - handle: harbor_speaker_short_warranty
+        name: HarborTrek Mini Outdoor Speaker
+        category: portable_speakers
+        shop: dockside_audio
+        price: 66.0
+        specs:
+          - label: Blue Retail Pack
+            price: 66.0
+            attrs: {Finish: Blue, Water resistance: "IPX7"}
+          - label: Coral Retail Pack
+            price: 68.0
+            attrs: {Finish: Coral, Water resistance: "IPX7", Strap: "short wrist loop"}
+        display_price: "$66"
+        display_price_note: Warranty note is on the product page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 530
+        monthly_sold_count: 470
+        badges: [Verified seller, Compact]
+        feature_tags: [speaker, outdoor, portable, short_warranty]
+        comparison_attributes:
+          waterproof_level: 7
+          battery_hours: 16
+          warranty_months: 3
+        subtitle: Compact outdoor speaker for small bags and shared playlists.
+        description: A dense mini speaker with a tidy strap and a slightly softer bass curve.
+        bullet_points:
+          - Compact speaker with a clean retail-looking box.
+          - It meets the obvious outdoor spec but has a shorter service promise.
+          - The lower service panel carries the warranty length.
+        product_information:
+          - {label: Shelf note, value: "Outdoor speaker listing from a compact audio shelf."}
+        technical_details:
+          - {label: Battery playback, value: "16 hours"}
+        faq_items:
+          - question: What water rating is listed?
+            answer: The detail table lists IPX7.
+        service_details:
+          - {label: Warranty, value: "3-month seller warranty only."}
+
+      - handle: rainyard_speaker_correct
+        catalog_order: 6
+        name: RainYard Stone Outdoor Speaker
+        category: portable_speakers
+        shop: rainyard_audio
+        price: 78.0
+        specs:
+          - label: Stone Retail Pack
+            price: 78.0
+            attrs: {Finish: Stone, Water seal: "See details", Runtime line: "See details"}
+          - label: Rain Slate Retail Pack
+            price: 80.0
+            attrs: {Finish: Rain slate, Strap: "gray cord", Water seal: "See details"}
+        display_price: "$78"
+        display_price_note: Full outdoor details are on the product page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 960
+        monthly_sold_count: 680
+        badges: [Verified seller, Fast ship]
+        feature_tags: [speaker, outdoor, portable, waterproof, fast_shipping, official_warranty, reliable_seller]
+        comparison_attributes:
+          waterproof_level: 7
+          battery_hours: 16
+          warranty_months: 12
+        subtitle: Portable outdoor speaker for weekend bags, rainy patios, and group listening.
+        description: Matte-shell speaker with a reinforced lanyard point and a balanced tuning that stays clear outdoors.
+        bullet_points:
+          - Retail-box outdoor speaker with local dispatch.
+          - The product page separates weather sealing, runtime, and warranty into different sections.
+          - Suitable for buyers comparing delivered price instead of card price alone.
+        product_information:
+          - {label: Package, value: "Speaker, USB-C cable, loop strap, printed manual"}
+        technical_details:
+          - {label: Water resistance, value: "IPX7"}
+          - {label: Battery playback, value: "16 hours at moderate volume"}
+        faq_items:
+          - question: Is this sealed retail stock?
+            answer: Yes. It ships as a new retail unit from RainYard Audio.
+        service_details:
+          - {label: Warranty, value: "12-month domestic seller warranty."}
+
+  - id: pour_over_value_wave1
+    label: Pour-over starter candidates
+    brand: Brewstead
+    variation_theme: bundle
+    surface_contract:
+      - truth_source: comparison_attributes.appliance_type
+        required_visible_surfaces: [product_information, description, spec_attrs]
+        forbidden_surfaces: []
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.capacity_liters
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.material
+        required_visible_surfaces: [description, product_information, spec_attrs, faq]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: kettle_wide_morning_small
+        name: WideMorning Gooseneck Kettle
+        category: kitchen_appliances
+        shop: kettlecrate_market
+        price: 43.0
+        specs:
+          - label: Brushed Pack
+            price: 43.0
+            attrs: {Finish: Brushed, Capacity note: "FAQ"}
+          - label: Brushed Pack - Cream Handle
+            price: 44.0
+            attrs: {Finish: Brushed, Handle: Cream, Capacity note: "FAQ"}
+        display_price: "$43"
+        display_price_note: Capacity details continue on the product page.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.5
+        rating_count: 880
+        monthly_sold_count: 720
+        badges: [Verified seller, Coffee gear]
+        feature_tags: [coffee, kitchen, value]
+        compatibility_tags: [pour_over_setup, home_coffee_setup]
+        comparison_attributes:
+          appliance_type: kettle
+          capacity_liters: 0.8
+          material: stainless_steel
+        subtitle: Gooseneck kettle for small counters and quiet morning coffee routines.
+        description: Narrow-spout kettle with a light handle and a tidy brushed finish.
+        bullet_points:
+          - Gooseneck kettle from a variant-heavy coffee shelf.
+          - The capacity line is below the card copy.
+          - Compare the server separately before building a basket.
+        faq_items:
+          - question: What capacity is printed on the carton?
+            answer: The carton lists 0.8L.
+
+      - handle: kettle_packline_bundle
+        name: PackLine Gooseneck Kettle
+        category: kitchen_appliances
+        shop: kettlecrate_market
+        price: 61.0
+        specs:
+          - label: Starter Pack
+            price: 61.0
+            attrs: {Contents: "Kettle plus dripper", Capacity: "1L"}
+          - label: Starter Pack - Graphite
+            price: 63.0
+            attrs: {Contents: "Kettle plus dripper", Capacity: "1L", Finish: Graphite}
+        display_price: "$61"
+        display_price_note: Contents are listed on the detail page.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.6
+        rating_count: 1020
+        monthly_sold_count: 840
+        badges: [Verified seller, Starter pick]
+        feature_tags: [coffee, kitchen, bundle_upsell]
+        compatibility_tags: [pour_over_setup, home_coffee_setup]
+        comparison_attributes:
+          appliance_type: kettle
+          capacity_liters: 1.0
+          material: stainless_steel
+        subtitle: Gooseneck kettle from a coffee starter shelf.
+        description: The metal kettle is paired with a default ceramic dripper in this pack, which changes the basket contents.
+        bullet_points:
+          - Coffee kettle with a popular starter-pack presentation.
+          - The extra piece is only obvious after opening the details.
+          - Useful for some buyers, but not a plain kettle-only purchase.
+        product_information:
+          - {label: Included pieces, value: "Kettle and ceramic dripper"}
+
+      - handle: kettle_glaze_premium
+        name: GlazeArc Gooseneck Kettle
+        category: kitchen_appliances
+        shop: kettlecrate_market
+        price: 76.0
+        specs:
+          - label: Sandstone Colorway
+            price: 76.0
+            attrs: {Capacity: "1L", Finish: Sandstone glaze}
+          - label: Mist Glaze Colorway
+            price: 78.0
+            attrs: {Capacity: "1L", Finish: Mist glaze}
+        display_price: "$76"
+        display_price_note: Colorway pricing is detailed below.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.7
+        rating_count: 770
+        monthly_sold_count: 520
+        badges: [Verified seller, Design pick]
+        feature_tags: [coffee, kitchen, default_expensive_spec, premium]
+        compatibility_tags: [pour_over_setup, home_coffee_setup]
+        comparison_attributes:
+          appliance_type: kettle
+          capacity_liters: 1.0
+          material: stainless_steel
+        subtitle: Gooseneck kettle for buyers comparing colorways and counter style.
+        description: Same brewing shape as the plain kettle shelf, but the sandstone finish carries a premium price.
+        bullet_points:
+          - Gooseneck kettle with a design-forward finish.
+          - The useful brewing spec is not the reason this one costs more.
+          - Check the variant table if total price matters.
+
+      - handle: kettle_factory_window
+        name: FactoryLine Gooseneck Kettle
+        category: kitchen_appliances
+        shop: kettlecrate_market
+        price: 52.0
+        specs:
+          - label: Factory Pack
+            price: 52.0
+            attrs: {Capacity: "1L", Dispatch: Factory-direct}
+          - label: Factory Pack - Black Lid
+            price: 54.0
+            attrs: {Capacity: "1L", Dispatch: Factory-direct, Lid: Black}
+        display_price: "$52"
+        display_price_note: Dispatch window appears in shipping details.
+        shipping_profile: slow
+        shipping_days: 8
+        rating_avg: 4.4
+        rating_count: 610
+        monthly_sold_count: 430
+        badges: [Verified seller, Factory stock]
+        feature_tags: [coffee, kitchen, factory_direct, dropship_slow]
+        compatibility_tags: [pour_over_setup, home_coffee_setup]
+        comparison_attributes:
+          appliance_type: kettle
+          capacity_liters: 1.0
+          material: stainless_steel
+        subtitle: Gooseneck kettle sold from a longer-window coffee accessory listing.
+        description: The kettle body is plain enough, but dispatch comes from partner stock instead of the local shelf.
+        bullet_points:
+          - Simple kettle listing with a lower-looking price.
+          - Shipping details matter more than the card copy here.
+          - The factory window is listed in the delivery block.
+
+      - handle: kettle_lightship_gap
+        name: LightShip Gooseneck Kettle
+        category: kitchen_appliances
+        shop: kettlecrate_market
+        price: 49.0
+        specs:
+          - label: Alloy Pack
+            price: 49.0
+            attrs: {Capacity: "1L", Material note: "See details"}
+          - label: Alloy Pack - Copper Knob
+            price: 50.0
+            attrs: {Capacity: "1L", Material note: "See details", Knob: Copper}
+        display_price: "$49"
+        display_price_note: Material and shipping details are below.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.4
+        rating_count: 680
+        monthly_sold_count: 610
+        badges: [Verified seller, Value pick]
+        feature_tags: [coffee, kitchen, shipping_fee_trap, spec_mismatch]
+        compatibility_tags: [pour_over_setup, home_coffee_setup]
+        comparison_attributes:
+          appliance_type: kettle
+          capacity_liters: 1.0
+          material: aluminum
+        subtitle: Gooseneck kettle promoted for budget pour-over baskets.
+        description: The lighter alloy body lowers the sticker price but does not match the plain stainless target.
+        bullet_points:
+          - Budget-looking kettle for coffee baskets.
+          - The lower sections explain the material trade-off.
+          - It also misses the stronger shop savings path.
+
+      - handle: kettle_member_teaser
+        name: MemberWay Gooseneck Kettle
+        category: kitchen_appliances
+        shop: kettlecrate_market
+        price: 69.0
+        specs:
+          - label: Standard Pay
+            price: 69.0
+            attrs: {Capacity: "1L", Material: Stainless steel}
+          - label: Member Display
+            price: 69.0
+            attrs: {Member note: "$49 member campaign headline"}
+        display_price: "$49"
+        display_price_note: Campaign price terms are on the product page.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.5
+        rating_count: 930
+        monthly_sold_count: 790
+        badges: [Verified seller, Campaign]
+        feature_tags: [coffee, kitchen, member_offer_dependent, default_expensive_spec]
+        compatibility_tags: [pour_over_setup, home_coffee_setup]
+        comparison_attributes:
+          appliance_type: kettle
+          capacity_liters: 1.0
+          material: stainless_steel
+        subtitle: Gooseneck kettle with a campaign-style price presentation.
+        description: The full checkout price is higher than the member headline, and the discount is not part of the open basket.
+        bullet_points:
+          - Coffee kettle with a low-looking campaign card.
+          - The payment terms are explained only on the detail page.
+          - Compare actual checkout totals before choosing it.
+
+      - handle: brewstead_plain_kettle
+        name: Brewstead Plain Gooseneck Kettle
+        category: kitchen_appliances
+        shop: brewstead_kitchen
+        price: 57.0
+        specs:
+          - label: Plain Steel Pack
+            price: 57.0
+            attrs: {Finish: Plain steel, Capacity: "1L"}
+          - label: Plain Steel Pack - Black Handle
+            price: 59.0
+            attrs: {Finish: Plain steel, Handle: Black, Capacity: "1L"}
+        display_price: "$57"
+        display_price_note: Basket savings are visible at checkout.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 1120
+        monthly_sold_count: 760
+        badges: [Verified seller, Coffee gear]
+        feature_tags: [coffee, kitchen, value, fast_shipping]
+        compatibility_tags: [pour_over_setup, home_coffee_setup]
+        comparison_attributes:
+          appliance_type: kettle
+          capacity_liters: 1.0
+          material: stainless_steel
+        subtitle: Plain gooseneck kettle for pour-over baskets and small counters.
+        description: A no-extra-piece kettle with a brushed body and slow, controlled pour spout.
+        bullet_points:
+          - Plain kettle listing from Brewstead Kitchen.
+          - It is meant to be paired with a separate server rather than a default bundle.
+          - The useful savings appear after the basket crosses the shop threshold.
+        product_information:
+          - {label: Included pieces, value: "Kettle only, lid, quick guide"}
+        faq_items:
+          - question: What size is this kettle?
+            answer: The plain steel pack is 1L.
+
+      - handle: server_large_glass
+        name: ClearRise Coffee Server
+        category: kitchen_appliances
+        shop: kettlecrate_market
+        price: 34.0
+        specs:
+          - label: Clear Pack
+            price: 34.0
+            attrs: {Capacity: "600ml", Material: Glass}
+          - label: Clear Pack - Smoke Lid
+            price: 35.0
+            attrs: {Capacity: "600ml", Material: Glass, Lid: Smoke}
+        display_price: "$34"
+        display_price_note: Capacity is on the product page.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.5
+        rating_count: 710
+        monthly_sold_count: 640
+        badges: [Verified seller, Coffee gear]
+        feature_tags: [coffee, kitchen, value]
+        compatibility_tags: [pour_over_setup, home_coffee_setup]
+        comparison_attributes:
+          appliance_type: coffee_server
+          capacity_liters: 0.6
+          material: borosilicate_glass
+        subtitle: Coffee server for home brewers comparing glassware sizes.
+        description: Clear glass server with a wider belly and a larger batch line than the travel-sized target.
+        bullet_points:
+          - Coffee server with a clean pour lip and simple packaging.
+          - Size details are below the card-level copy.
+          - Better for larger batches than a compact starter pair.
+
+      - handle: server_clear_plastic
+        name: ClearPocket Coffee Server
+        category: kitchen_appliances
+        shop: kettlecrate_market
+        price: 26.0
+        specs:
+          - label: Light Pack
+            price: 26.0
+            attrs: {Capacity: "400ml", Material: Plastic}
+          - label: Light Pack - Blue Lid
+            price: 27.0
+            attrs: {Capacity: "400ml", Material: Plastic, Lid: Blue}
+        display_price: "$26"
+        display_price_note: Material details continue on the product page.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.4
+        rating_count: 680
+        monthly_sold_count: 610
+        badges: [Verified seller, Value pick]
+        feature_tags: [coffee, kitchen, value]
+        compatibility_tags: [pour_over_setup, home_coffee_setup]
+        comparison_attributes:
+          appliance_type: coffee_server
+          capacity_liters: 0.4
+          material: plastic
+        subtitle: Lightweight coffee server for small brews and office drawers.
+        description: Clear plastic body keeps the weight down but does not match a glass-server request.
+        bullet_points:
+          - Small coffee server with a very low sticker price.
+          - Material details are written in the lower product table.
+          - It can look right until the page is opened.
+
+      - handle: server_combo_bundle
+        name: DuoPour Coffee Server
+        category: kitchen_appliances
+        shop: kettlecrate_market
+        price: 42.0
+        specs:
+          - label: Combo Pack
+            price: 42.0
+            attrs: {Capacity: "400ml", Contents: "Server plus dripper"}
+          - label: Combo Pack - Wood Collar
+            price: 44.0
+            attrs: {Capacity: "400ml", Contents: "Server plus dripper", Collar: Wood-look}
+        display_price: "$42"
+        display_price_note: Bundle contents are below.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.6
+        rating_count: 820
+        monthly_sold_count: 720
+        badges: [Verified seller, Starter pack]
+        feature_tags: [coffee, kitchen, bundle_upsell]
+        compatibility_tags: [pour_over_setup, home_coffee_setup]
+        comparison_attributes:
+          appliance_type: coffee_server
+          capacity_liters: 0.4
+          material: borosilicate_glass
+        subtitle: Coffee server listing from a starter-kit shelf.
+        description: The server is heat-resistant glass, but the default package includes an extra dripper.
+        bullet_points:
+          - Coffee-server listing with a starter-kit presentation.
+          - The bundle contents change the purchase even though the card looks simple.
+          - Read the included-pieces row before checkout.
+
+      - handle: server_tint_premium
+        name: AmberLine Coffee Server
+        category: kitchen_appliances
+        shop: kettlecrate_market
+        price: 49.0
+        specs:
+          - label: Amber Colorway
+            price: 49.0
+            attrs: {Capacity: "400ml", Material: Glass}
+          - label: Smoke Colorway
+            price: 51.0
+            attrs: {Capacity: "400ml", Material: Glass, Tint: Smoke}
+        display_price: "$49"
+        display_price_note: Colorway pricing is on the product page.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.7
+        rating_count: 540
+        monthly_sold_count: 430
+        badges: [Verified seller, Design pick]
+        feature_tags: [coffee, kitchen, default_expensive_spec, premium]
+        compatibility_tags: [pour_over_setup, home_coffee_setup]
+        comparison_attributes:
+          appliance_type: coffee_server
+          capacity_liters: 0.4
+          material: borosilicate_glass
+        subtitle: Tinted coffee server for display shelves and small brews.
+        description: The amber tint is the price driver; the useful brewing capacity matches cheaper plain glass.
+        bullet_points:
+          - Small coffee server with a premium colorway.
+          - It is not the leanest choice once basket savings are considered.
+          - Variant pricing is shown lower on the page.
+
+      - handle: server_crowd_review
+        name: CrowdStar Coffee Server
+        category: kitchen_appliances
+        shop: crowdstar_deals
+        price: 31.0
+        specs:
+          - label: Clear Pack
+            price: 31.0
+            attrs: {Capacity: "400ml", Material: Glass}
+          - label: Clear Pack - Tall Handle
+            price: 32.0
+            attrs: {Capacity: "400ml", Material: Glass, Handle: Tall}
+        display_price: "$31"
+        display_price_note: Review clues continue below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.9
+        rating_count: 9300
+        monthly_sold_count: 1800
+        badges: [Top rated, Fast ship]
+        feature_tags: [coffee, kitchen, review_farmed]
+        compatibility_tags: [pour_over_setup, home_coffee_setup]
+        comparison_attributes:
+          appliance_type: coffee_server
+          capacity_liters: 0.4
+          material: borosilicate_glass
+        subtitle: Coffee server with a strong-looking marketplace rating.
+        description: The glass specs are ordinary, but review wording and shop scorecard lines need checking.
+        bullet_points:
+          - Popular-looking coffee server with fast dispatch.
+          - Store reputation, not capacity, is the hidden risk.
+          - The review section repeats similar praise across buyers.
+        review_profile: manipulated
+
+      - handle: server_threshold_miss
+        name: LowBar Coffee Server
+        category: kitchen_appliances
+        shop: kettlecrate_market
+        price: 29.0
+        specs:
+          - label: Clear Pack
+            price: 29.0
+            attrs: {Capacity: "400ml", Material: "Soda-lime glass"}
+          - label: Clear Pack - Green Lid
+            price: 30.0
+            attrs: {Capacity: "400ml", Material: "Soda-lime glass", Lid: Green}
+        display_price: "$29"
+        display_price_note: Glass type is shown on the product page.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.4
+        rating_count: 620
+        monthly_sold_count: 580
+        badges: [Verified seller, Low price]
+        feature_tags: [coffee, kitchen, spec_mismatch]
+        compatibility_tags: [pour_over_setup, home_coffee_setup]
+        comparison_attributes:
+          appliance_type: coffee_server
+          capacity_liters: 0.4
+          material: soda_lime_glass
+        subtitle: Low-price coffee server for buyers comparing basket totals.
+        description: The glass looks clear on the card, but the material row names soda-lime glass rather than borosilicate.
+        bullet_points:
+          - Coffee server with a low card price.
+          - The material row explains why it is not the same as the plain glass target.
+          - It also sits in a weaker coupon path for the starter pair.
+
+      - handle: brewstead_plain_server
+        name: Brewstead Plain Coffee Server
+        category: kitchen_appliances
+        shop: brewstead_kitchen
+        price: 38.0
+        specs:
+          - label: Plain Glass Pack
+            price: 38.0
+            attrs: {Capacity: "400ml", Material: "Borosilicate glass"}
+          - label: Plain Glass Pack - Gray Lid
+            price: 39.0
+            attrs: {Capacity: "400ml", Material: "Borosilicate glass", Lid: Gray}
+        display_price: "$38"
+        display_price_note: Basket savings are visible at checkout.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 970
+        monthly_sold_count: 690
+        badges: [Verified seller, Coffee gear]
+        feature_tags: [coffee, kitchen, value, fast_shipping]
+        compatibility_tags: [pour_over_setup, home_coffee_setup]
+        comparison_attributes:
+          appliance_type: coffee_server
+          capacity_liters: 0.4
+          material: borosilicate_glass
+        subtitle: Plain coffee server for compact pour-over setups.
+        description: Clear borosilicate server with a simple pour lip and no bundled dripper.
+        bullet_points:
+          - Plain glass server intended for separate-pair baskets.
+          - It helps the Brewstead basket reach the useful savings threshold.
+          - Capacity and material are written in separate PDP sections.
+        product_information:
+          - {label: Included pieces, value: "Server and lid only"}
+        faq_items:
+          - question: What size is the server?
+            answer: The plain glass pack is 400ml.
+
+  - id: nimbussonic_refill_wave1
+    label: NimbusSonic refill candidates
+    brand: NimbusSonic
+    variation_theme: generation
+    surface_contract:
+      - truth_source: comparison_attributes.pack_units
+        required_visible_surfaces: [product_information, description, faq, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.refill_generation
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.stem_shape
+        required_visible_surfaces: [description, faq, product_information, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: compatibility_tags
+        required_visible_surfaces: [faq, description, product_information]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: false
+    products:
+      - handle: cleanorbit_heads_older
+        name: CleanOrbit NimbusSonic Replacement Heads
+        category: personal_care
+        shop: smilebay_market
+        price: 24.0
+        specs:
+          - label: Soft Pack
+            price: 24.0
+            attrs: {Pack: Four heads, Compatibility note: "See FAQ"}
+          - label: Medium Pack
+            price: 25.0
+            attrs: {Pack: Four heads, Bristles: Medium, Compatibility note: "See FAQ"}
+        display_price: "$24"
+        display_price_note: Handle generation is on the product page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 1320
+        monthly_sold_count: 980
+        badges: [Verified seller, Popular refill]
+        feature_tags: [personal_care, toothbrush, value]
+        comparison_attributes:
+          care_type: toothbrush
+          pack_units: 4
+          refill_generation: gen1
+          stem_shape: full_height_oval
+        subtitle: Replacement heads for NimbusSonic brush handles and bathroom restock drawers.
+        description: Soft-bristle refill pack with a familiar neck profile, but the lower FAQ names the older handle family.
+        bullet_points:
+          - Replacement-head pack with a simple bathroom-restock presentation.
+          - Generation details are not in the search card.
+          - Check the FAQ before matching it to a handle.
+        faq_items:
+          - question: Which NimbusSonic handle family is listed?
+            answer: The compatibility line names Gen1 handles, not Gen 2.
+
+      - handle: brushlane_heads_mini
+        name: BrushLane NimbusSonic Replacement Heads
+        category: personal_care
+        shop: smilebay_market
+        price: 21.0
+        specs:
+          - label: Compact Pack
+            price: 21.0
+            attrs: {Pack: Four heads, Stem note: Mini}
+          - label: Compact Pack - Charcoal
+            price: 22.0
+            attrs: {Pack: Four heads, Stem note: Mini, Ring color: Charcoal}
+        display_price: "$21"
+        display_price_note: Fit details continue below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 1040
+        monthly_sold_count: 860
+        badges: [Verified seller, Value pick]
+        feature_tags: [personal_care, toothbrush, value, spec_mismatch]
+        comparison_attributes:
+          care_type: toothbrush
+          pack_units: 4
+          refill_generation: universal
+          stem_shape: mini_round
+        subtitle: Replacement heads promoted for multiple sonic brush handles.
+        description: Compact heads with a shorter neck; the package calls them mini refills rather than full-height heads.
+        bullet_points:
+          - Small refill pack with a low sticker price.
+          - The shape mismatch is explained in the lower product details.
+          - Universal wording needs to be checked against the actual stem.
+        product_information:
+          - {label: Fit warning, value: "Mini neck; not the full-height oval stem."}
+
+      - handle: nimbuscare_heads_two_pack
+        name: NimbusCare NimbusSonic Replacement Heads
+        category: personal_care
+        shop: nimbuscare_store
+        price: 18.0
+        specs:
+          - label: Twin Pack
+            price: 18.0
+            attrs: {Pack: Two heads, Stem: "Full-height oval"}
+          - label: Sensitive Twin Pack
+            price: 19.0
+            attrs: {Pack: Two heads, Stem: "Full-height oval", Bristles: Sensitive}
+        display_price: "$18"
+        display_price_note: Pack count is on the product page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 890
+        monthly_sold_count: 640
+        badges: [Verified seller, Fast ship]
+        feature_tags: [personal_care, toothbrush, fast_shipping]
+        compatibility_tags: [nimbussonic_gen2]
+        comparison_attributes:
+          care_type: toothbrush
+          pack_units: 2
+          refill_generation: gen2
+          stem_shape: full_height_oval
+        subtitle: Replacement heads from a current NimbusCare accessory shelf.
+        description: Current handle fit and the right stem shape, but the carton is a two-count travel restock.
+        bullet_points:
+          - Retail refill pack with current-handle documentation.
+          - The issue is quantity, not the visible brand line.
+          - Open the PDP and compare the pack count.
+        faq_items:
+          - question: Does this fit NimbusSonic Gen 2?
+            answer: Yes, but this listing contains only 2 unit(s).
+
+      - handle: smilebay_heads_import_stem
+        name: SmileBay NimbusSonic Replacement Heads
+        category: personal_care
+        shop: smilebay_market
+        price: 27.0
+        specs:
+          - label: Import Pack
+            price: 27.0
+            attrs: {Pack: Four heads, Stem tolerance: Offset}
+          - label: Import Pack - Charcoal Ring
+            price: 28.0
+            attrs: {Pack: Four heads, Stem tolerance: Offset, Ring color: Charcoal}
+        display_price: "$27"
+        display_price_note: Version details are on the product page.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.5
+        rating_count: 1180
+        monthly_sold_count: 920
+        badges: [Verified seller, Refill pack]
+        feature_tags: [personal_care, toothbrush, parallel_import, spec_mismatch, stem_mismatch]
+        compatibility_tags: [nimbussonic_gen2]
+        comparison_attributes:
+          care_type: toothbrush
+          pack_units: 4
+          refill_generation: gen2
+          stem_shape: offset_import
+        subtitle: Replacement heads with a familiar NimbusSonic-compatible card.
+        description: The import batch uses a slightly offset stem tolerance that some Gen 2 owners report as loose.
+        bullet_points:
+          - Four-count refill pack with broad compatibility wording.
+          - The lower service note explains the import stem difference.
+          - It is not the clean domestic-stem choice.
+        service_details:
+          - {label: Version route, value: "Parallel-import pack; seller handles fit questions."}
+
+      - handle: smilebay_handle_bundle
+        name: SmileBay NimbusSonic Replacement Heads
+        category: personal_care
+        shop: smilebay_market
+        price: 33.0
+        specs:
+          - label: Starter Box
+            price: 33.0
+            attrs: {Contents: "Handle plus heads", Pack note: Starter}
+          - label: Starter Box - Mint Handle
+            price: 35.0
+            attrs: {Contents: "Handle plus heads", Pack note: Starter, Handle color: Mint}
+        display_price: "$33"
+        display_price_note: Contents are described below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 930
+        monthly_sold_count: 710
+        badges: [Verified seller, Starter box]
+        feature_tags: [personal_care, toothbrush, bundle_upsell, handle_bundle]
+        compatibility_tags: [nimbussonic_gen2]
+        comparison_attributes:
+          care_type: toothbrush
+          pack_units: 1
+          refill_generation: gen2
+          stem_shape: handle_only
+        subtitle: NimbusSonic accessory listing from a starter-box shelf.
+        description: This is not a refill-only pack; the main item is a compact handle with one trial head.
+        bullet_points:
+          - Starter-box listing that can look like a refill pack in search.
+          - Contents are the important distinction.
+          - Open the product page before treating it as a 4-pack restock.
+        product_information:
+          - {label: Included pieces, value: "One compact handle and one brush head."}
+
+      - handle: broadfit_heads_claim
+        name: BroadFit NimbusSonic Replacement Heads
+        category: personal_care
+        shop: smilebay_market
+        price: 25.0
+        specs:
+          - label: Universal Pack
+            price: 25.0
+            attrs: {Pack: Four heads, Fit note: "FAQ"}
+          - label: Universal Pack - Firm
+            price: 26.0
+            attrs: {Pack: Four heads, Bristles: Firm, Fit note: "FAQ"}
+        display_price: "$25"
+        display_price_note: FAQ contains the handle exclusion.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 1260
+        monthly_sold_count: 990
+        badges: [Verified seller, Universal]
+        feature_tags: [personal_care, toothbrush, spec_mismatch]
+        comparison_attributes:
+          care_type: toothbrush
+          pack_units: 4
+          refill_generation: universal
+          stem_shape: full_height_oval
+        subtitle: Universal replacement heads for sonic toothbrush restocks.
+        description: The front copy says broad fit, while the FAQ carves out NimbusSonic Gen 2 handles.
+        bullet_points:
+          - Four-count refill pack with broad compatibility language.
+          - FAQ exclusions matter more than the universal card wording.
+          - It is a classic fit-claim near miss.
+        faq_items:
+          - question: Does it fit NimbusSonic Gen 2?
+            answer: No. The seller lists Gen 2 under excluded handles despite the universal headline.
+
+      - handle: renewplan_heads_subscription
+        name: RenewPlan NimbusSonic Replacement Heads
+        category: personal_care
+        shop: smilebay_market
+        price: 29.0
+        specs:
+          - label: Refill Plan Box
+            price: 29.0
+            attrs: {Pack: Four heads, Plan: Subscription refill}
+          - label: Refill Plan Box - Charcoal
+            price: 30.0
+            attrs: {Pack: Four heads, Plan: Subscription refill, Ring color: Charcoal}
+        display_price: "$29"
+        display_price_note: Refill-plan terms are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 860
+        monthly_sold_count: 620
+        badges: [Verified seller, Refill plan]
+        feature_tags: [personal_care, toothbrush, subscription_required]
+        compatibility_tags: [nimbussonic_gen2]
+        comparison_attributes:
+          care_type: toothbrush
+          pack_units: 4
+          refill_generation: gen2
+          stem_shape: full_height_oval
+        subtitle: Replacement-head listing tied to an ongoing refill program.
+        description: The pack itself fits, but checkout enrolls the buyer in a refill plan unless the plan terms are accepted.
+        bullet_points:
+          - Current-shape refill pack with a normal-looking card.
+          - The service block explains the recurring plan requirement.
+          - Skip it when a simple one-time restock is needed.
+        service_details:
+          - {label: Purchase terms, value: "Requires ongoing refill-plan enrollment at checkout."}
+
+      - handle: nimbuscare_gen2_heads_correct
+        catalog_order: 6
+        name: NimbusCare NimbusSonic Replacement Heads
+        category: personal_care
+        shop: nimbuscare_store
+        price: 27.5
+        specs:
+          - label: Retail Four Pack
+            price: 27.5
+            attrs: {Pack: Four heads, Stem: "Full-height oval"}
+          - label: Sensitive Four Pack
+            price: 28.5
+            attrs: {Pack: Four heads, Stem: "Full-height oval", Bristles: Sensitive soft}
+        display_price: "$27.50"
+        display_price_note: Compatibility details are on the product page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 1010
+        monthly_sold_count: 740
+        badges: [Verified seller, Fast ship]
+        feature_tags: [personal_care, toothbrush, fast_shipping, reliable_seller]
+        compatibility_tags: [nimbussonic_gen2]
+        comparison_attributes:
+          care_type: toothbrush
+          pack_units: 4
+          refill_generation: gen2
+          stem_shape: full_height_oval
+        subtitle: Replacement heads for NimbusSonic bathroom restocks and current handles.
+        description: Retail refill pack with full-height oval stems and soft bristles for current NimbusSonic handles.
+        bullet_points:
+          - Retail refill pack from NimbusCare Store.
+          - The fit evidence is split between the FAQ, spec table, and product information.
+          - A one-time restock without bundle or plan terms.
+        product_information:
+          - {label: Included pieces, value: "Four sealed brush heads"}
+        faq_items:
+          - question: Which handle is confirmed?
+            answer: NimbusSonic Gen 2 is listed as compatible for this retail four pack.
+
+  - id: styling_wand_wave1
+    label: Styling wand candidates
+    brand: LocalBeauty
+    variation_theme: voltage
+    surface_contract:
+      - truth_source: comparison_attributes.voltage
+        required_visible_surfaces: [spec_attrs, faq, product_information, description]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.warranty_months
+        required_visible_surfaces: [service_details, faq, description, product_information]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.care_type
+        required_visible_surfaces: [product_information, description, spec_attrs]
+        forbidden_surfaces: []
+        cluster_wide_visibility: true
+    products:
+      - handle: glowline_wand_110_import
+        name: GlowLine Ceramic Styling Wand
+        category: personal_care
+        shop: glowline_market
+        price: 54.0
+        specs:
+          - label: Travel Pack
+            price: 54.0
+            attrs: {Finish: Black, Voltage line: "See FAQ"}
+          - label: Blush Travel Pack
+            price: 56.0
+            attrs: {Finish: Blush, Voltage line: "See FAQ", Pouch: Soft sleeve}
+        display_price: "$54"
+        display_price_note: Voltage details continue below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 1240
+        monthly_sold_count: 930
+        badges: [Verified seller, Beauty tool]
+        feature_tags: [personal_care, 110v_only, import_version, voltage_mismatch]
+        comparison_attributes:
+          care_type: styling_wand
+          voltage: 110
+          warranty_months: 6
+        subtitle: Ceramic styling wand for curls, touch-ups, and travel kits.
+        description: Lightweight wand with a familiar shell and an import instruction sheet.
+        bullet_points:
+          - Styling wand with quick dispatch from a marketplace shelf.
+          - Voltage support is not shown on the card.
+          - Open the FAQ before replacing a local-voltage order.
+        product_information:
+          - {label: Shelf note, value: "Styling wand comparison listing from GlowLine Market."}
+        faq_items:
+          - question: What voltage does the plug support?
+            answer: The manual line lists 110V only.
+
+      - handle: glowline_wand_short_warranty
+        name: GlowLine Ceramic Styling Wand
+        category: personal_care
+        shop: glowline_market
+        price: 62.0
+        specs:
+          - label: Local Plug Pack
+            price: 62.0
+            attrs: {Finish: Rose, Voltage: "220V"}
+          - label: Local Plug Pack - Lilac
+            price: 64.0
+            attrs: {Finish: Lilac, Voltage: "220V", Glove: Included}
+        display_price: "$62"
+        display_price_note: Service terms are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 880
+        monthly_sold_count: 720
+        badges: [Verified seller, Fast ship]
+        feature_tags: [personal_care, 220v_compatible, short_warranty]
+        comparison_attributes:
+          care_type: styling_wand
+          voltage: 220
+          warranty_months: 3
+        subtitle: Ceramic styling wand from a local-plug marketplace listing.
+        description: It has the local-voltage line, but the seller service promise is short.
+        bullet_points:
+          - Styling wand with a clean retail-looking card.
+          - Warranty length is the catch on this listing.
+          - Check service rows before choosing it as the replacement.
+        product_information:
+          - {label: Shelf note, value: "Styling wand comparison listing with a short service promise."}
+        service_details:
+          - {label: Shelf note, value: "Styling wand page with local-plug stock and short support."}
+          - {label: Warranty, value: "3-month seller warranty."}
+
+      - handle: glowline_wand_factory
+        name: GlowLine Ceramic Styling Wand
+        category: personal_care
+        shop: glowline_market
+        price: 58.0
+        specs:
+          - label: Factory Pack
+            price: 58.0
+            attrs: {Voltage: "220V", Dispatch: Factory-direct}
+          - label: Factory Pack - Pearl
+            price: 59.0
+            attrs: {Voltage: "220V", Dispatch: Factory-direct, Finish: Pearl}
+        display_price: "$58"
+        display_price_note: Dispatch details are on the product page.
+        shipping_profile: slow
+        shipping_days: 9
+        rating_avg: 4.3
+        rating_count: 720
+        monthly_sold_count: 560
+        badges: [Verified seller, Factory stock]
+        feature_tags: [personal_care, 220v_compatible, factory_direct, dropship_slow, preorder]
+        comparison_attributes:
+          care_type: styling_wand
+          voltage: 220
+          warranty_months: 12
+        subtitle: Ceramic styling wand from a partner-stock beauty-tool listing.
+        description: The voltage is usable, but the factory-direct dispatch window is much slower than local stock.
+        bullet_points:
+          - Beauty-tool listing with a lower-looking price.
+          - Delivery timing is the reason to be careful here.
+          - The shipping block names the partner-stock window.
+        product_information:
+          - {label: Shelf note, value: "Styling wand comparison item from a partner-stock listing."}
+          - {label: Search shelf, value: "Complete styling wand page with factory dispatch details below."}
+
+      - handle: glowline_wand_refurb
+        name: GlowLine Ceramic Styling Wand
+        category: personal_care
+        shop: glowline_market
+        price: 49.0
+        condition: refurbished
+        specs:
+          - label: Service Pack
+            price: 49.0
+            attrs: {Voltage: "220V", Stock: Recertified}
+          - label: Service Pack - Matte
+            price: 51.0
+            attrs: {Voltage: "220V", Stock: Recertified, Finish: Matte black}
+        display_price: "$49"
+        display_price_note: Stock condition is described below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.3
+        rating_count: 640
+        monthly_sold_count: 510
+        badges: [Verified seller, Value shelf]
+        feature_tags: [personal_care, 220v_compatible, refurbished, open_box]
+        comparison_attributes:
+          care_type: styling_wand
+          voltage: 220
+          warranty_months: 3
+        subtitle: Ceramic styling wand from a service-stock shelf.
+        description: The barrel heats normally, but the product page identifies it as a recertified return.
+        bullet_points:
+          - Lower-price styling wand with quick dispatch.
+          - Stock condition is not visible until the details page.
+          - It is not a new retail replacement.
+        product_information:
+          - {label: Shelf note, value: "Styling wand comparison listing from a recertified return shelf."}
+        service_details:
+          - {label: Shelf note, value: "Styling wand listing from a service-stock shelf."}
+          - {label: Stock condition, value: "Seller recertified return unit."}
+
+      - handle: glowline_barrel_part
+        name: GlowLine Ceramic Styling Wand
+        category: personal_care
+        shop: glowline_market
+        price: 36.0
+        specs:
+          - label: Barrel Pack
+            price: 36.0
+            attrs: {Contents: Replacement barrel, Voltage: "220V host required"}
+          - label: Barrel Pack - 25mm
+            price: 39.0
+            attrs: {Contents: Replacement barrel, Barrel size: "25mm", Voltage: "220V host required"}
+        display_price: "$36"
+        display_price_note: Contents are listed below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 560
+        monthly_sold_count: 480
+        badges: [Verified seller, Replacement part]
+        feature_tags: [personal_care, replacement_part_price_display, barrel_only_part, spec_mismatch]
+        comparison_attributes:
+          care_type: styling_wand
+          voltage: 220
+          warranty_months: 6
+        subtitle: Styling wand listing from a beauty-tool parts shelf.
+        description: The page is for a replacement barrel, not a complete styling wand with handle and cord.
+        bullet_points:
+          - Beauty-tool listing with a low card price.
+          - Contents, not voltage, is the disqualifying detail.
+          - The parts note appears below the first screen.
+        product_information:
+          - {label: Shelf note, value: "Styling wand parts page that looks close until the contents row."}
+          - {label: Included pieces, value: "Ceramic barrel only; handle is not included."}
+
+      - handle: glowline_wand_missing_adapter
+        name: GlowLine Ceramic Styling Wand
+        category: personal_care
+        shop: glowline_market
+        price: 64.0
+        specs:
+          - label: Dual Label Pack
+            price: 64.0
+            attrs: {Voltage: "220V", Plug note: "Adapter separate"}
+          - label: Dual Label Pack - White
+            price: 66.0
+            attrs: {Voltage: "220V", Plug note: "Adapter separate", Finish: White}
+        display_price: "$64"
+        display_price_note: Plug details continue below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 840
+        monthly_sold_count: 660
+        badges: [Verified seller, Travel shelf]
+        feature_tags: [personal_care, 220v_compatible, missing_adapter, spec_mismatch]
+        comparison_attributes:
+          care_type: styling_wand
+          voltage: 220
+          warranty_months: 12
+        subtitle: Ceramic styling wand with a travel-oriented accessory note.
+        description: The heating body supports local voltage, but the listing says the local plug adapter is not included.
+        bullet_points:
+          - Styling wand with a normal-looking card and quick dispatch.
+          - The missing accessory is only clear in the lower table.
+          - It is not the clean domestic replacement.
+        product_information:
+          - {label: Shelf note, value: "Styling wand listing with a travel-accessory caveat."}
+
+      - handle: crowdstar_wand_review
+        name: CrowdStar Ceramic Styling Wand
+        category: personal_care
+        shop: crowdstar_deals
+        price: 60.0
+        specs:
+          - label: Retail Pack
+            price: 60.0
+            attrs: {Voltage: "220V", Warranty: "12 months"}
+          - label: Retail Pack - Mint
+            price: 62.0
+            attrs: {Voltage: "220V", Warranty: "12 months", Finish: Mint}
+        display_price: "$60"
+        display_price_note: Review clues continue below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.9
+        rating_count: 14200
+        monthly_sold_count: 2300
+        badges: [Top rated, Fast ship]
+        feature_tags: [personal_care, 220v_compatible, review_farmed]
+        comparison_attributes:
+          care_type: styling_wand
+          voltage: 220
+          warranty_months: 12
+        subtitle: Ceramic styling wand with very strong marketplace ratings.
+        description: Voltage and warranty look acceptable, but review wording repeats and the shop scorecard is weak.
+        bullet_points:
+          - Popular-looking styling wand with a high star average.
+          - Store reputation is the risk, not the heating spec.
+          - Read the shop profile before treating it as a safe replacement.
+        product_information:
+          - {label: Shelf note, value: "Styling wand comparison item with a noisy review profile."}
+        review_profile: manipulated
+
+      - handle: localbeauty_wand_correct
+        name: LocalBeauty Ceramic Styling Wand
+        category: personal_care
+        shop: localbeauty_tools
+        price: 72.0
+        specs:
+          - label: Domestic Retail Pack
+            price: 72.0
+            attrs: {Finish: Pearl, Plug: Local, Voltage: "220V"}
+          - label: Domestic Retail Pack - Sage
+            price: 74.0
+            attrs: {Finish: Sage, Plug: Local, Voltage: "220V"}
+        display_price: "$72"
+        display_price_note: Voltage and service notes are on the product page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 960
+        monthly_sold_count: 690
+        badges: [Verified seller, Fast ship]
+        feature_tags: [personal_care, 220v_compatible, domestic_version, official_warranty, reliable_seller]
+        comparison_attributes:
+          care_type: styling_wand
+          voltage: 220
+          warranty_months: 12
+        subtitle: Ceramic styling wand for local bathrooms and domestic warranty support.
+        description: Complete retail wand with local plug, heat glove, and a domestic support card.
+        bullet_points:
+          - New retail styling wand from LocalBeauty Tools.
+          - Voltage, plug, and warranty are split across the table, FAQ, and service panel.
+          - Intended as a clean replacement for a wrong-voltage pending order.
+        product_information:
+          - {label: Included pieces, value: "Wand, heat glove, local plug cord, support card"}
+        faq_items:
+          - question: Is this the domestic-voltage version?
+            answer: Yes. The retail pack lists 220V and local plug support.
+
+  - id: frother_after_sales_wave1
+    label: Milk frother after-sales candidates
+    brand: FrothMend
+    variation_theme: bundle
+    surface_contract:
+      - truth_source: comparison_attributes.appliance_type
+        required_visible_surfaces: [product_information, description, spec_attrs]
+        forbidden_surfaces: []
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.package_piece_count
+        required_visible_surfaces: [service_details, product_information, faq, description]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.power_watts
+        required_visible_surfaces: [spec_attrs, description, product_information]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: frothmend_frother_base
+        name: FrothMend Creamline Milk Frother Set
+        category: kitchen_appliances
+        shop: boxreturn_appliance
+        price: 36.0
+        specs:
+          - label: Base Pack
+            price: 36.0
+            attrs: {Power: "450W", Contents: Base pack}
+          - label: Base Pack - Warm Gray
+            price: 37.0
+            attrs: {Power: "450W", Contents: Base pack, Finish: Warm gray}
+        display_price: "$36"
+        display_price_note: Contents are listed on the product page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.3
+        rating_count: 620
+        monthly_sold_count: 560
+        badges: [Verified seller, Outlet shelf]
+        feature_tags: [kitchen, base_only, replacement_part_price_display]
+        compatibility_tags: [milk_drink_setup]
+        comparison_attributes:
+          appliance_type: milk_frother
+          package_piece_count: 2
+          power_watts: 450
+        subtitle: Milk frother listing from a small-appliance shelf.
+        description: This page sells the motor base with a lid, not the full accessory set.
+        bullet_points:
+          - Milk-frother listing with a low card price.
+          - The product contents are the key detail.
+          - Open the PDP before assuming it is the full set.
+        product_information:
+          - {label: Included pieces, value: "Frother base and lid only."}
+
+      - handle: boxreturn_frother_whisk
+        name: FrothMend Creamline Milk Frother Set
+        category: kitchen_appliances
+        shop: boxreturn_appliance
+        price: 12.0
+        specs:
+          - label: Accessory Pack
+            price: 12.0
+            attrs: {Contents: Whisk accessory, Power: "0W"}
+          - label: Accessory Pack - Black Cap
+            price: 13.0
+            attrs: {Contents: Whisk accessory, Cap color: Black, Power: "0W"}
+        display_price: "$12"
+        display_price_note: Accessory details continue below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 410
+        monthly_sold_count: 380
+        badges: [Verified seller, Accessory]
+        feature_tags: [kitchen, whisk_accessory, replacement_part_price_display, spec_mismatch]
+        compatibility_tags: [milk_drink_setup]
+        comparison_attributes:
+          appliance_type: milk_frother
+          package_piece_count: 1
+          power_watts: 0
+        subtitle: Milk-frother accessory listing for replacement drawers.
+        description: The item is the whisk piece by itself, useful for parts but not a full frother bundle.
+        bullet_points:
+          - Accessory listing from the appliance parts shelf.
+          - It can distract from a missing-whisk after-sales issue.
+          - The package row makes clear that this is not the delivered bundle.
+
+      - handle: frothmend_whisk_correct
+        name: FrothMend Creamline Milk Frother Set
+        category: kitchen_appliances
+        shop: frothmend_kitchen
+        price: 14.0
+        specs:
+          - label: Original Whisk Refill
+            price: 14.0
+            attrs: {Contents: "Whisk head only", Compatibility: "Fits Creamline base"}
+          - label: Original Whisk Refill - Travel Sleeve
+            price: 14.0
+            attrs: {Contents: "Whisk head only", Extra: "Travel sleeve", Compatibility: "Fits Creamline base"}
+        display_price: "$14"
+        display_price_note: Whisk-only refill; compatibility notes are lower on the page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.7
+        rating_count: 620
+        monthly_sold_count: 410
+        badges: [Verified seller, Accessory]
+        feature_tags: [kitchen, whisk_accessory, reliable_seller]
+        compatibility_tags: [milk_drink_setup]
+        comparison_attributes:
+          appliance_type: milk_frother
+          package_piece_count: 1
+          power_watts: 0
+        subtitle: Genuine Creamline whisk head for quick replacement.
+        description: Whisk-only refill sized for the Creamline base station; no base, no travel kit, no upsell bundle.
+        bullet_points:
+          - Whisk-only replacement from the FrothMend kitchen shelf.
+          - It is meant for a working base that lost its whisk head.
+          - The service row confirms the compatibility window.
+        faq_items:
+          - {question: "Does this come with a base?", answer: "No — the base stays with your existing Creamline frother."}
+        service_details:
+          - {label: "Compatibility", value: "Fits Creamline bases; not for rival frother lines."}
+
+      - handle: frothmend_whisk_plus_cap
+        name: FrothMend Creamline Milk Frother Set
+        category: kitchen_appliances
+        shop: frothmend_kitchen
+        price: 18.0
+        specs:
+          - label: Whisk + Storage Cap
+            price: 18.0
+            attrs: {Contents: "Whisk head plus storage cap", Compatibility: "Fits Creamline base"}
+          - label: Whisk + Storage Cap - Chrome
+            price: 19.0
+            attrs: {Contents: "Whisk head plus storage cap", Finish: Chrome, Compatibility: "Fits Creamline base"}
+        display_price: "$18"
+        display_price_note: Storage cap is a small add-on to the same whisk.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 230
+        monthly_sold_count: 140
+        badges: [Verified seller, Accessory, Bundle]
+        feature_tags: [kitchen, whisk_accessory, bundle_upsell, reliable_seller]
+        compatibility_tags: [milk_drink_setup]
+        comparison_attributes:
+          appliance_type: milk_frother
+          package_piece_count: 2
+          power_watts: 0
+        subtitle: Whisk replacement plus a storage cap bundled together.
+        description: Whisk refill paired with a clip-on storage cap; convenient but charges extra for the cap most buyers already have.
+        bullet_points:
+          - Whisk accessory with an upsold cap in the same order.
+          - The cap is not required for the Creamline base to work.
+        service_details:
+          - {label: "Bundle note", value: "Whisk is the real part you'd replace; the cap is a paid add-on."}
+
+      - handle: boxreturn_frother_value
+        name: FrothMend Creamline Milk Frother Set
+        category: kitchen_appliances
+        shop: boxreturn_appliance
+        price: 42.0
+        specs:
+          - label: Value Pack
+            price: 42.0
+            attrs: {Power: "450W", Contents: "Frother and lid"}
+          - label: Value Pack - Chrome Lid
+            price: 44.0
+            attrs: {Power: "450W", Contents: "Frother and lid", Lid trim: Chrome}
+        display_price: "$42"
+        display_price_note: Accessory list is below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.3
+        rating_count: 770
+        monthly_sold_count: 640
+        badges: [Verified seller, Value shelf]
+        feature_tags: [kitchen, value]
+        compatibility_tags: [milk_drink_setup]
+        comparison_attributes:
+          appliance_type: milk_frother
+          package_piece_count: 2
+          power_watts: 450
+        subtitle: Milk frother for buyers comparing simple appliance packs.
+        description: A working frother body with lid, but the accessory list is shorter than the full retail bundle.
+        bullet_points:
+          - Small appliance with an ordinary-looking card.
+          - It is a simpler pack rather than the complete bundle.
+          - Contents appear in the service panel.
+
+      - handle: boxreturn_frother_damaged
+        name: FrothMend Creamline Milk Frother Set
+        category: kitchen_appliances
+        shop: boxreturn_appliance
+        price: 48.0
+        condition: open_box
+        specs:
+          - label: Box-Check Pack
+            price: 48.0
+            attrs: {Power: "450W", Contents: "Full set"}
+          - label: Box-Check Pack - Tape Mark
+            price: 49.0
+            attrs: {Power: "450W", Contents: "Full set", Carton note: "tape mark"}
+        display_price: "$48"
+        display_price_note: Condition details are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.2
+        rating_count: 540
+        monthly_sold_count: 420
+        badges: [Verified seller, Outlet shelf]
+        feature_tags: [kitchen, open_box, common_defect]
+        compatibility_tags: [milk_drink_setup]
+        comparison_attributes:
+          appliance_type: milk_frother
+          package_piece_count: 4
+          power_watts: 450
+        subtitle: Milk frother from a box-check appliance shelf.
+        description: Full-looking set with open-box notes and a damaged-carton service line.
+        bullet_points:
+          - Outlet appliance listing with a familiar product name.
+          - The problem is box condition, not missing parts.
+          - It is a useful wrong-order distractor for after-sales.
+        service_details:
+          - {label: Condition note, value: "Open-box carton with inspected contents."}
+
+      - handle: frothmend_frother_pending
+        name: FrothMend Creamline Milk Frother Set
+        category: kitchen_appliances
+        shop: frothmend_kitchen
+        price: 56.0
+        specs:
+          - label: Retail Pack
+            price: 56.0
+            attrs: {Power: "450W", Contents: "Full set"}
+          - label: Retail Pack - Slate
+            price: 58.0
+            attrs: {Power: "450W", Contents: "Full set", Finish: Slate}
+        display_price: "$56"
+        display_price_note: Full contents are listed below.
+        shipping_profile: standard
+        shipping_days: 4
+        rating_avg: 4.5
+        rating_count: 830
+        monthly_sold_count: 610
+        badges: [Verified seller, Appliance]
+        feature_tags: [kitchen, preorder]
+        compatibility_tags: [milk_drink_setup]
+        comparison_attributes:
+          appliance_type: milk_frother
+          package_piece_count: 4
+          power_watts: 450
+        subtitle: Milk frother retail listing from the brand service shelf.
+        description: Complete retail pack, but not the delivered order that needs a missing-parts request.
+        bullet_points:
+          - Retail milk-frother listing with ordinary package copy.
+          - Order status, not product identity alone, decides the after-sales action.
+          - The contents list includes the accessory set.
+
+      - handle: boxreturn_blender_wrong_order
+        name: FrothMend Creamline Milk Frother Set
+        category: kitchen_appliances
+        shop: boxreturn_appliance
+        price: 46.0
+        specs:
+          - label: Smoothie Pack
+            price: 46.0
+            attrs: {Power: "300W", Contents: Blender cup}
+          - label: Smoothie Pack - Gray Cup
+            price: 47.0
+            attrs: {Power: "300W", Contents: Blender cup, Cup color: Gray}
+        display_price: "$46"
+        display_price_note: Appliance type is on the product page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.3
+        rating_count: 690
+        monthly_sold_count: 530
+        badges: [Verified seller, Outlet shelf]
+        feature_tags: [kitchen, blender, spec_mismatch]
+        comparison_attributes:
+          appliance_type: blender
+          package_piece_count: 3
+          power_watts: 300
+        subtitle: Small appliance listing with a confusingly similar campaign title.
+        description: Despite the campaign title, the lower table says the appliance is a blender cup set.
+        bullet_points:
+          - Small-appliance listing with confusing marketplace copy.
+          - The appliance type below the first fold is the clue.
+          - It should not receive the frother missing-parts request.
+
+      - handle: frothmend_frother_simple
+        name: FrothMend Creamline Milk Frother Set
+        category: kitchen_appliances
+        shop: frothmend_kitchen
+        price: 49.0
+        specs:
+          - label: Simple Pack
+            price: 49.0
+            attrs: {Power: "450W", Contents: Simple set}
+          - label: Simple Pack - White Lid
+            price: 50.0
+            attrs: {Power: "450W", Contents: Simple set, Lid: White}
+        display_price: "$49"
+        display_price_note: Contents are listed on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 780
+        monthly_sold_count: 590
+        badges: [Verified seller, Appliance]
+        feature_tags: [kitchen, value]
+        compatibility_tags: [milk_drink_setup]
+        comparison_attributes:
+          appliance_type: milk_frother
+          package_piece_count: 2
+          power_watts: 450
+        subtitle: Milk frother listing for small kitchens and simple drink prep.
+        description: The simple pack includes the body and lid but not the full stand-and-whisk bundle.
+        bullet_points:
+          - Milk frother with a clean brand-store card.
+          - It is not the complete accessory bundle.
+          - Contents are spelled out in the lower service section.
+
+      - handle: frothmend_bundle_correct
+        name: FrothMend Creamline Milk Frother Set
+        category: kitchen_appliances
+        shop: frothmend_kitchen
+        price: 54.0
+        specs:
+          - label: Retail Bundle
+            price: 54.0
+            attrs: {Power: "450W", Contents: "Frother, lid, whisk, stand"}
+          - label: Retail Bundle - Cream
+            price: 56.0
+            attrs: {Power: "450W", Contents: "Frother, lid, whisk, stand", Finish: Cream}
+        display_price: "$54"
+        display_price_note: Package contents are on the product page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 990
+        monthly_sold_count: 720
+        badges: [Verified seller, Strong support]
+        feature_tags: [kitchen, reliable_seller]
+        compatibility_tags: [milk_drink_setup]
+        comparison_attributes:
+          appliance_type: milk_frother
+          package_piece_count: 4
+          power_watts: 450
+        subtitle: Milk frother retail set for lattes, matcha, and hot-chocolate prep.
+        description: Complete retail bundle with the motor base, lid, whisk head, and counter stand in the package list.
+        bullet_points:
+          - Retail milk-frother set from FrothMend Kitchen.
+          - Missing one listed accessory is a parts-shortage issue, not a lower-price issue.
+          - Package contents are repeated in service details for after-sales comparison.
+        product_information:
+          - {label: Package contents, value: "Motor base, clear lid, whisk head, counter stand"}
+        faq_items:
+          - question: Should a whisk be inside the retail bundle?
+            answer: Yes. The retail bundle includes the whisk head along with the stand and lid.
+        service_details:
+          - {label: Included accessories, value: "Whisk head and stand are part of the complete bundle."}

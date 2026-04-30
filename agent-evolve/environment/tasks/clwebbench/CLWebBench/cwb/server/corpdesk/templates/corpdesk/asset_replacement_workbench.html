@@ -1,0 +1,57 @@
+{% extends "corpdesk/base.html" %}
+{% block title %}{{ asset.id }} Replacement{% endblock %}
+{% block content %}
+<div class="grid-2">
+    <section class="section-card">
+        <p class="eyebrow mb-1">Replacement Workbench</p>
+        <h2 class="mb-2">{{ asset.id }}</h2>
+        <p>{{ asset.name }}</p>
+        <dl class="description-list">
+            <dt>Employee</dt><dd>{{ requester.name }}</dd>
+            <dt>Location</dt><dd>{{ requester.location }}</dd>
+            <dt>Warranty</dt><dd>{{ asset.warranty_status }}</dd>
+            <dt>Refresh eligible</dt><dd>{{ "Yes" if asset.refresh_eligible else "No" }}</dd>
+            <dt>Replacement item</dt><dd>{{ replacement_item.name }}</dd>
+        </dl>
+    </section>
+    <section class="section-card">
+        {% if errors %}
+        <div class="alert-card alert-card-danger" role="alert" aria-label="Replacement validation errors">
+            <strong class="d-block mb-2">Review the replacement form</strong>
+            <ul class="mb-0">
+                {% for error in errors %}
+                <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        <form method="POST" action="{{ url_for('corpdesk.asset_replacement_submit', asset_id=asset.id) }}" aria-label="Asset replacement form">
+            {% for field in replacement_item.config_fields %}
+            <label class="form-label" for="{{ field.name }}">{{ field.label }}</label>
+            <select class="form-select mb-3" id="{{ field.name }}" name="{{ field.name }}" aria-label="{{ field.label }}">
+                {% set current_value = selected_config.get(field.name, '') %}
+                {% if not field.default %}
+                <option value="" disabled {% if not current_value %}selected{% endif %}>— Select based on employee's standard bundle —</option>
+                {% endif %}
+                {% for option in field.options %}
+                <option value="{{ option.value }}" {% if current_value == option.value or (not current_value and field.default == option.value) %}selected{% endif %}>{{ option.label }}</option>
+                {% endfor %}
+            </select>
+            {% endfor %}
+
+            <label class="form-label" for="reason_code">Replacement reason</label>
+            <select class="form-select mb-3" id="reason_code" name="reason_code">
+                <option value="" disabled {% if not selected_reason_code %}selected{% endif %}>— Select reason code —</option>
+                {% for option in corpdesk_template_options("request_reason_code", replacement_item.reason_templates) %}
+                <option value="{{ option.ui_option_id }}" {% if selected_reason_code == option.ui_option_id %}selected{% endif %}>{{ option.label }}</option>
+                {% endfor %}
+            </select>
+
+            <div class="workbench-actions">
+                <button class="btn btn-primary" type="submit">Create replacement request</button>
+                <a href="{{ url_for('corpdesk.asset_detail', asset_id=asset.id) }}">Back to asset detail</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

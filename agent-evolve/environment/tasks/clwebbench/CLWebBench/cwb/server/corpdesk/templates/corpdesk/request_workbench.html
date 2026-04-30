@@ -1,0 +1,77 @@
+{% extends "corpdesk/base.html" %}
+{% block title %}{{ record.record_id }} Workbench{% endblock %}
+{% block content %}
+<div class="grid-2">
+    <section class="section-card">
+        <p class="eyebrow mb-1">Request Workbench</p>
+        <h2 class="mb-2">{{ record.record_id }}</h2>
+        <p>{{ record.title }}</p>
+        <dl class="description-list mb-3">
+            <dt>Requester</dt><dd>{{ record.employee.name if record.employee else "—" }}</dd>
+            <dt>Catalog item</dt><dd>{{ record.catalog_item.name if record.catalog_item else "—" }}</dd>
+            <dt>Current status</dt><dd>{{ record.record_status_label }}</dd>
+            <dt>Approval status</dt><dd>{{ record.approval_status|corpdesk_label("approval_status") }}</dd>
+            <dt>Current assignee</dt><dd>{{ record.record_assignee_team }}</dd>
+        </dl>
+        {% if record.catalog_config %}
+        <div class="muted-panel">
+            <strong class="d-block mb-2">Current configuration</strong>
+            <ul class="token-list">
+                {% for key, value in record.catalog_config.items() %}
+                <li class="token">{{ key }}: {{ value }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="section-card">
+        <form method="POST" action="{{ url_for('corpdesk.request_workbench_submit', record_id=record.record_id) }}" aria-label="Request workbench form">
+            <label class="form-label" for="record_status">Status</label>
+            <select class="form-select mb-3" id="record_status" name="record_status">
+                {% for option in corpdesk_options("request_status") %}
+                <option value="{{ option.ui_option_id }}" {% if corpdesk_ui_id("request_status", record.record_status) == option.ui_option_id %}selected{% endif %}>{{ option.label }}</option>
+                {% endfor %}
+            </select>
+
+            <label class="form-label" for="record_assignee_team">Assignee team</label>
+            <select class="form-select mb-3" id="record_assignee_team" name="record_assignee_team">
+                {% for team in teams %}
+                <option value="{{ team.name }}" {% if record.record_assignee_team == team.name %}selected{% endif %}>{{ team.name }}</option>
+                {% endfor %}
+            </select>
+
+            <label class="form-label" for="reason_code">Reason code</label>
+            <select class="form-select mb-3" id="reason_code" name="reason_code">
+                <option value="">Keep existing</option>
+                {% for option in corpdesk_options("request_reason_code") %}
+                <option value="{{ option.ui_option_id }}" {% if corpdesk_ui_id("request_reason_code", record.reason_code) == option.ui_option_id %}selected{% endif %}>{{ option.label }}</option>
+                {% endfor %}
+            </select>
+
+            <label class="form-label" for="resolution_code">Resolution outcome</label>
+            <select class="form-select mb-3" id="resolution_code" name="resolution_code">
+                <option value="">No resolution code</option>
+                {% for option in corpdesk_options("request_resolution_code") %}
+                <option value="{{ option.ui_option_id }}" {% if corpdesk_ui_id("request_resolution_code", record.resolution_code) == option.ui_option_id %}selected{% endif %}>{{ option.label }}</option>
+                {% endfor %}
+            </select>
+
+            {% if candidate_pools %}
+            <label class="form-label" for="source_inventory_pool">Inventory pool</label>
+            <select class="form-select mb-3" id="source_inventory_pool" name="source_inventory_pool">
+                <option value="">No pool selected</option>
+                {% for pool in candidate_pools %}
+                <option value="{{ pool.pool_id }}" {% if record.source_inventory_pool == pool.pool_id %}selected{% endif %}>{{ pool.pool_id }} · {{ pool.option_label }} · {{ pool.location }} · qty {{ pool.available_quantity }}</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+
+            <div class="workbench-actions">
+                <button class="btn btn-primary" type="submit">Save workbench changes</button>
+                <a href="{{ url_for('corpdesk.request_detail', record_id=record.record_id) }}">Back to request detail</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

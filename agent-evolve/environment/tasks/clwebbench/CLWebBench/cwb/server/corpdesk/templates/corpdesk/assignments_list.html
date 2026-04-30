@@ -1,0 +1,39 @@
+{% extends "corpdesk/base.html" %}
+{% block content %}
+<section class="section-card">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow mb-1">Scenario Briefs</p>
+            <h2 class="mb-2">Assignments</h2>
+            <p class="mb-0">Some work begins with a brief instead of a queue row. Review the assignment, gather evidence across CorpDesk, close the assignment, and then submit for review.</p>
+        </div>
+    </div>
+
+    <form class="grid-3 align-items-end mb-3" method="GET">
+        <div>
+            <label class="form-label" for="q">Search</label>
+            <input class="form-control" id="q" name="q" value="{{ active_query }}" placeholder="brief title, record, service, symptom">
+        </div>
+        <div>
+            <button class="btn btn-primary" type="submit">Filter</button>
+        </div>
+    </form>
+
+    <div class="stack-list">
+        {% for brief in briefs %}
+        <a class="list-card" href="{{ url_for('corpdesk.assignment_detail', brief_id=brief.brief_id) }}">
+            <strong>{{ brief.brief_id }}</strong>
+            {% if brief.status == "open" %}
+            <span class="badge" style="display:inline-block;margin-left:0.5rem;padding:0.1rem 0.5rem;border-radius:3px;background:#d29922;color:#fff;font-size:0.75rem;font-weight:600;">OPEN</span>
+            {% else %}
+            <span class="badge" style="display:inline-block;margin-left:0.5rem;padding:0.1rem 0.5rem;border-radius:3px;background:#2da44e;color:#fff;font-size:0.75rem;font-weight:600;">COMPLETED</span>
+            {% endif %}
+            <div>{{ brief.title }}</div>
+            <small class="text-muted">{{ brief.status_label }}{% if brief.summary %} · {{ brief.summary }}{% endif %}</small>
+        </a>
+        {% else %}
+        <div class="list-card">No assignments matched the current filter.</div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

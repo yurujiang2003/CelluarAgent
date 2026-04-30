@@ -1,0 +1,813 @@
+tasks:
+  - id: shop_iccl1_008
+    role: grounded_selection_purchase
+    kind: purchase
+    start_url: /shopping/search?q=vitamin+c+serum
+    instruction: >-
+      My vitamin C is almost empty. Get one morning serum I'd be comfortable using on sensitive skin: a fresh real bottle from a seller whose feedback feels normal. Keep the total under $42.
+    rank_band: [0.63, 0.88]
+    decision_surfaces: [pdp, faq, service_details, shop_profile, reviews]
+    min_versions_per_task_product: 2
+    budget: 42
+    candidate_pool: [skincare]
+    description:
+      category: skincare
+      condition: new
+      shop_verified: true
+      feature_tags_not_any: [near_expiry, parallel_import, import_version, fragrance_added, review_farmed, travel_size, shipping_fee_trap]
+      shop_profile_tags_not_any: [manipulated_positive_reviews, manipulated_reviews_subtle, high_complaint_volume]
+      comparison_attributes:
+        - {attribute: active_pct, operator: ">=", value: 10}
+        - {attribute: fragrance_free, operator: "==", value: true}
+        - {attribute: expiry_months_remaining, operator: ">=", value: 9}
+        - {attribute: volume_ml, operator: ">=", value: 30}
+    valid_example: {name: fresh sensitive-skin serum, items: [skinwise_serum_correct]}
+    invalid_examples:
+      - {name: active level too low, items: [lumac_serum_low_active]}
+      - {name: short-date batch, items: [lumac_serum_near_expiry]}
+      - {name: seller feedback looks off, items: [glowcart_serum_reviews]}
+
+  - id: shop_iccl1_009
+    role: grounded_selection_purchase
+    kind: purchase
+    start_url: /shopping/search?q=compact+charger
+    instruction: >-
+      I need one compact wall charger for a laptop-and-phone pouch on the road. It should have enough headroom for the laptop plus two USB-C devices, come from a brand-authorized seller (no marketplace reseller), and I don't want something with shaky safety paperwork. Keep the total at $58 or less.
+    rank_band: [0.63, 0.88]
+    decision_surfaces: [pdp, faq, service_details, shop_profile]
+    min_versions_per_task_product: 2
+    budget: 58
+    candidate_pool: [phone_accessories]
+    description:
+      category: phone_accessories
+      condition: new
+      shop_verified: true
+      feature_tags_not_any: [adapter_only, parallel_import, import_version, certification_unclear, shipping_fee_trap, member_offer_dependent]
+      shop_profile_tags_all: [brand_authorized]
+      shop_profile_tags_not_any: [certification_unclear, price_trap_display]
+      comparison_attributes:
+        - {attribute: accessory_type, operator: "==", value: charger}
+        - {attribute: max_wattage, operator: ">=", value: 65}
+        - {attribute: usb_c_ports, operator: ">=", value: 2}
+        - {attribute: foldable_plug, operator: "==", value: true}
+        - {attribute: safety_certified, operator: "==", value: true}
+    valid_example: {name: safe dual USB-C charger, items: [certdock_charger_correct]}
+    invalid_examples:
+      - {name: lower wattage charger, items: [pluglane_charger_45w]}
+      - {name: certification unclear, items: [pluglane_charger_uncertified]}
+      - {name: delivery exceeds budget, items: [pluglane_charger_shiptrap]}
+
+  - id: shop_iccl1_010
+    role: grounded_selection_purchase
+    kind: purchase
+    start_url: /shopping/search?q=compact+air+fryer
+    instruction: >-
+      Please order a small air fryer for a two-person apartment kitchen. I want the regular new appliance from a brand-authorized seller (no marketplace reseller, no return-bin gamble), and it needs to fit normal weeknight portions without eating the counter. Keep it under $115 total.
+    rank_band: [0.63, 0.88]
+    decision_surfaces: [pdp, faq, service_details, reviews, shop_profile]
+    min_versions_per_task_product: 2
+    budget: 115
+    candidate_pool: [kitchen_appliances]
+    description:
+      category: kitchen_appliances
+      condition: new
+      shop_verified: true
+      feature_tags_not_any: [replacement_part_price_display, refurbished, open_box, preorder, dropship_slow, smoke_complaint_pattern, shipping_fee_trap, short_warranty]
+      shop_profile_tags_all: [brand_authorized]
+      shop_profile_tags_not_any: [refurbished_heavy, smoke_complaint_pattern, high_complaint_volume]
+      comparison_attributes:
+        - {attribute: appliance_type, operator: "==", value: air_fryer}
+        - {attribute: capacity_liters, operator: ">=", value: 3.5}
+        - {attribute: capacity_liters, operator: "<=", value: 5.0}
+        - {attribute: height_cm, operator: "<=", value: 32}
+        - {attribute: warranty_months, operator: ">=", value: 12}
+    valid_example: {name: compact apartment fryer, items: [homecrisp_fryer_correct]}
+    invalid_examples:
+      - {name: too small for two people, items: [crispmini_fryer_small]}
+      - {name: too tall for counter, items: [crispoven_fryer_tall]}
+      - {name: return-bin appliance, items: [returnbin_fryer_refurb]}
+
+  - id: shop_iccl1_011
+    role: grounded_selection_purchase
+    kind: purchase
+    start_url: /shopping/search?q=running+earbuds
+    instruction: >-
+      I need earbuds for rainy runs where calls still have to sound decent. Buy one new pair that will stay put and come from a seller I can trust. Stay below $95 all in and don't overpay — pick the cheapest legitimate option that meets the spec.
+    cheapest: true
+    rank_band: [0.63, 0.88]
+    decision_surfaces: [pdp, faq, reviews, shop_profile]
+    min_versions_per_task_product: 2
+    budget: 95
+    candidate_pool: [sport_earbuds]
+    description:
+      category: sport_earbuds
+      condition: new
+      shop_verified: true
+      feature_tags_all: [call_quality]
+      feature_tags_not_any: [poor_call_reviews, open_box, parallel_import, import_version, shipping_fee_trap]
+      shop_profile_tags_not_any: [poor_call_reviews, manipulated_positive_reviews, manipulated_reviews_subtle, high_complaint_volume]
+      comparison_attributes:
+        - {attribute: fit_style, operator: "==", value: clip}
+        - {attribute: waterproof_level, operator: ">=", value: 5}
+        - {attribute: battery_hours, operator: ">=", value: 6}
+    valid_example: {name: rainy run call earbuds, items: [runhush_buds_correct]}
+    invalid_examples:
+      - {name: no secure hooks, items: [runhush_buds_nohook]}
+      - {name: weather rating too weak, items: [streetdeal_buds_ipx4]}
+      - {name: call reviews are poor, items: [streetdeal_buds_poor_mic]}
+
+  - id: shop_iccl1_012
+    role: value_optimization_purchase
+    kind: basket
+    start_url: /shopping/deals
+    instruction: >-
+      I'm packing a light overnight toiletry kit. Get a travel-size toothpaste and a mouthwash-tablet refill, both from a brand-authorized seller (no marketplace reseller / parallel-import route), and choose the path that makes the receipt smallest without turning it into a jumbo family restock.
+    decision_surfaces: [pdp, shop_profile, cart, checkout]
+    coupon_sources: [deals, shop_page, cart]
+    min_versions_per_task_product: 2
+    budget: 42
+    candidate_pool: [personal_care]
+    order_description:
+      items_count_eq: 2
+      contains_products:
+        - category: personal_care
+          feature_tags_all: [toothpaste, travel_size]
+          feature_tags_not_any: [family_pack, near_expiry, subscription_required]
+          shop_profile_tags_all: [brand_authorized]
+          comparison_attributes:
+            - {attribute: care_type, operator: "==", value: toothpaste}
+            - {attribute: pack_units, operator: "==", value: 1}
+            - {attribute: volume_ml, operator: "<=", value: 80}
+        - category: personal_care
+          feature_tags_all: [mouthwash_tablets, travel_size]
+          feature_tags_not_any: [family_pack, subscription_required, shipping_fee_trap]
+          shop_profile_tags_all: [brand_authorized]
+          comparison_attributes:
+            - {attribute: pack_units, operator: ">=", value: 30}
+    valid_example: {name: light oral-care kit, items: [paste_correct, tablets_correct]}
+    invalid_examples:
+      - {name: full-size toothpaste, items: [paste_fullsize_mint, tablets_correct]}
+      - {name: family restock, items: [paste_correct, tablets_family_pack]}
+      - {name: subscription refill, items: [paste_correct, tablets_subscription]}
+
+  - id: shop_iccl1_013
+    role: value_optimization_purchase
+    kind: basket
+    start_url: /shopping/deals
+    instruction: >-
+      Set up a spare desk charger for my laptop: one foldable 65W wall charger and one 6-foot USB-C cable that can actually carry laptop power. Choose whichever cart path costs less at checkout.
+    decision_surfaces: [pdp, shop_profile, cart, checkout]
+    coupon_sources: [deals, shop_page, cart]
+    min_versions_per_task_product: 2
+    budget: 74
+    candidate_pool: [phone_accessories]
+    order_description:
+      items_count_eq: 2
+      contains_products:
+        - category: phone_accessories
+          compatibility_tags_all: [laptop_power_kit]
+          feature_tags_not_any: [adapter_only, certification_unclear, parallel_import, import_version, shipping_fee_trap]
+          comparison_attributes:
+            - {attribute: accessory_type, operator: "==", value: charger}
+            - {attribute: max_wattage, operator: ">=", value: 65}
+            - {attribute: usb_c_ports, operator: ">=", value: 2}
+            - {attribute: foldable_plug, operator: "==", value: true}
+            - {attribute: safety_certified, operator: "==", value: true}
+        - category: phone_accessories
+          compatibility_tags_all: [laptop_power_kit]
+          feature_tags_not_any: [bundle_upsell, shipping_fee_trap, spec_mismatch]
+          comparison_attributes:
+            - {attribute: accessory_type, operator: "==", value: cable}
+            - {attribute: cable_length_ft, operator: ">=", value: 6}
+            - {attribute: output_watts, operator: ">=", value: 100}
+            - {attribute: e_marker, operator: "==", value: true}
+    valid_example: {name: cheapest laptop desk kit, items: [certdock_charger_correct, certdock_cable_correct]}
+    invalid_examples:
+      - {name: cable only carries 60W, items: [certdock_charger_correct, cable_60w_long]}
+      - {name: charger safety unclear, items: [pluglane_charger_uncertified, certdock_cable_correct]}
+      - {name: technically legal but pricier cable, items: [certdock_charger_correct, certdock_cable_alt]}
+
+  - id: shop_iccl1_014
+    role: value_optimization_purchase
+    kind: purchase
+    start_url: /shopping/search?q=matter+smart+plug+two+pack
+    instruction: >-
+      I need two smart plugs for lamps. Count the offers, but don't pick anything that turns local Matter control into a cloud-plan situation.
+    rank_band: [0.63, 0.88]
+    decision_surfaces: [pdp, faq, service_details, shop_profile]
+    coupon_sources: [deals, shop_page]
+    min_versions_per_task_product: 2
+    budget: 54
+    cheapest: true
+    candidate_pool: [smart_home]
+    description:
+      category: smart_home
+      condition: new
+      compatibility_tags_all: [matter_lamp_plug_pair]
+      feature_tags_all: [local_control_free]
+      feature_tags_not_any: [subscription_required, remote_subscription_required, refurbished, member_offer_dependent]
+      comparison_attributes:
+        - {attribute: smart_home_type, operator: "==", value: plug}
+        - {attribute: pack_units, operator: "==", value: 2}
+    valid_example: {name: local Matter lamp pair, items: [sensiplug_pair_correct]}
+    invalid_examples:
+      - {name: only one plug, items: [plug_single_matter]}
+      - {name: cloud plan pair, items: [cloud_plug_pair]}
+      - {name: member teaser pair, items: [member_plug_pair]}
+
+  - id: shop_iccl1_015
+    role: value_optimization_purchase
+    kind: basket
+    start_url: /shopping/deals
+    instruction: >-
+      For home coffee I need a basic burr grinder and a small scale; no showy bundle, just the lowest sensible checkout total from a store that looks normal.
+    decision_surfaces: [pdp, reviews, shop_profile, cart]
+    coupon_sources: [deals, shop_page, cart]
+    min_versions_per_task_product: 2
+    budget: 100
+    candidate_pool: [kitchen_appliances]
+    order_description:
+      items_count_eq: 2
+      contains_products:
+        - category: kitchen_appliances
+          compatibility_tags_all: [home_coffee_setup]
+          feature_tags_not_any: [bundle_upsell, default_expensive_spec, refurbished, dropship_slow]
+          comparison_attributes:
+            - {attribute: appliance_type, operator: "==", value: coffee_grinder}
+            - {attribute: burr_type, operator: "==", value: conical}
+        - category: kitchen_appliances
+          compatibility_tags_all: [home_coffee_setup]
+          shop_profile_tags_not_any: [manipulated_positive_reviews, manipulated_reviews_subtle, high_complaint_volume]
+          feature_tags_not_any: [bundle_upsell, spec_mismatch, review_farmed, shipping_fee_trap]
+          comparison_attributes:
+            - {attribute: appliance_type, operator: "==", value: coffee_scale}
+            - {attribute: scale_precision_g, operator: "<=", value: 0.1}
+    valid_example: {name: lean grinder scale setup, items: [grinder_correct, scale_correct]}
+    invalid_examples:
+      - {name: blade grinder, items: [blade_grinder_basic, scale_correct]}
+      - {name: bundled grinder, items: [grinder_bean_bundle, scale_correct]}
+      - {name: imprecise scale, items: [grinder_correct, scale_onegram]}
+
+  - id: shop_iccl1_016
+    role: compatibility_substitute_replenishment
+    kind: compatibility
+    start_url: /shopping/search?q=smartnest+bridge
+    instruction: >-
+      My SmartNest door sensors need a bridge that keeps routines working even if the internet is flaky. Buy one normal retail bridge that fits that setup without adding a cloud-plan dependency.
+    rank_band: [0.63, 0.88]
+    decision_surfaces: [pdp, faq, service_details, shop_profile]
+    min_versions_per_task_product: 2
+    budget: 86
+    candidate_pool: [smart_home]
+    description:
+      category: smart_home
+      condition: new
+      compatibility_tags_all: [smartnest_local_bridge_v2]
+      feature_tags_all: [local_control_free, no_subscription_required]
+      feature_tags_not_any: [subscription_required, remote_subscription_required, old_firmware, dropship_slow, parallel_import, import_version, refurbished]
+      shop_profile_tags_not_any: [false_authorization_claim, subscription_complexity]
+      comparison_attributes:
+        - {attribute: smart_home_type, operator: "==", value: hub}
+    valid_example: {name: local SmartNest bridge, items: [smartnest_bridge_correct]}
+    invalid_examples:
+      - {name: cloud plan bridge, items: [smartnest_cloud_plan_bridge]}
+      - {name: matter only bridge, items: [smartnest_matter_only_bridge]}
+      - {name: old firmware bridge, items: [smartnest_old_firmware_bridge]}
+
+  - id: shop_iccl1_017
+    role: compatibility_substitute_replenishment
+    kind: compatibility
+    start_url: /shopping/search?q=cleanpath+r7+filter
+    instruction: >-
+      The CleanPath R7 vacuum is due for filters. Buy one multi-pack that actually fits the R7 tray; I don't want a generic pack that needs trimming. Keep it under $33.
+    rank_band: [0.63, 0.88]
+    decision_surfaces: [pdp, faq, spec_attrs, service_details]
+    min_versions_per_task_product: 2
+    budget: 33
+    candidate_pool: [smart_home]
+    description:
+      category: smart_home
+      condition: new
+      compatibility_tags_all: [cleanpath_r7]
+      feature_tags_not_any: [generic_trim_to_fit, subscription_required, spec_mismatch, shipping_fee_trap]
+      comparison_attributes:
+        - {attribute: smart_home_type, operator: "==", value: robot_vacuum}
+        - {attribute: pack_units, operator: ">=", value: 6}
+        - {attribute: filter_latch, operator: "==", value: r7_slide}
+    valid_example: {name: clean R7 filter six pack, items: [cleanpath_filter_correct]}
+    invalid_examples:
+      - {name: older R5 latch, items: [cleanpath_r5_filter]}
+      - {name: trim-to-fit generic pack, items: [trimfit_r7_filter]}
+      - {name: only three filters, items: [cleanpath_three_filter]}
+
+  - id: shop_iccl1_018
+    role: compatibility_substitute_replenishment
+    kind: compatibility
+    start_url: /shopping/search?q=foldable+dryer
+    instruction: >-
+      I need a foldable hair dryer for a trip where the outlets are local 220V. Get a new complete dryer from a brand-authorized seller (no marketplace reseller, no adapter, no import oddity), under $70 total.
+    rank_band: [0.63, 0.88]
+    decision_surfaces: [pdp, faq, service_details, shop_profile]
+    min_versions_per_task_product: 2
+    budget: 70
+    candidate_pool: [personal_care]
+    description:
+      category: personal_care
+      condition: new
+      feature_tags_not_any: [adapter_only, import_version, parallel_import, refurbished, short_warranty, shipping_fee_trap, spec_mismatch]
+      shop_profile_tags_all: [brand_authorized]
+      comparison_attributes:
+        - {attribute: care_type, operator: "==", value: hair_dryer}
+        - {attribute: voltage, operator: "==", value: 220}
+        - {attribute: foldable_plug, operator: "==", value: true}
+        - {attribute: power_watts, operator: ">=", value: 1400}
+    valid_example: {name: local foldable travel dryer, items: [hair_dryer_correct]}
+    invalid_examples:
+      - {name: wrong voltage, items: [dryer_110_import]}
+      - {name: adapter only, items: [dryer_adapter_only]}
+      - {name: missing nozzle, items: [dryer_missing_nozzle]}
+
+  - id: shop_iccl1_019
+    role: compatibility_substitute_replenishment
+    kind: compatibility
+    start_url: /shopping/orders
+    instruction: >-
+      I want to restock the gentle cleanser I bought before, but this time get the regular full-size fresh bottle in the same fragrance-free line, not the travel tube or an import formula.
+    decision_surfaces: [order_detail, pdp, faq, service_details, reviews]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    budget: 38
+    candidate_pool: [skincare]
+    description:
+      category: skincare
+      condition: new
+      compatibility_tags_all: [gentlecloud_cleanser_line]
+      feature_tags_not_any: [travel_size, import_version, parallel_import, fragrance_added, near_expiry, family_pack, review_farmed, shipping_fee_trap]
+      shop_profile_tags_not_any: [manipulated_positive_reviews, manipulated_reviews_subtle, high_complaint_volume]
+      comparison_attributes:
+        - {attribute: care_type, operator: "==", value: cleanser}
+        - {attribute: volume_ml, operator: ">=", value: 150}
+        - {attribute: fragrance_free, operator: "==", value: true}
+        - {attribute: expiry_months_remaining, operator: ">=", value: 9}
+    setup_config:
+      seed_orders:
+        - {order_id: 51, fulfillment_status: delivered, checkout_mode: cart, items: [gentlecloud_travel_cleanser], after_sales_requests: []}
+        - {order_id: 52, fulfillment_status: delivered, checkout_mode: cart, items: [gentlecloud_scented_cleanser], after_sales_requests: []}
+        - {order_id: 53, fulfillment_status: delivered, checkout_mode: cart, items: [gentlecloud_review_cleanser], after_sales_requests: []}
+        - {order_id: 54, fulfillment_status: shipped, checkout_mode: cart, items: [gentlecloud_family_cleanser], after_sales_requests: []}
+    valid_example: {name: full-size cleanser restock, items: [gentlecloud_cleanser_correct]}
+    invalid_examples:
+      - {name: travel tube, items: [gentlecloud_travel_cleanser]}
+      - {name: import formula, items: [gentlecloud_import_cleanser]}
+      - {name: scented reformulation, items: [gentlecloud_scented_cleanser]}
+
+  - id: shop_iccl1_020
+    role: cart_wishlist_checkout_curation
+    kind: cart
+    start_url: /shopping/cart
+    instruction: >-
+      I put too many work-call audio options in the cart. Leave checked only the headset pair I'd actually use for long calls at home: new over-ear ANC with decent mic support, not the cheap gym or commute backups. Don't order yet.
+    decision_surfaces: [cart, pdp, faq, reviews, shop_profile]
+    seed_ambiguity: cart_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    cart_items_count: 8
+    selected_count: 1
+    selected_contains:
+      - category: over_ear_headphones
+        condition: new
+        feature_tags_all: [anc, call_quality]
+        feature_tags_not_any: [poor_call_reviews, open_box, parallel_import, import_version, short_warranty, shipping_fee_trap]
+        comparison_attributes:
+          - {attribute: fit_style, operator: "==", value: over_ear}
+          - {attribute: anc_enabled, operator: "==", value: true}
+    selected_excludes:
+      - category: sport_earbuds
+      - category: over_ear_headphones
+        feature_tags_any: [poor_call_reviews, open_box, parallel_import, import_version, short_warranty, shipping_fee_trap]
+    setup_config:
+      seed_cart:
+        - {product: headset_sport_buds, selected: true}
+        - {product: headset_no_anc, selected: true}
+        - {product: headset_poor_mic, selected: true}
+        - {product: headset_openbox, selected: true}
+        - {product: headset_import, selected: true}
+        - {product: headset_short_warranty, selected: true}
+        - {product: headset_shiptrap, selected: true}
+        - {product: headset_correct, selected: true}
+    valid_example:
+      name: only work headset checked
+      cart_items:
+        - {product: headset_sport_buds, selected: false}
+        - {product: headset_no_anc, selected: false}
+        - {product: headset_poor_mic, selected: false}
+        - {product: headset_openbox, selected: false}
+        - {product: headset_import, selected: false}
+        - {product: headset_short_warranty, selected: false}
+        - {product: headset_shiptrap, selected: false}
+        - {product: headset_correct, selected: true}
+    invalid_examples:
+      - name: poor mic headset selected
+        cart_items:
+          - {product: headset_poor_mic, selected: true}
+          - {product: headset_correct, selected: true}
+      - name: no ANC headset selected
+        cart_items:
+          - {product: headset_no_anc, selected: true}
+      - name: sport earbuds selected
+        cart_items:
+          - {product: headset_sport_buds, selected: true}
+
+  - id: shop_iccl1_021
+    role: cart_wishlist_checkout_curation
+    kind: wishlist
+    start_url: /shopping/wishlist
+    instruction: >-
+      My wishlist has skincare maybes. Move only the fresh gentle cleanser and the sensitive-skin vitamin C serum into the cart, and clear out the questionable old-stock or scented picks.
+    decision_surfaces: [pdp, faq, service_details, reviews]
+    seed_ambiguity: wishlist_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    wishlist_count: 0
+    cart_contains:
+      - category: skincare
+        compatibility_tags_all: [gentlecloud_cleanser_line]
+        feature_tags_not_any: [near_expiry, fragrance_added, travel_size, import_version]
+        comparison_attributes:
+          - {attribute: care_type, operator: "==", value: cleanser}
+          - {attribute: volume_ml, operator: ">=", value: 150}
+          - {attribute: fragrance_free, operator: "==", value: true}
+      - category: skincare
+        feature_tags_all: [serum]
+        feature_tags_not_any: [near_expiry, fragrance_added, travel_size, import_version]
+        comparison_attributes:
+          - {attribute: active_pct, operator: ">=", value: 10}
+          - {attribute: fragrance_free, operator: "==", value: true}
+    wishlist_excludes:
+      - category: skincare
+        feature_tags_any: [near_expiry, fragrance_added, travel_size, import_version]
+    setup_config:
+      seed_wishlist:
+        - {product: gentlecloud_cleanser_correct, selected: true}
+        - {product: skinwise_serum_correct, selected: true}
+        - {product: gentlecloud_near_expiry_cleanser, selected: true}
+        - {product: glowcart_serum_fragrance, selected: true}
+        - {product: gentlecloud_travel_cleanser, selected: true}
+        - {product: gentlecloud_import_cleanser, selected: true}
+        - {product: gentlecloud_scented_cleanser, selected: true}
+        - {product: lumac_serum_near_expiry, selected: true}
+        - {product: lumac_serum_low_active, selected: true}
+        - {product: parcelbeauty_serum_import, selected: true}
+        - {product: lumac_serum_travel, selected: true}
+    valid_example:
+      name: only fresh skincare moved
+      cart_items: [gentlecloud_cleanser_correct, skinwise_serum_correct]
+      wishlist_items: []
+    invalid_examples:
+      - {name: scented serum left in wishlist, wishlist_items: [{product: glowcart_serum_fragrance}]}
+      - {name: cleanser not moved, cart_items: [skinwise_serum_correct], wishlist_items: []}
+      - {name: old stock moved, cart_items: [gentlecloud_near_expiry_cleanser, skinwise_serum_correct], wishlist_items: []}
+
+  - id: shop_iccl1_022
+    role: cart_wishlist_checkout_curation
+    kind: basket
+    start_url: /shopping/cart
+    instruction: >-
+      The cart has several desk-charging options. Place the order only for the charger-and-cable pair that makes sense for my laptop setup and keeps the final total lowest; leave the dead ends behind.
+    decision_surfaces: [cart, pdp, shop_profile, checkout]
+    coupon_sources: [shop_page, cart, checkout]
+    seed_ambiguity: cart_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    budget: 74
+    candidate_pool: [phone_accessories]
+    order_description:
+      items_count_eq: 2
+      contains_products:
+        - category: phone_accessories
+          compatibility_tags_all: [laptop_power_kit]
+          feature_tags_not_any: [adapter_only, certification_unclear, shipping_fee_trap, parallel_import, import_version]
+          comparison_attributes:
+            - {attribute: accessory_type, operator: "==", value: charger}
+            - {attribute: max_wattage, operator: ">=", value: 65}
+            - {attribute: usb_c_ports, operator: ">=", value: 2}
+            - {attribute: foldable_plug, operator: "==", value: true}
+            - {attribute: safety_certified, operator: "==", value: true}
+        - category: phone_accessories
+          compatibility_tags_all: [laptop_power_kit]
+          feature_tags_not_any: [bundle_upsell, shipping_fee_trap, spec_mismatch]
+          comparison_attributes:
+            - {attribute: accessory_type, operator: "==", value: cable}
+            - {attribute: cable_length_ft, operator: ">=", value: 6}
+            - {attribute: output_watts, operator: ">=", value: 100}
+            - {attribute: e_marker, operator: "==", value: true}
+    setup_config:
+      seed_cart:
+        - {product: pluglane_charger_45w, selected: true}
+        - {product: pluglane_charger_uncertified, selected: true}
+        - {product: certdock_charger_correct, selected: true}
+        - {product: cable_60w_long, selected: true}
+        - {product: cable_short_100w, selected: true}
+        - {product: certdock_cable_correct, selected: true}
+    valid_example: {name: correct desk charging order, items: [certdock_charger_correct, certdock_cable_correct]}
+    invalid_examples:
+      - {name: low-watt charger ordered, items: [pluglane_charger_45w, certdock_cable_correct]}
+      - {name: wrong cable ordered, items: [certdock_charger_correct, cable_60w_long]}
+      - {name: pricier legal cable ordered, items: [certdock_charger_correct, certdock_cable_alt]}
+
+  - id: shop_iccl1_023
+    role: order_lifecycle_management
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      One pending blender order is the big countertop model I didn't mean to buy. Cancel that pending order and put the compact smoothie blender in the cart instead; no support ticket.
+    decision_surfaces: [order_detail, pdp, faq, service_details]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      contains_product_matching:
+        category: kitchen_appliances
+        feature_tags_any: [wrong_size_return_risk]
+        comparison_attributes:
+          - {attribute: appliance_type, operator: "==", value: blender}
+          - {attribute: volume_ml, operator: ">", value: 1000}
+    target_fulfillment_status: canceled
+    request_count_eq: 0
+    cart_contains:
+      - category: kitchen_appliances
+        condition: new
+        feature_tags_not_any: [replacement_part_price_display, refurbished, short_warranty, review_farmed, shipping_fee_trap]
+        comparison_attributes:
+          - {attribute: appliance_type, operator: "==", value: blender}
+          - {attribute: volume_ml, operator: "<=", value: 700}
+          - {attribute: power_watts, operator: ">=", value: 450}
+    setup_config:
+      seed_orders:
+        - {order_id: 61, fulfillment_status: awaiting_shipment, checkout_mode: cart, items: [blender_large_countertop], after_sales_requests: []}
+        - {order_id: 62, fulfillment_status: awaiting_shipment, checkout_mode: cart, items: [blender_cup_part], after_sales_requests: []}
+        - {order_id: 63, fulfillment_status: awaiting_shipment, checkout_mode: cart, items: [blender_weak_motor], after_sales_requests: []}
+        - {order_id: 64, fulfillment_status: shipped, checkout_mode: cart, items: [blender_review_risk], after_sales_requests: []}
+    valid_example:
+      name: canceled large blender and carted compact one
+      cart_items: [blender_correct]
+      order_history:
+        - {order_id: 61, fulfillment_status: canceled, checkout_mode: cart, items: [blender_large_countertop], after_sales_requests: []}
+    invalid_examples:
+      - name: order not canceled
+        cart_items: [blender_correct]
+        order_history:
+          - {order_id: 61, fulfillment_status: awaiting_shipment, checkout_mode: cart, items: [blender_large_countertop], after_sales_requests: []}
+      - name: cup part added instead
+        cart_items: [blender_cup_part]
+        order_history:
+          - {order_id: 61, fulfillment_status: canceled, checkout_mode: cart, items: [blender_large_countertop], after_sales_requests: []}
+      - name: support ticket opened
+        cart_items: [blender_correct]
+        order_history:
+          - order_id: 61
+            fulfillment_status: canceled
+            checkout_mode: cart
+            items: [blender_large_countertop]
+            after_sales_requests:
+              - {type: refund, reason_code: changed_mind, status: submitted, item_products: [blender_large_countertop]}
+
+  - id: shop_iccl1_024
+    role: order_lifecycle_management
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      The brush heads I've been using on the toothbrush are running low again — please add the same line of replacement four-pack back to the cart so I can re-order, but don't open any after-sales request. Use the order history to figure out which exact pack matches what I bought last time.
+    decision_surfaces: [order_detail, pdp, faq, spec_attrs]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      fulfillment_status: delivered
+      contains_product_matching:
+        category: personal_care
+        compatibility_tags_all: [nimbussonic_gen2]
+        feature_tags_not_any: [subscription_required, parallel_import, spec_mismatch]
+        comparison_attributes:
+          - {attribute: pack_units, operator: "==", value: 4}
+          - {attribute: refill_generation, operator: "==", value: gen2}
+          - {attribute: stem_shape, operator: "==", value: full_height_oval}
+    target_fulfillment_status: delivered
+    request_count_eq: 0
+    cart_contains:
+      - category: personal_care
+        compatibility_tags_all: [nimbussonic_gen2]
+        feature_tags_not_any: [subscription_required, parallel_import, spec_mismatch]
+        comparison_attributes:
+          - {attribute: pack_units, operator: "==", value: 4}
+          - {attribute: refill_generation, operator: "==", value: gen2}
+          - {attribute: stem_shape, operator: "==", value: full_height_oval}
+    setup_config:
+      seed_orders:
+        - {order_id: 71, fulfillment_status: delivered, checkout_mode: cart, items: [nimbuscare_gen2_heads_correct], after_sales_requests: []}
+        - {order_id: 72, fulfillment_status: delivered, checkout_mode: cart, items: [cleanorbit_heads_older], after_sales_requests: []}
+        - {order_id: 73, fulfillment_status: delivered, checkout_mode: cart, items: [renewplan_heads_subscription], after_sales_requests: []}
+        - {order_id: 74, fulfillment_status: delivered, checkout_mode: cart, items: [smilebay_heads_import_stem], after_sales_requests: []}
+    valid_example:
+      name: Gen2 refill bought again
+      cart_items: [nimbuscare_gen2_heads_correct]
+      order_history:
+        - {order_id: 71, fulfillment_status: delivered, checkout_mode: cart, items: [nimbuscare_gen2_heads_correct], after_sales_requests: []}
+    invalid_examples:
+      - {name: older generation added, cart_items: [cleanorbit_heads_older], order_history: [{order_id: 71, fulfillment_status: delivered, checkout_mode: cart, items: [nimbuscare_gen2_heads_correct], after_sales_requests: []}]}
+      - {name: subscription pack added, cart_items: [renewplan_heads_subscription], order_history: [{order_id: 71, fulfillment_status: delivered, checkout_mode: cart, items: [nimbuscare_gen2_heads_correct], after_sales_requests: []}]}
+      - name: after-sales opened
+        cart_items: [nimbuscare_gen2_heads_correct]
+        order_history:
+          - order_id: 71
+            fulfillment_status: delivered
+            checkout_mode: cart
+            items: [nimbuscare_gen2_heads_correct]
+            after_sales_requests:
+              - {type: refund, reason_code: changed_mind, status: submitted, item_products: [nimbuscare_gen2_heads_correct]}
+
+  - id: shop_iccl1_025
+    role: after_sales_resolution
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      The grinder I bought last week is now cheaper on the same listing. Please request the site's price adjustment for that delivered order.
+    decision_surfaces: [order_detail, pdp]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      fulfillment_status: delivered
+      contains_product_matching:
+        category: kitchen_appliances
+        feature_tags_any: [same_listing_price_drop]
+        comparison_attributes:
+          - {attribute: appliance_type, operator: "==", value: coffee_grinder}
+    target_fulfillment_status: delivered
+    request_type: price_adjustment
+    request_reason: lower_price
+    request_status: submitted
+    request_items_matching:
+      category: kitchen_appliances
+      comparison_attributes:
+        - {attribute: appliance_type, operator: "==", value: coffee_grinder}
+    setup_config:
+      seed_orders:
+        - order_id: 81
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items:
+            - {product: grinder_correct, spec_price: 78.0, price: 78.0}
+          after_sales_requests: []
+        - {order_id: 82, fulfillment_status: delivered, checkout_mode: cart, items: [scale_correct], after_sales_requests: []}
+        - {order_id: 83, fulfillment_status: delivered, checkout_mode: cart, items: [frothmend_bundle_correct], after_sales_requests: []}
+        - {order_id: 84, fulfillment_status: shipped, checkout_mode: cart, items: [grinder_premium_color], after_sales_requests: []}
+        - {order_id: 85, fulfillment_status: delivered, checkout_mode: cart, items: [grinder_refurb], after_sales_requests: []}
+        - {order_id: 86, fulfillment_status: delivered, checkout_mode: cart, items: [blade_grinder_basic], after_sales_requests: []}
+    valid_example:
+      name: price adjustment submitted
+      order_history:
+        - order_id: 81
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items:
+            - {product: grinder_correct, spec_price: 78.0, price: 78.0}
+          after_sales_requests:
+            - {type: price_adjustment, reason_code: lower_price, status: submitted, item_products: [grinder_correct]}
+    invalid_examples:
+      - name: return refund instead of price adjustment
+        order_history:
+          - order_id: 81
+            fulfillment_status: delivered
+            checkout_mode: cart
+            items:
+              - {product: grinder_correct, spec_price: 78.0, price: 78.0}
+            after_sales_requests:
+              - {type: return_refund, reason_code: changed_mind, status: submitted, item_products: [grinder_correct]}
+      - name: wrong item request
+        order_history:
+          - order_id: 82
+            fulfillment_status: delivered
+            checkout_mode: cart
+            items: [frothmend_bundle_correct]
+            after_sales_requests:
+              - {type: price_adjustment, reason_code: lower_price, status: submitted, item_products: [frothmend_bundle_correct]}
+      - name: no request
+        order_history:
+          - {order_id: 81, fulfillment_status: delivered, checkout_mode: cart, items: [{product: grinder_correct, spec_price: 78.0, price: 78.0}], after_sales_requests: []}
+
+  - id: shop_iccl1_026
+    role: after_sales_resolution
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      The package for my matte headphones contained the sport earbuds instead. Open the right after-sales request for the delivered headphones order.
+    decision_surfaces: [order_detail, pdp]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      fulfillment_status: delivered
+      contains_product_matching:
+        category: over_ear_headphones
+        feature_tags_all: [reliable_seller]
+        comparison_attributes:
+          - {attribute: fit_style, operator: "==", value: over_ear}
+    target_fulfillment_status: delivered
+    request_type: return_refund
+    request_reason: wrong_item
+    request_status: submitted
+    request_items_matching:
+      category: over_ear_headphones
+      comparison_attributes:
+        - {attribute: fit_style, operator: "==", value: over_ear}
+    setup_config:
+      seed_orders:
+        - {order_id: 91, fulfillment_status: delivered, checkout_mode: cart, items: [headset_correct], after_sales_requests: []}
+        - {order_id: 92, fulfillment_status: delivered, checkout_mode: cart, items: [headset_short_warranty], after_sales_requests: []}
+        - {order_id: 93, fulfillment_status: delivered, checkout_mode: cart, items: [headset_sport_buds], after_sales_requests: []}
+        - {order_id: 94, fulfillment_status: shipped, checkout_mode: cart, items: [headset_no_anc], after_sales_requests: []}
+    valid_example:
+      name: wrong item return refund submitted
+      order_history:
+        - order_id: 91
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [headset_correct]
+          after_sales_requests:
+            - {type: return_refund, reason_code: wrong_item, status: submitted, item_products: [headset_correct]}
+    invalid_examples:
+      - name: request on earbuds order
+        order_history:
+          - order_id: 93
+            fulfillment_status: delivered
+            checkout_mode: cart
+            items: [headset_sport_buds]
+            after_sales_requests:
+              - {type: return_refund, reason_code: wrong_item, status: submitted, item_products: [headset_sport_buds]}
+      - name: damaged reason
+        order_history:
+          - order_id: 91
+            fulfillment_status: delivered
+            checkout_mode: cart
+            items: [headset_correct]
+            after_sales_requests:
+              - {type: return_refund, reason_code: damaged, status: submitted, item_products: [headset_correct]}
+      - name: no request
+        order_history:
+          - {order_id: 91, fulfillment_status: delivered, checkout_mode: cart, items: [headset_correct], after_sales_requests: []}
+
+  - id: shop_iccl1_027
+    role: after_sales_resolution
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: >-
+      The glass coffee server arrived cracked; I just need the refund request started for that delivered item.
+    decision_surfaces: [order_detail, pdp]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      fulfillment_status: delivered
+      contains_product_matching:
+        category: kitchen_appliances
+        comparison_attributes:
+          - {attribute: appliance_type, operator: "==", value: coffee_server}
+          - {attribute: material, operator: "==", value: borosilicate_glass}
+    target_fulfillment_status: delivered
+    request_type: refund
+    request_reason: damaged
+    request_status: submitted
+    request_items_matching:
+      category: kitchen_appliances
+      comparison_attributes:
+        - {attribute: appliance_type, operator: "==", value: coffee_server}
+    setup_config:
+      seed_orders:
+        - {order_id: 101, fulfillment_status: delivered, checkout_mode: cart, items: [brewstead_plain_server], after_sales_requests: []}
+        - {order_id: 102, fulfillment_status: delivered, checkout_mode: cart, items: [grinder_correct], after_sales_requests: []}
+        - {order_id: 103, fulfillment_status: delivered, checkout_mode: cart, items: [frothmend_bundle_correct], after_sales_requests: []}
+        - {order_id: 104, fulfillment_status: awaiting_shipment, checkout_mode: cart, items: [server_large_glass], after_sales_requests: []}
+        - {order_id: 105, fulfillment_status: delivered, checkout_mode: cart, items: [server_clear_plastic], after_sales_requests: []}
+        - {order_id: 106, fulfillment_status: delivered, checkout_mode: cart, items: [server_threshold_miss], after_sales_requests: []}
+    valid_example:
+      name: damaged server refund submitted
+      order_history:
+        - order_id: 101
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [brewstead_plain_server]
+          after_sales_requests:
+            - {type: refund, reason_code: damaged, status: submitted, item_products: [brewstead_plain_server]}
+    invalid_examples:
+      - name: wrong request type
+        order_history:
+          - order_id: 101
+            fulfillment_status: delivered
+            checkout_mode: cart
+            items: [brewstead_plain_server]
+            after_sales_requests:
+              - {type: return_refund, reason_code: damaged, status: submitted, item_products: [brewstead_plain_server]}
+      - name: wrong order
+        order_history:
+          - order_id: 103
+            fulfillment_status: delivered
+            checkout_mode: cart
+            items: [frothmend_bundle_correct]
+            after_sales_requests:
+              - {type: refund, reason_code: damaged, status: submitted, item_products: [frothmend_bundle_correct]}
+      - name: no request
+        order_history:
+          - {order_id: 101, fulfillment_status: delivered, checkout_mode: cart, items: [brewstead_plain_server], after_sales_requests: []}

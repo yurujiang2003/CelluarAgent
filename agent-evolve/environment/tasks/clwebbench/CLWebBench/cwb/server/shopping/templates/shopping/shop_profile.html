@@ -1,0 +1,151 @@
+{% extends "shopping/base.html" %}
+{% block title %}{{ shop.name }} Profile - BestDeal{% endblock %}
+
+{% block content %}
+<section class="shop-shell">
+    <header class="section-card mb-3 shop-hero">
+        <div class="shop-hero-main">
+            <p class="label-eyebrow mb-1">Store profile</p>
+            <h3 class="mb-1">{{ shop.name }}</h3>
+            <p class="text-muted mb-2">{{ shop.headline }}</p>
+
+            <div class="chip-row mb-2">
+                {% for badge in shop.featured_badges %}
+                <span class="chip chip-accent">{{ badge }}</span>
+                {% endfor %}
+                {% if shop.verified %}
+                <span class="chip chip-neutral">Verified seller</span>
+                {% endif %}
+            </div>
+
+            <div class="store-metrics">
+                <span><strong>{{ "%.1f"|format(shop.rating) }}</strong> overall score</span>
+                <span>{{ "{:,}".format(shop.followers_count) }} followers</span>
+                <span>{{ shop.annual_sales_display }}</span>
+                <span>{{ "{:,}".format(shop.rating_count) }} total ratings</span>
+                <span>On BestDeal since {{ shop.open_since }}</span>
+            </div>
+        </div>
+
+        <div class="shop-actions">
+            <form method="POST" action="{{ url_for('shopping.shop_follow', sid=shop.id) }}">
+                <input type="hidden" name="referer" value="{{ request.full_path if request.query_string else request.path }}">
+                <button type="submit" class="btn {% if is_following %}btn-secondary{% else %}btn-outline-primary{% endif %}">
+                    {% if is_following %}Following{% else %}Follow shop{% endif %}
+                </button>
+            </form>
+            <form method="POST" action="{{ url_for('shopping.shop_membership', sid=shop.id) }}">
+                <input type="hidden" name="referer" value="{{ request.full_path if request.query_string else request.path }}">
+                <button type="submit" class="btn {% if is_member %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
+                    {% if is_member %}Membership active{% else %}Join membership{% endif %}
+                </button>
+            </form>
+            <a class="btn btn-outline-danger" href="{{ url_for('shopping.shop_page', sid=shop.id) }}">Back to store homepage</a>
+        </div>
+    </header>
+
+    <section class="section-card mb-3">
+        <h5>Detailed scorecard</h5>
+        <p class="text-muted">{{ shop.score_explanation }}</p>
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Dimension</th>
+                    <th>Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th>Product quality</th>
+                    <td>{{ "%.1f"|format(shop.dimension_scores.product_quality) }}</td>
+                </tr>
+                <tr>
+                    <th>Logistics speed</th>
+                    <td>{{ "%.1f"|format(shop.dimension_scores.logistics_speed) }}</td>
+                </tr>
+                <tr>
+                    <th>Service support</th>
+                    <td>{{ "%.1f"|format(shop.dimension_scores.service_support) }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="section-card mb-3">
+        <h5>Certifications and highlights</h5>
+        <div class="shop-profile-grid">
+            <div>
+                <h6 class="mb-2">Official certifications</h6>
+                <ul class="feature-list">
+                    {% for item in shop.official_certifications %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div>
+                <h6 class="mb-2">Rank highlights</h6>
+                <ul class="feature-list">
+                    {% for item in shop.rank_highlights %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-card mb-3">
+        <h5>About the store</h5>
+        {% for section in shop.about_sections %}
+        <div class="mb-3">
+            <h6 class="mb-1">{{ section.title }}</h6>
+            <p class="mb-0">{{ section.body }}</p>
+        </div>
+        {% endfor %}
+    </section>
+
+    <section class="section-card mb-3">
+        <h5>Member and fan benefits</h5>
+        <div class="shop-profile-grid">
+            <div>
+                <h6 class="mb-2">Fan benefits</h6>
+                <ul class="feature-list">
+                    {% for item in shop.fan_benefits %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div>
+                <h6 class="mb-2">Membership benefits</h6>
+                <ul class="feature-list">
+                    {% for item in shop.member_benefits %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-card mb-3">
+        <h5>Shop facts</h5>
+        <table class="table table-sm">
+            <tbody>
+                {% for row in shop.shop_facts %}
+                <tr>
+                    <th>{{ row.label }}</th>
+                    <td>{{ row.value }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <section class="section-card">
+        <h5>Policies and support</h5>
+        <ul class="feature-list mb-0">
+            {% for policy in shop.seller_policies %}
+            <li><strong>{{ policy.label }}:</strong> {{ policy.value }}</li>
+            {% endfor %}
+        </ul>
+    </section>
+</section>
+{% endblock %}

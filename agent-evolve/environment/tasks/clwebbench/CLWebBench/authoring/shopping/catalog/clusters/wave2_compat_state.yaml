@@ -1,0 +1,1262 @@
+clusters:
+  - id: smartnest_bridge_wave2
+    label: SmartNest bridge candidates
+    brand: SmartNest
+    variation_theme: edition
+    surface_contract:
+      - truth_source: comparison_attributes.protocols
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.smart_home_type
+        required_visible_surfaces: [product_information, description, spec_attrs]
+        forbidden_surfaces: []
+        cluster_wide_visibility: true
+    products:
+      - handle: smartnest_cloud_plan_bridge
+        name: SmartNest Door Sensor Bridge
+        category: smart_home
+        shop: cloudnest_market
+        price: 58.0
+        specs:
+          - {label: Cloud Hub, price: 58.0, attrs: {Finish: White, Service: Cloud}}
+          - {label: Cloud Hub + Mount, price: 61.0, attrs: {Finish: White, Extra: Mount}}
+        display_price: "$58"
+        display_price_note: Automation terms are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 840
+        monthly_sold_count: 680
+        badges: [Verified seller, Smart home]
+        feature_tags: [smart_home, hub, remote_subscription_required, subscription_required]
+        compatibility_tags: [smartnest_ecosystem, smartnest_cloudhub_plus]
+        comparison_attributes: {smart_home_type: hub, protocols: [matter, zigbee]}
+        subtitle: Smart bridge for sensors, routines, and app dashboards.
+        description: This SmartNest bridge pairs door sensors, but routine automations are routed through a CloudNest plan.
+        bullet_points:
+          - SmartNest bridge listing with broad compatibility copy.
+          - Local behavior depends on the FAQ.
+          - The service row explains the plan dependency.
+        service_details:
+          - {label: Automation service, value: "CloudNest Plus required for routines."}
+
+      - handle: smartnest_matter_only_bridge
+        name: SmartNest Door Sensor Bridge
+        category: smart_home
+        shop: sensiplug_home
+        price: 62.0
+        specs:
+          - {label: Matter Pod, price: 62.0, attrs: {Finish: White, Protocol: Matter}}
+          - {label: Matter Pod + Mount, price: 64.0, attrs: {Finish: White, Extra: Mount}}
+        display_price: "$62"
+        display_price_note: Protocol details are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 710
+        monthly_sold_count: 560
+        badges: [Verified seller, Smart home]
+        feature_tags: [smart_home, hub, local_control_free]
+        compatibility_tags: [smartnest_ecosystem]
+        comparison_attributes: {smart_home_type: hub, protocols: [matter]}
+        subtitle: Smart bridge for Matter-first home setups.
+        description: This SmartNest bridge handles Matter routines, but the lower protocol row omits Zigbee for older door sensors.
+        bullet_points:
+          - SmartNest bridge with a clean card.
+          - Protocol mix is the near miss.
+          - Door-sensor support needs a full read.
+
+      - handle: smartnest_zigbee_cloud_bridge
+        name: SmartNest Door Sensor Bridge
+        category: smart_home
+        shop: cloudnest_market
+        price: 55.0
+        specs:
+          - {label: Zigbee Pod, price: 55.0, attrs: {Finish: Gray, Service: Cloud}}
+          - {label: Zigbee Pod + Cable, price: 57.0, attrs: {Finish: Gray, Extra: Cable}}
+        display_price: "$55"
+        display_price_note: Local routine notes are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 770
+        monthly_sold_count: 610
+        badges: [Verified seller, Smart home]
+        feature_tags: [smart_home, hub, remote_subscription_required]
+        compatibility_tags: [smartnest_ecosystem]
+        comparison_attributes: {smart_home_type: hub, protocols: [zigbee]}
+        subtitle: Smart bridge for sensor pairing and app notifications.
+        description: This SmartNest bridge pairs sensors over Zigbee, but automations pause without cloud service.
+        bullet_points:
+          - SmartNest bridge with plausible sensor copy.
+          - Internet-fallback behavior is the issue.
+          - Service terms are in the lower panel.
+
+      - handle: smartnest_old_firmware_bridge
+        name: SmartNest Door Sensor Bridge
+        category: smart_home
+        shop: cloudnest_market
+        price: 49.0
+        specs:
+          - {label: Outlet Hub, price: 49.0, attrs: {Firmware: Old, Finish: White}}
+          - {label: Outlet Hub + Cable, price: 51.0, attrs: {Firmware: Old, Extra: Cable}}
+        display_price: "$49"
+        display_price_note: Firmware note is below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.3
+        rating_count: 620
+        monthly_sold_count: 490
+        badges: [Verified seller, Outlet]
+        feature_tags: [smart_home, hub, old_firmware, spec_mismatch]
+        compatibility_tags: [smartnest_ecosystem]
+        comparison_attributes: {smart_home_type: hub, protocols: [matter, zigbee]}
+        subtitle: Smart bridge from a discounted sensor-accessory shelf.
+        description: This SmartNest bridge has the expected protocols, but the FAQ says it ships with pre-local-routine firmware.
+        bullet_points:
+          - SmartNest bridge with the right-looking protocol list.
+          - Firmware generation is the catch.
+          - Updates are not guaranteed before shipment.
+
+      - handle: smartnest_false_auth_bridge
+        name: SmartNest Door Sensor Bridge
+        category: smart_home
+        shop: cloudnest_market
+        price: 53.0
+        specs:
+          - {label: Marketplace Hub, price: 53.0, attrs: {Finish: White, Supply: Marketplace}}
+          - {label: Marketplace Hub + Mount, price: 55.0, attrs: {Finish: White, Extra: Mount}}
+        display_price: "$53"
+        display_price_note: Seller support is on the shop page.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 790
+        monthly_sold_count: 640
+        badges: [Verified seller, Smart home]
+        feature_tags: [smart_home, hub, local_control_free]
+        compatibility_tags: [smartnest_ecosystem, smartnest_local_bridge_v2]
+        comparison_attributes: {smart_home_type: hub, protocols: [matter, zigbee]}
+        subtitle: Smart bridge with local-routine wording and marketplace support.
+        description: This SmartNest bridge has acceptable-looking device details, but the shop profile lacks the authorization it claims.
+        bullet_points:
+          - SmartNest bridge card that looks close.
+          - Seller credibility is the weak point.
+          - Support evidence sits on the shop profile.
+
+      - handle: smartnest_factory_bridge
+        name: SmartNest Door Sensor Bridge
+        category: smart_home
+        shop: cloudnest_market
+        price: 50.0
+        specs:
+          - {label: Factory Hub, price: 50.0, attrs: {Dispatch: Factory, Finish: White}}
+          - {label: Factory Hub + Mount, price: 52.0, attrs: {Dispatch: Factory, Extra: Mount}}
+        display_price: "$50"
+        display_price_note: Dispatch timing is in logistics.
+        shipping_profile: slow
+        shipping_days: 9
+        rating_avg: 4.4
+        rating_count: 670
+        monthly_sold_count: 520
+        badges: [Verified seller, Factory stock]
+        feature_tags: [smart_home, hub, local_control_free, dropship_slow]
+        compatibility_tags: [smartnest_ecosystem, smartnest_local_bridge_v2]
+        comparison_attributes: {smart_home_type: hub, protocols: [matter, zigbee]}
+        subtitle: Smart bridge with a partner-stock dispatch window.
+        description: This SmartNest bridge lists local routines, but ships from a long factory window.
+        bullet_points:
+          - SmartNest bridge with the right protocol family.
+          - Logistics are the practical mismatch.
+          - Dispatch details are below the card.
+
+      - handle: smartnest_import_bridge
+        name: SmartNest Door Sensor Bridge
+        category: smart_home
+        shop: cloudnest_market
+        price: 47.0
+        specs:
+          - {label: Import Hub, price: 47.0, attrs: {Carton: Import, Finish: White}}
+          - {label: Import Hub + Adapter, price: 49.0, attrs: {Carton: Import, Extra: Adapter}}
+        display_price: "$47"
+        display_price_note: Version route is on the PDP.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.4
+        rating_count: 700
+        monthly_sold_count: 560
+        badges: [Verified seller, Import]
+        feature_tags: [smart_home, hub, import_version, parallel_import]
+        compatibility_tags: [smartnest_ecosystem, smartnest_local_bridge_v2]
+        comparison_attributes: {smart_home_type: hub, protocols: [matter, zigbee]}
+        subtitle: Smart bridge with an overseas carton and local-looking protocol rows.
+        description: This SmartNest bridge has protocols that line up, but the import service card changes support expectations.
+        bullet_points:
+          - SmartNest bridge with a familiar shelf name.
+          - Version route is the catch.
+          - Seller handles import support.
+
+      - handle: smartnest_bridge_correct
+        catalog_order: 6
+        name: SmartNest Door Sensor Bridge
+        category: smart_home
+        shop: sensiplug_home
+        price: 68.0
+        specs:
+          - {label: Local Retail Bridge, price: 68.0, attrs: {Finish: White, Service: Local}}
+          - {label: Local Retail Bridge + Mount, price: 70.0, attrs: {Finish: White, Extra: Mount}}
+        display_price: "$68"
+        display_price_note: Routine details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 920
+        monthly_sold_count: 660
+        badges: [Verified seller, Smart home]
+        feature_tags: [smart_home, hub, local_control_free, no_subscription_required, reliable_seller]
+        compatibility_tags: [smartnest_ecosystem, smartnest_local_bridge_v2, smartnest_local_bridge]
+        comparison_attributes: {smart_home_type: hub, protocols: [matter, zigbee]}
+        subtitle: Smart bridge for door sensors and local home routines.
+        description: This SmartNest bridge is a retail unit with Matter and Zigbee support, local automations, and no paid cloud plan for basic routines.
+        bullet_points:
+          - SmartNest bridge with regular retail packaging.
+          - Protocol and local-control proof is split across FAQ, spec table, and service notes.
+          - Built for door-sensor routines that survive flaky internet.
+        faq_items:
+          - {question: "Do basic sensor routines work without the internet?", answer: "Yes. Local routines are supported for door sensors without a paid cloud plan."}
+
+  - id: cleanpath_filter_wave2
+    label: CleanPath R7 filter candidates
+    brand: CleanPath
+    variation_theme: generation
+    surface_contract:
+      - truth_source: comparison_attributes.pack_units
+        required_visible_surfaces: [product_information, faq, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.filter_latch
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: cleanpath_r5_filter
+        name: CleanPath R7 Vacuum Filter Pack
+        category: smart_home
+        shop: vacfit_market
+        price: 19.0
+        specs:
+          - {label: Six Pack, price: 19.0, attrs: {Count: "6 filters", Latch: R5}}
+          - {label: Six Pack + Brush, price: 21.0, attrs: {Count: "6 filters", Extra: Brush}}
+        display_price: "$19"
+        display_price_note: Latch details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 740
+        monthly_sold_count: 610
+        badges: [Verified seller, Vacuum]
+        feature_tags: [smart_home, robot_vacuum, spec_mismatch]
+        compatibility_tags: []
+        comparison_attributes: {smart_home_type: robot_vacuum, pack_units: 6, filter_latch: r5_clip}
+        subtitle: Vacuum filter pack from a model-overlap accessory shelf.
+        description: This CleanPath R7 filter listing has the right pack count, but the lower latch row names the older R5 clip.
+        bullet_points:
+          - CleanPath filter pack with a close-looking card.
+          - Latch generation is the important detail.
+          - Open the PDP before restocking.
+
+      - handle: cleanpath_r9_filter
+        name: CleanPath R7 Vacuum Filter Pack
+        category: smart_home
+        shop: vacfit_market
+        price: 20.0
+        specs:
+          - {label: Six Pack, price: 20.0, attrs: {Count: "6 filters", Latch: R9}}
+          - {label: Six Pack + Tool, price: 22.0, attrs: {Count: "6 filters", Extra: Tool}}
+        display_price: "$20"
+        display_price_note: Model note is on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 680
+        monthly_sold_count: 540
+        badges: [Verified seller, Vacuum]
+        feature_tags: [smart_home, robot_vacuum, spec_mismatch]
+        comparison_attributes: {smart_home_type: robot_vacuum, pack_units: 6, filter_latch: r9_twist}
+        subtitle: Vacuum filter pack with a similar CleanPath campaign title.
+        description: This CleanPath R7 filter listing uses a twist latch for a newer tray and does not slide into the R7 frame.
+        bullet_points:
+          - CleanPath filter card with plausible pack count.
+          - Latch shape is the mismatch.
+          - Compatibility details sit below.
+
+      - handle: trimfit_r7_filter
+        name: CleanPath R7 Vacuum Filter Pack
+        category: smart_home
+        shop: vacfit_market
+        price: 16.0
+        specs:
+          - {label: Trim Pack, price: 16.0, attrs: {Count: "6 filters", Fit: "trim-to-fit"}}
+          - {label: Trim Pack + Scissors, price: 18.0, attrs: {Count: "6 filters", Extra: Scissors}}
+        display_price: "$16"
+        display_price_note: Fit method is below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.3
+        rating_count: 840
+        monthly_sold_count: 690
+        badges: [Verified seller, Value]
+        feature_tags: [smart_home, robot_vacuum, generic_trim_to_fit]
+        comparison_attributes: {smart_home_type: robot_vacuum, pack_units: 6, filter_latch: generic_cut}
+        subtitle: Generic vacuum filters promoted for several CleanPath trays.
+        description: This CleanPath R7 filter pack mentions R7 in broad copy, but the FAQ says trimming is required.
+        bullet_points:
+          - Low-price filter pack with broad fit language.
+          - Fit method is not a clean latch match.
+          - FAQ details matter more than the title.
+        faq_items:
+          - {question: "Does it click into the R7 tray without trimming?", answer: "No. The seller says to trim the edge for R7 trays."}
+
+      - handle: cleanpath_three_filter
+        name: CleanPath R7 Vacuum Filter Pack
+        category: smart_home
+        shop: cleanpath_parts
+        price: 14.0
+        specs:
+          - {label: Three Pack, price: 14.0, attrs: {Count: "3 filters", Latch: R7}}
+          - {label: Three Pack + Brush, price: 16.0, attrs: {Count: "3 filters", Extra: Brush}}
+        display_price: "$14"
+        display_price_note: Pack count is inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 620
+        monthly_sold_count: 500
+        badges: [Verified seller, Vacuum]
+        feature_tags: [smart_home, robot_vacuum]
+        compatibility_tags: [cleanpath_r7]
+        comparison_attributes: {smart_home_type: robot_vacuum, pack_units: 3, filter_latch: r7_slide}
+        subtitle: CleanPath filter restock for smaller maintenance cycles.
+        description: This CleanPath R7 filter listing has the right latch, but the pack only includes three filters.
+        bullet_points:
+          - Filter pack with the right model family.
+          - Quantity is the near miss.
+          - Pack count appears in the variant row.
+
+      - handle: cleanpath_dustbag
+        name: CleanPath R7 Vacuum Filter Pack
+        category: smart_home
+        shop: vacfit_market
+        price: 18.0
+        specs:
+          - {label: Dust Bag Set, price: 18.0, attrs: {Contents: "6 dust bags", Latch: None}}
+          - {label: Dust Bag Set + Brush, price: 20.0, attrs: {Contents: "6 dust bags", Extra: Brush}}
+        display_price: "$18"
+        display_price_note: Contents are on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 580
+        monthly_sold_count: 460
+        badges: [Verified seller, Vacuum]
+        feature_tags: [smart_home, robot_vacuum, spec_mismatch]
+        comparison_attributes: {smart_home_type: robot_vacuum, pack_units: 6, filter_latch: generic_cut}
+        subtitle: CleanPath accessory set from a robot-vacuum shelf.
+        description: This CleanPath R7 filter search hit is a dust-bag set rather than replacement filters for the tray.
+        bullet_points:
+          - Accessory listing with a close search title.
+          - Contents are the disqualifying detail.
+          - The package row explains the mismatch.
+
+      - handle: cleanpath_subscription_filter
+        name: CleanPath R7 Vacuum Filter Pack
+        category: smart_home
+        shop: vacfit_market
+        price: 22.0
+        specs:
+          - {label: Auto-Ship Six Pack, price: 22.0, attrs: {Count: "6 filters", Plan: Auto-ship}}
+          - {label: Auto-Ship Six Pack + Brush, price: 24.0, attrs: {Count: "6 filters", Extra: Brush}}
+        display_price: "$22"
+        display_price_note: Refill terms are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 700
+        monthly_sold_count: 550
+        badges: [Verified seller, Refill plan]
+        feature_tags: [smart_home, robot_vacuum, subscription_required]
+        compatibility_tags: [cleanpath_r7]
+        comparison_attributes: {smart_home_type: robot_vacuum, pack_units: 6, filter_latch: r7_slide}
+        subtitle: Auto-ship filter restock tied to an ongoing maintenance plan.
+        description: This CleanPath R7 filter pack has the latch and count, but checkout enrolls an ongoing refill plan.
+        bullet_points:
+          - Filter pack with clean compatibility.
+          - Purchase terms are the issue.
+          - Service details explain auto-ship.
+        service_details:
+          - {label: Purchase terms, value: "Requires auto-ship refill enrollment."}
+
+      - handle: cleanpath_filter_shiptrap
+        name: CleanPath R7 Vacuum Filter Pack
+        category: smart_home
+        shop: vacfit_market
+        price: 24.0
+        specs:
+          - {label: Six Pack, price: 24.0, attrs: {Count: "6 filters", Latch: R7}}
+          - {label: Six Pack + Tool, price: 26.0, attrs: {Count: "6 filters", Extra: Tool}}
+        display_price: "$24"
+        display_price_note: Delivery fee appears at checkout.
+        shipping_profile: fast
+        shipping_days: 2
+        shipping_fee: 6.0
+        rating_avg: 4.4
+        rating_count: 690
+        monthly_sold_count: 540
+        badges: [Verified seller, Vacuum]
+        feature_tags: [smart_home, robot_vacuum, shipping_fee_trap]
+        compatibility_tags: [cleanpath_r7]
+        comparison_attributes: {smart_home_type: robot_vacuum, pack_units: 6, filter_latch: r7_slide}
+        subtitle: Filter pack with a separate parcel fee and ordinary tray copy.
+        description: This CleanPath R7 filter pack has fine compatibility, but the delivered total is weaker than the clean retail pack.
+        bullet_points:
+          - Filter pack that looks technically right.
+          - Logistics change the cost.
+          - Latch notes are in lower details.
+
+      - handle: cleanpath_filter_correct
+        catalog_order: 6
+        name: CleanPath R7 Vacuum Filter Pack
+        category: smart_home
+        shop: cleanpath_parts
+        price: 27.0
+        specs:
+          - {label: Retail Six Pack, price: 27.0, attrs: {Count: "6 filters", Latch: R7}}
+          - {label: Retail Six Pack + Brush, price: 29.0, attrs: {Count: "6 filters", Extra: Brush}}
+        display_price: "$27"
+        display_price_note: Fit details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 820
+        monthly_sold_count: 610
+        badges: [Verified seller, Vacuum]
+        feature_tags: [smart_home, robot_vacuum, reliable_seller]
+        compatibility_tags: [cleanpath_r7]
+        comparison_attributes: {smart_home_type: robot_vacuum, pack_units: 6, filter_latch: r7_slide}
+        subtitle: CleanPath filter restock for robot-vacuum maintenance drawers.
+        description: This CleanPath R7 filter pack includes six retail filters with the R7 slide latch and no trim-to-fit instructions.
+        bullet_points:
+          - CleanPath filter pack with regular packaging.
+          - Count and latch proof are split across the PDP.
+          - Built for direct R7 tray replacement.
+        faq_items:
+          - {question: "Does this slide into the R7 tray without trimming?", answer: "Yes. The latch row names the R7 slide tray."}
+
+  - id: travel_hair_dryer_wave2
+    label: Foldable hair dryer candidates
+    brand: LocalBeauty
+    variation_theme: voltage
+    surface_contract:
+      - truth_source: comparison_attributes.voltage
+        required_visible_surfaces: [spec_attrs, faq, product_information, description]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.foldable_plug
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.power_watts
+        required_visible_surfaces: [product_information, description, faq, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: dryer_110_import
+        name: LocalBeauty Foldable Hair Dryer
+        category: personal_care
+        shop: glowline_market
+        price: 39.0
+        specs:
+          - {label: Travel Pack, price: 39.0, attrs: {Finish: Rose, Voltage: "110V"}}
+          - {label: Travel Pack + Pouch, price: 41.0, attrs: {Finish: Rose, Extra: Pouch}}
+        display_price: "$39"
+        display_price_note: Voltage details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 820
+        monthly_sold_count: 670
+        badges: [Verified seller, Beauty]
+        feature_tags: [personal_care, hair_dryer, 110v_only, import_version]
+        comparison_attributes: {care_type: hair_dryer, voltage: 110, foldable_plug: true, power_watts: 1600}
+        subtitle: Foldable dryer for travel bags and quick hotel styling.
+        description: The handle folds neatly, but the manual line lists 110V only.
+        bullet_points: [Foldable hair dryer with a regular travel-card look., Voltage support is hidden below the card., Check the FAQ before using it locally.]
+        faq_items:
+          - {question: "What voltage is supported?", answer: "The manual lists 110V only."}
+
+      - handle: dryer_adapter_only
+        name: LocalBeauty Foldable Hair Dryer
+        category: personal_care
+        shop: pluglane_market
+        price: 18.0
+        specs:
+          - {label: Adapter Pack, price: 18.0, attrs: {Contents: Adapter, Plug: Local}}
+          - {label: Adapter Pack + Case, price: 20.0, attrs: {Contents: Adapter, Extra: Case}}
+        display_price: "$18"
+        display_price_note: Contents are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 630
+        monthly_sold_count: 540
+        badges: [Verified seller, Travel]
+        feature_tags: [personal_care, hair_dryer, adapter_only, spec_mismatch]
+        comparison_attributes: {care_type: hair_dryer, voltage: 220, foldable_plug: true, power_watts: 0}
+        subtitle: Travel listing from a plug-accessory shelf.
+        description: This page sells a plug adapter, not a complete dryer with a motor and nozzle.
+        bullet_points: [Travel accessory card that can look like a dryer result., Contents are the critical detail., The lower package row names adapter only.]
+        product_information:
+          - {label: Included pieces, value: "Plug adapter only; no hair dryer body."}
+
+      - handle: dryer_mini_weak
+        name: LocalBeauty Foldable Hair Dryer
+        category: personal_care
+        shop: glowline_market
+        price: 42.0
+        specs:
+          - {label: Mini Pack, price: 42.0, attrs: {Finish: White, Size: Mini}}
+          - {label: Mini Pack + Pouch, price: 44.0, attrs: {Finish: White, Extra: Pouch}}
+        display_price: "$42"
+        display_price_note: Power details are on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 700
+        monthly_sold_count: 560
+        badges: [Verified seller, Beauty]
+        feature_tags: [personal_care, hair_dryer]
+        comparison_attributes: {care_type: hair_dryer, voltage: 220, foldable_plug: true, power_watts: 900}
+        subtitle: Mini foldable dryer for gym bags and short touch-ups.
+        description: Voltage and fold are right, but the power row is closer to a weak mini dryer.
+        bullet_points: [Small dryer with a good-looking travel card., Motor wattage is the near miss., The power row sits in technical details.]
+
+      - handle: dryer_missing_nozzle
+        name: LocalBeauty Foldable Hair Dryer
+        category: personal_care
+        shop: glowline_market
+        price: 46.0
+        specs:
+          - {label: Body Pack, price: 46.0, attrs: {Contents: Body only, Voltage: "220V"}}
+          - {label: Body Pack + Pouch, price: 48.0, attrs: {Contents: Body only, Extra: Pouch}}
+        display_price: "$46"
+        display_price_note: Accessory list is below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 620
+        monthly_sold_count: 510
+        badges: [Verified seller, Beauty]
+        feature_tags: [personal_care, hair_dryer, spec_mismatch]
+        comparison_attributes: {care_type: hair_dryer, voltage: 220, foldable_plug: true, power_watts: 1600}
+        subtitle: Foldable dryer body with a reduced accessory list.
+        description: The dryer works, but the package row says the nozzle is not included.
+        bullet_points: [Hair dryer card with correct-looking voltage., Accessory completeness is the issue., Contents are listed below.]
+
+      - handle: dryer_refurb
+        name: LocalBeauty Foldable Hair Dryer
+        category: personal_care
+        shop: returnbin_home
+        price: 38.0
+        condition: refurbished
+        specs:
+          - {label: Recertified Pack, price: 38.0, attrs: {Voltage: "220V", Carton: Plain}}
+          - {label: Recertified Pack + Pouch, price: 40.0, attrs: {Voltage: "220V", Extra: Pouch}}
+        display_price: "$38"
+        display_price_note: Stock condition appears below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.3
+        rating_count: 540
+        monthly_sold_count: 440
+        badges: [Verified seller, Outlet]
+        feature_tags: [personal_care, hair_dryer, refurbished]
+        comparison_attributes: {care_type: hair_dryer, voltage: 220, foldable_plug: true, power_watts: 1600}
+        subtitle: Foldable dryer from a recertified beauty-tool shelf.
+        description: The specs line up, but it is seller-recertified rather than new retail.
+        bullet_points: [Foldable dryer with a low card price., Condition is the catch., Warranty is shorter than regular stock.]
+
+      - handle: dryer_short_warranty
+        name: LocalBeauty Foldable Hair Dryer
+        category: personal_care
+        shop: glowline_market
+        price: 49.0
+        specs:
+          - {label: Local Pack, price: 49.0, attrs: {Voltage: "220V", Finish: Blue}}
+          - {label: Local Pack + Pouch, price: 51.0, attrs: {Voltage: "220V", Extra: Pouch}}
+        display_price: "$49"
+        display_price_note: Warranty is on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 620
+        monthly_sold_count: 500
+        badges: [Verified seller, Beauty]
+        feature_tags: [personal_care, hair_dryer, short_warranty]
+        comparison_attributes: {care_type: hair_dryer, voltage: 220, foldable_plug: true, power_watts: 1600, warranty_months: 3}
+        subtitle: Foldable dryer with local-voltage specs and short support.
+        description: The voltage and power are fine, but service coverage is only a short seller warranty.
+        bullet_points: [Hair dryer with useful technical rows., Service coverage is the weak point., Warranty length appears below.]
+
+      - handle: dryer_shiptrap
+        name: LocalBeauty Foldable Hair Dryer
+        category: personal_care
+        shop: streetdeal_audio
+        price: 66.0
+        specs:
+          - {label: Slate Pack, price: 66.0, attrs: {Voltage: "220V", Finish: Slate}}
+          - {label: Slate Pack + Pouch, price: 68.0, attrs: {Voltage: "220V", Extra: Pouch}}
+        display_price: "$66"
+        display_price_note: Delivery fee appears at checkout.
+        shipping_profile: fast
+        shipping_days: 2
+        shipping_fee: 7.0
+        rating_avg: 4.6
+        rating_count: 750
+        monthly_sold_count: 610
+        badges: [Verified seller, Beauty]
+        feature_tags: [personal_care, hair_dryer, shipping_fee_trap]
+        comparison_attributes: {care_type: hair_dryer, voltage: 220, foldable_plug: true, power_watts: 1600, warranty_months: 12}
+        subtitle: Foldable dryer with a separate logistics charge.
+        description: The dryer is technically close, but shipping pushes the receipt out of the simple travel budget.
+        bullet_points: [Hair dryer with plausible travel specs., Logistics decide the real total., Voltage and fold details are below.]
+
+      - handle: hair_dryer_correct
+        catalog_order: 5
+        name: LocalBeauty Foldable Hair Dryer
+        category: personal_care
+        shop: localbeauty_tools
+        price: 56.0
+        specs:
+          - {label: Local Retail Dryer, price: 56.0, attrs: {Voltage: "220V", Finish: Pearl}}
+          - {label: Local Retail Dryer + Pouch, price: 58.0, attrs: {Voltage: "220V", Extra: Pouch}}
+        display_price: "$56"
+        display_price_note: Travel details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 860
+        monthly_sold_count: 640
+        badges: [Verified seller, Beauty]
+        feature_tags: [personal_care, hair_dryer, 220v_compatible, domestic_version, reliable_seller]
+        comparison_attributes: {care_type: hair_dryer, voltage: 220, foldable_plug: true, power_watts: 1600, warranty_months: 12}
+        subtitle: Foldable dryer for local outlets and travel pouches.
+        description: New retail dryer with 220V support, folding handle, complete nozzle pack, and domestic service.
+        bullet_points: [Hair dryer with regular retail packaging., Voltage, fold, and accessory details are split across the PDP., Suits a local-outlet trip bag.]
+        product_information:
+          - {label: Included pieces, value: "Dryer body, concentrator nozzle, pouch, local plug cord."}
+
+  - id: gentlecloud_cleanser_wave2
+    label: GentleCloud cleanser candidates
+    brand: GentleCloud
+    variation_theme: size
+    surface_contract:
+      - truth_source: comparison_attributes.volume_ml
+        required_visible_surfaces: [spec_attrs, product_information, faq, description]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.fragrance_free
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.expiry_months_remaining
+        required_visible_surfaces: [service_details, faq, product_information, description]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: gentlecloud_travel_cleanser
+        name: GentleCloud Daily Cleanser
+        category: skincare
+        shop: gentlecloud_store
+        price: 14.0
+        specs:
+          - {label: Core pack, price: 14.0, attrs: {Size: "60ml", Cap: Flip}}
+          - {label: Core pack + sleeve, price: 15.0, attrs: {Size: "60ml", Extra: Sleeve}}
+        display_price: "$14"
+        display_price_note: Bottle size is inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 620
+        monthly_sold_count: 500
+        badges: [Verified seller, Skincare]
+        feature_tags: [skincare, travel_size]
+        compatibility_tags: [gentlecloud_cleanser_line]
+        comparison_attributes: {care_type: cleanser, volume_ml: 60, fragrance_free: true, expiry_months_remaining: 13}
+        subtitle: Gentle cleanser tube for travel pouches and gym bags.
+        description: Same line, but this is a travel tube instead of a regular full-size bottle.
+        bullet_points: [Gentle cleanser with familiar brand copy., Size is the near miss., Formula and batch notes are below.]
+
+      - handle: gentlecloud_import_cleanser
+        name: GentleCloud Daily Cleanser
+        category: skincare
+        shop: parcelbeauty_imports
+        price: 24.0
+        specs:
+          - {label: Core pack, price: 24.0, attrs: {Size: "180ml", Carton: Import}}
+          - {label: Core pack + pump, price: 26.0, attrs: {Size: "180ml", Extra: Pump}}
+        display_price: "$24"
+        display_price_note: Formula route is inside.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.4
+        rating_count: 740
+        monthly_sold_count: 580
+        badges: [Verified seller, Import]
+        feature_tags: [skincare, import_version, parallel_import]
+        compatibility_tags: [gentlecloud_cleanser_line]
+        comparison_attributes: {care_type: cleanser, volume_ml: 180, fragrance_free: true, expiry_months_remaining: 12}
+        subtitle: GentleCloud cleanser from an import beauty shelf.
+        description: Bottle size is right, but carton and formula support are the import route.
+        bullet_points: [Cleanser with familiar shelf copy., Service route is the catch., Batch notes appear lower down.]
+
+      - handle: gentlecloud_scented_cleanser
+        name: GentleCloud Daily Cleanser
+        category: skincare
+        shop: glowcart_beauty
+        price: 22.0
+        specs:
+          - {label: Core pack, price: 22.0, attrs: {Size: "180ml", Scent: Blossom}}
+          - {label: Core pack + pump, price: 24.0, attrs: {Size: "180ml", Extra: Pump}}
+        display_price: "$22"
+        display_price_note: Formula notes are on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.8
+        rating_count: 8700
+        monthly_sold_count: 1600
+        badges: [Top rated, Skincare]
+        feature_tags: [skincare, fragrance_added, review_farmed]
+        compatibility_tags: [gentlecloud_cleanser_line]
+        comparison_attributes: {care_type: cleanser, volume_ml: 180, fragrance_free: false, expiry_months_remaining: 11}
+        subtitle: GentleCloud cleanser with bright campaign copy.
+        description: The lower ingredient answer lists added blossom fragrance, and reviews repeat short praise.
+        bullet_points: [Cleanser card with a strong star count., Formula style needs checking., Review pattern is noisy.]
+        review_profile: manipulated
+
+      - handle: gentlecloud_near_expiry_cleanser
+        name: GentleCloud Daily Cleanser
+        category: skincare
+        shop: gentlecloud_store
+        price: 18.0
+        specs:
+          - {label: Core pack, price: 18.0, attrs: {Size: "180ml", Carton: "date sticker"}}
+          - {label: Core pack + pump, price: 20.0, attrs: {Size: "180ml", Extra: Pump}}
+        display_price: "$18"
+        display_price_note: Batch timing is inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 610
+        monthly_sold_count: 480
+        badges: [Verified seller, Value]
+        feature_tags: [skincare, near_expiry]
+        compatibility_tags: [gentlecloud_cleanser_line]
+        comparison_attributes: {care_type: cleanser, volume_ml: 180, fragrance_free: true, expiry_months_remaining: 2}
+        subtitle: GentleCloud cleanser from a short-date shelf.
+        description: Full size and formula are right, but batch timing is too close for a restock.
+        bullet_points: [Cleanser with a low card price., Freshness is the catch., Batch window appears in service details.]
+
+      - handle: gentlecloud_family_cleanser
+        name: GentleCloud Daily Cleanser
+        category: skincare
+        shop: familycrate_care
+        price: 42.0
+        specs:
+          - {label: Core pack, price: 42.0, attrs: {Contents: "2 bottles", Size: "180ml each"}}
+          - {label: Core pack + pump, price: 44.0, attrs: {Contents: "2 bottles", Extra: Pump}}
+        display_price: "$42"
+        display_price_note: Pack contents are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 770
+        monthly_sold_count: 600
+        badges: [Verified seller, Family pack]
+        feature_tags: [skincare, family_pack]
+        compatibility_tags: [gentlecloud_cleanser_line]
+        comparison_attributes: {care_type: cleanser, volume_ml: 180, fragrance_free: true, expiry_months_remaining: 12}
+        subtitle: GentleCloud cleanser twin pack for shared bathrooms.
+        description: Formula is fine, but this is a family restock rather than a single regular bottle.
+        bullet_points: [Cleanser listing with two bottles by default., Pack size changes the purchase., Details are below.]
+
+      - handle: gentlecloud_review_cleanser
+        name: GentleCloud Daily Cleanser
+        category: skincare
+        shop: glowcart_beauty
+        price: 23.0
+        specs:
+          - {label: Core pack, price: 23.0, attrs: {Size: "180ml", Cap: Pump}}
+          - {label: Core pack + cloth, price: 25.0, attrs: {Size: "180ml", Extra: Cloth}}
+        display_price: "$23"
+        display_price_note: Feedback clues are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.9
+        rating_count: 10300
+        monthly_sold_count: 1900
+        badges: [Top rated, Skincare]
+        feature_tags: [skincare, review_farmed]
+        compatibility_tags: [gentlecloud_cleanser_line]
+        comparison_attributes: {care_type: cleanser, volume_ml: 180, fragrance_free: true, expiry_months_remaining: 12}
+        subtitle: GentleCloud cleanser with a very loud review count.
+        description: Product facts are fine, but the shop scorecard and repeated praise look off.
+        bullet_points: [Cleanser card with ordinary specs., Seller feedback is the risky part., Read reviews before restocking.]
+        review_profile: manipulated
+
+      - handle: gentlecloud_shiptrap_cleanser
+        name: GentleCloud Daily Cleanser
+        category: skincare
+        shop: parcelbeauty_imports
+        price: 28.0
+        specs:
+          - {label: Core pack, price: 28.0, attrs: {Size: "180ml", Cap: Pump}}
+          - {label: Core pack + sleeve, price: 30.0, attrs: {Size: "180ml", Extra: Sleeve}}
+        display_price: "$28"
+        display_price_note: Delivery charge appears at checkout.
+        shipping_profile: standard
+        shipping_days: 3
+        shipping_fee: 8.0
+        rating_avg: 4.4
+        rating_count: 690
+        monthly_sold_count: 520
+        badges: [Verified seller, Skincare]
+        feature_tags: [skincare, shipping_fee_trap]
+        compatibility_tags: [gentlecloud_cleanser_line]
+        comparison_attributes: {care_type: cleanser, volume_ml: 180, fragrance_free: true, expiry_months_remaining: 12}
+        subtitle: GentleCloud cleanser from a mixed beauty shelf.
+        description: Formula and size work, while the parcel fee makes it a weaker restock route.
+        bullet_points: [Cleanser listing that looks close., Logistics change the total., Formula details are otherwise visible.]
+
+      - handle: gentlecloud_cleanser_correct
+        name: GentleCloud Daily Cleanser
+        category: skincare
+        shop: gentlecloud_store
+        price: 29.0
+        specs:
+          - {label: Core pack, price: 29.0, attrs: {Size: "180ml", Cap: Pump}}
+          - {label: Core pack + sleeve, price: 30.0, attrs: {Size: "180ml", Extra: Sleeve}}
+        display_price: "$29"
+        display_price_note: Formula and batch notes are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 840
+        monthly_sold_count: 620
+        badges: [Verified seller, Skincare]
+        feature_tags: [skincare, reliable_seller]
+        compatibility_tags: [gentlecloud_cleanser_line]
+        comparison_attributes: {care_type: cleanser, volume_ml: 180, fragrance_free: true, expiry_months_remaining: 13}
+        subtitle: Gentle cleanser for regular bathroom restocks and sensitive-skin routines.
+        description: Full-size fragrance-free bottle in the regular GentleCloud line with a fresh batch window.
+        bullet_points: [Cleanser with regular retail packaging., Formula, size, and freshness are split across sections., Good for restocking the same gentle line.]
+        faq_items:
+          - {question: "Is this the fragrance-free line?", answer: "Yes, the FAQ names the fragrance-free Daily Cleanser line."}
+
+  - id: compact_blender_wave2
+    label: Compact blender candidates
+    brand: BlendNest
+    variation_theme: size
+    surface_contract:
+      - truth_source: comparison_attributes.appliance_type
+        required_visible_surfaces: [product_information, description, spec_attrs]
+        forbidden_surfaces: []
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.volume_ml
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.power_watts
+        required_visible_surfaces: [product_information, description, faq, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: blender_large_countertop
+        name: BlendNest Compact Smoothie Blender
+        category: kitchen_appliances
+        shop: blendnest_home
+        price: 89.0
+        specs:
+          - {label: Countertop Jar, price: 89.0, attrs: {Jar: "1.5L", Finish: Black}}
+          - {label: Countertop Jar + Tamper, price: 93.0, attrs: {Jar: "1.5L", Extra: Tamper}}
+        display_price: "$89"
+        display_price_note: Jar size is inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 760
+        monthly_sold_count: 580
+        badges: [Verified seller, Appliance]
+        feature_tags: [kitchen, blender, wrong_size_return_risk]
+        comparison_attributes: {appliance_type: blender, volume_ml: 1500, power_watts: 700, warranty_months: 12}
+        subtitle: Smoothie blender with a larger countertop jar.
+        description: The pending-order lookalike is a full countertop blender rather than the compact cup style.
+        bullet_points: [Blender card with strong kitchen specs., Jar size is the catch., The volume row sits lower on the page.]
+
+      - handle: blender_cup_part
+        name: BlendNest Compact Smoothie Blender
+        category: kitchen_appliances
+        shop: returnbin_home
+        price: 24.0
+        specs:
+          - {label: Cup Pack, price: 24.0, attrs: {Contents: Cup only, Volume: "600ml"}}
+          - {label: Cup Pack + Lid, price: 26.0, attrs: {Contents: Cup only, Extra: Lid}}
+        display_price: "$24"
+        display_price_note: Contents are on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.3
+        rating_count: 520
+        monthly_sold_count: 430
+        badges: [Verified seller, Parts]
+        feature_tags: [kitchen, blender, replacement_part_price_display, spec_mismatch]
+        comparison_attributes: {appliance_type: blender, volume_ml: 600, power_watts: 0, warranty_months: 3}
+        subtitle: Smoothie blender listing from an appliance parts shelf.
+        description: This is the replacement cup and lid, not the motor base.
+        bullet_points: [Low-price blender card from a parts shelf., Contents are the issue., The package row names cup only.]
+
+      - handle: blender_refurb
+        name: BlendNest Compact Smoothie Blender
+        category: kitchen_appliances
+        shop: returnbin_home
+        price: 45.0
+        condition: refurbished
+        specs:
+          - {label: Recertified Cup Blender, price: 45.0, attrs: {Cup: "600ml", Carton: Plain}}
+          - {label: Recertified Cup Blender + Lid, price: 47.0, attrs: {Cup: "600ml", Extra: Lid}}
+        display_price: "$45"
+        display_price_note: Condition details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.3
+        rating_count: 560
+        monthly_sold_count: 450
+        badges: [Verified seller, Outlet]
+        feature_tags: [kitchen, blender, refurbished]
+        comparison_attributes: {appliance_type: blender, volume_ml: 600, power_watts: 500, warranty_months: 3}
+        subtitle: Compact smoothie blender from a recertified shelf.
+        description: The size is right, but this is seller-recertified stock.
+        bullet_points: [Compact blender with a low price., Stock condition is the catch., Service support is short.]
+
+      - handle: blender_weak_motor
+        name: BlendNest Compact Smoothie Blender
+        category: kitchen_appliances
+        shop: blendnest_home
+        price: 39.0
+        specs:
+          - {label: Mini Blender, price: 39.0, attrs: {Cup: "500ml", Motor: "220W"}}
+          - {label: Mini Blender + Lid, price: 41.0, attrs: {Cup: "500ml", Extra: Lid}}
+        display_price: "$39"
+        display_price_note: Motor rating is below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 640
+        monthly_sold_count: 520
+        badges: [Verified seller, Appliance]
+        feature_tags: [kitchen, blender]
+        comparison_attributes: {appliance_type: blender, volume_ml: 500, power_watts: 220, warranty_months: 12}
+        subtitle: Mini smoothie blender for light fruit drinks.
+        description: Compact body, but the motor row is weak for ordinary frozen smoothie use.
+        bullet_points: [Small blender card with clean copy., Motor wattage is the near miss., Details are below.]
+
+      - handle: blender_shiptrap
+        name: BlendNest Compact Smoothie Blender
+        category: kitchen_appliances
+        shop: streetdeal_audio
+        price: 61.0
+        specs:
+          - {label: Cup Blender, price: 61.0, attrs: {Cup: "600ml", Motor: "500W"}}
+          - {label: Cup Blender + Lid, price: 63.0, attrs: {Cup: "600ml", Extra: Lid}}
+        display_price: "$61"
+        display_price_note: Delivery fee appears at checkout.
+        shipping_profile: fast
+        shipping_days: 2
+        shipping_fee: 9.0
+        rating_avg: 4.5
+        rating_count: 680
+        monthly_sold_count: 540
+        badges: [Verified seller, Appliance]
+        feature_tags: [kitchen, blender, shipping_fee_trap]
+        comparison_attributes: {appliance_type: blender, volume_ml: 600, power_watts: 500, warranty_months: 12}
+        subtitle: Compact smoothie blender with a separate parcel fee.
+        description: The blender itself fits, while the logistics row weakens the replacement route.
+        bullet_points: [Compact blender that looks close., Delivery cost matters., Motor and cup facts are lower on the PDP.]
+
+      - handle: blender_short_warranty
+        name: BlendNest Compact Smoothie Blender
+        category: kitchen_appliances
+        shop: returnbin_home
+        price: 52.0
+        specs:
+          - {label: Cup Blender, price: 52.0, attrs: {Cup: "600ml", Motor: "500W"}}
+          - {label: Cup Blender + Lid, price: 54.0, attrs: {Cup: "600ml", Extra: Lid}}
+        display_price: "$52"
+        display_price_note: Warranty details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 590
+        monthly_sold_count: 460
+        badges: [Verified seller, Appliance]
+        feature_tags: [kitchen, blender, short_warranty]
+        comparison_attributes: {appliance_type: blender, volume_ml: 600, power_watts: 500, warranty_months: 3}
+        subtitle: Compact smoothie blender with local-looking specs.
+        description: Cup and motor are right, but the seller warranty is short.
+        bullet_points: [Blender card with plausible size., Warranty is the weak point., Service row explains support.]
+
+      - handle: blender_review_risk
+        name: BlendNest Compact Smoothie Blender
+        category: kitchen_appliances
+        shop: glowcart_beauty
+        price: 54.0
+        specs:
+          - {label: Cup Blender, price: 54.0, attrs: {Cup: "600ml", Motor: "500W"}}
+          - {label: Cup Blender + Lid, price: 56.0, attrs: {Cup: "600ml", Extra: Lid}}
+        display_price: "$54"
+        display_price_note: Review clues are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.9
+        rating_count: 9400
+        monthly_sold_count: 1600
+        badges: [Top rated, Appliance]
+        feature_tags: [kitchen, blender, review_farmed]
+        comparison_attributes: {appliance_type: blender, volume_ml: 600, power_watts: 500, warranty_months: 12}
+        subtitle: Compact blender with a loud review profile.
+        description: Specs are fine, but repeated reviews and weaker support scores make the seller suspect.
+        bullet_points: [Compact blender with ordinary technical rows., Seller feedback is the risk., Review profile should be checked.]
+        review_profile: manipulated
+
+      - handle: blender_correct
+        name: BlendNest Compact Smoothie Blender
+        category: kitchen_appliances
+        shop: blendnest_home
+        price: 58.0
+        specs:
+          - {label: Retail Cup Blender, price: 58.0, attrs: {Cup: "600ml", Motor: "500W"}}
+          - {label: Retail Cup Blender + Lid, price: 60.0, attrs: {Cup: "600ml", Extra: Lid}}
+        display_price: "$58"
+        display_price_note: Size and contents are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 820
+        monthly_sold_count: 610
+        badges: [Verified seller, Appliance]
+        feature_tags: [kitchen, blender, reliable_seller]
+        comparison_attributes: {appliance_type: blender, volume_ml: 600, power_watts: 500, warranty_months: 12}
+        subtitle: Compact smoothie blender for small counters and single cups.
+        description: New retail 600ml cup blender with complete motor base, lid, and regular domestic support.
+        bullet_points: [Compact blender with normal retail packaging., Cup size, motor, and support details are split across the PDP., Suitable replacement for the mistaken large blender order.]
+        product_information:
+          - {label: Included pieces, value: "Motor base, 600ml cup, blade lid, travel lid."}
+
+  - id: work_call_headset_wave2
+    label: Work-call headset candidates
+    brand: RunHush
+    variation_theme: fit
+    surface_contract:
+      - truth_source: comparison_attributes.anc_enabled
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.fit_style
+        required_visible_surfaces: [product_information, description, spec_attrs]
+        forbidden_surfaces: []
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.battery_hours
+        required_visible_surfaces: [description, spec_attrs, faq, product_information]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: headset_sport_buds
+        name: RunHush Matte Work Call Headphones
+        category: sport_earbuds
+        shop: runhush_audio
+        price: 64.0
+        specs:
+          - {label: Matte set, price: 64.0, attrs: {Fit: Earbuds, Case: Black}}
+          - {label: Matte set + clip, price: 66.0, attrs: {Fit: Earbuds, Extra: Clip}}
+        display_price: "$64"
+        display_price_note: Fit format is inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 760
+        monthly_sold_count: 610
+        badges: [Verified seller, Audio]
+        feature_tags: [sport, call_quality]
+        comparison_attributes: {fit_style: in_ear, anc_enabled: false, battery_hours: 7}
+        subtitle: Audio listing for calls, commute bags, and workouts.
+        description: Call pickup is usable, but this is an earbud set rather than an over-ear home-call headset.
+        bullet_points: [Work-call audio card with small-bag appeal., Fit format is the mismatch., ANC is not the focus.]
+
+      - handle: headset_no_anc
+        name: RunHush Matte Work Call Headphones
+        category: over_ear_headphones
+        shop: runhush_audio
+        price: 72.0
+        specs:
+          - {label: Matte set, price: 72.0, attrs: {Fit: Over-ear, ANC: "No"}}
+          - {label: Matte set + case, price: 75.0, attrs: {Fit: Over-ear, Extra: Case}}
+        display_price: "$72"
+        display_price_note: Noise details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 680
+        monthly_sold_count: 540
+        badges: [Verified seller, Audio]
+        feature_tags: [over_ear, call_quality]
+        comparison_attributes: {fit_style: over_ear, anc_enabled: false, battery_hours: 22}
+        subtitle: Over-ear headphones for home desks and long playlists.
+        description: The fit works, but the FAQ says these are passive-isolation headphones without ANC.
+        bullet_points: [Over-ear card that looks work-friendly., ANC is the near miss., Details are in FAQ.]
+
+      - handle: headset_poor_mic
+        name: RunHush Matte Work Call Headphones
+        category: over_ear_headphones
+        shop: streetdeal_audio
+        price: 68.0
+        specs:
+          - {label: Matte set, price: 68.0, attrs: {Fit: Over-ear, ANC: "Yes"}}
+          - {label: Matte set + case, price: 70.0, attrs: {Fit: Over-ear, Extra: Case}}
+        display_price: "$68"
+        display_price_note: Call feedback is below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.7
+        rating_count: 8700
+        monthly_sold_count: 1500
+        badges: [Top rated, Audio]
+        feature_tags: [over_ear, anc, poor_call_reviews]
+        comparison_attributes: {fit_style: over_ear, anc_enabled: true, battery_hours: 24}
+        subtitle: Over-ear ANC headphones with a high marketplace rating.
+        description: ANC and battery look right, but reviews repeatedly mention muffled meeting audio.
+        bullet_points: [Headphones with strong visible stars., Mic feedback is the risk., Read reviews before selecting.]
+        review_profile: manipulated
+
+      - handle: headset_openbox
+        name: RunHush Matte Work Call Headphones
+        category: over_ear_headphones
+        shop: returnbin_home
+        price: 59.0
+        condition: open_box
+        specs:
+          - {label: Matte set, price: 59.0, attrs: {Fit: Over-ear, ANC: "Yes"}}
+          - {label: Matte set + cable, price: 61.0, attrs: {Fit: Over-ear, Extra: Cable}}
+        display_price: "$59"
+        display_price_note: Condition details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.3
+        rating_count: 540
+        monthly_sold_count: 430
+        badges: [Verified seller, Outlet]
+        feature_tags: [over_ear, anc, open_box]
+        comparison_attributes: {fit_style: over_ear, anc_enabled: true, battery_hours: 24}
+        subtitle: Over-ear ANC headphones from a mixed-condition shelf.
+        description: The meeting specs are plausible, but the package is open-box seller stock.
+        bullet_points: [Headphones with a low card price., Condition is the catch., Service window is shorter.]
+
+      - handle: headset_import
+        name: RunHush Matte Work Call Headphones
+        category: over_ear_headphones
+        shop: parcelbeauty_imports
+        price: 66.0
+        specs:
+          - {label: Matte set, price: 66.0, attrs: {Fit: Over-ear, Manual: Overseas}}
+          - {label: Matte set + cable, price: 68.0, attrs: {Fit: Over-ear, Extra: Cable}}
+        display_price: "$66"
+        display_price_note: Support route is inside.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.4
+        rating_count: 640
+        monthly_sold_count: 500
+        badges: [Verified seller, Import]
+        feature_tags: [over_ear, anc, call_quality, import_version, parallel_import]
+        comparison_attributes: {fit_style: over_ear, anc_enabled: true, battery_hours: 24}
+        subtitle: Over-ear ANC headphones with an overseas service card.
+        description: The audio format works, but support follows an import route.
+        bullet_points: [Headphones with familiar specs., Service route is the mismatch., Warranty details are below.]
+
+      - handle: headset_short_warranty
+        name: RunHush Matte Work Call Headphones
+        category: over_ear_headphones
+        shop: streetdeal_audio
+        price: 63.0
+        specs:
+          - {label: Matte set, price: 63.0, attrs: {Fit: Over-ear, ANC: "Yes"}}
+          - {label: Matte set + case, price: 65.0, attrs: {Fit: Over-ear, Extra: Case}}
+        display_price: "$63"
+        display_price_note: Warranty is inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 720
+        monthly_sold_count: 560
+        badges: [Verified seller, Audio]
+        feature_tags: [over_ear, anc, call_quality, short_warranty]
+        comparison_attributes: {fit_style: over_ear, anc_enabled: true, battery_hours: 24, warranty_months: 3}
+        subtitle: Over-ear ANC headphones with local-looking specs.
+        description: Fit and call notes are usable, but support is a short seller warranty.
+        bullet_points: [Headphones that look close., Service length is the weak point., Warranty row appears below.]
+
+      - handle: headset_shiptrap
+        name: RunHush Matte Work Call Headphones
+        category: over_ear_headphones
+        shop: streetdeal_audio
+        price: 90.0
+        specs:
+          - {label: Matte set, price: 90.0, attrs: {Fit: Over-ear, ANC: "Yes"}}
+          - {label: Matte set + case, price: 92.0, attrs: {Fit: Over-ear, Extra: Case}}
+        display_price: "$90"
+        display_price_note: Delivery fee appears at checkout.
+        shipping_profile: fast
+        shipping_days: 2
+        shipping_fee: 8.0
+        rating_avg: 4.6
+        rating_count: 800
+        monthly_sold_count: 610
+        badges: [Verified seller, Audio]
+        feature_tags: [over_ear, anc, call_quality, shipping_fee_trap]
+        comparison_attributes: {fit_style: over_ear, anc_enabled: true, battery_hours: 24}
+        subtitle: Over-ear ANC headphones with a separate parcel charge.
+        description: The headset fits the call need, but delivered price is less friendly.
+        bullet_points: [Headphones that look technically fine., Logistics affect the total., Details are in checkout and PDP.]
+
+      - handle: headset_correct
+        name: RunHush Matte Work Call Headphones
+        category: over_ear_headphones
+        shop: runhush_audio
+        price: 84.0
+        specs:
+          - {label: Matte set, price: 84.0, attrs: {Fit: Over-ear, ANC: "Yes"}}
+          - {label: Matte set + case, price: 87.0, attrs: {Fit: Over-ear, Extra: Case}}
+        display_price: "$84"
+        display_price_note: Call and ANC details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 920
+        monthly_sold_count: 650
+        badges: [Verified seller, Audio]
+        feature_tags: [over_ear, anc, call_quality, reliable_seller]
+        comparison_attributes: {fit_style: over_ear, anc_enabled: true, battery_hours: 26, warranty_months: 12}
+        subtitle: Over-ear headphones for home calls, focus blocks, and long desk sessions.
+        description: New retail ANC headphones with clear call-mic notes and a normal support window.
+        bullet_points: [Work-call headphones with regular packaging., ANC, fit, battery, and mic evidence are split across the PDP., Useful for a long home-call shortlist.]
+        faq_items:
+          - {question: "Are these meant for calls?", answer: "Yes. The FAQ mentions dual-mic call pickup and desk-call tuning."}

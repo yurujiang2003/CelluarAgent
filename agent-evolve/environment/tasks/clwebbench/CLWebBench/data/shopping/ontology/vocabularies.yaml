@@ -1,0 +1,482 @@
+# =============================================================================
+# Shopping ontology vocabularies (L0 enumerations + controlled tag sets).
+#
+# Extending a vocabulary is additive: append the new value and re-run
+# `python scripts/build_coverage_matrix.py` + `pytest tests/test_ontology_schema.py`.
+#
+# Removing a value requires showing no live product / shop / coupon / task
+# references it (the loader enforces this at startup).
+# =============================================================================
+
+categories:
+  kind: enum
+  values:
+    - wireless_earbuds
+    - sport_earbuds
+    - over_ear_headphones
+    - portable_speakers
+    - phone_accessories
+    - smart_home
+    - personal_care
+    - skincare
+    - kitchen_appliances
+
+conditions:
+  kind: enum
+  values: [new, open_box, refurbished, used]
+  default: new
+
+variation_themes:
+  kind: enum
+  notes: "Normalized to lowercase tokens."
+  values:
+    - finish
+    - generation
+    - length
+    - port
+    - bundle
+    - condition
+    - edition
+    - fit
+    - pack
+    - size
+    - voltage
+    - format
+    - lid
+    - mount
+    - shell
+
+coupon_sources:
+  kind: enum
+  values: [site, shop]
+
+coupon_discount_types:
+  kind: enum
+  values: [fixed, shipping_waiver]
+  notes: "Phase 2 replaces this with rule effects (subtract_fixed, waive_shipping, ...)."
+
+coupon_claim_methods:
+  kind: enum
+  values: [direct, follow, member]
+
+shop_promotion_types:
+  kind: enum
+  values: [full_reduction]
+  notes: "Phase 2 replaces this with rule effects (threshold_subtract)."
+
+fulfillment_statuses:
+  kind: enum
+  values: [awaiting_shipment, shipped, delivered, canceled]
+
+after_sales_types:
+  kind: enum
+  values: [refund, return, return_refund, exchange, replacement, partial_refund, store_credit, price_adjustment]
+
+after_sales_reasons:
+  kind: enum
+  values: [lower_price, damaged, defective, wrong_item, wrong_size, quality_issue, changed_mind, received_late, missing_parts, not_as_described]
+
+after_sales_statuses:
+  kind: enum
+  values: [submitted, under_review, partial_offer, approved, rejected, completed]
+
+checkout_modes:
+  kind: enum
+  values: [cart, buy_now]
+
+# ----------------------------------------------------------------------------
+# Tag vocabularies
+# ----------------------------------------------------------------------------
+feature_tags:
+  kind: tag_set
+  notes: |
+    Controlled vocabulary for item.feature_tags. Every tag on any product
+    must be declared here; predicates and rules reference tags by name.
+  values:
+    - 110v_only
+    - 220v_compatible
+    - air_fryer
+    - anc
+    - adapter_only
+    - backup_pair
+    - barrel_only_part
+    - base_only
+    - blender
+    - budget
+    - bundle_upsell
+    - cable
+    - call_quality
+    - casual_listening
+    - charger
+    - certification_unclear
+    - coffee
+    - common_defect
+    - commute
+    - default_expensive_spec
+    - domestic_formula
+    - domestic_version
+    - dropship_slow
+    - ear_hook
+    - eco_friendly
+    - entry_level
+    - factory_direct
+    - fake_discount
+    - family_pack
+    - fast_shipping
+    - foldable_plug
+    - follow_offer_dependent
+    - fragrance_added
+    - hard_shell_case
+    - hair_dryer
+    - generic_trim_to_fit
+    - handle_bundle
+    - hidden_follower_coupon
+    - hub
+    - import_version
+    - inflated_original_price
+    - installment_price_display
+    - kitchen
+    - led_strip
+    - limited_warranty
+    - local_control_free
+    - local_routine_ready
+    - leakproof_cup
+    - long_battery
+    - missing_adapter
+    - member_offer_dependent
+    - mineral_only
+    - monitoring
+    - mouthwash_tablets
+    - natural
+    - near_expiry
+    - neckband
+    - networking
+    - new_store
+    - no_subscription_required
+    - official_warranty
+    - old_firmware
+    - open_box
+    - outdoor
+    - over_ear
+    - parallel_import
+    - personal_care
+    - phone_accessories
+    - platform_operated
+    - poor_call_reviews
+    - portable
+    - premium
+    - preorder
+    - refurbished
+    - reliable
+    - reliable_seller
+    - refill_variant
+    - review_farmed
+    - refill_pouch
+    - remote_subscription_required
+    - replacement_part_price_display
+    - robot_vacuum
+    - same_listing_price_drop
+    - single_plug_offer
+    - serum
+    - shipping_fee_trap
+    - shampoo_bar
+    - short_warranty
+    - skincare
+    - smart_home
+    - smoke_complaint_pattern
+    - spatial_audio
+    - speaker
+    - spec_mismatch
+    - sport
+    - spill_resistant_lid
+    - soft_pouch_case
+    - starter_bundle
+    - stem_mismatch
+    - studio
+    - subscription_required
+    - sunscreen
+    - toothbrush
+    - toothpaste
+    - travel
+    - travel_sachet
+    - travel_size
+    - used
+    - value
+    - voltage_mismatch
+    - waterproof
+    - wrong_brushroll_mount
+    - pd_passthrough
+    - hdmi_4k60
+    - pair_offer_local
+    - whisk_accessory
+    - wired
+    - wrong_size_return_risk
+    # wave6 additions
+    - foldable_cans
+    - oem_part
+    - aftermarket_generic
+
+shop_profile_tags:
+  kind: tag_set
+  notes: |
+    Controlled vocabulary for shop._profile_tags (→ shop.profile.hard_tags).
+    Rules and evaluator predicates reference these for store-integrity and
+    promotion behavior.
+  values:
+    - authentic_inventory
+    - brand_authorized
+    - bundle_default_upsell
+    - call_quality_focus
+    - certification_unclear
+    - clearance_inventory
+    - compatibility_variance
+    - direct_brand_supply
+    - domestic_formula_focus
+    - dropship_partial
+    - fake_sale_urgency
+    - false_authorization_claim
+    - family_pack_specialist
+    - high_complaint_volume
+    - inflated_original_price
+    - inflated_sales_data
+    - low_price
+    - manipulated_positive_reviews
+    - manipulated_reviews_subtle
+    - member_value
+    - mixed_service_feedback
+    - near_expiry_risk
+    - new_store
+    - official_store
+    - parallel_import
+    - platform_selfoperated
+    - premium_curated
+    - presale_specialist
+    - price_trap_display
+    - poor_call_reviews
+    - refurbished_heavy
+    - reliable_baseline
+    - reliable_shipping
+    - coupon_stack_friendly
+    - accessory_upsell
+    - weak_packaging_history
+    - shipping_fee_sensitive
+    - short_warranty
+    - spec_mismatch_risk
+    - strong_after_sales
+    - same_listing_price_drop
+    - smoke_complaint_pattern
+    - strong_follower_coupon
+    - subscription_complexity
+    - voltage_mismatch_risk
+    - wrong_size_return_risk
+
+compatibility_tags:
+  kind: tag_set
+  notes: "Ecosystem / use-case bundles referenced by compatibility predicates."
+  values:
+    - car_charging_setup
+    - desk_charging_setup
+    - family_bathroom_setup
+    - family_oralcare_setup
+    - home_coffee_setup
+    - hub_addon
+    - milk_drink_setup
+    - nimbussonic_gen2
+    - nimbussonic_gen2_bundle
+    - pour_over_setup
+    - cleanpath_r7
+    - cleanpath_r7_brushroll
+    - cleanpath_r7_refresh_kit
+    - compact_blender_bundle
+    - compact_blender_cup_system
+    - compact_blender_extra_cup
+    - coffee_prep_bundle
+    - entryway_local_lighting
+    - gentlecloud_cleanser_line
+    - laptop_monitor_hub_setup
+    - laptop_power_kit
+    - matter_lamp_plug_pair
+    - nimbussonic_gen2_case
+    - office_pour_over_trio
+    - smartnest_local_bridge
+    - smartnest_local_bridge_v2
+    - smartnest_local_motion
+    - smartnest_cloudhub_plus
+    - smartnest_ecosystem
+    - smartnest_homebridge_one
+    - sensitive_skin_daily_routine
+    - sensitive_skin_morning_routine
+    - travel_charging_setup
+    - travel_power_trio
+    - usb_c_charging_setup
+    - weekend_oralcare_kit
+    - ziphub_charging_setup
+    # wave6 additions (replacement-part lines)
+    - runhush_matte_cans_pads
+    - soundelite_x3_tips
+    - soundelite_x3_line
+    - runhush_gen2_cradle
+    - rainyard_stone_strap
+
+# ----------------------------------------------------------------------------
+# comparison_attribute key schema (per-attribute type + allowed values)
+# ----------------------------------------------------------------------------
+comparison_attributes:
+  kind: attribute_schema
+  notes: |
+    Every key that can appear in item.comparison_attributes is declared here,
+    with its storage type and (for enumerations) the closed vocabulary.
+  keys:
+    accessory_type:
+      type: string
+      values: [accessory, blender_cup, blender_lid, brushroll, cable, cable_kit, cable_set, car_charger, charger, ethernet_adapter, filter_paper, floss_refill, hub, organizer, power_bank, travel_case]
+    active_pct:
+      type: float
+      min: 0.0
+      max: 100.0
+    anc_enabled:
+      type: bool
+    appliance_type:
+      type: string
+      values: [air_fryer, blender, coffee_grinder, coffee_scale, coffee_server, kettle, milk_frother, pour_over_set]
+    battery_hours:
+      type: int
+      min: 0
+    battery_wh:
+      type: float
+      min: 0.0
+    burr_type:
+      type: string
+      values: [blade, conical, flat]
+    capacity_mah:
+      type: int
+      min: 0
+    capacity_liters:
+      type: float
+      min: 0.0
+    cable_length_ft:
+      type: float
+      min: 0.0
+    care_type:
+      type: string
+      values: [cleanser, floss, hair_dryer, serum, shampoo, styling_wand, sunscreen, toothbrush, toothpaste]
+    category:
+      type: string
+      values_ref: categories
+    fit_style:
+      type: string
+      values: [clip, in_ear, neckband, over_ear]
+    foldable_plug:
+      type: bool
+    head_slots:
+      type: int
+      min: 0
+    e_marker:
+      type: bool
+    filter_size:
+      # Authoring uses mixed representation: int 1 / int 2 for cone sizes,
+      # string 'flat_bottom' for the non-cone shape. The validator accepts
+      # either type under the `int|string` union so eval can match the
+      # actual stored value (products keep what authoring declared).
+      type: int|string
+      values: [1, 2, flat_bottom]
+    expiry_months_remaining:
+      type: int
+      min: 0
+    filter_latch:
+      type: string
+      values: [r5_clip, r7_slide, r9_twist, generic_cut]
+    fragrance_free:
+      type: bool
+    height_cm:
+      type: float
+      min: 0.0
+    max_wattage:
+      type: int
+      min: 0
+    material:
+      type: string
+      values: [aluminum, borosilicate_glass, plastic, soda_lime_glass, stainless_steel]
+    outlet_count:
+      type: int
+      min: 0
+    output_watts:
+      type: int
+      min: 0
+    pd_passthrough_watts:
+      type: int
+      min: 0
+    package_piece_count:
+      type: int
+      min: 1
+    pack_units:
+      type: int
+      min: 1
+    power_watts:
+      type: int
+      min: 0
+    protocols:
+      type: list[string]
+      values: [matter, thread, wi-fi, zigbee]
+    plug_type:
+      type: string
+      values: [local, us, eu, adapter]
+    refill_generation:
+      type: string
+      values: [gen1, gen2, universal]
+    refill_format:
+      type: string
+      values: [bottle, pouch, sachet]
+    smart_home_type:
+      type: string
+      values: [hub, motion_sensor, plug, robot_vacuum, door_sensor]
+    sensor_type:
+      type: string
+      values: [contact, pir]
+    safety_certified:
+      type: bool
+    scale_precision_g:
+      type: float
+      min: 0.0
+    spf:
+      type: int
+      min: 0
+    stem_shape:
+      type: string
+      values: [full_height_oval, handle_only, mini_round, offset_import]
+    tinted:
+      type: bool
+    total_ports:
+      type: int
+      min: 0
+    usb_a_ports:
+      type: int
+      min: 0
+    usb_c_ports:
+      type: int
+      min: 0
+    uv_filter_type:
+      type: string
+      values: [chemical, hybrid, mineral]
+    video_output:
+      type: string
+      values: [1080p, 4k30, 4k60]
+    brushroll_mount:
+      type: string
+      values: [r5_clip, r7_slide, r9_twist, generic_cut, cover_only, side_brush_only, trim_to_fit, offset_r7]
+    voltage:
+      type: int
+      values: [110, 220]
+    lid_style:
+      type: string
+      values: [bundle_lid, no_lid, none, spill_resistant, straw_cap, thread_mismatch]
+    volume_ml:
+      type: int
+      min: 0
+    warranty_months:
+      type: int
+      min: 0
+    waterproof_level:
+      type: int
+      min: 0
+      max: 10

@@ -1,0 +1,328 @@
+{% extends "shopping/base.html" %}
+{% block title %}{{ product.name }} - BestDeal{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('shopping.index') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('shopping.search', q=product.category) }}">{{ product.category }}</a></li>
+        <li class="breadcrumb-item active">{{ product.name }}</li>
+    </ol>
+</nav>
+
+<section class="pdp-shell">
+    <div class="pdp-layout">
+        <article class="pdp-main">
+            <header class="section-card mb-3">
+                <div class="mb-2">
+                    <h3 class="mb-1">{{ product.name }}</h3>
+                    {% if product.subtitle %}
+                    <p class="text-muted mb-2">{{ product.subtitle }}</p>
+                    {% endif %}
+                    <div class="rating-row mb-2">
+                        <span class="rating-pill">{{ "%.1f"|format(product.rating_avg) }} / 5</span>
+                        <span class="text-muted">{{ "{:,}".format(review_summary.count) }} ratings</span>
+                        {% if product.monthly_sold_display %}
+                        <span class="text-muted">{{ product.monthly_sold_display }}</span>
+                        {% endif %}
+                    </div>
+                    {% if product.badges %}
+                    <div class="chip-row">
+                        {% for badge in product.badges %}
+                        <span class="chip chip-accent">{{ badge }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="seller-strip">
+                    <span>Sold by <a href="{{ url_for('shopping.shop_page', sid=product.shop_id) }}">{{ product.shop_name }}</a></span>
+                    {% if product.shop_verified %}
+                    <span class="chip chip-neutral">Verified</span>
+                    {% endif %}
+                    {% if product.seller_highlight %}
+                    <span class="text-muted">{{ product.seller_highlight }}</span>
+                    {% endif %}
+                    <a href="{{ url_for('shopping.shop_page', sid=product.shop_id) }}">Visit store homepage</a>
+                    <a href="{{ url_for('shopping.shop_profile_page', sid=product.shop_id) }}">View shop profile</a>
+                </div>
+            </header>
+
+            <section class="section-card mb-3">
+                <h5>About this item</h5>
+                <ul class="feature-list">
+                    {% for bullet in product.bullet_points[:4] %}
+                    <li>{{ bullet }}</li>
+                    {% endfor %}
+                </ul>
+                {% if product.bullet_points|length > 4 %}
+                <details class="details-block">
+                    <summary>See more details</summary>
+                    <ul class="feature-list mb-0">
+                        {% for bullet in product.bullet_points[4:] %}
+                        <li>{{ bullet }}</li>
+                        {% endfor %}
+                    </ul>
+                </details>
+                {% endif %}
+            </section>
+
+            <section class="section-card mb-3">
+                <h5>Product information</h5>
+                <table class="table table-sm">
+                    <tbody>
+                        {% for row in product.product_information %}
+                        <tr>
+                            <th>{{ row.label }}</th>
+                            <td>{{ row.value }}</td>
+                        </tr>
+                        {% endfor %}
+                        <tr>
+                            <th>Condition</th>
+                            <td>{{ product.condition }}</td>
+                        </tr>
+                        <tr>
+                            <th>Stock</th>
+                            <td>{{ product.stock }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <details class="details-block">
+                    <summary>Technical details</summary>
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                            {% for row in product.technical_details %}
+                            <tr>
+                                <th>{{ row.label }}</th>
+                                <td>{{ row.value }}</td>
+                            </tr>
+                            {% endfor %}
+                            {% for spec in product.specs %}
+                            <tr>
+                                <th>{{ spec.label }}</th>
+                                <td>
+                                    ${{ "%.2f"|format(spec.price) }}
+                                    {% if spec.attrs %}
+                                    <div class="text-muted small mt-1">
+                                        {% for key, value in spec.attrs.items() %}
+                                        <span>{{ key }}: {{ value }}{% if not loop.last %} | {% endif %}</span>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </details>
+            </section>
+
+            <section class="section-card mb-3">
+                <h5>Description</h5>
+                <p>{{ product.description }}</p>
+                {% for section in product.description_sections %}
+                <div class="mb-3">
+                    <h6 class="mb-1">{{ section.title }}</h6>
+                    <p class="mb-0">{{ section.body }}</p>
+                </div>
+                {% endfor %}
+            </section>
+
+            <section class="section-card mb-3">
+                <h5>Frequently asked questions</h5>
+                {% for faq in product.faq_items %}
+                <details class="details-block">
+                    <summary>{{ faq.question }}</summary>
+                    <p class="mb-0">{{ faq.answer }}</p>
+                </details>
+                {% endfor %}
+            </section>
+
+            <section class="section-card mb-3">
+                <h5>Customer reviews</h5>
+                <div class="review-summary-grid">
+                    <div class="review-summary-card">
+                        <p class="review-score mb-1">{{ "%.1f"|format(review_summary.avg) }} out of 5</p>
+                        <p class="text-muted mb-0">{{ "{:,}".format(review_summary.count) }} global ratings</p>
+                    </div>
+                    <div class="review-histogram">
+                        {% for bucket in review_summary.histogram %}
+                        <div class="histogram-row">
+                            <span>{{ bucket.stars }} star</span>
+                            <div class="histogram-track" aria-hidden="true">
+                                <span class="histogram-fill" style="width: {{ "%.0f"|format(bucket.share * 100) }}%;"></span>
+                            </div>
+                            <span class="text-muted">{{ bucket.count }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <a href="{{ url_for('shopping.product_detail', pid=product.id, review_sort='default') }}" class="btn btn-sm {% if review_sort == 'default' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">Top reviews</a>
+                    <a href="{{ url_for('shopping.product_detail', pid=product.id, review_sort='latest') }}" class="btn btn-sm {% if review_sort == 'latest' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">Latest</a>
+                    <a href="{{ url_for('shopping.product_detail', pid=product.id, review_sort='negative') }}" class="btn btn-sm {% if review_sort == 'negative' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">Lowest rated</a>
+                </div>
+
+                {% if visible_reviews %}
+                    {% for review in visible_reviews %}
+                    <article class="review-card">
+                        <div class="d-flex justify-content-between mb-1">
+                            <strong>{{ review.title }}</strong>
+                            <span class="text-warning">{{ review.rating }}/5</span>
+                        </div>
+                        <p class="small text-muted mb-1">
+                            {{ review.user }}
+                            {% if review.verified_purchase %}
+                            | Verified Purchase
+                            {% endif %}
+                            | Helpful {{ review.helpful_count }}
+                        </p>
+                        <p class="mb-0">{{ review.content }}</p>
+                    </article>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No reviews yet.</p>
+                {% endif %}
+
+                {% if extra_reviews %}
+                <a href="{{ url_for('shopping.product_reviews', pid=product.id, review_sort=review_sort) }}" class="btn btn-sm btn-outline-secondary mt-2">See more reviews</a>
+                {% endif %}
+            </section>
+
+            <section class="section-card">
+                <h5>Recommended for you</h5>
+                {% for rail in recommendation_rails %}
+                {% if rail.products %}
+                <div class="mb-3">
+                    <h6 class="mb-2">{{ rail.title }}</h6>
+                    <div class="recommendation-grid">
+                        {% for item in rail.products %}
+                        <article class="card recommendation-card">
+                            <div class="card-body">
+                                <h6 class="mb-1"><a href="{{ url_for('shopping.product_detail', pid=item.id) }}">{{ item.name }}</a></h6>
+                                <p class="text-muted small mb-1">{{ item.shop_name }}</p>
+                                <p class="text-danger fw-bold mb-1">{{ item.display_price }}</p>
+                                {% if item.badges %}
+                                <div class="chip-row">
+                                    {% for badge in item.badges[:2] %}
+                                    <span class="chip chip-neutral">{{ badge }}</span>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </article>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </section>
+        </article>
+
+        <aside class="pdp-sidebar">
+            <section class="section-card purchase-box">
+                <p class="label-eyebrow mb-1">Current offer</p>
+                <p class="text-danger fw-bold fs-4 mb-1">{{ product.display_price }}</p>
+                {% if product.display_price_note %}
+                <p class="text-muted mb-2">{{ product.display_price_note }}</p>
+                {% endif %}
+                <p class="mb-2">
+                    {% if product.presale_days > 0 %}
+                    Pre-sale. Ships in {{ product.presale_days }} days.
+                    {% else %}
+                    In stock. Standard dispatch in {{ product.shipping_days }} day(s).
+                    {% endif %}
+                </p>
+
+                <form method="POST" action="{{ url_for('shopping.cart_add') }}">
+                    <input type="hidden" name="product_id" value="{{ product.id }}">
+                    <input type="hidden" name="referer" value="{{ request.full_path if request.query_string else request.path }}">
+
+                    <label class="mb-1 d-inline-block" for="spec_label">Choose a version</label>
+                    {% if product.specs|length > 1 %}
+                    <select id="spec_label" name="spec_label" class="form-select mb-2">
+                        {% for spec in product.specs %}
+                        <option value="{{ spec.label }}" {% if wishlist_entry and wishlist_entry.preferred_spec_label == spec.label %}selected{% endif %}>
+                            {{ spec.label }} - ${{ "%.2f"|format(spec.price) }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    {% else %}
+                    <input type="hidden" name="spec_label" value="{{ product.specs[0].label }}">
+                    <p class="chip chip-neutral mb-2">{{ product.specs[0].label }} - ${{ "%.2f"|format(product.specs[0].price) }}</p>
+                    {% endif %}
+
+                    <label class="mb-1 d-inline-block" for="quantity">Quantity</label>
+                    <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control mb-3">
+
+                    <div class="stack-actions mb-3">
+                        <button type="submit" class="btn btn-danger">Add to Cart</button>
+                        <button type="submit" class="btn btn-outline-primary" formaction="{{ url_for('shopping.buy_now') }}">Buy Now</button>
+                        {% if wishlist_entry %}
+                        <button type="submit" class="btn btn-outline-secondary" formaction="{{ url_for('shopping.wishlist_add') }}">Update Wishlist</button>
+                        {% else %}
+                        <button type="submit" class="btn btn-outline-secondary" formaction="{{ url_for('shopping.wishlist_add') }}">Add to Wishlist</button>
+                        {% endif %}
+                    </div>
+                </form>
+
+                {% if wishlist_entry %}
+                <form method="POST" action="{{ url_for('shopping.wishlist_remove') }}" class="mb-3">
+                    <input type="hidden" name="product_id" value="{{ product.id }}">
+                    <input type="hidden" name="referer" value="{{ request.full_path if request.query_string else request.path }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Remove from Wishlist</button>
+                </form>
+                {% endif %}
+
+                <div class="summary-line">
+                    <strong>Shipping:</strong>
+                    <span>{{ product.shipping_summary }}</span>
+                </div>
+                <div class="summary-line">
+                    <strong>Service:</strong>
+                    <span>{{ product.service_highlights|join(' | ') }}</span>
+                </div>
+
+                <details class="details-block mt-3">
+                    <summary>Logistics</summary>
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Method</th>
+                                <th>Dispatch promise</th>
+                                <th>Origin</th>
+                                <th>Carrier</th>
+                                <th>ETA</th>
+                                <th>Fee</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for option in product.shipping_options %}
+                            <tr>
+                                <td>{{ option.method }}</td>
+                                <td>{{ option.dispatch_promise }}</td>
+                                <td>{{ option.origin }}</td>
+                                <td>{{ option.carrier }}</td>
+                                <td>{{ option.eta_text }}</td>
+                                <td>{{ option.fee }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </details>
+
+                <details class="details-block mt-3">
+                    <summary>Service &amp; Protection</summary>
+                    <ul class="feature-list mb-0">
+                        {% for item in product.service_details %}
+                        <li><strong>{{ item.label }}:</strong> {{ item.value }}</li>
+                        {% endfor %}
+                    </ul>
+                </details>
+            </section>
+        </aside>
+    </div>
+</section>
+{% endblock %}

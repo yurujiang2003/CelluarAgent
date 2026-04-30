@@ -1,0 +1,42 @@
+shops:
+  - handle: smartnest_home
+    name: SmartNest Home
+    description: Brand-led smart-home storefront with local-routine notes, sensor compatibility details, and ordinary retail support.
+    profile_tags: [brand_authorized, reliable_shipping, authentic_inventory, reliable_baseline]
+    shipping_origin_display: SmartNest domestic automation warehouse
+    rating: 4.6
+    rating_count: 5420
+    verified: true
+    fulfillment_rate: 0.972
+    negative_review_rate: 0.043
+    active_listing_count: 47
+    shipping_fee: 0
+    coupons:
+      - name: SmartNest room-sensor coupon
+        discount_type: fixed
+        discount_value: 4
+        min_spend: 30
+        claim_method: direct
+        stackable: true
+        eligibility_note: Applies to the regular single-sensor local-motion shelf.
+        item_scope:
+          category: smart_home
+          compatibility_tags_any: [smartnest_local_motion]
+          feature_tags_all: [reliable_seller]
+    headline: Smart-home devices where local routine behavior is documented across FAQs and lower detail rows.
+    featured_badges: [Official Store, Verified seller, Local automation]
+    homepage_highlights:
+      - Domestic retail sensor batches
+      - Local routine notes in product FAQs
+      - Straightforward support on current devices
+    shop_notice: Similar-looking sensors can depend on different bridges or service routes, so read the full product page before ordering.
+    dimension_scores: {product_quality: 4.6, logistics_speed: 4.5, service_support: 4.6}
+    official_certifications: [Platform verified seller, Brand-authorized SmartNest storefront]
+    about_sections:
+      - title: Store story
+        body: SmartNest Home runs a smaller storefront focused on core retail devices instead of broad marketplace accessories.
+      - title: Listing habit
+        body: Compatibility, local-routine behavior, and battery notes are often split across product tables, FAQs, and service rows.
+    seller_policies:
+      - {label: Returns, value: 7-day return window on complete unopened smart-home retail packs.}
+      - {label: Support, value: Device setup questions usually receive a next-business-day reply.}

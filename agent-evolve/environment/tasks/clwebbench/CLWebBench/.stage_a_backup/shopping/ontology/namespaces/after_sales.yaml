@@ -1,0 +1,24 @@
+namespace: after_sales
+description: |
+  A single after-sales request submitted against a delivered / awaiting
+  order. Rule engine checks eligibility from ordered items + fulfillment
+  status + policy rules in data/shopping/ontology/rules/after_sales.yaml.
+
+fields:
+  type:
+    kind: enum
+    values_ref: after_sales_types
+    required: true
+  reason_code:
+    kind: enum
+    values_ref: after_sales_reasons
+  status:
+    kind: enum
+    values_ref: after_sales_statuses
+    default: submitted
+  item_product_ids:
+    kind: list
+    element_kind: ref
+    element_namespace: item
+  raised_at:
+    kind: datetime

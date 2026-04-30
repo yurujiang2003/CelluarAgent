@@ -1,0 +1,571 @@
+[
+  {
+    "id": "SVC-ENDPOINT",
+    "name": "Endpoint Experience",
+    "owner_team": "Workplace Engineering",
+    "criticality": "high",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Corporate endpoint provisioning, patching, and device lifecycle.",
+    "related_ci_ids": []
+  },
+  {
+    "id": "SVC-FIGMA",
+    "name": "Figma Workspace",
+    "owner_team": "Design Systems",
+    "criticality": "medium",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Design collaboration, libraries, prototypes, and reviews.",
+    "related_ci_ids": []
+  },
+  {
+    "id": "SVC-TABLEAU",
+    "name": "Tableau Cloud",
+    "owner_team": "Analytics Platform",
+    "criticality": "high",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Dashboard exploration, subscriptions, and governed reporting.",
+    "related_ci_ids": []
+  },
+  {
+    "id": "SVC-GITHUB",
+    "name": "GitHub Enterprise",
+    "owner_team": "Developer Platform",
+    "criticality": "high",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Repository hosting, code review, and CI integration.",
+    "related_ci_ids": [
+      "CI-GITHUB-WEB",
+      "CI-GITHUB-HOOK"
+    ]
+  },
+  {
+    "id": "SVC-SNOWFLAKE",
+    "name": "Snowflake Analytics",
+    "owner_team": "Analytics Platform",
+    "criticality": "critical",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Data warehouse access for governed analytics workloads.",
+    "related_ci_ids": []
+  },
+  {
+    "id": "SVC-SALESFORCE",
+    "name": "Salesforce Revenue Cloud",
+    "owner_team": "Revenue Systems",
+    "criticality": "critical",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "CRM, opportunity workflow, and quote operations.",
+    "related_ci_ids": [
+      "CI-SALESFORCE-APP",
+      "CI-SALESFORCE-ETL"
+    ]
+  },
+  {
+    "id": "SVC-IDENTITY",
+    "name": "Identity Hub",
+    "owner_team": "Identity Operations",
+    "criticality": "critical",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "SSO, MFA, directory sync, and access policy enforcement.",
+    "related_ci_ids": [
+      "CI-IDENTITY-AUTH",
+      "CI-IDENTITY-SYNC"
+    ]
+  },
+  {
+    "id": "SVC-VPN",
+    "name": "Global VPN",
+    "owner_team": "Network Operations",
+    "criticality": "high",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Remote access gateway for employees and approved vendors.",
+    "related_ci_ids": [
+      "CI-VPN-GW",
+      "CI-VPN-AUTH"
+    ]
+  },
+  {
+    "id": "SVC-PAYROLL",
+    "name": "Payroll Portal",
+    "owner_team": "Finance Systems",
+    "criticality": "critical",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Payroll calculations, pay-slip access, and close workflows.",
+    "related_ci_ids": [
+      "CI-PAYROLL-WEB",
+      "CI-PAYROLL-DB"
+    ]
+  },
+  {
+    "id": "SVC-PEOPLE",
+    "name": "People Portal",
+    "owner_team": "People Systems",
+    "criticality": "high",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Core employee profile data and onboarding requests.",
+    "related_ci_ids": []
+  },
+  {
+    "id": "SVC-MEETINGS",
+    "name": "Meetings Rooms",
+    "owner_team": "Meetings Platform",
+    "criticality": "medium",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Conference room routing, room devices, and booking integrations.",
+    "related_ci_ids": [
+      "CI-MEETINGS-CTRL",
+      "CI-MEETINGS-AV"
+    ]
+  },
+  {
+    "id": "SVC-MIRO",
+    "name": "Miro Collaboration",
+    "owner_team": "Design Systems",
+    "criticality": "medium",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Whiteboarding and workshop collaboration.",
+    "related_ci_ids": []
+  },
+  {
+    "id": "SVC-NOTION",
+    "name": "Notion Workspace",
+    "owner_team": "Identity Operations",
+    "criticality": "medium",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Knowledge editing and team collaboration.",
+    "related_ci_ids": []
+  },
+  {
+    "id": "SVC-EXPENSE",
+    "name": "Expense Hub",
+    "owner_team": "Finance Systems",
+    "criticality": "high",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Expense submission and approvals.",
+    "related_ci_ids": [
+      "CI-EXPENSE-WEB",
+      "CI-EXPENSE-JOB"
+    ]
+  },
+  {
+    "id": "SVC-TICKETING",
+    "name": "Support Desk",
+    "owner_team": "Service Desk",
+    "criticality": "high",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Internal ticket intake and routing.",
+    "related_ci_ids": []
+  },
+  {
+    "id": "SVC-DASHBOARD",
+    "name": "Analytics Dashboards",
+    "owner_team": "Analytics Platform",
+    "criticality": "medium",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Curated operational dashboard workspaces.",
+    "related_ci_ids": [
+      "CI-DASHBOARD-APP",
+      "CI-DASHBOARD-CACHE"
+    ]
+  },
+  {
+    "id": "SVC-MAIL",
+    "name": "Shared Mail Platform",
+    "owner_team": "Identity Operations",
+    "criticality": "medium",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Shared mailbox and delegated mailbox access.",
+    "related_ci_ids": [
+      "CI-MAIL-ROUTER",
+      "CI-MAIL-STORE"
+    ]
+  },
+  {
+    "id": "SVC-ROOM-AV",
+    "name": "Room AV Control",
+    "owner_team": "Meetings Platform",
+    "criticality": "medium",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Room cameras, displays, and AV controllers.",
+    "related_ci_ids": []
+  },
+  {
+    "id": "SVC-DATAHUB",
+    "name": "DataHub Workspace",
+    "owner_team": "Analytics Platform",
+    "criticality": "high",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Managed analytics workspace provisioning.",
+    "related_ci_ids": [
+      "CI-DATAHUB-APP",
+      "CI-DATAHUB-WORKER"
+    ]
+  },
+  {
+    "id": "SVC-MARKETING",
+    "name": "Campaign Ops Hub",
+    "owner_team": "Revenue Systems",
+    "criticality": "medium",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Campaign ops reporting and routing.",
+    "related_ci_ids": []
+  },
+  {
+    "id": "SVC-LEGALHOLD",
+    "name": "Legal Hold Vault",
+    "owner_team": "Security Operations",
+    "criticality": "high",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Evidence access and legal-hold management.",
+    "related_ci_ids": []
+  },
+  {
+    "id": "SVC-ASSET",
+    "name": "Asset Registry",
+    "owner_team": "Workplace Engineering",
+    "criticality": "high",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Asset inventory, ownership, and lifecycle coordination.",
+    "related_ci_ids": []
+  },
+  {
+    "id": "SVC-EMAIL-ARCHIVE",
+    "name": "Email Archive Vault",
+    "owner_team": "Identity Operations",
+    "criticality": "high",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Archived mailbox access, journal review, and retention-bound message discovery.",
+    "related_ci_ids": [
+      "CI-ARCHIVE-INDEX",
+      "CI-ARCHIVE-QUERY"
+    ]
+  },
+  {
+    "id": "SVC-VPN-ADVANCED",
+    "name": "Advanced VPN",
+    "owner_team": "Network Operations",
+    "criticality": "critical",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Privileged remote-access workflows, bastion sessions, and segmented engineering connectivity.",
+    "related_ci_ids": [
+      "CI-ADVANCED-GW",
+      "CI-ADVANCED-AUTH"
+    ]
+  },
+  {
+    "id": "SVC-PRINT-MGMT",
+    "name": "Print Management",
+    "owner_team": "Workplace Engineering",
+    "criticality": "medium",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Secure print release, print queue routing, and office printer governance.",
+    "related_ci_ids": [
+      "CI-MGMT-QUEUE",
+      "CI-MGMT-CTRL"
+    ]
+  },
+  {
+    "id": "SVC-VIDEO-PRO",
+    "name": "Video Events Pro",
+    "owner_team": "Meetings Platform",
+    "criticality": "high",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Town-hall streaming, live event production, and meeting broadcast controls.",
+    "related_ci_ids": [
+      "CI-PRO-STREAM",
+      "CI-PRO-ENC"
+    ]
+  },
+  {
+    "id": "SVC-DATA-WAREHOUSE",
+    "name": "Data Warehouse Access",
+    "owner_team": "Analytics Platform",
+    "criticality": "critical",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Managed warehouse roles, governed query execution, and administrative warehouse operations.",
+    "related_ci_ids": [
+      "CI-WAREHOUSE-QUERY",
+      "CI-WAREHOUSE-CTRL"
+    ]
+  },
+  {
+    "id": "SVC-SECURE-XFER",
+    "name": "Secure File Exchange",
+    "owner_team": "Security Operations",
+    "criticality": "high",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Time-bound secure file sharing for regulated partners and internal review workflows.",
+    "related_ci_ids": [
+      "CI-XFER-EDGE",
+      "CI-XFER-STORE"
+    ]
+  },
+  {
+    "id": "SVC-CONTACT-CENTER",
+    "name": "Contact Center Workspace",
+    "owner_team": "Service Desk",
+    "criticality": "high",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Support workspace routing, queue coverage, and supervisor tooling for support operations.",
+    "related_ci_ids": [
+      "CI-CENTER-ROUTER",
+      "CI-CENTER-SUP"
+    ]
+  },
+  {
+    "id": "SVC-ROOM-CONTROL",
+    "name": "Room Control Console",
+    "owner_team": "Meetings Platform",
+    "criticality": "medium",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Meeting-room controller settings, remote console access, and room automation controls.",
+    "related_ci_ids": [
+      "CI-CONTROL-CTRL",
+      "CI-CONTROL-FW"
+    ]
+  },
+  {
+    "id": "SVC-REPORT-PUBLISH",
+    "name": "Report Publisher",
+    "owner_team": "Analytics Platform",
+    "criticality": "medium",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Scheduled operational report publication, subscriptions, and managed distribution lists.",
+    "related_ci_ids": [
+      "CI-PUBLISH-JOB",
+      "CI-PUBLISH-SUB"
+    ]
+  },
+  {
+    "id": "SVC-ADMIN-LITE",
+    "name": "Delegated Admin Lite",
+    "owner_team": "Identity Operations",
+    "criticality": "high",
+    "supported_locations": [
+      "Berlin",
+      "London",
+      "New York",
+      "San Francisco",
+      "Singapore",
+      "Tokyo"
+    ],
+    "description": "Scoped delegated admin capabilities for controlled operational support actions.",
+    "related_ci_ids": []
+  }
+]

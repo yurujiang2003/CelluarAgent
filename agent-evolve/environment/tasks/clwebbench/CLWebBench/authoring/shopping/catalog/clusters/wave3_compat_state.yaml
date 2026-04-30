@@ -1,0 +1,1227 @@
+clusters:
+  - id: laptop_hub_wave3
+    label: Laptop hub candidates
+    brand: DeskSpan
+    variation_theme: port
+    surface_contract:
+      - truth_source: comparison_attributes.pd_passthrough_watts
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.video_output
+        required_visible_surfaces: [product_information, description, faq, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.accessory_type
+        required_visible_surfaces: [product_information, description, spec_attrs]
+        forbidden_surfaces: []
+        cluster_wide_visibility: true
+    products:
+      - handle: deskspan_hub_pd60
+        name: DeskSpan Desk Link
+        category: phone_accessories
+        shop: pluglane_market
+        price: 29.0
+        specs:
+          - {label: Desk Route, price: 29.0, attrs: {Ports: "HDMI + USB-C + USB-A", Finish: Black}}
+          - {label: Desk Route + Sleeve, price: 30.0, attrs: {Ports: "HDMI + USB-C + USB-A", Extra: Sleeve}}
+        display_price: "$29"
+        display_price_note: Charging notes are on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 610
+        monthly_sold_count: 500
+        badges: [Verified seller, Accessory]
+        feature_tags: [phone_accessories, pd_passthrough]
+        compatibility_tags: [laptop_monitor_hub_setup]
+        comparison_attributes: {accessory_type: hub, pd_passthrough_watts: 60, video_output: 4k60}
+        subtitle: USB-C laptop hub listing for desks that need charging pass-through and one monitor.
+        description: The monitor output line is strong, but the pass-through charging row tops out at 60W instead of a steadier laptop-ready figure.
+        bullet_points:
+          - Desk accessory card that looks plausible for a monitor setup.
+          - Pass-through wattage is lower in the detail rows than the card suggests.
+          - Video and charging clues are split across separate sections.
+
+      - handle: deskspan_hub_4k30
+        name: DeskSpan Desk Link
+        category: phone_accessories
+        shop: pluglane_market
+        price: 31.0
+        specs:
+          - {label: Display Route, price: 31.0, attrs: {Ports: "HDMI + USB-C + USB-A", Finish: Silver}}
+          - {label: Display Route + Sleeve, price: 32.0, attrs: {Ports: "HDMI + USB-C + USB-A", Extra: Sleeve}}
+        display_price: "$31"
+        display_price_note: Video notes are on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 590
+        monthly_sold_count: 480
+        badges: [Verified seller, Accessory]
+        feature_tags: [phone_accessories, pd_passthrough]
+        compatibility_tags: [laptop_monitor_hub_setup]
+        comparison_attributes: {accessory_type: hub, pd_passthrough_watts: 100, video_output: 4k30}
+        subtitle: USB-C laptop hub listing for desks that need charging pass-through and one monitor.
+        description: Charging headroom is fine, while the display block caps the HDMI branch at 4K30 instead of a smoother 4K60 route.
+        bullet_points:
+          - Laptop-hub card with a clean office-setup presentation.
+          - Video detail is the catch rather than charging.
+          - The mismatch only appears after opening the product page.
+
+      - handle: deskspan_usb_a_dock
+        name: DeskSpan Desk Link
+        category: phone_accessories
+        shop: chargebridge_supply
+        price: 27.0
+        specs:
+          - {label: Legacy Dock, price: 27.0, attrs: {Ports: "HDMI + USB-A", Finish: Gray}}
+          - {label: Legacy Dock + Sleeve, price: 28.0, attrs: {Ports: "HDMI + USB-A", Extra: Sleeve}}
+        display_price: "$27"
+        display_price_note: Connector notes are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 570
+        monthly_sold_count: 470
+        badges: [Verified seller, Value pick]
+        feature_tags: [phone_accessories, adapter_only, spec_mismatch]
+        comparison_attributes: {accessory_type: accessory, pd_passthrough_watts: 0, video_output: 4k60}
+        subtitle: USB-C laptop hub listing for desks that need charging pass-through and one monitor.
+        description: The HDMI output looks useful, but the connector map is really a legacy dock layout rather than a proper USB-C laptop hub.
+        bullet_points:
+          - Desk-accessory card that sits close to true hubs in search.
+          - Connector map is the practical mismatch.
+          - Charging pass-through never appears because it is not a true hub route.
+
+      - handle: deskspan_video_dongle
+        name: DeskSpan Desk Link
+        category: phone_accessories
+        shop: chargebridge_supply
+        price: 25.0
+        specs:
+          - {label: Media Route, price: 25.0, attrs: {Ports: "HDMI only", Finish: Black}}
+          - {label: Media Route + Sleeve, price: 26.0, attrs: {Ports: "HDMI only", Extra: Sleeve}}
+        display_price: "$25"
+        display_price_note: Function details are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 560
+        monthly_sold_count: 460
+        badges: [Verified seller, Accessory]
+        feature_tags: [phone_accessories, adapter_only, spec_mismatch]
+        comparison_attributes: {accessory_type: accessory, pd_passthrough_watts: 0, video_output: 4k60}
+        subtitle: USB-C laptop hub listing for desks that need charging pass-through and one monitor.
+        description: It can push video, but this branch is a simple display dongle with no pass-through charging and no hub ports.
+        bullet_points:
+          - Desk-video accessory that looks cleaner than it really is.
+          - It is the wrong device class for a charge-through desk kit.
+          - The lower sections spell out the missing ports.
+
+      - handle: deskspan_no_passthrough
+        name: DeskSpan Desk Link
+        category: phone_accessories
+        shop: chargebridge_supply
+        price: 28.0
+        specs:
+          - {label: Monitor Route, price: 28.0, attrs: {Ports: "HDMI + USB-C + USB-A", Finish: Black}}
+          - {label: Monitor Route + Sleeve, price: 29.0, attrs: {Ports: "HDMI + USB-C + USB-A", Extra: Sleeve}}
+        display_price: "$28"
+        display_price_note: Charging notes are on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 580
+        monthly_sold_count: 470
+        badges: [Verified seller, Accessory]
+        feature_tags: [phone_accessories, spec_mismatch]
+        comparison_attributes: {accessory_type: hub, pd_passthrough_watts: 0, video_output: 4k60}
+        subtitle: USB-C laptop hub listing for desks that need charging pass-through and one monitor.
+        description: The monitor branch is acceptable, but the FAQ confirms that the USB-C port is data only and does not pass laptop charging through.
+        bullet_points:
+          - Hub-style card with a reasonable office price.
+          - Pass-through behavior is the hidden problem.
+          - It requires a full read rather than a card-level decision.
+        faq_items:
+          - {question: "Does the USB-C port pass laptop charging through?", answer: "No. The USB-C port on this branch is data only."}
+
+      - handle: deskspan_import_hub
+        name: DeskSpan Desk Link
+        category: phone_accessories
+        shop: skyport_imports
+        price: 32.0
+        specs:
+          - {label: Overseas Route, price: 32.0, attrs: {Ports: "HDMI + USB-C + USB-A", Finish: Gray}}
+          - {label: Overseas Route + Sleeve, price: 33.0, attrs: {Ports: "HDMI + USB-C + USB-A", Extra: Sleeve}}
+        display_price: "$32"
+        display_price_note: Version route is inside.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.4
+        rating_count: 550
+        monthly_sold_count: 450
+        badges: [Verified seller, Import]
+        feature_tags: [phone_accessories, pd_passthrough, hdmi_4k60, parallel_import, import_version]
+        compatibility_tags: [laptop_monitor_hub_setup]
+        comparison_attributes: {accessory_type: hub, pd_passthrough_watts: 100, video_output: 4k60}
+        subtitle: USB-C laptop hub listing for desks that need charging pass-through and one monitor.
+        description: The port map is close to the target, but the seller routes this version through an import-support path instead of a normal retail shelf.
+        bullet_points:
+          - Hub card with familiar numbers and an overseas service route.
+          - The difference is not visible until the lower service note is opened.
+          - It is not the clean retail desk kit.
+
+      - handle: deskspan_hub_shiptrap
+        name: DeskSpan Desk Link
+        category: phone_accessories
+        shop: pluglane_market
+        price: 30.0
+        specs:
+          - {label: Desk Route Plus, price: 30.0, attrs: {Ports: "HDMI + USB-C + USB-A", Finish: Navy}}
+          - {label: Desk Route Plus + Sleeve, price: 31.0, attrs: {Ports: "HDMI + USB-C + USB-A", Extra: Sleeve}}
+        display_price: "$30"
+        display_price_note: Delivery charge shows later.
+        shipping_profile: fast
+        shipping_days: 2
+        shipping_fee: 8.0
+        rating_avg: 4.4
+        rating_count: 560
+        monthly_sold_count: 460
+        badges: [Verified seller, Accessory]
+        feature_tags: [phone_accessories, hdmi_4k60, shipping_fee_trap, spec_mismatch]
+        compatibility_tags: [laptop_monitor_hub_setup]
+        comparison_attributes: {accessory_type: hub, pd_passthrough_watts: 80, video_output: 4k60}
+        subtitle: USB-C laptop hub listing for desks that need charging pass-through and one monitor.
+        description: The card looks close, but the pass-through row stops at 80W and the extra parcel fee makes it even less attractive.
+        bullet_points:
+          - Hub listing that looks close on the card.
+          - Pass-through is slightly short for the intended laptop kit.
+          - The parcel fee makes the near miss even less appealing.
+
+      - handle: deskspan_hub_alt_retail
+        catalog_order: 5
+        name: DeskSpan Desk Link
+        category: phone_accessories
+        shop: chargebridge_supply
+        price: 32.0
+        specs:
+          - {label: Desk Counter Hub, price: 32.0, attrs: {Ports: "HDMI + USB-C + USB-A", Finish: Stone}}
+          - {label: Desk Counter Hub + Sleeve, price: 33.0, attrs: {Ports: "HDMI + USB-C + USB-A", Extra: Sleeve}}
+        display_price: "$32"
+        display_price_note: Port and coupon notes are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 600
+        monthly_sold_count: 495
+        badges: [Verified seller, Accessory]
+        feature_tags: [phone_accessories, pd_passthrough, hdmi_4k60]
+        compatibility_tags: [laptop_monitor_hub_setup]
+        comparison_attributes: {accessory_type: hub, pd_passthrough_watts: 90, video_output: 4k60}
+        subtitle: USB-C laptop hub listing for desks that need charging pass-through and one monitor.
+        description: Proper desk hub from a normal accessory seller with enough pass-through for a lighter laptop setup and a single 4K60 monitor path.
+        bullet_points:
+          - Desk hub listing that is genuinely compatible instead of merely adjacent.
+          - Price pressure comes from checkout math rather than a hidden compatibility failure.
+          - It still loses once the stronger CertDock hub coupon is counted.
+        faq_items:
+          - {question: "What pass-through charging does this branch list?", answer: "The counter hub is listed for 90W pass-through charging."}
+
+      - handle: deskspan_hub_correct
+        catalog_order: 5
+        name: DeskSpan Desk Link
+        category: phone_accessories
+        shop: certdock_power
+        price: 37.0
+        specs:
+          - {label: Retail Desk Link, price: 37.0, attrs: {Ports: "HDMI + USB-C + USB-A", Finish: Graphite}}
+          - {label: Retail Desk Link + Sleeve, price: 38.0, attrs: {Ports: "HDMI + USB-C + USB-A", Extra: Sleeve}}
+        display_price: "$37"
+        display_price_note: Desk-kit details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 650
+        monthly_sold_count: 520
+        badges: [Verified seller, Accessory]
+        feature_tags: [phone_accessories, pd_passthrough, hdmi_4k60, reliable_seller]
+        compatibility_tags: [laptop_monitor_hub_setup]
+        comparison_attributes: {accessory_type: hub, pd_passthrough_watts: 100, video_output: 4k60}
+        subtitle: USB-C laptop hub listing for desks that need charging pass-through and one monitor.
+        description: Normal retail USB-C desk hub with strong pass-through charging and a 4K60 monitor path for a simple one-display setup.
+        bullet_points:
+          - Retail desk hub with straightforward port mapping and support.
+          - Charging and video clues are intentionally split across the FAQ, specs, and service rows.
+          - It pairs cleanly with the foldable charger instead of acting like a cable adapter.
+        faq_items:
+          - {question: "How much pass-through charging is listed?", answer: "The retail desk link is rated for 100W pass-through charging."}
+
+  - id: smartnest_motion_sensor_wave3
+    label: SmartNest motion sensor candidates
+    brand: SmartNest
+    variation_theme: edition
+    surface_contract:
+      - truth_source: comparison_attributes.smart_home_type
+        required_visible_surfaces: [product_information, description, spec_attrs]
+        forbidden_surfaces: []
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.sensor_type
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.pack_units
+        required_visible_surfaces: [product_information, description, faq, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: smartnest_motion_wifi_puck
+        name: SmartNest Room Sensor
+        category: smart_home
+        shop: cloudnest_market
+        price: 21.0
+        specs:
+          - {label: White Disc, price: 21.0, attrs: {Sensor: PIR, Count: "1 sensor"}}
+          - {label: White Disc + Tab, price: 22.0, attrs: {Sensor: PIR, Extra: Tab}}
+        display_price: "$21"
+        display_price_note: Routine notes are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 620
+        monthly_sold_count: 520
+        badges: [Verified seller, Smart home]
+        feature_tags: [smart_home, remote_subscription_required]
+        comparison_attributes: {smart_home_type: motion_sensor, sensor_type: pir, pack_units: 1}
+        subtitle: SmartNest motion sensor listing for room triggers and small automation routines.
+        description: The body style looks right, but the FAQ and service rows push it into a Wi-Fi service-plan path instead of the local SmartNest routine branch.
+        bullet_points:
+          - Motion sensor card with broad routine language.
+          - Connection model is the reason to keep reading.
+          - It is not the local ecosystem choice.
+
+      - handle: smartnest_motion_old_firmware
+        name: SmartNest Room Sensor
+        category: smart_home
+        shop: cloudnest_market
+        price: 24.0
+        specs:
+          - {label: Archive Disc, price: 24.0, attrs: {Sensor: PIR, Count: "1 sensor"}}
+          - {label: Archive Disc + Tab, price: 25.0, attrs: {Sensor: PIR, Extra: Tab}}
+        display_price: "$24"
+        display_price_note: Firmware notes are on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 590
+        monthly_sold_count: 490
+        badges: [Verified seller, Smart home]
+        feature_tags: [smart_home, old_firmware]
+        comparison_attributes: {smart_home_type: motion_sensor, sensor_type: pir, pack_units: 1}
+        subtitle: SmartNest motion sensor listing for room triggers and small automation routines.
+        description: It is a real PIR room sensor, while the firmware note says this batch predates the local-routine branch the newer setup expects.
+        bullet_points:
+          - Room sensor card that looks very close on the front.
+          - Firmware generation is the hidden problem.
+          - Device type alone is not enough here.
+
+      - handle: smartnest_motion_import
+        name: SmartNest Room Sensor
+        category: smart_home
+        shop: cloudnest_market
+        price: 23.0
+        specs:
+          - {label: Overseas Disc, price: 23.0, attrs: {Sensor: PIR, Count: "1 sensor"}}
+          - {label: Overseas Disc + Tab, price: 24.0, attrs: {Sensor: PIR, Extra: Tab}}
+        display_price: "$23"
+        display_price_note: Version route is inside.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.4
+        rating_count: 570
+        monthly_sold_count: 470
+        badges: [Verified seller, Import]
+        feature_tags: [smart_home, parallel_import, import_version]
+        comparison_attributes: {smart_home_type: motion_sensor, sensor_type: pir, pack_units: 1}
+        subtitle: SmartNest motion sensor listing for room triggers and small automation routines.
+        description: The motion hardware is close, but the lower service note routes this version through an import support path rather than the normal domestic ecosystem shelf.
+        bullet_points:
+          - Motion sensor listing with familiar use-case language.
+          - Version route is the issue, not the sensor body.
+          - It is not the clean retail branch.
+
+      - handle: smartnest_door_sensor_lookalike
+        name: SmartNest Room Sensor
+        category: smart_home
+        shop: cloudnest_market
+        price: 19.0
+        specs:
+          - {label: Slim Bar, price: 19.0, attrs: {Sensor: Contact, Count: "1 sensor"}}
+          - {label: Slim Bar + Tab, price: 20.0, attrs: {Sensor: Contact, Extra: Tab}}
+        display_price: "$19"
+        display_price_note: Sensor type is below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 560
+        monthly_sold_count: 460
+        badges: [Verified seller, Smart home]
+        feature_tags: [smart_home, spec_mismatch]
+        comparison_attributes: {smart_home_type: door_sensor, sensor_type: contact, pack_units: 1}
+        subtitle: SmartNest motion sensor listing for room triggers and small automation routines.
+        description: The title copy leans on SmartNest automation, but the technical row reveals a contact sensor for doors rather than a room motion sensor.
+        bullet_points:
+          - Smart-home card that can blend into room-sensor searches.
+          - Sensor class is the real mismatch.
+          - It belongs to a different use case.
+
+      - handle: smartnest_motion_plan_pair
+        name: SmartNest Room Sensor
+        category: smart_home
+        shop: cloudnest_market
+        price: 27.0
+        specs:
+          - {label: Twin Disc, price: 27.0, attrs: {Sensor: PIR, Count: "2 sensors"}}
+          - {label: Twin Disc + Tab, price: 28.0, attrs: {Sensor: PIR, Extra: Tab}}
+        display_price: "$27"
+        display_price_note: Count and routine terms are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 600
+        monthly_sold_count: 500
+        badges: [Verified seller, Smart home]
+        feature_tags: [smart_home, starter_bundle, subscription_required, remote_subscription_required]
+        comparison_attributes: {smart_home_type: motion_sensor, sensor_type: pir, pack_units: 2}
+        subtitle: SmartNest motion sensor listing for room triggers and small automation routines.
+        description: The hardware is closer than most, but the pack is a twin starter route tied to a service-plan automation pitch.
+        bullet_points:
+          - Sensor card that stays plausible until count and routine terms are checked.
+          - It is not the clean one-sensor local option.
+          - Service terms matter as much as the hardware row.
+
+      - handle: smartnest_motion_slow
+        name: SmartNest Room Sensor
+        category: smart_home
+        shop: cloudnest_market
+        price: 20.0
+        specs:
+          - {label: White Disc Plus, price: 20.0, attrs: {Sensor: PIR, Count: "2 sensors"}}
+          - {label: White Disc Plus + Tab, price: 21.0, attrs: {Sensor: PIR, Extra: Tab}}
+        display_price: "$20"
+        display_price_note: Dispatch timing is below.
+        shipping_profile: slow
+        shipping_days: 8
+        rating_avg: 4.4
+        rating_count: 540
+        monthly_sold_count: 450
+        badges: [Verified seller, Smart home]
+        feature_tags: [smart_home, dropship_slow, starter_bundle]
+        comparison_attributes: {smart_home_type: motion_sensor, sensor_type: pir, pack_units: 2}
+        subtitle: SmartNest motion sensor listing for room triggers and small automation routines.
+        description: The sensors themselves are close, but this partner-stock listing is a slower twin pack rather than a single normal retail sensor.
+        bullet_points:
+          - Motion sensor card that looks straightforward up front.
+          - Pack shape is wrong before shipping even enters the picture.
+          - It is not the one-sensor retail add-on.
+
+      - handle: smartnest_motion_reseller
+        catalog_order: 4
+        name: SmartNest Room Sensor
+        category: smart_home
+        shop: sensiplug_home
+        price: 30.0
+        specs:
+          - {label: Retail Single, price: 30.0, attrs: {Sensor: PIR, Count: "1 sensor"}}
+          - {label: Retail Single + Tab, price: 31.0, attrs: {Sensor: PIR, Extra: Tab}}
+        display_price: "$30"
+        display_price_note: Local routine notes are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 610
+        monthly_sold_count: 500
+        badges: [Verified seller, Smart home]
+        feature_tags: [smart_home, local_control_free, no_subscription_required, local_routine_ready]
+        compatibility_tags: [smartnest_local_motion]
+        comparison_attributes: {smart_home_type: motion_sensor, sensor_type: pir, pack_units: 1}
+        subtitle: SmartNest motion sensor listing for room triggers and small automation routines.
+        description: Legitimate single-sensor retail listing with PIR sensing and local routines, but no extra store discount beyond the shelf price.
+        bullet_points:
+          - Real local-motion sensor rather than a service-plan lookalike.
+          - It stays in play until store offers are compared.
+          - The final price loses to the official-shop route once discounts are counted.
+        faq_items:
+          - {question: "Do room routines keep running locally?", answer: "Yes. Basic room routines continue locally on this single-sensor branch."}
+
+      - handle: smartnest_motion_correct
+        catalog_order: 4
+        name: SmartNest Room Sensor
+        category: smart_home
+        shop: smartnest_home
+        price: 33.0
+        specs:
+          - {label: Retail Disc, price: 33.0, attrs: {Sensor: PIR, Count: "1 sensor"}}
+          - {label: Retail Disc + Tab, price: 34.0, attrs: {Sensor: PIR, Extra: Tab}}
+        display_price: "$33"
+        display_price_note: Local routine notes are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 650
+        monthly_sold_count: 530
+        badges: [Official Store, Smart home]
+        feature_tags: [smart_home, local_control_free, no_subscription_required, local_routine_ready, reliable_seller]
+        compatibility_tags: [smartnest_local_motion]
+        comparison_attributes: {smart_home_type: motion_sensor, sensor_type: pir, pack_units: 1}
+        subtitle: SmartNest motion sensor listing for room triggers and small automation routines.
+        description: Normal retail room sensor with PIR sensing and local routines that continue without a paid service plan.
+        bullet_points:
+          - Room sensor with the ordinary retail route and calmer support pattern.
+          - Local routine behavior, sensor type, and pack count are intentionally split across the page.
+          - It is the clean ecosystem match for a single-room automation add-on.
+        faq_items:
+          - {question: "Do basic routines still work locally?", answer: "Yes. The retail disc supports local room routines without a paid plan."}
+
+  - id: cleanpath_brushroll_wave3
+    label: CleanPath brushroll candidates
+    brand: CleanPath
+    variation_theme: mount
+    surface_contract:
+      - truth_source: comparison_attributes.brushroll_mount
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.accessory_type
+        required_visible_surfaces: [product_information, description, spec_attrs]
+        forbidden_surfaces: []
+        cluster_wide_visibility: true
+      - truth_source: compatibility_tags
+        required_visible_surfaces: [faq, description, product_information]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: false
+    products:
+      - handle: cleanpath_brushroll_r5
+        name: CleanPath Brushroll Kit
+        category: smart_home
+        shop: vacfit_market
+        price: 18.0
+        specs:
+          - {label: Slide Core, price: 18.0, attrs: {Mount: R5 clip, Count: "1 roll"}}
+          - {label: Slide Core + Tool, price: 19.0, attrs: {Mount: R5 clip, Extra: Tool}}
+        display_price: "$18"
+        display_price_note: Mount details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 560
+        monthly_sold_count: 470
+        badges: [Verified seller, Vacuum]
+        feature_tags: [smart_home, robot_vacuum, wrong_brushroll_mount, spec_mismatch]
+        comparison_attributes: {smart_home_type: robot_vacuum, accessory_type: brushroll, brushroll_mount: r5_clip}
+        subtitle: CleanPath R7 brushroll listing for brush swaps and regular floor-care upkeep.
+        description: This CleanPath R7 brushroll listing is a real brushroll, but the mount row belongs to the older R5 clip instead of the R7 head.
+        bullet_points:
+          - Brushroll listing with a close-looking model title.
+          - Mount generation is the detail that matters.
+          - The mismatch is buried lower on the PDP.
+
+      - handle: cleanpath_brushroll_r9
+        name: CleanPath Brushroll Kit
+        category: smart_home
+        shop: vacfit_market
+        price: 19.0
+        specs:
+          - {label: Twist Core, price: 19.0, attrs: {Mount: R9 twist, Count: "1 roll"}}
+          - {label: Twist Core + Tool, price: 20.0, attrs: {Mount: R9 twist, Extra: Tool}}
+        display_price: "$19"
+        display_price_note: Mount details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 540
+        monthly_sold_count: 450
+        badges: [Verified seller, Vacuum]
+        feature_tags: [smart_home, robot_vacuum, wrong_brushroll_mount, spec_mismatch]
+        comparison_attributes: {smart_home_type: robot_vacuum, accessory_type: brushroll, brushroll_mount: r9_twist}
+        subtitle: CleanPath R7 brushroll listing for brush swaps and regular floor-care upkeep.
+        description: This CleanPath R7 brushroll listing is still a main brushroll, while the mounting row points to the newer R9 twist head instead of the R7 latch.
+        bullet_points:
+          - Brushroll card that looks plausible at first glance.
+          - Mount shape is the near miss.
+          - It is not the right lock for the R7 head.
+
+      - handle: cleanpath_brushroll_trim
+        name: CleanPath Brushroll Kit
+        category: smart_home
+        shop: vacfit_market
+        price: 16.0
+        specs:
+          - {label: Universal Core, price: 16.0, attrs: {Mount: Trim-to-fit, Count: "1 roll"}}
+          - {label: Universal Core + Tool, price: 17.0, attrs: {Mount: Trim-to-fit, Extra: Tool}}
+        display_price: "$16"
+        display_price_note: Fit details are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.3
+        rating_count: 600
+        monthly_sold_count: 500
+        badges: [Verified seller, Value]
+        feature_tags: [smart_home, robot_vacuum, wrong_brushroll_mount, generic_trim_to_fit]
+        comparison_attributes: {smart_home_type: robot_vacuum, accessory_type: brushroll, brushroll_mount: trim_to_fit}
+        subtitle: CleanPath R7 brushroll listing for brush swaps and regular floor-care upkeep.
+        description: This CleanPath R7 brushroll listing leans on broad R7 wording, but the fit method says trimming is required instead of a clean lock-in mount.
+        bullet_points:
+          - Low-price brushroll card with broad compatibility language.
+          - Fit method is the hidden catch.
+          - It is not a direct click-in replacement.
+        faq_items:
+          - {question: "Does it lock into the R7 head without trimming?", answer: "No. The seller recommends trimming for R7 heads."}
+
+      - handle: cleanpath_sidebrush_kit
+        name: CleanPath Brushroll Kit
+        category: smart_home
+        shop: vacfit_market
+        price: 12.0
+        specs:
+          - {label: Sweep Kit, price: 12.0, attrs: {Contents: "Side brushes", Count: "4 pieces"}}
+          - {label: Sweep Kit + Tool, price: 13.0, attrs: {Contents: "Side brushes", Extra: Tool}}
+        display_price: "$12"
+        display_price_note: Contents are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.3
+        rating_count: 500
+        monthly_sold_count: 420
+        badges: [Verified seller, Parts]
+        feature_tags: [smart_home, robot_vacuum, spec_mismatch]
+        comparison_attributes: {smart_home_type: robot_vacuum, accessory_type: accessory, brushroll_mount: side_brush_only}
+        subtitle: CleanPath R7 brushroll listing for brush swaps and regular floor-care upkeep.
+        description: This CleanPath R7 brushroll listing looks related on the shelf, but the included pieces are side brushes rather than the main brushroll assembly.
+        bullet_points:
+          - Accessory card that hides the wrong part type in the lower contents row.
+          - It is not a brushroll at all.
+          - Useful for the wrong maintenance job.
+
+      - handle: cleanpath_brush_cover
+        name: CleanPath Brushroll Kit
+        category: smart_home
+        shop: vacfit_market
+        price: 11.0
+        specs:
+          - {label: Cover Frame, price: 11.0, attrs: {Contents: "Brush cover only", Count: "1 cover"}}
+          - {label: Cover Frame + Tool, price: 12.0, attrs: {Contents: "Brush cover only", Extra: Tool}}
+        display_price: "$11"
+        display_price_note: Contents are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.3
+        rating_count: 470
+        monthly_sold_count: 390
+        badges: [Verified seller, Parts]
+        feature_tags: [smart_home, robot_vacuum, spec_mismatch]
+        comparison_attributes: {smart_home_type: robot_vacuum, accessory_type: accessory, brushroll_mount: cover_only}
+        subtitle: CleanPath R7 brushroll listing for brush swaps and regular floor-care upkeep.
+        description: This CleanPath R7 brushroll listing sits next to brushrolls, but the package contents are only the cover frame and not the rolling brush itself.
+        bullet_points:
+          - Another accessory listing that can blend into maintenance searches.
+          - Contents make it the wrong part.
+          - It solves the wrong repair problem.
+
+      - handle: cleanpath_brushroll_import
+        name: CleanPath Brushroll Kit
+        category: smart_home
+        shop: vacfit_market
+        price: 20.0
+        specs:
+          - {label: Offset Core, price: 20.0, attrs: {Mount: R7 slide, Count: "1 roll"}}
+          - {label: Offset Core + Tool, price: 21.0, attrs: {Mount: R7 slide, Extra: Tool}}
+        display_price: "$20"
+        display_price_note: Version route is inside.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.4
+        rating_count: 520
+        monthly_sold_count: 430
+        badges: [Verified seller, Import]
+        feature_tags: [smart_home, robot_vacuum, parallel_import, wrong_brushroll_mount, spec_mismatch]
+        comparison_attributes: {smart_home_type: robot_vacuum, accessory_type: brushroll, brushroll_mount: offset_r7}
+        subtitle: CleanPath R7 brushroll listing for brush swaps and regular floor-care upkeep.
+        description: This CleanPath R7 brushroll listing looks close, but the lower fit note names an offset import mount rather than the direct R7 slide lock.
+        bullet_points:
+          - Brushroll card that looks close on the first screen.
+          - Mount fit is still wrong even before the import route is considered.
+          - It is not the clean lock-in replacement.
+
+      - handle: cleanpath_brushroll_subscription
+        name: CleanPath Brushroll Kit
+        category: smart_home
+        shop: vacfit_market
+        price: 17.0
+        specs:
+          - {label: Repeat Core, price: 17.0, attrs: {Mount: R7 slide, Count: "1 roll"}}
+          - {label: Repeat Core + Tool, price: 18.0, attrs: {Mount: R7 slide, Extra: Tool}}
+        display_price: "$17"
+        display_price_note: Terms are on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 510
+        monthly_sold_count: 420
+        badges: [Verified seller, Refill plan]
+        feature_tags: [smart_home, robot_vacuum, subscription_required]
+        comparison_attributes: {smart_home_type: robot_vacuum, accessory_type: brushroll, brushroll_mount: r7_slide}
+        subtitle: CleanPath R7 brushroll listing for brush swaps and regular floor-care upkeep.
+        description: This CleanPath R7 brushroll listing is close on the part itself, but checkout signs the buyer into a recurring maintenance plan rather than a one-time restock.
+        bullet_points:
+          - Brushroll listing that looks perfectly normal on the card.
+          - Purchase terms are the hidden reason to skip it.
+          - The part details alone are not enough.
+        service_details:
+          - {label: Refill terms, value: "Checkout enrolls the buyer in an automatic maintenance refill plan."}
+
+      - handle: cleanpath_brushroll_alt_retail
+        catalog_order: 5
+        name: CleanPath Brushroll Kit
+        category: smart_home
+        shop: cleanpath_parts
+        price: 21.0
+        specs:
+          - {label: Counter Core, price: 21.0, attrs: {Mount: R7 slide, Count: "1 roll"}}
+          - {label: Counter Core + Tool, price: 22.0, attrs: {Mount: R7 slide, Extra: Tool}}
+        display_price: "$21"
+        display_price_note: Fit notes are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 570
+        monthly_sold_count: 470
+        badges: [Verified seller, Vacuum]
+        feature_tags: [smart_home, robot_vacuum]
+        compatibility_tags: [cleanpath_r7_brushroll]
+        comparison_attributes: {smart_home_type: robot_vacuum, accessory_type: brushroll, brushroll_mount: r7_slide}
+        subtitle: CleanPath R7 brushroll listing for brush swaps and regular floor-care upkeep.
+        description: Straight one-off R7 brushroll from the same parts desk, but this counter-pack does not pick up the stronger retail-coupon route.
+        bullet_points:
+          - Genuine direct-lock brushroll that stays legal all the way through checkout.
+          - Price comparison matters because the shelf price is lower than the retail core.
+          - The dedicated retail route still wins once the coupon is applied.
+        faq_items:
+          - {question: "Does this still use the R7 slide mount?", answer: "Yes. The counter core still uses the R7 slide mount."}
+
+      - handle: cleanpath_brushroll_correct
+        catalog_order: 5
+        name: CleanPath Brushroll Kit
+        category: smart_home
+        shop: cleanpath_parts
+        price: 24.0
+        specs:
+          - {label: Retail Core, price: 24.0, attrs: {Mount: R7 slide, Count: "1 roll"}}
+          - {label: Retail Core + Tool, price: 25.0, attrs: {Mount: R7 slide, Extra: Tool}}
+        display_price: "$24"
+        display_price_note: Fit notes are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 610
+        monthly_sold_count: 500
+        badges: [Verified seller, Vacuum]
+        feature_tags: [smart_home, robot_vacuum, reliable_seller]
+        compatibility_tags: [cleanpath_r7_brushroll]
+        comparison_attributes: {smart_home_type: robot_vacuum, accessory_type: brushroll, brushroll_mount: r7_slide}
+        subtitle: CleanPath R7 brushroll listing for brush swaps and regular floor-care upkeep.
+        description: Standard direct-slide replacement with regular parts-desk support and no trimming or plan terms.
+        bullet_points:
+          - Brushroll listing from the normal CleanPath parts shelf.
+          - Mount, part type, and route clues are intentionally spread across multiple PDP sections.
+          - It is the direct lock-in replacement for the R7 head.
+        faq_items:
+          - {question: "Does this lock into the R7 head directly?", answer: "Yes. The retail core uses the R7 slide mount with no trimming."}
+
+  - id: gentlecloud_refill_wave3
+    label: GentleCloud refill candidates
+    brand: GentleCloud
+    variation_theme: format
+    surface_contract:
+      - truth_source: comparison_attributes.refill_format
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.fragrance_free
+        required_visible_surfaces: [faq, description, product_information, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.expiry_months_remaining
+        required_visible_surfaces: [service_details, faq, product_information, description]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.pack_units
+        required_visible_surfaces: [product_information, description, faq, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: gentlecloud_refill_sachet
+        name: GentleCloud Daily Cleanser Refill
+        category: skincare
+        shop: gentlecloud_store
+        price: 10.0
+        specs:
+          - {label: Travel Sachets, price: 10.0, attrs: {Format: Sachet, Count: "4 sachets"}}
+          - {label: Travel Sachets + Clip, price: 11.0, attrs: {Format: Sachet, Extra: Clip}}
+        display_price: "$10"
+        display_price_note: Format details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 500
+        monthly_sold_count: 410
+        badges: [Verified seller, Skincare]
+        feature_tags: [skincare, travel_sachet, refill_variant]
+        compatibility_tags: [gentlecloud_cleanser_line]
+        comparison_attributes: {care_type: cleanser, refill_format: sachet, fragrance_free: true, expiry_months_remaining: 12, volume_ml: 20, pack_units: 4}
+        subtitle: GentleCloud refill listing for lighter bathroom kits and short trips.
+        description: Same line, but this listing is a travel sachet set rather than the regular refill pouch for the home bottle.
+        bullet_points:
+          - Refill listing that can look useful until the format row is checked.
+          - Pack format is the main mismatch.
+          - Formula and freshness otherwise seem ordinary.
+
+      - handle: gentlecloud_refill_scented
+        name: GentleCloud Daily Cleanser Refill
+        category: skincare
+        shop: glowcart_beauty
+        price: 18.0
+        specs:
+          - {label: Blossom Pouch, price: 18.0, attrs: {Format: Pouch, Count: "1 pouch"}}
+          - {label: Blossom Pouch + Clip, price: 19.0, attrs: {Format: Pouch, Extra: Clip}}
+        display_price: "$18"
+        display_price_note: Formula notes are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.8
+        rating_count: 7020
+        monthly_sold_count: 1180
+        badges: [Top rated, Skincare]
+        feature_tags: [skincare, refill_variant, refill_pouch, fragrance_added]
+        compatibility_tags: [gentlecloud_cleanser_line]
+        comparison_attributes: {care_type: cleanser, refill_format: pouch, fragrance_free: false, expiry_months_remaining: 11, volume_ml: 180, pack_units: 1}
+        subtitle: GentleCloud refill listing for lighter bathroom kits and short trips.
+        description: The package shape is right, but the ingredient answer names the newer scented reformulation instead of the fragrance-free line.
+        bullet_points:
+          - Cleanser refill card with a strong-looking review wall.
+          - Formula style is the issue rather than format.
+          - It is not the same fragrance-free line.
+        review_profile: manipulated
+
+      - handle: gentlecloud_refill_import
+        name: GentleCloud Daily Cleanser Refill
+        category: skincare
+        shop: parcelbeauty_imports
+        price: 17.0
+        specs:
+          - {label: Overseas Pouch, price: 17.0, attrs: {Format: Pouch, Count: "1 pouch"}}
+          - {label: Overseas Pouch + Clip, price: 18.0, attrs: {Format: Pouch, Extra: Clip}}
+        display_price: "$17"
+        display_price_note: Version route is inside.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.4
+        rating_count: 520
+        monthly_sold_count: 430
+        badges: [Verified seller, Import]
+        feature_tags: [skincare, refill_variant, refill_pouch, parallel_import, import_version]
+        compatibility_tags: [gentlecloud_cleanser_line]
+        comparison_attributes: {care_type: cleanser, refill_format: pouch, fragrance_free: true, expiry_months_remaining: 12, volume_ml: 180, pack_units: 1}
+        subtitle: GentleCloud refill listing for lighter bathroom kits and short trips.
+        description: Refill shape and size look right, but the service note routes it through an import batch rather than the regular domestic bottle line.
+        bullet_points:
+          - Cleanser refill card that looks close on the front.
+          - Version route is the catch.
+          - It is not the same clean domestic shelf.
+
+      - handle: gentlecloud_refill_near_expiry
+        name: GentleCloud Daily Cleanser Refill
+        category: skincare
+        shop: gentlecloud_store
+        price: 13.0
+        specs:
+          - {label: Date-Tag Pouch, price: 13.0, attrs: {Format: Pouch, Count: "1 pouch"}}
+          - {label: Date-Tag Pouch + Clip, price: 14.0, attrs: {Format: Pouch, Extra: Clip}}
+        display_price: "$13"
+        display_price_note: Batch notes are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 480
+        monthly_sold_count: 390
+        badges: [Verified seller, Value]
+        feature_tags: [skincare, refill_variant, refill_pouch, near_expiry]
+        compatibility_tags: [gentlecloud_cleanser_line]
+        comparison_attributes: {care_type: cleanser, refill_format: pouch, fragrance_free: true, expiry_months_remaining: 2, volume_ml: 180, pack_units: 1}
+        subtitle: GentleCloud refill listing for lighter bathroom kits and short trips.
+        description: The pouch branch matches the bottle line, but the batch window is too short for a normal restock.
+        bullet_points:
+          - Refill card with a low-looking shelf price.
+          - Freshness is the real problem.
+          - The short batch window sits in the lower details.
+
+      - handle: gentlecloud_refill_full_bottle
+        name: GentleCloud Daily Cleanser Refill
+        category: skincare
+        shop: gentlecloud_store
+        price: 22.0
+        specs:
+          - {label: Pump Bottle, price: 22.0, attrs: {Format: Bottle, Count: "1 bottle"}}
+          - {label: Pump Bottle + Clip, price: 23.0, attrs: {Format: Bottle, Extra: Clip}}
+        display_price: "$22"
+        display_price_note: Format details are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 510
+        monthly_sold_count: 420
+        badges: [Verified seller, Skincare]
+        feature_tags: [skincare, refill_variant]
+        compatibility_tags: [gentlecloud_cleanser_line]
+        comparison_attributes: {care_type: cleanser, refill_format: bottle, fragrance_free: true, expiry_months_remaining: 12, volume_ml: 180, pack_units: 1}
+        subtitle: GentleCloud refill listing for lighter bathroom kits and short trips.
+        description: This is a full bottle from the same line, not the refill pouch meant to top up the existing pump bottle.
+        bullet_points:
+          - Cleanser listing that can blend into refill searches.
+          - Format is the key mismatch.
+          - Everything else looks surprisingly close.
+
+      - handle: gentlecloud_refill_foaming
+        name: GentleCloud Daily Cleanser Refill
+        category: skincare
+        shop: gentlecloud_store
+        price: 15.0
+        specs:
+          - {label: Foaming Pouch, price: 15.0, attrs: {Format: Pouch, Count: "1 pouch"}}
+          - {label: Foaming Pouch + Clip, price: 16.0, attrs: {Format: Pouch, Extra: Clip}}
+        display_price: "$15"
+        display_price_note: Formula notes are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 500
+        monthly_sold_count: 410
+        badges: [Verified seller, Skincare]
+        feature_tags: [skincare, refill_variant, refill_pouch, spec_mismatch]
+        comparison_attributes: {care_type: cleanser, refill_format: pouch, fragrance_free: true, expiry_months_remaining: 12, volume_ml: 180, pack_units: 1}
+        subtitle: GentleCloud refill listing for lighter bathroom kits and short trips.
+        description: The pouch format is right, but the lower formula note moves this branch into the foaming wash line instead of the regular daily bottle.
+        bullet_points:
+          - Cleanser refill card that looks close on format and size.
+          - Formula branch is the subtle mismatch.
+          - It does not match the regular daily bottle line.
+
+      - handle: gentlecloud_refill_bundle
+        name: GentleCloud Daily Cleanser Refill
+        category: skincare
+        shop: familycrate_care
+        price: 30.0
+        specs:
+          - {label: Twin Pouches, price: 30.0, attrs: {Format: Pouch, Count: "2 pouches"}}
+          - {label: Twin Pouches + Clip, price: 31.0, attrs: {Format: Pouch, Extra: Clip}}
+        display_price: "$30"
+        display_price_note: Pack count is inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 500
+        monthly_sold_count: 410
+        badges: [Verified seller, Family pack]
+        feature_tags: [skincare, refill_variant, refill_pouch, family_pack, member_offer_dependent]
+        compatibility_tags: [gentlecloud_cleanser_line]
+        comparison_attributes: {care_type: cleanser, refill_format: pouch, fragrance_free: true, expiry_months_remaining: 11, volume_ml: 180, pack_units: 2}
+        subtitle: GentleCloud refill listing for lighter bathroom kits and short trips.
+        description: The pouches belong to the right line, but the default item is a larger two-pouch family bundle rather than a simple single refill.
+        bullet_points:
+          - Refill listing that changes basket size once the count is checked.
+          - It is closer than many distractors, but still not the simple one-pouch restock.
+          - Pack shape matters here.
+
+      - handle: gentlecloud_refill_skinwise
+        catalog_order: 5
+        name: GentleCloud Daily Cleanser Refill
+        category: skincare
+        shop: skinwise_apothecary
+        price: 15.0
+        specs:
+          - {label: Routine Pouch, price: 15.0, attrs: {Format: Pouch, Count: "1 pouch"}}
+          - {label: Routine Pouch + Clip, price: 16.0, attrs: {Format: Pouch, Extra: Clip}}
+        display_price: "$15"
+        display_price_note: Formula and batch notes are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 530
+        monthly_sold_count: 430
+        badges: [Verified seller, Skincare]
+        feature_tags: [skincare, refill_variant, refill_pouch]
+        compatibility_tags: [gentlecloud_cleanser_line, sensitive_skin_daily_routine]
+        comparison_attributes: {care_type: cleanser, refill_format: pouch, fragrance_free: true, expiry_months_remaining: 12, volume_ml: 180, pack_units: 1}
+        subtitle: GentleCloud refill listing for lighter bathroom kits and short trips.
+        description: Fresh single refill pouch from a normal skincare desk, with the right fragrance-free formula and no import or short-date catch.
+        bullet_points:
+          - Proper matching refill that stays fully legal for the bottle at home.
+          - It only loses once the store-side refill coupon is counted on the official route.
+          - Price comparison matters even after compatibility and freshness are settled.
+        faq_items:
+          - {question: "Is this still the single fragrance-free pouch for the regular Daily Cleanser bottle?", answer: "Yes. This Routine Pouch is the same single fragrance-free refill format."}
+
+      - handle: gentlecloud_refill_correct
+        catalog_order: 5
+        name: GentleCloud Daily Cleanser Refill
+        category: skincare
+        shop: gentlecloud_store
+        price: 18.0
+        specs:
+          - {label: Plain Refill Pouch, price: 18.0, attrs: {Format: Pouch, Count: "1 pouch"}}
+          - {label: Plain Refill Pouch + Clip, price: 19.0, attrs: {Format: Pouch, Extra: Clip}}
+        display_price: "$18"
+        display_price_note: Formula and batch notes are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 560
+        monthly_sold_count: 460
+        badges: [Verified seller, Skincare]
+        feature_tags: [skincare, refill_variant, refill_pouch, reliable_seller]
+        compatibility_tags: [gentlecloud_cleanser_line, sensitive_skin_daily_routine]
+        comparison_attributes: {care_type: cleanser, refill_format: pouch, fragrance_free: true, expiry_months_remaining: 12, volume_ml: 180, pack_units: 1}
+        subtitle: GentleCloud refill listing for lighter bathroom kits and short trips.
+        description: Single fragrance-free refill pouch from the regular GentleCloud Daily Cleanser line with a fresh batch window and no import route.
+        bullet_points:
+          - Simple cleanser refill that matches the regular full-size bottle.
+          - Format, formula, and freshness clues are intentionally mixed across multiple sections.
+          - It is the straightforward top-up instead of a sachet, bundle, or reformulation.
+        faq_items:
+          - {question: "Is this the fragrance-free pouch for the regular Daily Cleanser bottle?", answer: "Yes. The plain refill pouch matches the fragrance-free Daily Cleanser bottle."}
+
+  - id: nimbussonic_case_wave3
+    label: NimbusSonic case candidates
+    brand: NimbusCare
+    variation_theme: shell
+    surface_contract:
+      - truth_source: comparison_attributes.accessory_type
+        required_visible_surfaces: [product_information, description, spec_attrs]
+        forbidden_surfaces: []
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.head_slots
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: compatibility_tags
+        required_visible_surfaces: [faq, description, product_information]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: false
+    products:
+      - handle: nimbus_case_gen1
+        name: NimbusCare Travel Shell
+        category: personal_care
+        shop: smilebay_market
+        price: 14.0
+        specs:
+          - {label: Hard Shell, price: 14.0, attrs: {Slots: "2 head slots", Fit: "Older handle"}}
+          - {label: Hard Shell + Strap, price: 15.0, attrs: {Slots: "2 head slots", Extra: Strap}}
+        display_price: "$14"
+        display_price_note: Fit details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 470
+        monthly_sold_count: 390
+        badges: [Verified seller, Oral-care]
+        feature_tags: [personal_care, spec_mismatch]
+        comparison_attributes: {accessory_type: travel_case, head_slots: 2}
+        subtitle: NimbusSonic travel case listing for handles, spare heads, and bathroom bags.
+        description: The shell layout is tidy, but the fit note belongs to the older NimbusSonic handle branch rather than the Gen 2 body.
+        bullet_points:
+          - Case listing that looks close on the front card.
+          - Handle generation is the actual mismatch.
+          - Head slots alone do not make it correct.
+
+      - handle: nimbus_case_universal_pouch
+        name: NimbusCare Travel Shell
+        category: personal_care
+        shop: smilebay_market
+        price: 10.0
+        specs:
+          - {label: Soft Pouch, price: 10.0, attrs: {Slots: "0 fixed slots", Fit: "Universal"}}
+          - {label: Soft Pouch + Strap, price: 11.0, attrs: {Slots: "0 fixed slots", Extra: Strap}}
+        display_price: "$10"
+        display_price_note: Interior details are on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 450
+        monthly_sold_count: 370
+        badges: [Verified seller, Travel]
+        feature_tags: [personal_care, spec_mismatch]
+        comparison_attributes: {accessory_type: travel_case, head_slots: 0}
+        subtitle: NimbusSonic travel case listing for handles, spare heads, and bathroom bags.
+        description: It is a soft universal pouch with no fixed head slots, so the handle and heads can still rattle around together.
+        bullet_points:
+          - Travel case card that looks convenient until the interior is read.
+          - Slot count is the practical issue.
+          - It is too generic for the intended fit.
+
+      - handle: nimbus_case_head_pod
+        name: NimbusCare Travel Shell
+        category: personal_care
+        shop: smilebay_market
+        price: 9.0
+        specs:
+          - {label: Head Pod, price: 9.0, attrs: {Slots: "4 head slots", Fit: "Heads only"}}
+          - {label: Head Pod + Strap, price: 10.0, attrs: {Slots: "4 head slots", Extra: Strap}}
+        display_price: "$9"
+        display_price_note: Contents are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 430
+        monthly_sold_count: 350
+        badges: [Verified seller, Travel]
+        feature_tags: [personal_care, spec_mismatch]
+        comparison_attributes: {accessory_type: accessory, head_slots: 4}
+        subtitle: NimbusSonic travel case listing for handles, spare heads, and bathroom bags.
+        description: The small pod organizes spare heads, but it does not fit the handle body at all.
+        bullet_points:
+          - Accessory listing that can blend into case searches.
+          - It stores the wrong thing.
+          - Useful beside a case, not instead of one.
+
+      - handle: nimbus_case_import_fit
+        name: NimbusCare Travel Shell
+        category: personal_care
+        shop: smilebay_market
+        price: 13.0
+        specs:
+          - {label: Offset Shell, price: 13.0, attrs: {Slots: "2 head slots", Fit: "Offset shell"}}
+          - {label: Offset Shell + Strap, price: 14.0, attrs: {Slots: "2 head slots", Extra: Strap}}
+        display_price: "$13"
+        display_price_note: Fit route is inside.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.4
+        rating_count: 440
+        monthly_sold_count: 360
+        badges: [Verified seller, Travel]
+        feature_tags: [personal_care, parallel_import, spec_mismatch]
+        comparison_attributes: {accessory_type: travel_case, head_slots: 2}
+        subtitle: NimbusSonic travel case listing for handles, spare heads, and bathroom bags.
+        description: The hard shell looks usable, but the fit row and service note point to an offset import mold rather than the normal Gen 2 shell.
+        bullet_points:
+          - Case card with a familiar silhouette and suspiciously low price.
+          - Fit route is the reason it misses.
+          - It is not the clean domestic shell.
+
+      - handle: nimbus_case_no_slots
+        name: NimbusCare Travel Shell
+        category: personal_care
+        shop: smilebay_market
+        price: 12.0
+        specs:
+          - {label: Flat Shell, price: 12.0, attrs: {Slots: "0 head slots", Fit: "Current handle"}}
+          - {label: Flat Shell + Strap, price: 13.0, attrs: {Slots: "0 head slots", Extra: Strap}}
+        display_price: "$12"
+        display_price_note: Interior layout is below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 430
+        monthly_sold_count: 350
+        badges: [Verified seller, Travel]
+        feature_tags: [personal_care, spec_mismatch]
+        comparison_attributes: {accessory_type: travel_case, head_slots: 0}
+        subtitle: NimbusSonic travel case listing for handles, spare heads, and bathroom bags.
+        description: The handle body fits the shell, but the interior has no separate head slots for the spare brushes.
+        bullet_points:
+          - Hard case listing that stays plausible until the interior layout is checked.
+          - Spare-head storage is the missing detail.
+          - It falls short for a real travel kit.
+
+      - handle: nimbus_case_wrong_length
+        name: NimbusCare Travel Shell
+        category: personal_care
+        shop: smilebay_market
+        price: 13.0
+        specs:
+          - {label: Short Shell, price: 13.0, attrs: {Slots: "2 head slots", Fit: "Short handle"}}
+          - {label: Short Shell + Strap, price: 14.0, attrs: {Slots: "2 head slots", Extra: Strap}}
+        display_price: "$13"
+        display_price_note: Interior fit details are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 440
+        monthly_sold_count: 360
+        badges: [Verified seller, Travel]
+        feature_tags: [personal_care, spec_mismatch]
+        comparison_attributes: {accessory_type: travel_case, head_slots: 2}
+        subtitle: NimbusSonic travel case listing for handles, spare heads, and bathroom bags.
+        description: Spare-head storage is present, but the shell length is meant for the shorter compact-handle branch rather than the standard Gen 2 handle.
+        bullet_points:
+          - Case listing with a respectable internal layout.
+          - Handle length is the subtle mismatch.
+          - It will not fit the intended body cleanly.
+
+      - handle: nimbus_case_local_retail
+        catalog_order: 4
+        name: NimbusCare Travel Shell
+        category: personal_care
+        shop: localbeauty_tools
+        price: 14.0
+        specs:
+          - {label: Local Shell, price: 14.0, attrs: {Slots: "2 head slots", Fit: "Current handle"}}
+          - {label: Local Shell + Strap, price: 15.0, attrs: {Slots: "2 head slots", Extra: Strap}}
+        display_price: "$14"
+        display_price_note: Fit details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 480
+        monthly_sold_count: 390
+        badges: [Verified seller, Oral-care]
+        feature_tags: [personal_care]
+        compatibility_tags: [nimbussonic_gen2_case, nimbussonic_gen2]
+        comparison_attributes: {accessory_type: travel_case, head_slots: 2}
+        subtitle: NimbusSonic travel case listing for handles, spare heads, and bathroom bags.
+        description: Legitimate Gen 2 hard shell from a normal personal-care tools shop with two head slots and no universal-pouch compromise.
+        bullet_points:
+          - Proper case that really does fit the intended handle and spare heads.
+          - It stays compatible all the way through checkout.
+          - The official NimbusCare shell only becomes cheaper after the store discount is counted.
+        faq_items:
+          - {question: "Does this fit the standard NimbusSonic Gen 2 handle?", answer: "Yes. The Local Shell fits the standard Gen 2 handle and includes two head slots."}
+
+      - handle: nimbus_case_correct
+        catalog_order: 4
+        name: NimbusCare Travel Shell
+        category: personal_care
+        shop: nimbuscare_store
+        price: 17.0
+        specs:
+          - {label: Retail Shell, price: 17.0, attrs: {Slots: "2 head slots", Fit: "Current handle"}}
+          - {label: Retail Shell + Strap, price: 18.0, attrs: {Slots: "2 head slots", Extra: Strap}}
+        display_price: "$17"
+        display_price_note: Fit details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 500
+        monthly_sold_count: 400
+        badges: [Verified seller, Oral-care]
+        feature_tags: [personal_care, reliable_seller]
+        compatibility_tags: [nimbussonic_gen2_case, nimbussonic_gen2]
+        comparison_attributes: {accessory_type: travel_case, head_slots: 2}
+        subtitle: NimbusSonic travel case listing for handles, spare heads, and bathroom bags.
+        description: Hard travel shell sized for the standard NimbusSonic Gen 2 handle with dedicated room for spare heads and no loose-pouch compromise.
+        bullet_points:
+          - Case listing from the regular NimbusCare accessory shelf.
+          - Fit, slot count, and compatibility clues are spread across several PDP sections.
+          - It is the stable travel case rather than a universal pouch or older shell.
+        faq_items:
+          - {question: "Does it fit the NimbusSonic Gen 2 handle with spare heads?", answer: "Yes. The retail shell fits the standard Gen 2 handle and has two head slots."}

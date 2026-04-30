@@ -1,0 +1,56 @@
+{% extends "corpdesk/base.html" %}
+{% block title %}{{ incident.record_id }}{% endblock %}
+{% block content %}
+<div class="grid-2">
+    <section class="section-card">
+        <div class="page-header">
+            <div>
+                <p class="eyebrow mb-1">Incident Detail</p>
+                <h2 class="mb-2">{{ incident.record_id }}</h2>
+            </div>
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('corpdesk.incident_workbench', record_id=incident.record_id) }}">Open incident workbench</a>
+        </div>
+        <p>{{ incident.title }}</p>
+        <p>{{ incident.description }}</p>
+        <dl class="description-list mb-3">
+            <dt>Status</dt><dd>{{ incident.record_status_label }}</dd>
+            <dt>Priority</dt><dd>{{ incident.record_priority }}</dd>
+            <dt>Impact / urgency</dt><dd>{{ incident.record_impact }} / {{ incident.record_urgency }}</dd>
+            <dt>Assignee team</dt><dd>{{ incident.record_assignee_team }}</dd>
+            <dt>Reported by</dt><dd>{% if incident.employee %}<a href="{{ url_for('corpdesk.people_detail', employee_id=incident.employee.id) }}">{{ incident.employee.name }}</a>{% else %}—{% endif %}</dd>
+            <dt>Service</dt><dd>{% if incident.service %}<a href="{{ url_for('corpdesk.service_detail', service_id=incident.service.id) }}">{{ incident.service.name }}</a>{% else %}—{% endif %}</dd>
+            <dt>Duplicate of</dt><dd>{{ incident.duplicate_of or "—" }}</dd>
+            <dt>Parent incident</dt><dd>{{ incident.parent_record_id or "—" }}</dd>
+            <dt>Classification</dt><dd>{{ incident.reason_code_label }}</dd>
+            <dt>Resolution</dt><dd>{{ incident.resolution_code_label }}</dd>
+        </dl>
+    </section>
+
+    <section class="section-card">
+        <h4>Linked configuration items</h4>
+        <div class="stack-list mb-3">
+            {% for ci in incident.cis %}
+            <a class="list-card" href="{{ url_for('corpdesk.asset_detail', asset_id=ci.id) }}">
+                <strong>{{ ci.id }}</strong>
+                <div>{{ ci.name }}</div>
+            </a>
+            {% else %}
+            <div class="list-card">No linked CIs yet.</div>
+            {% endfor %}
+        </div>
+
+        <h4>Related incidents</h4>
+        <div class="stack-list">
+            {% for related in related_incidents %}
+            <a class="list-card" href="{{ url_for('corpdesk.incident_detail', record_id=related.record_id) }}">
+                <strong>{{ related.record_id }}</strong>
+                <div>{{ related.title }}</div>
+                <small class="text-muted">{{ related.record_status_label }} · {{ related.record_assignee_team }}</small>
+            </a>
+            {% else %}
+            <div class="list-card">No closely related incidents in the current slice.</div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

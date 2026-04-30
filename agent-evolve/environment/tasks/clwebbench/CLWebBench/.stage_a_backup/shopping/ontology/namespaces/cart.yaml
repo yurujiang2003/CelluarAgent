@@ -1,0 +1,43 @@
+namespace: cart
+description: |
+  Server-side cart / wishlist / follow state exposed by
+  `GET /api/shopping/state`. The rule engine and evaluator reference these
+  to decide cart-management task outcomes.
+
+fields:
+  items:
+    kind: record_list
+    schema:
+      product_id: {kind: ref, namespace: item}
+      spec_label: {kind: string}
+      quantity: {kind: int, min: 1, default: 1}
+      selected: {kind: bool, default: true}
+  wishlist:
+    kind: record_list
+    schema:
+      product_id: {kind: ref, namespace: item}
+      preferred_spec_label: {kind: string}
+      selected: {kind: bool, default: false}
+  followed_shops:
+    kind: list
+    element_kind: ref
+    element_namespace: shop
+  member_shops:
+    kind: list
+    element_kind: ref
+    element_namespace: shop
+  claimed_coupons:
+    kind: list
+    element_kind: string
+    notes: "Coupon ids the shopper has claimed. Applying a coupon requires it to be claimed first."
+
+derived:
+  items_count:
+    expr: len(items)
+    returns: int
+  selected_items_count:
+    expr: count(items[*], selected == true)
+    returns: int
+  distinct_shop_count:
+    expr: cardinality(items[*].product_id.shop_id)
+    returns: int

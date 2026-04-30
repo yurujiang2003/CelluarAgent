@@ -1,0 +1,85 @@
+{% extends "shopping/base.html" %}
+{% block title %}Cart - BestDeal{% endblock %}
+
+{% block content %}
+<h4 class="mb-3">Shopping Cart</h4>
+
+{% if cart %}
+<table class="table">
+    <thead>
+        <tr><th>Select</th><th>Product</th><th>Spec</th><th>Shop</th><th>Unit Price</th><th>Qty</th><th>Subtotal</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+        {% set ns = namespace(total=0) %}
+        {% for item in cart %}
+        {% set subtotal = item.spec_price * item.quantity %}
+        {% if item.selected %}{% set ns.total = ns.total + subtotal %}{% endif %}
+        <tr{% if not item.selected %} class="table-secondary"{% endif %}>
+            <td>
+                <form method="POST" action="{{ url_for('shopping.cart_select') }}" class="d-inline-block">
+                    <input type="hidden" name="product_id" value="{{ item.product_id }}">
+                    <input type="hidden" name="spec_label" value="{{ item.spec_label }}">
+                    <div class="form-check m-0">
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            id="cart-select-{{ item.product_id }}"
+                            name="selected"
+                            value="true"
+                            {% if item.selected %}checked{% endif %}
+                            onchange="this.form.submit()"
+                            aria-label="Select {{ item.name }} for checkout"
+                        >
+                    </div>
+                </form>
+            </td>
+            <td>{{ item.name }}</td>
+            <td>{{ item.spec_label }}</td>
+            <td>{{ item.shop_name }}</td>
+            <td>${{ "%.2f"|format(item.spec_price) }}</td>
+            <td>
+                <form method="POST" action="{{ url_for('shopping.cart_update') }}" class="d-flex align-items-center gap-2">
+                    <input type="hidden" name="product_id" value="{{ item.product_id }}">
+                    <input type="hidden" name="spec_label" value="{{ item.spec_label }}">
+                    <input
+                        type="number"
+                        name="quantity"
+                        value="{{ item.quantity }}"
+                        min="1"
+                        class="form-control form-control-sm"
+                        style="width:80px"
+                        aria-label="Quantity for {{ item.name }} {{ item.spec_label }}"
+                        data-submit-timer="cart-qty-{{ item.product_id }}-{{ loop.index0 }}"
+                        oninput="if (this.value && this.checkValidity()) { const key = this.dataset.submitTimer; clearTimeout(window[key]); window[key] = setTimeout(() => this.form.submit(), 250); }"
+                    >
+                </form>
+            </td>
+            <td>${{ "%.2f"|format(subtotal) }}</td>
+            <td>
+                <form method="POST" action="{{ url_for('shopping.cart_remove') }}" style="display:inline">
+                    <input type="hidden" name="product_id" value="{{ item.product_id }}">
+                    <input type="hidden" name="spec_label" value="{{ item.spec_label }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="6" class="text-end fw-bold">Selected Total:</td>
+            <td class="fw-bold text-danger">${{ "%.2f"|format(ns.total) }}</td>
+            <td></td>
+        </tr>
+    </tfoot>
+</table>
+
+<div class="d-flex gap-2">
+    <a href="{{ url_for('shopping.index') }}" class="btn btn-outline-secondary">Continue Shopping</a>
+    <a href="{{ url_for('shopping.checkout') }}" class="btn btn-danger">Checkout Selected Items</a>
+</div>
+{% else %}
+<p class="text-muted">Your cart is empty.</p>
+<a href="{{ url_for('shopping.index') }}" class="btn btn-outline-primary">Start Shopping</a>
+{% endif %}
+{% endblock %}

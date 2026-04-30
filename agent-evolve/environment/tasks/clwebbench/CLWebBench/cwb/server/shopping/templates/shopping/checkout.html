@@ -1,0 +1,68 @@
+{% extends "shopping/base.html" %}
+{% block title %}Checkout - BestDeal{% endblock %}
+
+{% block content %}
+<h4 class="mb-3">Checkout</h4>
+<p class="text-muted">
+    {% if mode == "buy_now" %}
+    Instant checkout for the selected product.
+    {% else %}
+    Checkout for currently selected cart items.
+    {% endif %}
+</p>
+
+<h5>Order Summary</h5>
+<table class="table">
+    <thead><tr><th>Product</th><th>Spec</th><th>Shop</th><th>Unit Price</th><th>Qty</th><th>Subtotal</th></tr></thead>
+    <tbody>
+        {% for item in items %}
+        <tr>
+            <td>{{ item.name }}</td>
+            <td>{{ item.spec_label }}</td>
+            <td>{{ item.shop_name }}</td>
+            <td>${{ "%.2f"|format(item.spec_price) }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>${{ "%.2f"|format(item.spec_price * item.quantity) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h5>Price Breakdown</h5>
+<table class="table table-sm w-auto">
+    <tr><th>Subtotal</th><td>${{ "%.2f"|format(preview.subtotal) }}</td></tr>
+    {% if preview.promo_discount > 0 %}
+    <tr><th>Shop Promotions</th><td class="text-success">-${{ "%.2f"|format(preview.promo_discount) }}</td></tr>
+    {% endif %}
+    {% if preview.shipping > 0 %}
+    <tr><th>Shipping</th><td>+${{ "%.2f"|format(preview.shipping) }}</td></tr>
+    {% else %}
+    <tr><th>Shipping</th><td class="text-success">Free</td></tr>
+    {% endif %}
+    <tr class="fw-bold"><th>Estimated Total</th><td class="text-danger">${{ "%.2f"|format(preview.final_price) }}</td></tr>
+</table>
+
+{% if coupons %}
+<h5>Apply Coupons</h5>
+<form method="POST" action="{{ url_for('shopping.checkout') }}">
+    <input type="hidden" name="mode" value="{{ mode }}">
+    {% for c in coupons %}
+    <div class="form-check checkout-coupon-option">
+        <input class="form-check-input" type="checkbox" name="coupon_ids" value="{{ c.id }}" id="coupon_{{ c.id }}">
+        <label class="form-check-label" for="coupon_{{ c.id }}">
+            <strong>{{ c.name }}</strong>
+            <span class="d-block small text-muted mt-1">{{ c.benefit_summary }}</span>
+            <span class="d-block small text-muted">{{ c.requirement_summary }}</span>
+            <span class="d-block small text-muted">{{ c.scope_summary }}</span>
+        </label>
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-danger mt-3">Place Order</button>
+</form>
+{% else %}
+<form method="POST" action="{{ url_for('shopping.checkout') }}">
+    <input type="hidden" name="mode" value="{{ mode }}">
+    <button type="submit" class="btn btn-danger mt-3">Place Order</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "corpdesk/base.html" %}
+{% block content %}
+<section class="section-card">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow mb-1">Service Fulfillment</p>
+            <h2 class="mb-2">Requests</h2>
+            <p class="mb-0">Request detail pages hold request facts and related approvals. Use the request workbench for state changes.</p>
+        </div>
+    </div>
+
+    <form class="grid-4 align-items-end mb-3" method="GET">
+        <div>
+            <label class="form-label" for="status">Status</label>
+            <input class="form-control" id="status" name="status" value="{{ active_status }}" placeholder="submitted, fulfilled">
+        </div>
+        <div>
+            <label class="form-label" for="team">Team</label>
+            <select class="form-select" id="team" name="team">
+                <option value="">All teams</option>
+                {% for team in teams %}
+                <option value="{{ team.name }}" {% if active_team == team.name %}selected{% endif %}>{{ team.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="form-label" for="q">Search</label>
+            <input class="form-control" id="q" name="q" value="{{ active_query }}" placeholder="record, requester, catalog item">
+        </div>
+        <div>
+            <button class="btn btn-primary" type="submit">Filter</button>
+        </div>
+    </form>
+    <div class="table-wrap">
+        <table class="table corpdesk-table">
+            <thead><tr><th>Record</th><th>Title</th><th>Status</th><th>Approval</th><th>Team</th><th>Workbench</th></tr></thead>
+            <tbody>
+                {% for record in requests %}
+                <tr>
+                    <td><a href="{{ url_for('corpdesk.request_detail', record_id=record.record_id) }}">{{ record.record_id }}</a></td>
+                    <td>{{ record.title }}</td>
+                    <td>{{ record.record_status_label }}</td>
+                    <td>{{ record.approval_status|corpdesk_label("approval_status") }}</td>
+                    <td>{{ record.record_assignee_team }}</td>
+                    <td><a href="{{ url_for('corpdesk.request_workbench', record_id=record.record_id) }}">Open workbench</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-muted">No requests matched the current filter.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

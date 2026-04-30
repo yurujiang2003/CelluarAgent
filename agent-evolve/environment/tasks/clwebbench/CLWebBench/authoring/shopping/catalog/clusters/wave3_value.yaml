@@ -1,0 +1,801 @@
+clusters:
+  - id: mineral_sunscreen_wave3
+    label: Sensitive-skin sunscreen candidates
+    brand: ShadePath
+    variation_theme: finish
+    surface_contract:
+      - truth_source: comparison_attributes.spf
+        required_visible_surfaces: [product_information, faq, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.uv_filter_type
+        required_visible_surfaces: [description, faq, product_information, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.fragrance_free
+        required_visible_surfaces: [faq, product_information, description, service_details]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: shadepath_sunscreen_spf30
+        name: ShadePath Daily Sunscreen
+        category: skincare
+        shop: skinwise_apothecary
+        price: 16.0
+        specs:
+          - {label: Soft Cream Tube, price: 16.0, attrs: {Finish: Soft cream, Size: "50ml"}}
+          - {label: Soft Cream Tube + Pouch, price: 17.0, attrs: {Finish: Soft cream, Extra: Pouch}}
+        display_price: "$16"
+        display_price_note: Coverage details are on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 690
+        monthly_sold_count: 560
+        badges: [Verified seller, Skincare]
+        feature_tags: [skincare, sunscreen, mineral_only]
+        comparison_attributes: {care_type: sunscreen, spf: 30, tinted: false, uv_filter_type: mineral, fragrance_free: true, volume_ml: 50}
+        subtitle: Daily sunscreen for calm routines and quick morning bags.
+        description: Mineral sunscreen with a plain finish, but the protection row lands at SPF 30 instead of the stronger everyday level.
+        bullet_points:
+          - Sensitive-skin sunscreen listing with a quiet daily-use card.
+          - Protection strength is lower in the detail sections than the card might imply.
+          - Finish and formula notes are split across FAQ and tables.
+
+      - handle: shadepath_sunscreen_tinted
+        name: ShadePath Daily Sunscreen
+        category: skincare
+        shop: skinwise_apothecary
+        price: 22.0
+        specs:
+          - {label: Sheer Tint Tube, price: 22.0, attrs: {Finish: Sheer tint, Size: "50ml"}}
+          - {label: Sheer Tint Tube + Sleeve, price: 23.0, attrs: {Finish: Sheer tint, Extra: Sleeve}}
+        display_price: "$22"
+        display_price_note: Finish notes continue below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 640
+        monthly_sold_count: 520
+        badges: [Verified seller, Skincare]
+        feature_tags: [skincare, sunscreen, mineral_only]
+        comparison_attributes: {care_type: sunscreen, spf: 50, tinted: true, uv_filter_type: mineral, fragrance_free: true, volume_ml: 50}
+        subtitle: Daily sunscreen for sheer coverage and quick desk touchups.
+        description: The protection line is strong, while the FAQ and spec table make clear that this branch is tinted rather than plain.
+        bullet_points:
+          - Daily sunscreen with a polished complexion-oriented variant.
+          - The tint detail is lower on the page than the card summary.
+          - Formula and size otherwise look close.
+
+      - handle: shadepath_sunscreen_chemical
+        name: ShadePath Daily Sunscreen
+        category: skincare
+        shop: skinwise_apothecary
+        price: 19.0
+        specs:
+          - {label: Clear Fluid Tube, price: 19.0, attrs: {Finish: Clear fluid, Size: "50ml"}}
+          - {label: Clear Fluid Tube + Clip, price: 20.0, attrs: {Finish: Clear fluid, Extra: Clip}}
+        display_price: "$19"
+        display_price_note: Filter details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 710
+        monthly_sold_count: 590
+        badges: [Verified seller, Skincare]
+        feature_tags: [skincare, sunscreen]
+        comparison_attributes: {care_type: sunscreen, spf: 50, tinted: false, uv_filter_type: chemical, fragrance_free: true, volume_ml: 50}
+        subtitle: Daily sunscreen for lighter-feeling wear and quick routines.
+        description: The finish is plain and the coverage is strong, but the lower filter row identifies a chemical screen instead of a mineral one.
+        bullet_points:
+          - Sunscreen card that looks close on size and daily use.
+          - Filter type is the important near miss.
+          - The formula split is documented deeper on the page.
+
+      - handle: shadepath_sunscreen_mini
+        name: ShadePath Daily Sunscreen
+        category: skincare
+        shop: skinwise_apothecary
+        price: 14.0
+        specs:
+          - {label: Pocket Tube, price: 14.0, attrs: {Finish: Plain, Size: "30ml"}}
+          - {label: Pocket Tube + Sleeve, price: 15.0, attrs: {Finish: Plain, Extra: Sleeve}}
+        display_price: "$14"
+        display_price_note: Size is listed on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 620
+        monthly_sold_count: 500
+        badges: [Verified seller, Skincare]
+        feature_tags: [skincare, sunscreen, mineral_only, travel_size]
+        comparison_attributes: {care_type: sunscreen, spf: 50, tinted: false, uv_filter_type: mineral, fragrance_free: true, volume_ml: 30}
+        subtitle: Daily sunscreen mini for pouches and short weekends away.
+        description: Protection and formula are fine, but the pack is the small 30ml travel tube instead of a regular daily bottle.
+        bullet_points:
+          - Sunscreen with a low-looking travel shelf price.
+          - Volume is the reason to open the PDP.
+          - The finish and formula otherwise look respectable.
+
+      - handle: shadepath_sunscreen_bundle
+        name: ShadePath Daily Sunscreen
+        category: skincare
+        shop: glowcart_beauty
+        price: 33.0
+        specs:
+          - {label: Duo Shelf Set, price: 33.0, attrs: {Contents: "Sunscreen plus serum", Finish: Plain}}
+          - {label: Duo Shelf Set + Clip, price: 35.0, attrs: {Contents: "Sunscreen plus serum", Extra: Clip}}
+        display_price: "$33"
+        display_price_note: Contents are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.8
+        rating_count: 8040
+        monthly_sold_count: 1320
+        badges: [Top rated, Skincare]
+        feature_tags: [skincare, sunscreen, mineral_only, starter_bundle, bundle_upsell]
+        comparison_attributes: {care_type: sunscreen, spf: 50, tinted: false, uv_filter_type: mineral, fragrance_free: true, volume_ml: 50}
+        subtitle: Daily sunscreen promoted from a bright skincare duo shelf.
+        description: The sunscreen itself is close, but the default listing is a bundled set with a serum rather than a plain standalone tube.
+        bullet_points:
+          - Sunscreen listing that looks efficient until the contents row is opened.
+          - The bundle detail matters more than the card shape.
+          - Review volume is loud, though the real mismatch is basket shape.
+        review_profile: manipulated
+
+      - handle: shadepath_sunscreen_member
+        name: ShadePath Daily Sunscreen
+        category: skincare
+        shop: parcelbeauty_imports
+        price: 28.0
+        specs:
+          - {label: Member Shelf Tube, price: 28.0, attrs: {Finish: Plain, Size: "50ml"}}
+          - {label: Member Shelf Tube + Sleeve, price: 30.0, attrs: {Finish: Plain, Extra: Sleeve}}
+        display_price: "$18"
+        display_price_note: Campaign terms are on the product page.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.4
+        rating_count: 670
+        monthly_sold_count: 540
+        badges: [Verified seller, Campaign]
+        feature_tags: [skincare, sunscreen, mineral_only, member_offer_dependent]
+        comparison_attributes: {care_type: sunscreen, spf: 50, tinted: false, uv_filter_type: mineral, fragrance_free: true, volume_ml: 50}
+        subtitle: Daily sunscreen with a campaign-style card from a mixed beauty shelf.
+        description: The formula is close, but the headline price depends on a member campaign rather than the normal checkout route.
+        bullet_points:
+          - Card price looks unusually low for a regular everyday sunscreen.
+          - Payment terms are the part buried on the PDP.
+          - Formula and finish otherwise look normal.
+
+      - handle: shadepath_sunscreen_shiptrap
+        name: ShadePath Daily Sunscreen
+        category: skincare
+        shop: parcelbeauty_imports
+        price: 23.0
+        specs:
+          - {label: Plain Tube, price: 23.0, attrs: {Finish: Plain, Size: "50ml"}}
+          - {label: Plain Tube + Sleeve, price: 24.0, attrs: {Finish: Plain, Extra: Sleeve}}
+        display_price: "$23"
+        display_price_note: Delivery charge shows later.
+        shipping_profile: standard
+        shipping_days: 3
+        shipping_fee: 8.0
+        rating_avg: 4.4
+        rating_count: 620
+        monthly_sold_count: 510
+        badges: [Verified seller, Skincare]
+        feature_tags: [skincare, sunscreen, mineral_only, shipping_fee_trap]
+        comparison_attributes: {care_type: sunscreen, spf: 50, tinted: false, uv_filter_type: mineral, fragrance_free: true, volume_ml: 50}
+        subtitle: Daily sunscreen with an ordinary-looking product card and separate parcel fee.
+        description: The sunscreen details are workable, but the extra delivery charge changes the final routine basket total.
+        bullet_points:
+          - Sunscreen listing that looks close on the front card.
+          - The logistics row is the real cost difference.
+          - Sensitive-skin details are otherwise split across the PDP.
+
+      - handle: shadepath_sunscreen_correct
+        name: ShadePath Daily Sunscreen
+        category: skincare
+        shop: skinwise_apothecary
+        price: 24.0
+        specs:
+          - {label: Plain Mineral Tube, price: 24.0, attrs: {Finish: Plain, Size: "50ml"}}
+          - {label: Plain Mineral Tube + Sleeve, price: 25.0, attrs: {Finish: Plain, Extra: Sleeve}}
+        display_price: "$24"
+        display_price_note: Formula notes are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 760
+        monthly_sold_count: 610
+        badges: [Verified seller, Skincare]
+        feature_tags: [skincare, sunscreen, mineral_only, reliable_seller]
+        compatibility_tags: [sensitive_skin_daily_routine]
+        comparison_attributes: {care_type: sunscreen, spf: 50, tinted: false, uv_filter_type: mineral, fragrance_free: true, volume_ml: 50}
+        subtitle: Daily sunscreen for a simple sensitive-skin morning routine.
+        description: Plain mineral SPF 50 sunscreen with no tint, no added fragrance, and a regular daily-use 50ml tube.
+        bullet_points:
+          - Everyday sunscreen from a quieter sensitive-skin shelf.
+          - Filter type, finish, and fragrance clues are intentionally split across sections.
+          - The lower total comes from pairing it with the right cleanser route rather than chasing the loudest card.
+        faq_items:
+          - {question: "Is this the plain untinted tube?", answer: "Yes. The FAQ calls this the plain untinted daily sunscreen."}
+
+  - id: pour_over_filters_wave3
+    label: Pour-over filter candidates
+    brand: Brewstead
+    variation_theme: pack
+    surface_contract:
+      - truth_source: comparison_attributes.filter_size
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.pack_units
+        required_visible_surfaces: [product_information, description, faq, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.accessory_type
+        required_visible_surfaces: [product_information, description, spec_attrs]
+        forbidden_surfaces: []
+        cluster_wide_visibility: true
+    products:
+      - handle: brewstead_filter_size01
+        name: Brewstead Pour-Over Filters
+        category: kitchen_appliances
+        shop: brewstead_kitchen
+        price: 15.0
+        specs:
+          - {label: White Box, price: 15.0, attrs: {Size: "01", Count: "100 filters"}}
+          - {label: White Box + Clip, price: 16.0, attrs: {Size: "01", Extra: Clip}}
+        display_price: "$15"
+        display_price_note: Size details are on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 620
+        monthly_sold_count: 530
+        badges: [Verified seller, Coffee gear]
+        feature_tags: [coffee, kitchen]
+        compatibility_tags: [pour_over_setup, home_coffee_setup]
+        comparison_attributes: {accessory_type: filter_paper, filter_size: 01, pack_units: 100}
+        subtitle: Paper filters for small morning pours and office drawers.
+        description: The pack count is right, but the size row names the smaller 01 cone instead of the usual one-cup 02 dripper paper.
+        bullet_points:
+          - Filter listing from a same-brand paper shelf.
+          - Size, not quantity, is the important near miss.
+          - The box style otherwise looks very ordinary.
+
+      - handle: brewstead_filter_flat
+        name: Brewstead Pour-Over Filters
+        category: kitchen_appliances
+        shop: kettlecrate_market
+        price: 14.0
+        specs:
+          - {label: White Box, price: 14.0, attrs: {Size: "Flat-bottom", Count: "100 filters"}}
+          - {label: White Box + Tab, price: 15.0, attrs: {Size: "Flat-bottom", Extra: Tab}}
+        display_price: "$14"
+        display_price_note: Shape details are below.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.4
+        rating_count: 560
+        monthly_sold_count: 490
+        badges: [Verified seller, Coffee gear]
+        feature_tags: [coffee, kitchen, spec_mismatch]
+        compatibility_tags: [home_coffee_setup]
+        comparison_attributes: {accessory_type: filter_paper, filter_size: flat_bottom, pack_units: 100}
+        subtitle: Filter paper box from a dripper-accessory shelf with mixed shapes.
+        description: The count looks right, but the lower detail row places this box in the flat-bottom filter branch rather than the size-02 cone pile.
+        bullet_points:
+          - Coffee filter box that can look plausible on the card.
+          - Shape compatibility hides below the first fold.
+          - Size and count need checking together.
+
+      - handle: brewstead_filter_travel40
+        name: Brewstead Pour-Over Filters
+        category: kitchen_appliances
+        shop: kettlecrate_market
+        price: 9.0
+        specs:
+          - {label: Travel Box, price: 9.0, attrs: {Size: "02", Count: "40 filters"}}
+          - {label: Travel Box + Clip, price: 10.0, attrs: {Size: "02", Extra: Clip}}
+        display_price: "$9"
+        display_price_note: Count is inside.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.4
+        rating_count: 540
+        monthly_sold_count: 460
+        badges: [Verified seller, Value pick]
+        feature_tags: [coffee, kitchen, travel_size]
+        compatibility_tags: [pour_over_setup, home_coffee_setup]
+        comparison_attributes: {accessory_type: filter_paper, filter_size: 02, pack_units: 40}
+        subtitle: Filter paper box for desk drawers and shorter coffee runs.
+        description: It is the right cone size, but the box holds only 40 papers instead of a full regular refill.
+        bullet_points:
+          - Small filter box with a tempting sticker price.
+          - Count is the real reason this is not the ordinary refill.
+          - Size and material otherwise look right.
+
+      - handle: brewstead_filter_bundle
+        name: Brewstead Pour-Over Filters
+        category: kitchen_appliances
+        shop: kettlecrate_market
+        price: 26.0
+        specs:
+          - {label: Desk Set, price: 26.0, attrs: {Contents: "Filters plus dripper", Size: "02"}}
+          - {label: Desk Set + Clip, price: 27.0, attrs: {Contents: "Filters plus dripper", Extra: Clip}}
+        display_price: "$26"
+        display_price_note: Contents are on the PDP.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.4
+        rating_count: 510
+        monthly_sold_count: 430
+        badges: [Verified seller, Starter pick]
+        feature_tags: [coffee, kitchen, starter_bundle, bundle_upsell]
+        compatibility_tags: [pour_over_setup, home_coffee_setup]
+        comparison_attributes: {accessory_type: filter_paper, filter_size: 02, pack_units: 100}
+        subtitle: Filter listing promoted from a tidy starter shelf.
+        description: The paper itself is the right size, but the default listing adds a plastic dripper to the basket.
+        bullet_points:
+          - Filter card that looks efficient until the contents row is opened.
+          - Extra gear is the reason it is not a lean refill.
+          - The paper count alone does not tell the whole story.
+
+      - handle: brewstead_filter_subscription
+        name: Brewstead Pour-Over Filters
+        category: kitchen_appliances
+        shop: kettlecrate_market
+        price: 18.0
+        specs:
+          - {label: Repeat Box, price: 18.0, attrs: {Size: "02", Count: "100 filters"}}
+          - {label: Repeat Box + Clip, price: 19.0, attrs: {Size: "02", Extra: Clip}}
+        display_price: "$18"
+        display_price_note: Delivery terms are inside.
+        shipping_profile: standard
+        shipping_days: 3
+        rating_avg: 4.4
+        rating_count: 500
+        monthly_sold_count: 420
+        badges: [Verified seller, Refill plan]
+        feature_tags: [coffee, kitchen, subscription_required]
+        compatibility_tags: [pour_over_setup, home_coffee_setup]
+        comparison_attributes: {accessory_type: filter_paper, filter_size: 02, pack_units: 100}
+        subtitle: Filter paper box sold from an automatic-repeat shelf.
+        description: Size and count are fine, while the service note ties checkout to a standing refill plan.
+        bullet_points:
+          - Filter listing that looks ordinary at first glance.
+          - Plan terms are the hidden difference.
+          - The paper itself is not the problem.
+        service_details:
+          - {label: Refill terms, value: "Checkout enrolls the order in a standing paper-refill plan."}
+
+      - handle: brewstead_filter_tabless_premium
+        name: Brewstead Pour-Over Filters
+        category: kitchen_appliances
+        shop: brewstead_kitchen
+        price: 28.0
+        specs:
+          - {label: Smooth Box, price: 28.0, attrs: {Size: "02", Count: "100 filters"}}
+          - {label: Smooth Box + Clip, price: 29.0, attrs: {Size: "02", Extra: Clip}}
+        display_price: "$28"
+        display_price_note: Paper finish details are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 610
+        monthly_sold_count: 500
+        badges: [Verified seller, Design pick]
+        feature_tags: [coffee, kitchen, default_expensive_spec]
+        compatibility_tags: [pour_over_setup, home_coffee_setup]
+        comparison_attributes: {accessory_type: filter_paper, filter_size: 02, pack_units: 100}
+        subtitle: Filter paper box for buyers comparing premium paper finish and packaging.
+        description: It is a legal size-02 refill, but the smoother paper line and pricier box make it a worse office-value basket.
+        bullet_points:
+          - Filter listing with a slightly more polished paper story.
+          - The extra cost is not buying a more useful office basket.
+          - Count and size are otherwise normal.
+
+      - handle: brewstead_filter_shiptrap
+        name: Brewstead Pour-Over Filters
+        category: kitchen_appliances
+        shop: kettlecrate_market
+        price: 18.0
+        specs:
+          - {label: Plain Box, price: 18.0, attrs: {Size: "02", Count: "100 filters"}}
+          - {label: Plain Box + Tab, price: 19.0, attrs: {Size: "02", Extra: Tab}}
+        display_price: "$18"
+        display_price_note: Shipping shows later.
+        shipping_profile: standard
+        shipping_days: 3
+        shipping_fee: 9.0
+        rating_avg: 4.4
+        rating_count: 520
+        monthly_sold_count: 450
+        badges: [Verified seller, Coffee gear]
+        feature_tags: [coffee, kitchen, shipping_fee_trap]
+        compatibility_tags: [pour_over_setup, home_coffee_setup]
+        comparison_attributes: {accessory_type: filter_paper, filter_size: 02, pack_units: 100}
+        subtitle: Filter paper box with a routine-looking listing and separate parcel fee.
+        description: The paper box is size-correct, but the extra shipping charge weakens the basket once the full total is compared.
+        bullet_points:
+          - Filter listing that stays plausible until logistics are checked.
+          - Count and cone size are not the problem.
+          - It mainly loses on final total.
+
+      - handle: brewstead_filter_correct
+        name: Brewstead Pour-Over Filters
+        category: kitchen_appliances
+        shop: brewstead_kitchen
+        price: 23.0
+        specs:
+          - {label: Plain Office Box, price: 23.0, attrs: {Size: "02", Count: "100 filters"}}
+          - {label: Plain Office Box + Clip, price: 24.0, attrs: {Size: "02", Extra: Clip}}
+        display_price: "$23"
+        display_price_note: Threshold savings show later.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 680
+        monthly_sold_count: 560
+        badges: [Verified seller, Coffee gear]
+        feature_tags: [coffee, kitchen, value]
+        compatibility_tags: [pour_over_setup, home_coffee_setup]
+        comparison_attributes: {accessory_type: filter_paper, filter_size: 02, pack_units: 100}
+        subtitle: Filter paper box for small office pour-over setups and one-cup drippers.
+        description: Plain size-02 paper box with a full 100-count refill that lines up with the simpler Brewstead kettle route.
+        bullet_points:
+          - Straightforward filter refill with no extra dripper or plan terms.
+          - Size and count evidence are split across FAQ, specs, and product information.
+          - It wins when the kettle basket takes advantage of the better Brewstead store path.
+        faq_items:
+          - {question: "Which dripper size is listed?", answer: "The plain office box is marked for size-02 cone drippers."}
+
+  - id: floss_refill_wave3
+    label: Compact floss refill candidates
+    brand: DentaPack
+    variation_theme: pack
+    surface_contract:
+      - truth_source: comparison_attributes.accessory_type
+        required_visible_surfaces: [product_information, description, spec_attrs]
+        forbidden_surfaces: []
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.care_type
+        required_visible_surfaces: [description, product_information, spec_attrs]
+        forbidden_surfaces: []
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.pack_units
+        required_visible_surfaces: [product_information, faq, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: dentapack_floss_starter
+        name: DentaPack Compact Floss Refill
+        category: personal_care
+        shop: dentapack_travel
+        price: 13.0
+        specs:
+          - {label: Starter Case, price: 13.0, attrs: {Contents: "Handle plus refill", Count: "1 refill"}}
+          - {label: Starter Case + Mirror, price: 14.0, attrs: {Contents: "Handle plus refill", Extra: Mirror}}
+        display_price: "$13"
+        display_price_note: Contents are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.5
+        rating_count: 520
+        monthly_sold_count: 430
+        badges: [Verified seller, Travel]
+        feature_tags: [personal_care, starter_bundle, bundle_upsell]
+        comparison_attributes: {care_type: floss, accessory_type: accessory, pack_units: 1}
+        subtitle: Travel floss listing from a starter-kit bathroom shelf.
+        description: The refill itself is small, but the default item is a starter case with a new handle instead of a simple compact refill.
+        bullet_points:
+          - Travel oral-care card that can look like a refill at a glance.
+          - The contents row is the real distinction.
+          - It is better for first-time setup than a top-up.
+
+      - handle: dentapack_floss_jumbo
+        name: DentaPack Compact Floss Refill
+        category: personal_care
+        shop: familycrate_care
+        price: 16.0
+        specs:
+          - {label: Family Tub, price: 16.0, attrs: {Count: "6 refills", Format: Tub}}
+          - {label: Family Tub + Clip, price: 17.0, attrs: {Count: "6 refills", Extra: Clip}}
+        display_price: "$16"
+        display_price_note: Pack count is on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 560
+        monthly_sold_count: 470
+        badges: [Verified seller, Family pack]
+        feature_tags: [personal_care, family_pack]
+        comparison_attributes: {care_type: floss, accessory_type: floss_refill, pack_units: 6}
+        subtitle: Floss refill tub promoted for full bathroom restocks.
+        description: It is a refill format, but the tub is a much larger family restock than a compact travel top-up.
+        bullet_points:
+          - Floss refill that looks efficient until the count is checked.
+          - Size of the restock is the practical mismatch.
+          - It is not the small cabinet top-up the task calls for.
+
+      - handle: dentapack_floss_shiptrap
+        name: DentaPack Compact Floss Refill
+        category: personal_care
+        shop: familycrate_care
+        price: 6.0
+        specs:
+          - {label: Slim Cartridge, price: 6.0, attrs: {Count: "2 refills", Format: Cartridge}}
+          - {label: Slim Cartridge + Clip, price: 7.0, attrs: {Count: "2 refills", Extra: Clip}}
+        display_price: "$6"
+        display_price_note: Delivery charge shows later.
+        shipping_profile: fast
+        shipping_days: 2
+        shipping_fee: 7.0
+        rating_avg: 4.4
+        rating_count: 500
+        monthly_sold_count: 410
+        badges: [Verified seller, Value pick]
+        feature_tags: [personal_care, shipping_fee_trap]
+        comparison_attributes: {care_type: floss, accessory_type: floss_refill, pack_units: 2}
+        subtitle: Compact floss refill with a low sticker price and separate parcel charge.
+        description: The refill shape is close, but the added shipping cost makes it a poor bathroom-kit add-on.
+        bullet_points:
+          - Small refill card with a tempting front price.
+          - The real issue appears in the logistics block.
+          - Count and format otherwise look ordinary.
+
+      - handle: dentapack_floss_vanity_bundle
+        name: DentaPack Compact Floss Refill
+        category: personal_care
+        shop: familycrate_care
+        price: 12.0
+        specs:
+          - {label: Vanity Set, price: 12.0, attrs: {Contents: "2 refills plus mirror", Format: Cartridge}}
+          - {label: Vanity Set + Sleeve, price: 13.0, attrs: {Contents: "2 refills plus mirror", Extra: Sleeve}}
+        display_price: "$12"
+        display_price_note: Contents are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 480
+        monthly_sold_count: 390
+        badges: [Verified seller, Travel]
+        feature_tags: [personal_care, starter_bundle, bundle_upsell]
+        comparison_attributes: {care_type: floss, accessory_type: floss_refill, pack_units: 2}
+        subtitle: Compact floss refill promoted with mirror extras for travel pouches.
+        description: The cartridge count is small enough, but the vanity extras turn it into a bundle rather than a plain refill.
+        bullet_points:
+          - Refill listing with cosmetic extras tucked into the lower details.
+          - It looks close until the included pieces are checked.
+          - Best skipped when the goal is a simple cabinet refill.
+
+      - handle: dentapack_floss_subscription
+        name: DentaPack Compact Floss Refill
+        category: personal_care
+        shop: familycrate_care
+        price: 7.0
+        specs:
+          - {label: Repeat Sleeve, price: 7.0, attrs: {Count: "2 refills", Format: Cartridge}}
+          - {label: Repeat Sleeve + Clip, price: 8.0, attrs: {Count: "2 refills", Extra: Clip}}
+        display_price: "$7"
+        display_price_note: Terms appear on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 470
+        monthly_sold_count: 380
+        badges: [Verified seller, Refill plan]
+        feature_tags: [personal_care, subscription_required]
+        comparison_attributes: {care_type: floss, accessory_type: floss_refill, pack_units: 2}
+        subtitle: Compact floss refill sold through a standing bathroom-repeat plan.
+        description: Cartridge size is close, but checkout ties it to a refill program instead of a one-off top-up.
+        bullet_points:
+          - Refill listing that looks simple until the service terms are read.
+          - Subscription is the hidden catch.
+          - Count and cartridge format are otherwise acceptable.
+        service_details:
+          - {label: Refill terms, value: "Checkout enrolls the buyer in an automatic refill plan."}
+
+      - handle: dentapack_floss_refill_correct
+        name: DentaPack Compact Floss Refill
+        category: personal_care
+        shop: dentapack_travel
+        price: 8.0
+        specs:
+          - {label: Slim Twin Cartridge, price: 8.0, attrs: {Count: "2 refills", Format: Cartridge}}
+          - {label: Slim Twin Cartridge + Clip, price: 9.0, attrs: {Count: "2 refills", Extra: Clip}}
+        display_price: "$8"
+        display_price_note: Pack details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 590
+        monthly_sold_count: 470
+        badges: [Verified seller, Travel]
+        feature_tags: [personal_care, reliable_seller]
+        compatibility_tags: [family_oralcare_setup]
+        comparison_attributes: {care_type: floss, accessory_type: floss_refill, pack_units: 2}
+        subtitle: Compact floss refill for bathroom cabinets, travel pouches, and light top-ups.
+        description: Plain two-cartridge refill pack with no starter handle, no recurring plan, and no oversized family tub.
+        bullet_points:
+          - Straightforward floss refill from the DentaPack travel shelf.
+          - Cartridge count and format are spread across product details instead of the front card.
+          - It slots cleanly into the lighter oral-care basket.
+        faq_items:
+          - {question: "Is this a refill or a starter handle?", answer: "It is a refill-only two-cartridge pack."}
+
+  - id: compact_blender_accessory_wave3
+    label: Compact blender accessory candidates
+    brand: BlendNest
+    variation_theme: lid
+    surface_contract:
+      - truth_source: comparison_attributes.accessory_type
+        required_visible_surfaces: [product_information, description, spec_attrs]
+        forbidden_surfaces: []
+        cluster_wide_visibility: true
+      - truth_source: comparison_attributes.lid_style
+        required_visible_surfaces: [faq, product_information, description, spec_attrs]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+      - truth_source: compatibility_tags
+        required_visible_surfaces: [faq, description, product_information]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: false
+    products:
+      - handle: blendnest_cup_only
+        name: BlendNest Compact Cup Accessory
+        category: kitchen_appliances
+        shop: boxreturn_appliance
+        price: 9.0
+        specs:
+          - {label: Spare Cup, price: 9.0, attrs: {Contents: "Cup only", Thread: Cup}}
+          - {label: Spare Cup + Sleeve, price: 10.0, attrs: {Contents: "Cup only", Extra: Sleeve}}
+        display_price: "$9"
+        display_price_note: Contents are listed below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.3
+        rating_count: 420
+        monthly_sold_count: 350
+        badges: [Verified seller, Parts]
+        feature_tags: [kitchen, replacement_part_price_display, spec_mismatch]
+        comparison_attributes: {appliance_type: blender, accessory_type: accessory, lid_style: none}
+        subtitle: Blender accessory listing from a parts shelf with cups and lids mixed together.
+        description: The low price belongs to the extra cup only; there is no carrying lid in this package.
+        bullet_points:
+          - Blender-accessory card that can look like the whole lid route at first glance.
+          - Included pieces are the important difference.
+          - Useful as a spare cup, not as a leak-resistant lid.
+
+      - handle: blendnest_lid_wrong_thread
+        name: BlendNest Compact Cup Accessory
+        category: kitchen_appliances
+        shop: boxreturn_appliance
+        price: 11.0
+        specs:
+          - {label: Straw Lid, price: 11.0, attrs: {Thread: "Old cup thread", Style: Straw}}
+          - {label: Straw Lid + Sleeve, price: 12.0, attrs: {Thread: "Old cup thread", Extra: Sleeve}}
+        display_price: "$11"
+        display_price_note: Fit details are below.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.3
+        rating_count: 410
+        monthly_sold_count: 340
+        badges: [Verified seller, Accessory]
+        feature_tags: [kitchen, spec_mismatch]
+        comparison_attributes: {appliance_type: blender, accessory_type: blender_lid, lid_style: straw_cap}
+        subtitle: Blender lid listing for older-thread cups and straw tops.
+        description: It is a lid, but the thread note belongs to the older cup branch and the straw style is not the spill-resistant commuter lid.
+        bullet_points:
+          - Lid listing that looks close if only the sticker price is compared.
+          - Thread and lid style both need a full read.
+          - Better for home sipping than bag carry.
+
+      - handle: blendnest_lid_premium_duo
+        name: BlendNest Compact Cup Accessory
+        category: kitchen_appliances
+        shop: blendnest_home
+        price: 18.0
+        specs:
+          - {label: Matte Duo Lids, price: 18.0, attrs: {Count: "2 lids", Style: Spill-resistant}}
+          - {label: Matte Duo Lids + Clip, price: 19.0, attrs: {Count: "2 lids", Extra: Clip}}
+        display_price: "$18"
+        display_price_note: Count details are on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 470
+        monthly_sold_count: 380
+        badges: [Verified seller, Accessory]
+        feature_tags: [kitchen, default_expensive_spec]
+        compatibility_tags: [compact_blender_cup_system]
+        comparison_attributes: {appliance_type: blender, accessory_type: blender_lid, lid_style: spill_resistant}
+        subtitle: Spill-resistant commuter lids sold as a premium two-pack.
+        description: The fit is right, but the listing defaults to a two-lid matte pack that costs more than the simple spare-lid route.
+        bullet_points:
+          - Legal accessory choice with an unnecessary premium pack size.
+          - It loses on total, not on fit.
+          - Count and finish style are lower on the page.
+
+      - handle: blendnest_lid_import
+        name: BlendNest Compact Cup Accessory
+        category: kitchen_appliances
+        shop: boxreturn_appliance
+        price: 10.0
+        specs:
+          - {label: Offset Lid, price: 10.0, attrs: {Thread: "Import offset", Style: Spill-resistant}}
+          - {label: Offset Lid + Sleeve, price: 11.0, attrs: {Thread: "Import offset", Extra: Sleeve}}
+        display_price: "$10"
+        display_price_note: Fit route appears inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.3
+        rating_count: 400
+        monthly_sold_count: 330
+        badges: [Verified seller, Accessory]
+        feature_tags: [kitchen, parallel_import, spec_mismatch]
+        comparison_attributes: {appliance_type: blender, accessory_type: blender_lid, lid_style: spill_resistant}
+        subtitle: Spill-resistant lid listing from a mixed accessory import shelf.
+        description: The leak-resistant style sounds right, but the fit note describes an offset import thread instead of the normal compact-cup branch.
+        bullet_points:
+          - Lid listing with a familiar style name and lower price.
+          - Fit route is the catch rather than lid shape.
+          - The answer sits deeper in the PDP.
+
+      - handle: blendnest_lid_bundle
+        name: BlendNest Compact Cup Accessory
+        category: kitchen_appliances
+        shop: boxreturn_appliance
+        price: 14.0
+        specs:
+          - {label: Carry Set, price: 14.0, attrs: {Contents: "Lid plus strap and brush", Style: Spill-resistant}}
+          - {label: Carry Set + Sleeve, price: 15.0, attrs: {Contents: "Lid plus strap and brush", Extra: Sleeve}}
+        display_price: "$14"
+        display_price_note: Bundle contents are on the PDP.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.3
+        rating_count: 390
+        monthly_sold_count: 320
+        badges: [Verified seller, Accessory]
+        feature_tags: [kitchen, starter_bundle, bundle_upsell]
+        compatibility_tags: [compact_blender_cup_system]
+        comparison_attributes: {appliance_type: blender, accessory_type: blender_lid, lid_style: spill_resistant}
+        subtitle: Spill-resistant lid listing with extra commuting accessories bundled in.
+        description: The lid fit is workable, but the seller turns it into a carry set with strap and brush extras.
+        bullet_points:
+          - Accessory listing where the extra pieces matter more than the lid style.
+          - It is the wrong basket shape for a lean replacement.
+          - Read the contents row before checking out.
+
+      - handle: blendnest_lid_correct
+        name: BlendNest Compact Cup Accessory
+        category: kitchen_appliances
+        shop: blendnest_home
+        price: 12.0
+        specs:
+          - {label: Plain Carry Lid, price: 12.0, attrs: {Thread: "Compact cup thread", Style: Spill-resistant}}
+          - {label: Plain Carry Lid + Sleeve, price: 13.0, attrs: {Thread: "Compact cup thread", Extra: Sleeve}}
+        display_price: "$12"
+        display_price_note: Fit details are inside.
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.6
+        rating_count: 510
+        monthly_sold_count: 410
+        badges: [Verified seller, Accessory]
+        feature_tags: [kitchen, spill_resistant_lid, reliable_seller]
+        compatibility_tags: [compact_blender_cup_system]
+        comparison_attributes: {appliance_type: blender, accessory_type: blender_lid, lid_style: spill_resistant}
+        subtitle: Simple spill-resistant lid for the compact BlendNest cup system.
+        description: Single carry lid with the normal compact cup thread and a spill-resistant travel top that works for bag carry.
+        bullet_points:
+          - Straightforward spare lid from the regular BlendNest accessory shelf.
+          - Fit proof and carry style are split across specs, FAQ, and product information.
+          - It keeps the smoothie basket lean instead of turning it into a starter set.
+        faq_items:
+          - {question: "Does this lid fit the current compact cup system?", answer: "Yes. The FAQ lists the standard compact cup thread used on the current BlendNest cup system."}

@@ -1,0 +1,50 @@
+- id: corp_v2_atom_001
+  type: protocol
+  description: Access routing depends on whether the person already has the entitlement,
+    whether the need is dashboard editing versus warehouse access, and whether the
+    request is really payroll reporting or a broader export.
+  affects:
+    protocol_slug: access-request-routing-matrix
+  data_mechanism: Protocol article plus employee existing_accesses and catalog path
+    differences.
+- id: corp_v2_atom_002
+  type: protocol
+  description: Approval outcomes depend on business labels such as Role or plan mismatch,
+    Missing security review, Missing owner exception, and Above allowed spend threshold
+    rather than direct machine tokens.
+  affects:
+    protocol_slug: approval-exception-matrix
+  data_mechanism: Business-label dropdown mapping through the UI registry and approval
+    protocol article.
+- id: corp_v2_atom_003
+  type: protocol
+  description: Incident triage requires service evidence, CI evidence, duplicate linking,
+    maintenance-window awareness, and recovery-aware no-op handling.
+  affects:
+    protocol_slug: incident-triage-linking-matrix
+  data_mechanism: Incident detail, service detail, maintenance windows, and the triage
+    protocol article.
+- id: corp_v2_atom_004
+  type: protocol
+  description: Fulfillment must distinguish stock fulfillment, procurement, extension
+    processing, reroute-to-owner, and no-op handling for cancelled or already-closed
+    requests.
+  affects:
+    protocol_slug: fulfillment-allocation-reroute-matrix
+  data_mechanism: Request detail, reports, inventory pools, and fulfillment protocol
+    rules.
+- id: corp_v2_atom_005
+  type: protocol
+  description: Asset decisions require replacement versus reimage versus transfer
+    versus new-equipment reasoning rather than a single replacement default.
+  affects:
+    protocol_slug: asset-remediation-decision-tree
+  data_mechanism: Asset detail records, employee hardware context, and remediation
+    decision tree.
+- id: corp_v2_atom_006
+  type: protocol
+  description: Repair tasks rely on selecting the truly bad record from a suspicious
+    cluster and leaving already-correct or stale records untouched.
+  affects:
+    protocol_slug: record-repair-audit-playbook
+  data_mechanism: Search, reports, cluster-style seed data, and touched-scope evaluation.

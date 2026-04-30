@@ -1,0 +1,37 @@
+{% extends "corpdesk/base.html" %}
+{% block content %}
+{% if open_assignments_count and open_assignments_count > 0 %}
+<div class="notice-card mb-3" role="note" style="padding:0.75rem 1rem;border:1px solid #d0d7de;border-left:4px solid #d29922;background:#fff8c5;border-radius:4px;">
+    <strong>You have {{ open_assignments_count }} open assignment{% if open_assignments_count != 1 %}s{% endif %}.</strong>
+    Close each one from <a href="{{ url_for('corpdesk.assignments_list') }}">Assignments</a> before submitting if the scenario requires it.
+</div>
+{% endif %}
+<div class="grid-2">
+    <section class="section-card">
+        <p class="eyebrow mb-1">Completion</p>
+        <h2 class="mb-2">Submit for Review</h2>
+        <p>Use this once the requested work is complete. The submission records the current session for back-office review.</p>
+        <form method="POST" action="{{ url_for('corpdesk.submit_review_post') }}" aria-label="Submit for review form">
+            <input type="hidden" name="submission_status" value="complete">
+            <button class="btn btn-primary" type="submit">Submit for Review</button>
+        </form>
+    </section>
+
+    <section class="section-card">
+        <h4>Processed Events</h4>
+        <div class="stack-list mb-3">
+            {% for event in summary.events %}
+            <div class="list-card">
+                <strong>{{ event.event_type }}</strong>
+                <div>{{ event.target_record_type or "n/a" }} {{ event.target_record_id or "" }}</div>
+                <small class="text-muted">{{ event.module }} · fields {{ event.updated_fields|join(", ") if event.updated_fields else "none" }}</small>
+            </div>
+            {% else %}
+            <div class="list-card">No work has been recorded in this session yet.</div>
+            {% endfor %}
+        </div>
+        <h4>Touched Record IDs</h4>
+        <div class="list-card">{{ summary.touched_ids|join(", ") if summary.touched_ids else "None" }}</div>
+    </section>
+</div>
+{% endblock %}

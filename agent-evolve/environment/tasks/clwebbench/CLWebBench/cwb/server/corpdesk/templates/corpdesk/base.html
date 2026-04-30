@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}CorpDesk{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('shopping.static', filename='shopping.css') }}">
+    <link rel="stylesheet" href="{{ url_for('corpdesk.static', filename='corpdesk.css') }}">
+</head>
+<body>
+    <nav class="navbar corpdesk-navbar">
+        <div class="container d-flex align-items-center gap-3">
+            <a class="navbar-brand" href="{{ url_for('corpdesk.home') }}">CorpDesk</a>
+            <form class="d-flex corpdesk-search" action="{{ url_for('corpdesk.search') }}" method="GET" aria-label="Global search">
+                <input class="form-control form-control-sm" type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="Search knowledge, assignments, catalog, people, assets, requests, incidents, approvals">
+                <button class="btn btn-light btn-sm" type="submit">Search</button>
+            </form>
+            <a class="btn btn-warning btn-sm ms-auto" href="{{ url_for('corpdesk.submit_review') }}">Submit for Review</a>
+        </div>
+    </nav>
+
+    <div class="corpdesk-subnav">
+        <div class="container corpdesk-subnav-links">
+            <a href="{{ url_for('corpdesk.home') }}">Home</a>
+            <a href="{{ url_for('corpdesk.my_work') }}">My Work</a>
+            <a href="{{ url_for('corpdesk.assignments_list') }}">Assignments</a>
+            <a href="{{ url_for('corpdesk.knowledge_list') }}">Knowledge</a>
+            <a href="{{ url_for('corpdesk.catalog_list') }}">Catalog</a>
+            <a href="{{ url_for('corpdesk.requests_list') }}">Requests</a>
+            <a href="{{ url_for('corpdesk.incidents_list') }}">Incidents</a>
+            <a href="{{ url_for('corpdesk.approvals_list') }}">Approvals</a>
+            <a href="{{ url_for('corpdesk.assets_list') }}">Assets</a>
+            <a href="{{ url_for('corpdesk.services_list') }}">Services</a>
+            <a href="{{ url_for('corpdesk.people_list') }}">People</a>
+            <a href="{{ url_for('corpdesk.reports') }}">Reports</a>
+            <span class="corpdesk-virtual-time" aria-label="Virtual current time">Virtual time: {{ virtual_now_display }}</span>
+        </div>
+    </div>
+
+    <main class="container py-4">
+        <div class="mb-3">
+            <p class="eyebrow mb-1">Employee Service Portal</p>
+            <h1 class="h3 mb-0">{{ page_title }}</h1>
+        </div>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

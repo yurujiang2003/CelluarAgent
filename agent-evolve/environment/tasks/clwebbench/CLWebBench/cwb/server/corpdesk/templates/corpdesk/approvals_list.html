@@ -1,0 +1,46 @@
+{% extends "corpdesk/base.html" %}
+{% block content %}
+<section class="section-card">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow mb-1">Decision Queue</p>
+            <h2 class="mb-2">Approvals</h2>
+            <p class="mb-0">Approval rows are intentionally sparse. You usually need to inspect the target request, the requester, and the relevant policy before deciding.</p>
+        </div>
+    </div>
+
+    <form class="grid-3 align-items-end mb-3" method="GET">
+        <div>
+            <label class="form-label" for="status">Status</label>
+            <input class="form-control" id="status" name="status" value="{{ active_status }}" placeholder="pending, approved, rejected">
+        </div>
+        <div>
+            <label class="form-label" for="q">Search</label>
+            <input class="form-control" id="q" name="q" value="{{ active_query }}" placeholder="approval, requester, catalog item">
+        </div>
+        <div>
+            <button class="btn btn-primary" type="submit">Filter</button>
+        </div>
+    </form>
+    <div class="table-wrap">
+        <table class="table corpdesk-table">
+            <thead><tr><th>Record</th><th>Title</th><th>Catalog item</th><th>Requester</th><th>Status</th><th>Required role</th><th>Workbench</th></tr></thead>
+            <tbody>
+                {% for approval in approvals %}
+                <tr>
+                    <td><a href="{{ url_for('corpdesk.approval_detail', record_id=approval.record_id) }}">{{ approval.record_id }}</a></td>
+                    <td>{{ approval.title }}</td>
+                    <td>{% if approval.target_request and approval.target_request.catalog_item %}{{ approval.target_request.catalog_item.name }}{% else %}—{% endif %}</td>
+                    <td>{% if approval.target_request and approval.target_request.employee %}<a href="{{ url_for('corpdesk.people_detail', employee_id=approval.target_request.employee.id) }}">{{ approval.target_request.employee.name }}</a>{% else %}—{% endif %}</td>
+                    <td>{{ approval.approval_status_label }}</td>
+                    <td>{{ approval.required_role|replace("_", " ")|title }}</td>
+                    <td><a href="{{ url_for('corpdesk.approval_workbench', record_id=approval.record_id) }}">Open workbench</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-muted">No approvals matched the current filter.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

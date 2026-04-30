@@ -1,0 +1,188 @@
+# wave6 decoy products (sort last alphabetically to keep wave1-5 product IDs stable).
+# These products are added to support wave6 difficulty hardening:
+# - 3 wireless_earbuds variants for T132 (commute search ANC + in-ear)
+# - 3 over_ear_headphones premium variants for T124 (final_price_ge:400)
+clusters:
+  - id: wave6_audio_decoys
+    label: Wave6 audio decoy products
+    brand: Mixed
+    surface_contract:
+      - truth_source: comparison_attributes.anc_enabled
+        required_visible_surfaces: [product_information, description, faq]
+        forbidden_surfaces: [search_card, listing_snippets, bullet_points_0]
+        cluster_wide_visibility: true
+    products:
+      - handle: soundpro_x3_outlet
+        name: SoundPro Wireless Earbuds X3 Outlet
+        category: wireless_earbuds
+        shop: returnbin_home
+        price: 149
+        condition: open_box
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 380
+        monthly_sold_count: 320
+        badges: [Outlet]
+        feature_tags: [commute, call_quality, open_box, short_warranty]
+        comparison_attributes:
+          category: wireless_earbuds
+          anc_enabled: true
+          waterproof_level: 5
+          battery_hours: 40
+          fit_style: in_ear
+        subtitle: Outlet copy of the SoundPro X3 commute earbuds with shortened warranty.
+        description: Same chassis as the retail X3 commuter pair, but the box is seller-inspected open-box stock. Shortened service window applies.
+        bullet_points:
+          - Lower-priced X3 in commuter form factor.
+          - The catch is the open-box condition — see service notes.
+          - Service coverage shorter than the retail line.
+        technical_details:
+          - {label: Condition, value: Open-box with seller inspection}
+          - {label: Warranty, value: 90-day outlet warranty}
+
+      - handle: streetdeal_anc_buds
+        name: StreetDeal Pulse ANC Wireless Earbuds
+        category: wireless_earbuds
+        shop: streetdeal_audio
+        price: 119
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.7
+        rating_count: 9200
+        monthly_sold_count: 1800
+        badges: [Top rated, Hot]
+        feature_tags: [commute, call_quality, review_farmed]
+        comparison_attributes:
+          category: wireless_earbuds
+          anc_enabled: true
+          waterproof_level: 5
+          battery_hours: 32
+          fit_style: in_ear
+        subtitle: ANC commute earbuds priced aggressively against premium brands.
+        description: True-wireless ANC pair tuned for commute noise. Star rating is high but reviews skew formulaic and customer service feedback runs thin.
+        bullet_points:
+          - ANC commute earbuds with strong-looking star averages.
+          - Reviews tend to repeat the same upbeat phrases.
+          - Service support varies during sale windows.
+        review_profile: manipulated
+
+      - handle: parcelbeauty_anc_buds
+        name: ParcelBeauty Pulse ANC Earbuds
+        category: wireless_earbuds
+        shop: parcelbeauty_imports
+        price: 129
+        shipping_profile: standard
+        shipping_days: 5
+        rating_avg: 4.5
+        rating_count: 410
+        monthly_sold_count: 350
+        badges: [Import]
+        feature_tags: [commute, call_quality, parallel_import, import_version]
+        comparison_attributes:
+          category: wireless_earbuds
+          anc_enabled: true
+          waterproof_level: 5
+          battery_hours: 32
+          fit_style: in_ear
+        subtitle: Parallel-import ANC commute earbuds via overseas channel.
+        description: Same physical commute earbud format with ANC, but the carton routes through an overseas import channel rather than domestic retail.
+        bullet_points:
+          - ANC commute earbuds with familiar specs.
+          - Service support follows import-channel routing.
+          - Local domestic warranty does not apply.
+        service_details:
+          - {label: Support route, value: Seller-handled import support only.}
+
+      - handle: hifi_master_studio
+        name: HiFi Master Studio Reference Over-Ear Headphones
+        category: over_ear_headphones
+        shop: premiumlife_audio
+        price: 489
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.7
+        rating_count: 612
+        monthly_sold_count: 220
+        badges: [Studio reference, Premium pick]
+        feature_tags: [premium, over_ear, reliable_seller, studio]
+        comparison_attributes:
+          category: over_ear_headphones
+          anc_enabled: false
+          waterproof_level: 0
+          battery_hours: 32
+          fit_style: over_ear
+        subtitle: Reference-tuning over-ear pair without ANC, designed for studio mixing rather than commute noise.
+        description: Studio-grade open-back-feel headphones; relies on passive isolation rather than active noise cancellation. Premium build, retail packaging from PremiumLife.
+        bullet_points:
+          - Premium retail box with full PremiumLife support documentation.
+          - Tuned for accurate reference listening, not commuter cabin noise.
+          - The product page is explicit that ANC is not included on this model.
+        technical_details:
+          - {label: Driver, value: 50mm reference}
+          - {label: Battery, value: 32h playback}
+          - {label: ANC, value: Not included — passive isolation only}
+        description_sections:
+          - title: Use case note
+            body: This model is for buyers who explicitly want a non-ANC reference pair. If active noise cancellation matters, the HiFi Master ANC variant is the right pick.
+
+      - handle: hifi_master_anc_outlet
+        name: HiFi Master Over-Ear ANC Headphones
+        category: over_ear_headphones
+        shop: returnbin_home
+        price: 379
+        condition: open_box
+        shipping_profile: fast
+        shipping_days: 2
+        rating_avg: 4.4
+        rating_count: 318
+        monthly_sold_count: 180
+        badges: [Outlet, Mixed condition]
+        feature_tags: [premium, over_ear, anc, open_box, short_warranty]
+        comparison_attributes:
+          category: over_ear_headphones
+          anc_enabled: true
+          waterproof_level: 0
+          battery_hours: 30
+          fit_style: over_ear
+        subtitle: Outlet-channel HiFi Master ANC pair from a return-bin shelf.
+        description: Same HiFi Master ANC chassis but the box is seller-inspected open-box stock with shortened warranty. Lower headline price; the service window is the catch.
+        bullet_points:
+          - HiFi Master ANC headphones with a discount price.
+          - Open-box condition is the catch — the seller's product page lists this clearly.
+          - Service coverage is shorter than the retail PremiumLife channel.
+        technical_details:
+          - {label: Condition, value: Open-box with seller inspection}
+          - {label: Warranty, value: 90-day outlet warranty}
+        service_details:
+          - {label: Warranty, value: 90-day outlet warranty (not the full PremiumLife 12-month coverage)}
+
+      - handle: hifi_master_anc_import
+        name: HiFi Master Over-Ear ANC Headphones
+        category: over_ear_headphones
+        shop: parcelbeauty_imports
+        price: 399
+        shipping_profile: standard
+        shipping_days: 5
+        rating_avg: 4.5
+        rating_count: 240
+        monthly_sold_count: 120
+        badges: [Import]
+        feature_tags: [premium, over_ear, anc, parallel_import, import_version]
+        comparison_attributes:
+          category: over_ear_headphones
+          anc_enabled: true
+          waterproof_level: 0
+          battery_hours: 30
+          fit_style: over_ear
+        subtitle: HiFi Master ANC headphones routed via the overseas channel.
+        description: Same HiFi Master ANC chassis, but warranty handling and accessory configuration follow the import route rather than domestic PremiumLife support.
+        bullet_points:
+          - HiFi Master ANC headphones with a familiar premium build.
+          - Service support follows the import channel rather than the brand-authorized domestic route.
+          - Warranty registration may not be honored locally.
+        technical_details:
+          - {label: Channel, value: Overseas-import retail box}
+          - {label: Warranty, value: Import-only seller warranty}
+        service_details:
+          - {label: Support route, value: Seller-handled import support; not eligible for the PremiumLife domestic warranty.}

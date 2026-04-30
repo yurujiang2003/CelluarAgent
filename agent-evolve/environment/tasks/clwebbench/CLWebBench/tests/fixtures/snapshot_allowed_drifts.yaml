@@ -1,0 +1,90 @@
+# =============================================================================
+# Snapshot regression allow-list.
+#
+# Any deviation from tests/fixtures/shopping_eval_snapshots.json must be
+# explicitly declared here with a rationale and reviewed. Any undeclared drift
+# fails tests/test_snapshot_regression.py.
+#
+# Entry schema:
+#   - task_id: shop_iccl1_XXX
+#     example_name: <valid/invalid example name>
+#     kind: valid | invalid
+#     fields:                 # list of fields allowed to differ from baseline
+#       - correct
+#       - binary_reward
+#       - fractional_reward
+#       - matched_points
+#       - total_points
+#       - details             # substring match; require declaring new reason_contains
+#     rationale: |
+#       Why the legacy behavior was a bug; what Phase introduced the change.
+#     phase: phase_2 | phase_3 | phase_4 | phase_5 | phase_6
+# =============================================================================
+drifts:
+  - task_id: shop_iccl1_013
+    example_name: Charger pair from different shops
+    kind: invalid
+    fields:
+      - details
+    rationale: |
+      The coupon-optimality message now comes from the shared best_price_plan
+      primitive and reports the true reachable final price plus coupon count,
+      rather than the older "max discount only" wording.
+    phase: phase_6
+  - task_id: shop_iccl1_014
+    example_name: Two-store oral-care pair
+    kind: invalid
+    fields:
+      - details
+    rationale: |
+      Coupon-optimality details now reflect the actual cheapest reachable
+      checkout price on the chosen basket instead of the legacy discount-only
+      summary.
+    phase: phase_6
+  - task_id: shop_iccl1_015
+    example_name: Kettle plus unrelated item
+    kind: invalid
+    fields:
+      - details
+    rationale: |
+      The basket coupon explanation and cheapest-satisfying comparison are now
+      both produced by the shared pricing engine, which changed the textual
+      explanation and corrected the reference alternative.
+    phase: phase_6
+  - task_id: shop_iccl1_016
+    example_name: Starter kit across two shops
+    kind: invalid
+    fields:
+      - details
+    rationale: |
+      Coupon-optimality details now report the true best reachable final price
+      under the shared pricing engine.
+    phase: phase_6
+  - task_id: shop_iccl1_017
+    example_name: Pour-over trio across shops
+    kind: invalid
+    fields:
+      - details
+    rationale: |
+      Coupon-optimality details now report the true best reachable final price
+      under the shared pricing engine.
+    phase: phase_6
+  - task_id: shop_iccl1_018
+    example_name: Serum plus unrelated kitchen item
+    kind: invalid
+    fields:
+      - details
+    rationale: |
+      Coupon-optimality details now report the true best reachable final price
+      under the shared pricing engine.
+    phase: phase_6
+  - task_id: shop_iccl1_023
+    example_name: Teaser-price earbuds re-picked
+    kind: invalid
+    fields:
+      - details
+    rationale: |
+      The cheapest-satisfying comparison now prices alternatives with the same
+      shared pricing primitive used elsewhere, so the explanatory reference
+      price changed even though correctness did not.
+    phase: phase_6

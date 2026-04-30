@@ -1,0 +1,54 @@
+namespace: coupon
+description: |
+  Coupon catalog entries. In Phase 1 this is a direct schema mirror of
+  data/shopping/coupons.json. Phase 2 replaces the discount_type / min_spend
+  / applicable_*_ids fields with a trigger predicate + effect in
+  data/shopping/ontology/rules/coupons.yaml.
+
+fields:
+  id:
+    kind: string
+    required: true
+  name:
+    kind: string
+    required: true
+  source:
+    kind: enum
+    values_ref: coupon_sources
+    required: true
+  shop_id:
+    kind: ref
+    namespace: shop
+    notes: "Required when source == shop."
+  discount_type:
+    kind: enum
+    values_ref: coupon_discount_types
+    required: true
+  discount_value:
+    kind: float
+    min: 0.0
+  min_spend:
+    kind: float
+    min: 0.0
+    default: 0.0
+  applicable_shop_ids:
+    kind: list
+    element_kind: ref
+    element_namespace: shop
+    optional: true
+  applicable_product_ids:
+    kind: list
+    element_kind: ref
+    element_namespace: item
+    optional: true
+  stackable:
+    kind: bool
+    default: true
+  claim_method:
+    kind: enum
+    values_ref: coupon_claim_methods
+    default: direct
+  claim_cta:
+    kind: string
+  eligibility_note:
+    kind: string

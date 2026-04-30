@@ -1,0 +1,65 @@
+{% extends "corpdesk/base.html" %}
+{% block title %}{{ service.name }}{% endblock %}
+{% block content %}
+<div class="grid-2">
+    <section class="section-card">
+        <p class="eyebrow mb-1">Service Detail</p>
+        <h2 class="mb-2">{{ service.name }}</h2>
+        <p>{{ service.description }}</p>
+        <dl class="description-list mb-3">
+            <dt>Service ID</dt><dd>{{ service.id }}</dd>
+            <dt>Owner team</dt><dd>{{ service.owner_team }}</dd>
+            <dt>Criticality</dt><dd>{{ service.criticality }}</dd>
+            <dt>Supported locations</dt><dd>{{ service.supported_locations|join(", ") }}</dd>
+        </dl>
+        {% if maintenance_windows %}
+        <h4>Maintenance windows</h4>
+        <div class="stack-list">
+            {% for window in maintenance_windows %}
+            <div class="list-card">
+                <strong>{{ window.name }}</strong>
+                <div>{{ window.starts_at }} to {{ window.ends_at }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </section>
+    <section class="section-card">
+        <h4>Related knowledge</h4>
+        <div class="stack-list mb-3">
+            {% for article in related_articles %}
+            <a class="list-card" href="{{ url_for('corpdesk.knowledge_article', slug=article.slug) }}">
+                <strong>{{ article.title }}</strong>
+                <div>{{ article.summary }}</div>
+            </a>
+            {% else %}
+            <div class="list-card">No service knowledge linked.</div>
+            {% endfor %}
+        </div>
+
+        <h4>Related configuration items</h4>
+        <div class="stack-list mb-3">
+            {% for ci in related_cis %}
+            <a class="list-card" href="{{ url_for('corpdesk.asset_detail', asset_id=ci.id) }}">
+                <strong>{{ ci.id }}</strong>
+                <div>{{ ci.name }}</div>
+            </a>
+            {% else %}
+            <div class="list-card">No related configuration items.</div>
+            {% endfor %}
+        </div>
+
+        <h4>Open incidents for this service</h4>
+        <div class="stack-list">
+            {% for incident in related_incidents %}
+            <a class="list-card" href="{{ url_for('corpdesk.incident_detail', record_id=incident.record_id) }}">
+                <strong>{{ incident.record_id }}</strong>
+                <div>{{ incident.title }}</div>
+            </a>
+            {% else %}
+            <div class="list-card">No incidents linked to this service.</div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

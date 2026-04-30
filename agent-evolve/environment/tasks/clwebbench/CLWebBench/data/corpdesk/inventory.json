@@ -1,0 +1,578 @@
+[
+  {
+    "pool_id": "POOL-LAP-LEN14-BER",
+    "inventory_sku": "SKU-LAP-LEN14",
+    "location": "Berlin",
+    "available_quantity": 4,
+    "lead_time_days": 0,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-LEN14-LON",
+    "inventory_sku": "SKU-LAP-LEN14",
+    "location": "London",
+    "available_quantity": 1,
+    "lead_time_days": 0,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-LEN14-NEW",
+    "inventory_sku": "SKU-LAP-LEN14",
+    "location": "New York",
+    "available_quantity": 1,
+    "lead_time_days": 0,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-LEN14-SAN",
+    "inventory_sku": "SKU-LAP-LEN14",
+    "location": "San Francisco",
+    "available_quantity": 3,
+    "lead_time_days": 0,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-LEN14-SIN",
+    "inventory_sku": "SKU-LAP-LEN14",
+    "location": "Singapore",
+    "available_quantity": 2,
+    "lead_time_days": 0,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-LEN14-TOK",
+    "inventory_sku": "SKU-LAP-LEN14",
+    "location": "Tokyo",
+    "available_quantity": 2,
+    "lead_time_days": 0,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-LEN15-BER",
+    "inventory_sku": "SKU-LAP-LEN15",
+    "location": "Berlin",
+    "available_quantity": 1,
+    "lead_time_days": 1,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-LEN15-LON",
+    "inventory_sku": "SKU-LAP-LEN15",
+    "location": "London",
+    "available_quantity": 2,
+    "lead_time_days": 1,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-LEN15-NEW",
+    "inventory_sku": "SKU-LAP-LEN15",
+    "location": "New York",
+    "available_quantity": 3,
+    "lead_time_days": 1,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-LEN15-SAN",
+    "inventory_sku": "SKU-LAP-LEN15",
+    "location": "San Francisco",
+    "available_quantity": 2,
+    "lead_time_days": 1,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-LEN15-SIN",
+    "inventory_sku": "SKU-LAP-LEN15",
+    "location": "Singapore",
+    "available_quantity": 1,
+    "lead_time_days": 1,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-LEN15-TOK",
+    "inventory_sku": "SKU-LAP-LEN15",
+    "location": "Tokyo",
+    "available_quantity": 2,
+    "lead_time_days": 1,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-MAC14-BER",
+    "inventory_sku": "SKU-LAP-MAC14",
+    "location": "Berlin",
+    "available_quantity": 0,
+    "lead_time_days": 4,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-MAC14-LON",
+    "inventory_sku": "SKU-LAP-MAC14",
+    "location": "London",
+    "available_quantity": 1,
+    "lead_time_days": 4,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-MAC14-NEW",
+    "inventory_sku": "SKU-LAP-MAC14",
+    "location": "New York",
+    "available_quantity": 2,
+    "lead_time_days": 4,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-MAC14-SAN",
+    "inventory_sku": "SKU-LAP-MAC14",
+    "location": "San Francisco",
+    "available_quantity": 1,
+    "lead_time_days": 4,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-MAC14-SIN",
+    "inventory_sku": "SKU-LAP-MAC14",
+    "location": "Singapore",
+    "available_quantity": 1,
+    "lead_time_days": 4,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-MAC14-TOK",
+    "inventory_sku": "SKU-LAP-MAC14",
+    "location": "Tokyo",
+    "available_quantity": 0,
+    "lead_time_days": 4,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-X1-BER",
+    "inventory_sku": "SKU-LAP-X1",
+    "location": "Berlin",
+    "available_quantity": 1,
+    "lead_time_days": 2,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-X1-LON",
+    "inventory_sku": "SKU-LAP-X1",
+    "location": "London",
+    "available_quantity": 2,
+    "lead_time_days": 2,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-X1-NEW",
+    "inventory_sku": "SKU-LAP-X1",
+    "location": "New York",
+    "available_quantity": 1,
+    "lead_time_days": 2,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-X1-SAN",
+    "inventory_sku": "SKU-LAP-X1",
+    "location": "San Francisco",
+    "available_quantity": 1,
+    "lead_time_days": 2,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-X1-SIN",
+    "inventory_sku": "SKU-LAP-X1",
+    "location": "Singapore",
+    "available_quantity": 2,
+    "lead_time_days": 2,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-LAP-X1-TOK",
+    "inventory_sku": "SKU-LAP-X1",
+    "location": "Tokyo",
+    "available_quantity": 1,
+    "lead_time_days": 2,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-MON-27-BER",
+    "inventory_sku": "SKU-MON-27",
+    "location": "Berlin",
+    "available_quantity": 3,
+    "lead_time_days": 1,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-MON-27-LON",
+    "inventory_sku": "SKU-MON-27",
+    "location": "London",
+    "available_quantity": 1,
+    "lead_time_days": 1,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-MON-27-NEW",
+    "inventory_sku": "SKU-MON-27",
+    "location": "New York",
+    "available_quantity": 2,
+    "lead_time_days": 1,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-MON-27-SAN",
+    "inventory_sku": "SKU-MON-27",
+    "location": "San Francisco",
+    "available_quantity": 3,
+    "lead_time_days": 1,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-MON-27-SIN",
+    "inventory_sku": "SKU-MON-27",
+    "location": "Singapore",
+    "available_quantity": 1,
+    "lead_time_days": 1,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-MON-27-TOK",
+    "inventory_sku": "SKU-MON-27",
+    "location": "Tokyo",
+    "available_quantity": 2,
+    "lead_time_days": 1,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-MON-34-BER",
+    "inventory_sku": "SKU-MON-34",
+    "location": "Berlin",
+    "available_quantity": 0,
+    "lead_time_days": 4,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-MON-34-LON",
+    "inventory_sku": "SKU-MON-34",
+    "location": "London",
+    "available_quantity": 1,
+    "lead_time_days": 4,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-MON-34-NEW",
+    "inventory_sku": "SKU-MON-34",
+    "location": "New York",
+    "available_quantity": 1,
+    "lead_time_days": 4,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-MON-34-SAN",
+    "inventory_sku": "SKU-MON-34",
+    "location": "San Francisco",
+    "available_quantity": 1,
+    "lead_time_days": 4,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-MON-34-SIN",
+    "inventory_sku": "SKU-MON-34",
+    "location": "Singapore",
+    "available_quantity": 1,
+    "lead_time_days": 4,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-MON-34-TOK",
+    "inventory_sku": "SKU-MON-34",
+    "location": "Tokyo",
+    "available_quantity": 1,
+    "lead_time_days": 4,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-MON-4K-BER",
+    "inventory_sku": "SKU-MON-4K",
+    "location": "Berlin",
+    "available_quantity": 1,
+    "lead_time_days": 3,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-MON-4K-LON",
+    "inventory_sku": "SKU-MON-4K",
+    "location": "London",
+    "available_quantity": 1,
+    "lead_time_days": 3,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-MON-4K-NEW",
+    "inventory_sku": "SKU-MON-4K",
+    "location": "New York",
+    "available_quantity": 1,
+    "lead_time_days": 3,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-MON-4K-SAN",
+    "inventory_sku": "SKU-MON-4K",
+    "location": "San Francisco",
+    "available_quantity": 1,
+    "lead_time_days": 3,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-MON-4K-SIN",
+    "inventory_sku": "SKU-MON-4K",
+    "location": "Singapore",
+    "available_quantity": 1,
+    "lead_time_days": 3,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-MON-4K-TOK",
+    "inventory_sku": "SKU-MON-4K",
+    "location": "Tokyo",
+    "available_quantity": 1,
+    "lead_time_days": 3,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-PHONE-SE-BER",
+    "inventory_sku": "SKU-PHONE-SE",
+    "location": "Berlin",
+    "available_quantity": 2,
+    "lead_time_days": 0,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-PHONE-SE-LON",
+    "inventory_sku": "SKU-PHONE-SE",
+    "location": "London",
+    "available_quantity": 2,
+    "lead_time_days": 0,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-PHONE-SE-NEW",
+    "inventory_sku": "SKU-PHONE-SE",
+    "location": "New York",
+    "available_quantity": 1,
+    "lead_time_days": 0,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-PHONE-SE-SAN",
+    "inventory_sku": "SKU-PHONE-SE",
+    "location": "San Francisco",
+    "available_quantity": 2,
+    "lead_time_days": 0,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-PHONE-SE-SIN",
+    "inventory_sku": "SKU-PHONE-SE",
+    "location": "Singapore",
+    "available_quantity": 2,
+    "lead_time_days": 0,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-PHONE-SE-TOK",
+    "inventory_sku": "SKU-PHONE-SE",
+    "location": "Tokyo",
+    "available_quantity": 1,
+    "lead_time_days": 0,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-PHONE-15-BER",
+    "inventory_sku": "SKU-PHONE-15",
+    "location": "Berlin",
+    "available_quantity": 0,
+    "lead_time_days": 3,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-PHONE-15-LON",
+    "inventory_sku": "SKU-PHONE-15",
+    "location": "London",
+    "available_quantity": 1,
+    "lead_time_days": 3,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-PHONE-15-NEW",
+    "inventory_sku": "SKU-PHONE-15",
+    "location": "New York",
+    "available_quantity": 1,
+    "lead_time_days": 3,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-PHONE-15-SAN",
+    "inventory_sku": "SKU-PHONE-15",
+    "location": "San Francisco",
+    "available_quantity": 1,
+    "lead_time_days": 3,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-PHONE-15-SIN",
+    "inventory_sku": "SKU-PHONE-15",
+    "location": "Singapore",
+    "available_quantity": 1,
+    "lead_time_days": 3,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-PHONE-15-TOK",
+    "inventory_sku": "SKU-PHONE-15",
+    "location": "Tokyo",
+    "available_quantity": 0,
+    "lead_time_days": 3,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-PHONE-16PRO-BER",
+    "inventory_sku": "SKU-PHONE-16PRO",
+    "location": "Berlin",
+    "available_quantity": 0,
+    "lead_time_days": 4,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-PHONE-16PRO-LON",
+    "inventory_sku": "SKU-PHONE-16PRO",
+    "location": "London",
+    "available_quantity": 1,
+    "lead_time_days": 4,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-PHONE-16PRO-NEW",
+    "inventory_sku": "SKU-PHONE-16PRO",
+    "location": "New York",
+    "available_quantity": 1,
+    "lead_time_days": 4,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-PHONE-16PRO-SAN",
+    "inventory_sku": "SKU-PHONE-16PRO",
+    "location": "San Francisco",
+    "available_quantity": 1,
+    "lead_time_days": 4,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-PHONE-16PRO-SIN",
+    "inventory_sku": "SKU-PHONE-16PRO",
+    "location": "Singapore",
+    "available_quantity": 1,
+    "lead_time_days": 4,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-PHONE-16PRO-TOK",
+    "inventory_sku": "SKU-PHONE-16PRO",
+    "location": "Tokyo",
+    "available_quantity": 0,
+    "lead_time_days": 4,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-DOCK-USBC-BER",
+    "inventory_sku": "SKU-DOCK-USBC",
+    "location": "Berlin",
+    "available_quantity": 4,
+    "lead_time_days": 0,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-DOCK-USBC-LON",
+    "inventory_sku": "SKU-DOCK-USBC",
+    "location": "London",
+    "available_quantity": 2,
+    "lead_time_days": 0,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-DOCK-USBC-NEW",
+    "inventory_sku": "SKU-DOCK-USBC",
+    "location": "New York",
+    "available_quantity": 1,
+    "lead_time_days": 0,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-DOCK-USBC-SAN",
+    "inventory_sku": "SKU-DOCK-USBC",
+    "location": "San Francisco",
+    "available_quantity": 4,
+    "lead_time_days": 0,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-DOCK-USBC-SIN",
+    "inventory_sku": "SKU-DOCK-USBC",
+    "location": "Singapore",
+    "available_quantity": 2,
+    "lead_time_days": 0,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-DOCK-USBC-TOK",
+    "inventory_sku": "SKU-DOCK-USBC",
+    "location": "Tokyo",
+    "available_quantity": 1,
+    "lead_time_days": 0,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-DOCK-TBT-BER",
+    "inventory_sku": "SKU-DOCK-TBT",
+    "location": "Berlin",
+    "available_quantity": 1,
+    "lead_time_days": 2,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-DOCK-TBT-LON",
+    "inventory_sku": "SKU-DOCK-TBT",
+    "location": "London",
+    "available_quantity": 2,
+    "lead_time_days": 2,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-DOCK-TBT-NEW",
+    "inventory_sku": "SKU-DOCK-TBT",
+    "location": "New York",
+    "available_quantity": 2,
+    "lead_time_days": 2,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-DOCK-TBT-SAN",
+    "inventory_sku": "SKU-DOCK-TBT",
+    "location": "San Francisco",
+    "available_quantity": 1,
+    "lead_time_days": 2,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-DOCK-TBT-SIN",
+    "inventory_sku": "SKU-DOCK-TBT",
+    "location": "Singapore",
+    "available_quantity": 1,
+    "lead_time_days": 2,
+    "low_stock_threshold": 1
+  },
+  {
+    "pool_id": "POOL-DOCK-TBT-TOK",
+    "inventory_sku": "SKU-DOCK-TBT",
+    "location": "Tokyo",
+    "available_quantity": 1,
+    "lead_time_days": 2,
+    "low_stock_threshold": 1
+  }
+]

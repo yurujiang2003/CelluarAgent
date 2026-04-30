@@ -1,0 +1,59 @@
+{% extends "shopping/base.html" %}
+{% block title %}Orders - BestDeal{% endblock %}
+
+{% block content %}
+<div class="page-header mb-3">
+    <h4 class="mb-1">Orders</h4>
+    <p class="text-muted mb-0">Track fulfillment progress and open order details for support options.</p>
+</div>
+
+{% if orders %}
+<div class="order-list">
+    {% for order in orders|reverse %}
+    <article class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <div class="fw-bold">
+                    {% for item in order["items"] %}
+                    <a href="{{ url_for('shopping.product_detail', pid=item.product_id) }}" class="text-decoration-none me-2">{{ item.product_name }}{% if item.quantity > 1 %} ×{{ item.quantity }}{% endif %}</a>
+                    {% endfor %}
+                </div>
+                <div class="text-muted small">{{ order.placed_at_display }}</div>
+            </div>
+            <span class="badge bg-info">{{ order.fulfillment_status_label }}</span>
+        </div>
+        <div class="card-body">
+            <div class="order-summary-grid mb-2">
+                <div>
+                    <div class="text-muted small">Total paid</div>
+                    <div class="fw-bold">${{ "%.2f"|format(order.final_price) }}</div>
+                </div>
+                <div>
+                    <div class="text-muted small">Items</div>
+                    <div>{{ order["items"]|length }}</div>
+                </div>
+                <div>
+                    <div class="text-muted small">Estimated delivery</div>
+                    <div>{{ order.estimated_delivery_display }}</div>
+                </div>
+            </div>
+            {% if order.latest_request_summary %}
+            <p class="small text-muted mb-2">Latest support request: {{ order.latest_request_summary }}</p>
+            {% endif %}
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{{ url_for('shopping.order_detail', oid=order.order_id) }}" class="btn btn-outline-secondary btn-sm">
+                    View order details
+                </a>
+                <form method="POST" action="{{ url_for('shopping.order_buy_again', oid=order.order_id) }}">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Buy again</button>
+                </form>
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">No orders yet.</p>
+<a href="{{ url_for('shopping.index') }}" class="btn btn-outline-primary">Start shopping</a>
+{% endif %}
+{% endblock %}

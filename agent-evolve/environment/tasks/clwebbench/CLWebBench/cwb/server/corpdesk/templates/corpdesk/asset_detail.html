@@ -1,0 +1,61 @@
+{% extends "corpdesk/base.html" %}
+{% block title %}{{ asset.id }}{% endblock %}
+{% block content %}
+<div class="grid-2">
+    <section class="section-card">
+        <div class="page-header">
+            <div>
+                <p class="eyebrow mb-1">Asset Detail</p>
+                <h2 class="mb-2">{{ asset.id }}</h2>
+            </div>
+        </div>
+        <p>{{ asset.name }}</p>
+        <dl class="description-list">
+            <dt>Kind</dt><dd>{{ asset.asset_kind }}</dd>
+            <dt>Type</dt><dd>{{ asset.asset_type }}</dd>
+            <dt>Status</dt><dd>{{ asset.status }}</dd>
+            <dt>Location</dt><dd>{{ asset.location }}</dd>
+            <dt>Warranty</dt><dd>{{ asset.warranty_status }}</dd>
+            <dt>Refresh eligible</dt><dd>{{ "Yes" if asset.refresh_eligible else "No" }}</dd>
+            <dt>Assigned employee</dt><dd>{% if employee %}<a href="{{ url_for('corpdesk.people_detail', employee_id=employee.id) }}">{{ employee.name }}</a>{% else %}—{% endif %}</dd>
+            <dt>Linked service</dt><dd>{% if asset.linked_service_id %}<a href="{{ url_for('corpdesk.service_detail', service_id=asset.linked_service_id) }}">{{ asset.linked_service_id }}</a>{% else %}—{% endif %}</dd>
+            <dt>Replacement item</dt><dd>{{ replacement_item.name if replacement_item else "—" }}</dd>
+        </dl>
+        {% if action_items %}
+        <h4>Available actions</h4>
+        <div class="stack-list">
+            {% for item in action_items %}
+            <a class="list-card" href="{% if replacement_item and item.id == replacement_item.id %}{{ url_for('corpdesk.asset_replacement_workbench', asset_id=asset.id) }}{% else %}{{ url_for('corpdesk.asset_action_workbench', asset_id=asset.id, item_slug=item.slug) }}{% endif %}">
+                <strong>{{ item.name }}</strong>
+                <div>{{ item.summary }}</div>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </section>
+    <section class="section-card">
+        <h4>Related requests</h4>
+        <div class="stack-list mb-3">
+            {% for record in related_requests %}
+            <a class="list-card" href="{{ url_for('corpdesk.request_detail', record_id=record.record_id) }}">
+                <strong>{{ record.record_id }}</strong>
+                <div>{{ record.title }}</div>
+            </a>
+            {% else %}
+            <div class="list-card">No related requests.</div>
+            {% endfor %}
+        </div>
+        {% if maintenance_windows %}
+        <h4>Maintenance windows</h4>
+        <div class="stack-list">
+            {% for window in maintenance_windows %}
+            <div class="list-card">
+                <strong>{{ window.name }}</strong>
+                <div>{{ window.starts_at }} to {{ window.ends_at }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

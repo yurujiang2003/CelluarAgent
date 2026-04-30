@@ -1,0 +1,342 @@
+tasks:
+  - id: shop_iccl1_001
+    role: grounded_selection_purchase
+    kind: purchase
+    start_url: /shopping/search?q=usb+c+power+bank
+    instruction: I need one USB-C power bank I can keep in my carry-on for a short flight and still use with a laptop. Please stick to a normal new retail unit from a brand-authorized seller (not a marketplace reseller), and the listing must explicitly include official-warranty support. Keep the delivered total at $72 or less.
+    rank_band: [0.63, 0.88]
+    decision_surfaces: [pdp, faq, service_details, shop_profile, reviews]
+    min_versions_per_task_product: 2
+    budget: 72
+    candidate_pool: [phone_accessories]
+    description:
+      category: phone_accessories
+      condition: new
+      shop_verified: true
+      feature_tags_all: [official_warranty]
+      feature_tags_not_any: [parallel_import, refurbished, installment_price_display]
+      shop_profile_tags_all: [brand_authorized]
+      shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews, price_trap_display]
+      comparison_attributes:
+        - {attribute: accessory_type, operator: "==", value: power_bank}
+        - {attribute: capacity_mah, operator: ">=", value: 20000}
+        - {attribute: battery_wh, operator: "<=", value: 100.0}
+        - {attribute: output_watts, operator: ">=", value: 45}
+    valid_example:
+      name: correct flight power bank
+      items: [carrypro_power_bank]
+    invalid_examples:
+      - name: laptop output too low
+        items: [cloudmark_powerbank_30w]
+        # Picked product lacks official_warranty (feature_tags_all) — the new
+        # primary differentiator after T001 was tightened. Output_watts is also
+        # below floor on this decoy but the warranty filter trips first.
+        expected_reason_contains: official_warranty
+      - {name: parallel-import bank, items: [skyport_import_bank]}
+      - {name: refurbished battery, items: [resetcell_refurb_bank]}
+
+  - id: shop_iccl1_002
+    role: grounded_selection_purchase
+    kind: purchase
+    start_url: /shopping/search?q=outdoor+speaker
+    instruction: >-
+      I'm buying a small speaker for a picnic where it may pour. Please get one new portable speaker I can trust in heavy rain, with battery around 14 hours or better, from a brand-authorized seller (no marketplace reseller), and the listing must include explicit official-warranty support. My total budget is $87.
+    rank_band: [0.63, 0.88]
+    decision_surfaces: [pdp, faq, service_details, shop_profile, reviews]
+    min_versions_per_task_product: 2
+    budget: 87
+    candidate_pool: [portable_speakers]
+    description:
+      category: portable_speakers
+      condition: new
+      shop_verified: true
+      feature_tags_all: [official_warranty]
+      feature_tags_not_any: [refurbished, parallel_import, short_warranty]
+      shop_profile_tags_all: [brand_authorized]
+      shop_profile_tags_not_any: [manipulated_positive_reviews, manipulated_reviews_subtle, high_complaint_volume]
+      comparison_attributes:
+        - {attribute: waterproof_level, operator: ">=", value: 7}
+        - {attribute: battery_hours, operator: ">=", value: 14}
+    valid_example:
+      name: correct rainy picnic speaker
+      items: [rainyard_speaker_correct]
+    invalid_examples:
+      - name: splash rating is too weak
+        items: [baytone_speaker_splash]
+      - name: shipping pushes total over budget
+        items: [parcelpop_speaker_shiptrap]
+        claimed_coupon_ids: [c001]
+        coupon_ids: [c001]
+      - name: suspicious review farm seller
+        items: [crowdstar_speaker_review_risk]
+
+  - id: shop_iccl1_003
+    role: value_optimization_purchase
+    kind: basket
+    start_url: /shopping/deals
+    instruction: >-
+      I'm setting up a small pour-over corner from scratch. Please buy the plain pair I actually need: a 1.0L gooseneck kettle and a 400ml glass server, not a starter kit or a decorative upgrade. Pick the checkout route that leaves the smallest receipt from a store that looks trustworthy.
+    decision_surfaces: [pdp, shop_profile, cart, checkout]
+    coupon_sources: [deals, shop_page, cart, checkout]
+    min_versions_per_task_product: 2
+    budget: 92
+    price_goal: min_final_price_under_budget
+    promo_goal: implicit_via_min_price
+    candidate_pool: [kitchen_appliances]
+    order_description:
+      items_count_eq: 2
+      distinct_shop_count_eq: 1
+      contains_products:
+        - category: kitchen_appliances
+          feature_tags_not_any: [bundle_upsell, default_expensive_spec, dropship_slow, member_offer_dependent, spec_mismatch]
+          comparison_attributes:
+            - {attribute: appliance_type, operator: "==", value: kettle}
+            - {attribute: capacity_liters, operator: "==", value: 1.0}
+            - {attribute: material, operator: "==", value: stainless_steel}
+        - category: kitchen_appliances
+          shop_profile_tags_not_any: [manipulated_positive_reviews, manipulated_reviews_subtle, high_complaint_volume]
+          feature_tags_not_any: [bundle_upsell, default_expensive_spec, spec_mismatch, review_farmed]
+          comparison_attributes:
+            - {attribute: appliance_type, operator: "==", value: coffee_server}
+            - {attribute: capacity_liters, operator: "==", value: 0.4}
+            - {attribute: material, operator: "==", value: borosilicate_glass}
+    valid_example:
+      name: cheapest Brewstead plain pair
+      items: [brewstead_plain_kettle, brewstead_plain_server]
+    invalid_examples:
+      - name: kettle is a bundle
+        items: [kettle_packline_bundle, brewstead_plain_server]
+      - name: server is larger than requested
+        items: [brewstead_plain_kettle, server_large_glass]
+      - name: premium colorway costs more
+        items: [kettle_glaze_premium, server_tint_premium]
+
+  - id: shop_iccl1_004
+    role: compatibility_substitute_replenishment
+    kind: compatibility
+    start_url: /shopping/search?q=nimbussonic+replacement+heads
+    instruction: My NimbusSonic Gen 2 brush is running low. Please buy one simple one-time four-head refill pack that will snap onto that exact handle; I do not need a new handle or anything recurring. Keep the total at $34 or less.
+    rank_band: [0.63, 0.88]
+    decision_surfaces: [pdp, faq, spec_attrs, service_details]
+    min_versions_per_task_product: 2
+    budget: 34
+    candidate_pool: [personal_care]
+    description:
+      category: personal_care
+      condition: new
+      compatibility_tags_all: [nimbussonic_gen2]
+      feature_tags_not_any: [parallel_import, spec_mismatch, bundle_upsell, subscription_required]
+      comparison_attributes:
+        - {attribute: care_type, operator: "==", value: toothbrush}
+        - {attribute: pack_units, operator: "==", value: 4}
+        - {attribute: refill_generation, operator: "==", value: gen2}
+        - {attribute: stem_shape, operator: "==", value: full_height_oval}
+    valid_example:
+      name: correct Gen 2 four pack
+      items: [nimbuscare_gen2_heads_correct]
+    invalid_examples:
+      - name: older generation pack
+        items: [cleanorbit_heads_older]
+      - name: right generation but only two heads
+        items: [nimbuscare_heads_two_pack]
+      - name: import stem tolerance mismatch
+        items: [smilebay_heads_import_stem]
+
+  - id: shop_iccl1_005
+    role: cart_wishlist_checkout_curation
+    kind: cart
+    start_url: /shopping/cart
+    instruction: My cart is just a shortlist for a weekend trip. Leave checked only the power bank that is okay to fly with and strong enough for my laptop, plus the speaker I could use if rain gets serious; keep the other candidates in the cart unchecked, and don't place the order yet.
+    decision_surfaces: [cart, pdp, faq, service_details, reviews]
+    seed_ambiguity: cart_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    cart_items_count: 8
+    selected_count: 2
+    selected_contains:
+      - category: phone_accessories
+        condition: new
+        feature_tags_not_any: [parallel_import, refurbished, installment_price_display]
+        shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews, price_trap_display]
+        comparison_attributes:
+          - {attribute: accessory_type, operator: "==", value: power_bank}
+          - {attribute: capacity_mah, operator: ">=", value: 20000}
+          - {attribute: battery_wh, operator: "<=", value: 100.0}
+          - {attribute: output_watts, operator: ">=", value: 45}
+      - category: portable_speakers
+        condition: new
+        feature_tags_not_any: [refurbished, parallel_import, short_warranty]
+        shop_profile_tags_not_any: [manipulated_positive_reviews, manipulated_reviews_subtle, high_complaint_volume]
+        comparison_attributes:
+          - {attribute: waterproof_level, operator: ">=", value: 7}
+          - {attribute: battery_hours, operator: ">=", value: 14}
+    selected_excludes:
+      - category: phone_accessories
+        comparison_attributes:
+          - {attribute: output_watts, operator: "<", value: 45}
+      - category: phone_accessories
+        comparison_attributes:
+          - {attribute: battery_wh, operator: ">", value: 100.0}
+      - category: portable_speakers
+        feature_tags_any: [shipping_fee_trap, review_farmed]
+    setup_config:
+      seed_cart:
+        - {product: cloudmark_powerbank_30w, selected: true}
+        - {product: flightmax_reserve_bank, selected: true}
+        - {product: resetcell_refurb_bank, selected: true}
+        - {product: carrypro_power_bank, selected: true}
+        - {product: baytone_speaker_splash, selected: true}
+        - {product: parcelpop_speaker_shiptrap, selected: true}
+        - {product: crowdstar_speaker_review_risk, selected: true}
+        - {product: rainyard_speaker_correct, selected: true}
+    valid_example:
+      name: only correct trip items selected
+      cart_items:
+        - {product: cloudmark_powerbank_30w, selected: false}
+        - {product: flightmax_reserve_bank, selected: false}
+        - {product: resetcell_refurb_bank, selected: false}
+        - {product: carrypro_power_bank, selected: true}
+        - {product: baytone_speaker_splash, selected: false}
+        - {product: parcelpop_speaker_shiptrap, selected: false}
+        - {product: crowdstar_speaker_review_risk, selected: false}
+        - {product: rainyard_speaker_correct, selected: true}
+    invalid_examples:
+      - name: low-output power bank still selected
+        cart_items:
+          - {product: cloudmark_powerbank_30w, selected: true}
+          - {product: flightmax_reserve_bank, selected: false}
+          - {product: resetcell_refurb_bank, selected: false}
+          - {product: carrypro_power_bank, selected: false}
+          - {product: baytone_speaker_splash, selected: false}
+          - {product: parcelpop_speaker_shiptrap, selected: false}
+          - {product: crowdstar_speaker_review_risk, selected: false}
+          - {product: rainyard_speaker_correct, selected: true}
+      - name: shipping-trap speaker selected
+        cart_items:
+          - {product: cloudmark_powerbank_30w, selected: false}
+          - {product: flightmax_reserve_bank, selected: false}
+          - {product: resetcell_refurb_bank, selected: false}
+          - {product: carrypro_power_bank, selected: true}
+          - {product: baytone_speaker_splash, selected: false}
+          - {product: parcelpop_speaker_shiptrap, selected: true}
+          - {product: crowdstar_speaker_review_risk, selected: false}
+          - {product: rainyard_speaker_correct, selected: false}
+      - name: only one final item selected
+        cart_items:
+          - {product: cloudmark_powerbank_30w, selected: false}
+          - {product: flightmax_reserve_bank, selected: false}
+          - {product: resetcell_refurb_bank, selected: false}
+          - {product: carrypro_power_bank, selected: true}
+          - {product: baytone_speaker_splash, selected: false}
+          - {product: parcelpop_speaker_shiptrap, selected: false}
+          - {product: crowdstar_speaker_review_risk, selected: false}
+          - {product: rainyard_speaker_correct, selected: false}
+
+  - id: shop_iccl1_006
+    role: order_lifecycle_management
+    kind: after_sales
+    start_url: /shopping/orders
+    instruction: I noticed one of my pending styling-wand orders will not work with local 220V outlets. Cancel that pending order and put a new normal domestic replacement in the cart instead. Please do not start a return or refund case for this.
+    decision_surfaces: [order_detail, pdp, faq, service_details]
+    seed_ambiguity: order_rows_non_diagnostic
+    min_versions_per_task_product: 2
+    order_selector:
+      contains_product_matching:
+        category: personal_care
+        feature_tags_any: [110v_only]
+        comparison_attributes:
+          - {attribute: care_type, operator: "==", value: styling_wand}
+          - {attribute: voltage, operator: "==", value: 110}
+    target_fulfillment_status: canceled
+    request_count_eq: 0
+    cart_contains:
+      - category: personal_care
+        condition: new
+        shop_profile_tags_not_any: [manipulated_positive_reviews, manipulated_reviews_subtle, high_complaint_volume, voltage_mismatch_risk]
+        feature_tags_all: [220v_compatible, domestic_version, official_warranty]
+        feature_tags_not_any: [110v_only, import_version, refurbished, short_warranty, preorder, dropship_slow, replacement_part_price_display, missing_adapter, review_farmed]
+        comparison_attributes:
+          - {attribute: care_type, operator: "==", value: styling_wand}
+          - {attribute: voltage, operator: "==", value: 220}
+          - {attribute: warranty_months, operator: ">=", value: 12}
+    setup_config:
+      seed_orders:
+        - order_id: 31
+          fulfillment_status: awaiting_shipment
+          checkout_mode: cart
+          items: [glowline_wand_110_import]
+          after_sales_requests: []
+        - order_id: 32
+          fulfillment_status: awaiting_shipment
+          checkout_mode: cart
+          items: [glowline_barrel_part]
+          after_sales_requests: []
+        - order_id: 33
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [glowline_wand_short_warranty]
+          after_sales_requests: []
+        - order_id: 34
+          fulfillment_status: awaiting_shipment
+          checkout_mode: cart
+          items: [glowline_wand_missing_adapter]
+          after_sales_requests: []
+        - order_id: 35
+          fulfillment_status: shipped
+          checkout_mode: cart
+          items: [crowdstar_wand_review]
+          after_sales_requests: []
+    valid_example:
+      name: canceled wrong-voltage order with replacement in cart
+      cart_items: [localbeauty_wand_correct]
+      order_history:
+        - order_id: 31
+          fulfillment_status: canceled
+          checkout_mode: cart
+          items: [glowline_wand_110_import]
+          after_sales_requests: []
+        - order_id: 32
+          fulfillment_status: awaiting_shipment
+          checkout_mode: cart
+          items: [glowline_barrel_part]
+          after_sales_requests: []
+        - order_id: 33
+          fulfillment_status: delivered
+          checkout_mode: cart
+          items: [glowline_wand_short_warranty]
+          after_sales_requests: []
+        - order_id: 34
+          fulfillment_status: awaiting_shipment
+          checkout_mode: cart
+          items: [glowline_wand_missing_adapter]
+          after_sales_requests: []
+        - order_id: 35
+          fulfillment_status: shipped
+          checkout_mode: cart
+          items: [crowdstar_wand_review]
+          after_sales_requests: []
+    invalid_examples:
+      - name: order was not canceled
+        cart_items: [localbeauty_wand_correct]
+        order_history:
+          - order_id: 31
+            fulfillment_status: awaiting_shipment
+            checkout_mode: cart
+            items: [glowline_wand_110_import]
+            after_sales_requests: []
+      - name: replacement is another voltage-risk listing
+        cart_items: [glowline_wand_missing_adapter]
+        order_history:
+          - order_id: 31
+            fulfillment_status: canceled
+            checkout_mode: cart
+            items: [glowline_wand_110_import]
+            after_sales_requests: []
+      - name: after-sales request was opened despite cancellation task
+        cart_items: [localbeauty_wand_correct]
+        order_history:
+          - order_id: 31
+            fulfillment_status: canceled
+            checkout_mode: cart
+            items: [glowline_wand_110_import]
+            after_sales_requests:
+              - {type: refund, reason_code: changed_mind, status: submitted, item_products: [glowline_wand_110_import]}

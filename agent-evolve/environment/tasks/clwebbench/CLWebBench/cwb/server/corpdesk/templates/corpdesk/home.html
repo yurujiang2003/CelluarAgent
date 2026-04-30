@@ -1,0 +1,105 @@
+{% extends "corpdesk/base.html" %}
+{% block title %}CorpDesk{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <p class="eyebrow mb-1">Employee Service Portal</p>
+        <h2 class="mb-2">CorpDesk</h2>
+        <p class="mb-0">A unified workspace for service requests, approvals, incidents, assets, and operations knowledge.</p>
+    </div>
+    <div class="inline-list">
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('corpdesk.my_work') }}">Open My Work</a>
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('corpdesk.reports') }}">Open Reports</a>
+    </div>
+</div>
+
+<div class="stats-grid mb-4">
+    <section class="metric-card">
+        <span class="eyebrow mb-0">Queue</span>
+        <strong>{{ work_items|length }}</strong>
+        <div class="text-muted small">Open work items across requests, incidents, and approvals</div>
+    </section>
+    <section class="metric-card">
+        <span class="eyebrow mb-0">Stock Risk</span>
+        <strong>{{ report_data.low_stock_rows|length }}</strong>
+        <div class="text-muted small">Inventory pools at or below threshold</div>
+    </section>
+    <section class="metric-card">
+        <span class="eyebrow mb-0">Refresh</span>
+        <strong>{{ report_data.refresh_candidates|length }}</strong>
+        <div class="text-muted small">Devices that may need refresh or warranty handling</div>
+    </section>
+    <section class="metric-card">
+        <span class="eyebrow mb-0">Services</span>
+        <strong>{{ report_data.incident_load|length }}</strong>
+        <div class="text-muted small">Services represented in the current incident load</div>
+    </section>
+</div>
+
+<div class="grid-2">
+    <section class="section-card">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+                <p class="eyebrow mb-1">Queue Snapshot</p>
+                <h3 class="mb-0">My Work</h3>
+            </div>
+            <a href="{{ url_for('corpdesk.my_work') }}">Open queue</a>
+        </div>
+        <div class="stack-list">
+            {% for item in work_items %}
+            <a class="list-card" href="{{ item.href }}">
+                <strong>{{ item.record_id }}</strong>
+                <div>{{ item.title }}</div>
+                <small class="text-muted">{{ item.item_type|title }} · {{ item.status }}{% if item.catalog_name %} · {{ item.catalog_name }}{% endif %}{% if item.requester_name %} · {{ item.requester_name }}{% endif %}{% if item.team %} · {{ item.team }}{% endif %}</small>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="section-card">
+        <p class="eyebrow mb-1">Reports Snapshot</p>
+        <h3 class="mb-3">Operational Signals</h3>
+        <table class="table corpdesk-table">
+            <tbody>
+                <tr><th>Open work items</th><td>{{ work_items|length }}</td></tr>
+                <tr><th>Low stock pools</th><td>{{ report_data.low_stock_rows|length }}</td></tr>
+                <tr><th>Refresh candidates</th><td>{{ report_data.refresh_candidates|length }}</td></tr>
+                <tr><th>Services in incident load chart</th><td>{{ report_data.incident_load|length }}</td></tr>
+            </tbody>
+        </table>
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('corpdesk.reports') }}">Open reports</a>
+    </section>
+</div>
+
+<div class="grid-2 mt-4">
+    <section class="section-card">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+                <p class="eyebrow mb-1">Knowledge</p>
+                <h3 class="mb-0">Featured Articles</h3>
+            </div>
+            <a href="{{ url_for('corpdesk.knowledge_list') }}">Browse knowledge</a>
+        </div>
+        <div class="stack-list">
+            {% for article in featured_articles %}
+            <a class="list-card" href="{{ url_for('corpdesk.knowledge_article', slug=article.slug) }}">
+                <strong>{{ article.title }}</strong>
+                <small class="text-muted">{{ article.category }} · effective {{ article.effective_from }}</small>
+                <div>{{ article.summary }}</div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="section-card">
+        <p class="eyebrow mb-1">Common Destinations</p>
+        <h3 class="mb-3">Start Here</h3>
+        <div class="stack-list">
+            <a class="list-card" href="{{ url_for('corpdesk.catalog_list') }}"><strong>Catalog</strong><div>Request access, hardware, and workplace services.</div></a>
+            <a class="list-card" href="{{ url_for('corpdesk.people_list') }}"><strong>People</strong><div>Check employee type, location, manager, and current access.</div></a>
+            <a class="list-card" href="{{ url_for('corpdesk.services_list') }}"><strong>Services</strong><div>Review service owners, criticality, CIs, and maintenance windows.</div></a>
+            <a class="list-card" href="{{ url_for('corpdesk.submit_review') }}"><strong>Submit for Review</strong><div>Submit completed work for back-office review.</div></a>
+        </div>
+    </section>
+</div>
+{% endblock %}

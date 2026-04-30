@@ -1,0 +1,42 @@
+{% extends "corpdesk/base.html" %}
+{% block content %}
+<section class="section-card">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow mb-1">Reference Material</p>
+            <h2 class="mb-2">Knowledge</h2>
+            <p class="mb-0">Knowledge articles hold policy, procedures, service notes, and exceptions. They explain the world, but do not change state.</p>
+        </div>
+    </div>
+
+    <form class="grid-3 align-items-end mb-3" method="GET">
+        <div>
+            <label class="form-label" for="q">Search</label>
+            <input class="form-control" id="q" name="q" value="{{ query }}" placeholder="title or summary">
+        </div>
+        <div>
+            <label class="form-label" for="category">Category</label>
+            <select class="form-select" id="category" name="category">
+                <option value="">All categories</option>
+                {% for category in categories %}
+                <option value="{{ category|lower }}" {% if active_category == category|lower %}selected{% endif %}>{{ category }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <button class="btn btn-primary" type="submit">Filter</button>
+        </div>
+    </form>
+    <div class="stack-list">
+        {% for article in articles %}
+        <a class="list-card" href="{{ url_for('corpdesk.knowledge_article', slug=article.slug) }}">
+            <strong>{{ article.title }}</strong>
+            <small class="text-muted">{{ article.category }} · effective {{ article.effective_from }}</small>
+            <div>{{ article.summary }}</div>
+        </a>
+        {% else %}
+        <div class="empty-state">No articles matched the current filter.</div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

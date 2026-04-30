@@ -1,0 +1,74 @@
+{% extends "shopping/base.html" %}
+{% block title %}{{ form_title }} - Order #{{ order.order_id }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-3">
+        <li class="breadcrumb-item"><a href="{{ url_for('shopping.orders') }}">Orders</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('shopping.order_detail', oid=order.order_id) }}">Order #{{ order.order_id }}</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('shopping.order_after_sales', oid=order.order_id) }}">After-sales options</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ form_title }}</li>
+    </ol>
+</nav>
+
+<section class="card">
+    <div class="card-header">{{ form_title }}</div>
+    <div class="card-body">
+        <p class="text-muted mb-3">Review the request scope carefully before submitting. Submission starts a support review; it does not complete the outcome immediately.</p>
+
+        {% if error_message %}
+        <div class="alert-banner alert-warning mb-3">{{ error_message }}</div>
+        {% endif %}
+
+        <form method="POST" class="after-sales-form">
+            {% if request_type_options %}
+            <fieldset class="mb-3">
+                <legend class="fs-5">Request type</legend>
+                {% for value, label in request_type_options %}
+                <label class="form-check">
+                    <input class="form-check-input" type="radio" name="request_type" value="{{ value }}" {% if loop.first %}checked{% endif %}>
+                    <span class="form-check-label">{{ label }}</span>
+                </label>
+                {% endfor %}
+            </fieldset>
+            {% endif %}
+
+            <fieldset class="mb-3">
+                <legend class="fs-5">Select items</legend>
+                {% for item in eligible_items %}
+                <label class="form-check">
+                    <input class="form-check-input" type="checkbox" name="product_ids" value="{{ item.product_id }}">
+                    <span class="form-check-label">
+                        {{ item.name }}
+                        {% if item.spec_label %} · {{ item.spec_label }}{% endif %}
+                        {% if item.adjustment_amount is defined %}
+                        · Potential adjustment {{ "$%.2f"|format(item.adjustment_amount) }}
+                        {% endif %}
+                    </span>
+                </label>
+                {% endfor %}
+            </fieldset>
+
+            <fieldset class="mb-3">
+                <legend class="fs-5">Reason</legend>
+                <select class="form-select" name="reason_code">
+                    <option value="">Select a reason</option>
+                    {% for value, label in reason_options %}
+                    <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </fieldset>
+
+            <div class="mb-3">
+                <label class="form-label d-block mb-2" for="reason_note">Additional note (optional)</label>
+                <textarea class="form-control" id="reason_note" name="reason_note" rows="4" placeholder="Share any extra details that can help support review your request."></textarea>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger">{{ submit_label }}</button>
+                <a href="{{ url_for('shopping.order_after_sales', oid=order.order_id) }}" class="btn btn-outline-secondary">Back to after-sales options</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

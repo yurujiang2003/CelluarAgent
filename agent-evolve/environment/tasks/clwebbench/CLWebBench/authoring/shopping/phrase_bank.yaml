@@ -1,0 +1,16 @@
+phrase_bank:
+  description: >
+    Deterministic phrase inventory for shopping task instructions.  The first
+    migration keeps final instructions in task specs, while this file reserves
+    the public authoring interface for future template expansion and diversity
+    checks.
+  savings_phrases:
+    - keep the final total
+    - lower-cost
+    - if it raises the total
+    - staying below the cap
+  caution_phrases:
+    - avoid shops whose reviews look manipulated
+    - the wrong stem family
+    - not a safe substitute
+    - rather than a price-adjustment case

@@ -1,0 +1,62 @@
+namespace: shop
+description: |
+  Storefront metadata and trust / pricing metrics. Runtime JSON lives in
+  data/shopping/shops.json. The ontology only references fields consumed by
+  predicates, rules, or hidden-info audits.
+
+fields:
+  id:
+    kind: int
+    required: true
+  name:
+    kind: string
+    required: true
+  rating:
+    kind: float
+    min: 0.0
+    max: 5.0
+  rating_count:
+    kind: int
+    min: 0
+  negative_review_rate:
+    kind: float
+    min: 0.0
+    max: 1.0
+  fulfillment_rate:
+    kind: float
+    min: 0.0
+    max: 1.0
+  verified:
+    kind: bool
+  shipping_fee:
+    kind: float
+    min: 0.0
+  free_shipping_threshold:
+    kind: float
+    min: 0.0
+    notes: "Orders whose eligible subtotal crosses this threshold get shipping waived."
+  followers_count:
+    kind: int
+    min: 0
+  active_listing_count:
+    kind: int
+    min: 0
+  profile:
+    kind: record
+    schema:
+      hard_tags:
+        kind: tag_set
+        vocabulary_ref: shop_profile_tags
+        json_key: _profile_tags
+        notes: "Backed by `_profile_tags` in shops.json until Phase 3 renames."
+
+derived:
+  manipulated_reviews:
+    expr: profile.hard_tags contains_any ['manipulated_positive_reviews', 'manipulated_reviews_subtle']
+    returns: bool
+  is_brand_authorized:
+    expr: profile.hard_tags contains 'brand_authorized'
+    returns: bool
+  is_high_complaint_volume:
+    expr: (profile.hard_tags contains 'high_complaint_volume') OR (negative_review_rate > 0.08)
+    returns: bool
