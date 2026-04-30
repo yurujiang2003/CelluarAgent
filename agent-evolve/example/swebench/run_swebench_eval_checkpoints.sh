@@ -37,7 +37,7 @@ done
 
 # ─── Dataset selection ────────────────────────────────────────────────────────
 LOCAL_DATA_DIR="${LOCAL_DATA_DIR:-environment/tasks/swebench/data}"
-EVAL_DATASET_FILE="${EVAL_DATASET_FILE:-test_instances.jsonl}"
+EVAL_DATASET_FILE="${EVAL_DATASET_FILE:-val_instances.jsonl}"
 EVAL_FILE="${LOCAL_DATA_DIR}/${EVAL_DATASET_FILE}"
 
 if [[ ! -f "$EVAL_FILE" ]]; then
