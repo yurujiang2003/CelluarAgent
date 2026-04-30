@@ -21,8 +21,8 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 # Harness reads HF cache for dataset metadata during eval — stay fully offline.
-export HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"
-export HF_DATASETS_OFFLINE="${HF_DATASETS_OFFLINE:-1}"
+# export HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"
+# export HF_DATASETS_OFFLINE="${HF_DATASETS_OFFLINE:-1}"
 
 # ─── Normalize proxy env vars ─────────────────────────────────────────────────
 for _var in http_proxy https_proxy all_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY; do
@@ -37,7 +37,7 @@ done
 
 # ─── Dataset selection ────────────────────────────────────────────────────────
 LOCAL_DATA_DIR="${LOCAL_DATA_DIR:-environment/tasks/swebench/data}"
-EVAL_DATASET_FILE="${EVAL_DATASET_FILE:-test_instances.jsonl}"
+EVAL_DATASET_FILE="${EVAL_DATASET_FILE:-val_instances.jsonl}"
 EVAL_FILE="${LOCAL_DATA_DIR}/${EVAL_DATASET_FILE}"
 
 if [[ ! -f "$EVAL_FILE" ]]; then
