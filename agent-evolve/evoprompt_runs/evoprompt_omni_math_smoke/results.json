@@ -19,7 +19,7 @@
   "initial_fitness": [
     1.0,
     1.0,
-    1.0
+    0.0
   ],
   "generations": [
     {
@@ -69,14 +69,54 @@
       "best_fitness_after": 1.0
     }
   ],
-  "current_population": [
+  "final_population": [
     "Use env_observe immediately, solve carefully, and verify the final expression format before calling env_step(answer=...). Favor exact symbolic answers when possible.",
     "Begin by running env_observe. Proceed with careful calculation, and double-check the final expression's format prior to entering env_step(answer=...). Aim for exact symbolic solutions where feasible.",
     "Conduct the env_observe step right away, proceed with thoughtful solving, and double-check that the final expression is correctly structured prior to executing env_step(answer=...). Aim for exact symbolic solutions where feasible."
   ],
-  "current_fitness": [
+  "final_fitness": [
     1.0,
     1.0,
     1.0
-  ]
+  ],
+  "val_scores_by_slot": [
+    1.0,
+    1.0,
+    0.0
+  ],
+  "val_episodes_by_slot": [
+    [
+      {
+        "episode_index": 1,
+        "task_key": "omni_math:train",
+        "score": 1.0,
+        "status_line": "Omni-MATH: split=train reward=1.0 correct=True pred=f(n)=n gold=f(n) = n",
+        "tool_call_count": 3
+      }
+    ],
+    [
+      {
+        "episode_index": 1,
+        "task_key": "omni_math:train",
+        "score": 1.0,
+        "status_line": "Omni-MATH: split=train reward=1.0 correct=True pred=f(n)=n gold=f(n) = n",
+        "tool_call_count": 3
+      }
+    ],
+    [
+      {
+        "episode_index": 1,
+        "task_key": "omni_math:train",
+        "score": 0.0,
+        "status_line": "Omni-MATH: split=train reward=0.0 correct=False pred=f(n) = n \\text{ for all } n \\in \\mathbb{N} gold=f(n) = n",
+        "tool_call_count": 3
+      }
+    ]
+  ],
+  "best_idx": 0,
+  "best_prompt": "Use env_observe immediately, solve carefully, and verify the final expression format before calling env_step(answer=...). Favor exact symbolic answers when possible.",
+  "best_train_fitness": 1.0,
+  "best_val_score": 1.0,
+  "eval_pool": "test",
+  "final_eval_mean": 1.0
 }

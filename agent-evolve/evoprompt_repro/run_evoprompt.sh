@@ -83,7 +83,7 @@ val_episodes_for() {
 test_episodes_for() {
     case "$1" in
         omni_math) echo "${TEST_EPISODES_OMNI_MATH}" ;;
-        clwebbench) echo "${CLWEBBENCH_TEST_EPISODES}" ;;
+        clwebbench) echo "${TEST_EPISODES_CLWEBBENCH}" ;;
         *)
             echo "Unsupported benchmark: $1" >&2
             return 1
