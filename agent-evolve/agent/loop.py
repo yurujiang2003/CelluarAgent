@@ -7,9 +7,16 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from agent.cognitive_config import (
+    CognitiveConfig,
+    MODE_FULL_SWDV,
+    MODE_NO_SWDV,
+    MODE_PARTIAL_SWDV,
+    SWDV_ORGANS,
+)
 from agent.skills import SkillLoader
-from agent.value_prompts import REFLECTION_PROMPT, VALUE_STEP_ORDER, VALUE_STEP_PROMPTS
-from agent.value import normalize_reflection
+from agent.value_prompts import build_reflection_prompt_spec
+from agent.value import normalize_generic_reflection, normalize_reflection
 from agent.llm_provider import ChatCompletionParams, BaseLLMProvider, get_llm_provider
 from environment import EnvironmentRuntime
 
@@ -63,6 +70,99 @@ class EpisodeTrace:
 
 
 # ---------------------------------------------------------------------------
+# Soul / cognitive prompt builders (ablation-aware)
+# ---------------------------------------------------------------------------
+
+
+_SWDV_ORGAN_PARAGRAPHS: dict[str, str] = {
+    "sense": (
+        "**Sense** — Before acting, observe. What does the environment look like? "
+        "What information is available? What is missing? What constraints exist? "
+        "If you have sense-tagged skills, consider loading them."
+    ),
+    "world_model": (
+        "**World-Model** — Before deciding, reason. What hypotheses explain the "
+        "current situation? What would happen if you took different actions? "
+        "How confident are you? If you have world-model-tagged skills, consider "
+        "loading them."
+    ),
+    "decide": (
+        "**Decide** — Before executing, plan. What is the best action given your "
+        "current understanding? What is the fallback if it fails? What is the "
+        "expected outcome? If you have decide-tagged skills, consider loading them."
+    ),
+    "value": (
+        "**Value** — After acting, reflect. What happened versus what you expected? "
+        "Which cognitive phase went well, which went poorly? Were the skills you "
+        "loaded helpful? What capability are you still missing?"
+    ),
+}
+
+
+def _build_partial_swdv_soul(organs: tuple[str, ...]) -> str:
+    """Generate a SWDV soul prompt restricted to ``organs``.
+
+    Used by the partial-SWDV ablation; the full-SWDV path keeps reading
+    ``agent/soul.md`` from disk so users can still hand-edit the canonical
+    soul without affecting the default behaviour.
+    """
+    enabled_paragraphs = [
+        _SWDV_ORGAN_PARAGRAPHS[o] for o in organs if o in _SWDV_ORGAN_PARAGRAPHS
+    ]
+    organ_list = ", ".join(organs) if organs else "(none)"
+    cognitive_section = (
+        "## Cognitive Discipline (partial SWDV)\n\n"
+        f"Only the following cognitive organs are active in this experiment: {organ_list}. "
+        "Use them as your thinking habit; do not invoke disabled organs.\n\n"
+        + "\n\n".join(enabled_paragraphs)
+        if enabled_paragraphs
+        else ""
+    )
+    skill_rules = (
+        "## Skill Usage Rules\n\n"
+        "You have access to a library of skills via the `load_skill` tool. "
+        "Skills are your accumulated knowledge — load them to enhance your "
+        "cognitive capabilities for the current task.\n\n"
+        "**When to load a skill:**\n"
+        "- When you recognize that the current task matches a skill's described purpose.\n"
+        "- When you enter an enabled cognitive phase and relevant skills are available.\n"
+        "- When you feel uncertain about how to proceed — a skill may provide the methodology you need.\n\n"
+        "**When NOT to load a skill:**\n"
+        "- When the task is straightforward and you have sufficient knowledge to proceed.\n"
+        "- When you have already loaded the skill in this episode and its guidance is still in context.\n"
+    )
+    return (
+        "You are an adaptive problem-solving agent. You operate through a cycle "
+        "of observation, reasoning, action, and reflection. Your intelligence "
+        "is not fixed — it grows through an evolving library of skills that "
+        "you load on demand.\n\n"
+        f"{cognitive_section}\n\n"
+        f"{skill_rules}\n"
+        "## Core Commitments\n\n"
+        "- Prefer loading a skill over guessing when uncertain.\n"
+        "- Be honest in reflection — accurate self-assessment drives your evolution."
+    )
+
+
+_NO_SWDV_BASE_PROMPT = (
+    "You are an adaptive problem-solving agent. Your intelligence grows "
+    "through an evolving library of learned skills that you load on demand "
+    "via the `load_skill` tool.\n\n"
+    "## Skill Usage Rules\n\n"
+    "**When to load a skill:**\n"
+    "- When the current task matches a skill's described purpose.\n"
+    "- When you feel uncertain about how to proceed and a skill may provide "
+    "the methodology you need.\n\n"
+    "**When NOT to load a skill:**\n"
+    "- When the task is straightforward and you have sufficient knowledge to proceed.\n"
+    "- When you have already loaded the skill in this episode.\n\n"
+    "## Core Commitments\n\n"
+    "- Prefer loading a skill over guessing when uncertain.\n"
+    "- Be honest in reflection — accurate self-assessment drives your evolution."
+)
+
+
+# ---------------------------------------------------------------------------
 # AgentLoop
 # ---------------------------------------------------------------------------
 
@@ -87,8 +187,13 @@ class AgentLoop:
         verbose: bool = True,
         on_tool_call: "Callable[[int, str], None] | None" = None,
         preload_skill_layer: str | None = None,
+        cognitive_config: CognitiveConfig | None = None,
     ):
-        self.loader = skill_loader or SkillLoader()
+        self.cognitive_config = cognitive_config or CognitiveConfig.default()
+        self.loader = skill_loader or SkillLoader(cognitive_config=self.cognitive_config)
+        # Keep loader & agent on the same config so visibility filters
+        # match the prompt the agent ends up seeing.
+        self.loader.set_cognitive_config(self.cognitive_config)
         self.environment_runtime = environment_runtime or EnvironmentRuntime()
         self.reflection_dir = reflection_dir
         self._extra_tools = extra_tools or []
@@ -144,17 +249,20 @@ class AgentLoop:
             "skills_loaded": trace.skills_loaded,
         }
 
+        prompt_spec = build_reflection_prompt_spec(self.cognitive_config)
+        intro_prompt = prompt_spec.intro_prompt
+
         reflection = dict(seed)
-        for item in VALUE_STEP_ORDER:
+        for item in prompt_spec.step_order:
             step_prompt = (
-                f"{REFLECTION_PROMPT}\n\n"
+                f"{intro_prompt}\n\n"
                 "You must generate reflection step by step. "
                 "Objective items are pre-filled and immutable.\n\n"
                 f"Objective inputs (JSON):\n{json.dumps(objective, ensure_ascii=False, indent=2)}\n\n"
                 f"Generate ONLY `{item}` now.\n"
                 "Use objective evidence first; avoid subjective scoring without evidence.\n\n"
                 f"Current partial reflection (JSON):\n{json.dumps(reflection, ensure_ascii=False, indent=2)}\n\n"
-                f"{VALUE_STEP_PROMPTS[item]}"
+                f"{prompt_spec.step_prompts[item]}"
             )
             messages.append({"role": "user", "content": step_prompt})
             resp = self._provider.chat_completions_create(
@@ -175,7 +283,31 @@ class AgentLoop:
                 only_key = next(iter(piece))
                 reflection[item] = piece[only_key]
 
-        reflection = normalize_reflection(reflection, trace_skills_loaded=trace.skills_loaded)
+        if prompt_spec.schema == MODE_NO_SWDV:
+            reflection = normalize_generic_reflection(
+                reflection, trace_skills_loaded=trace.skills_loaded
+            )
+        elif prompt_spec.schema == MODE_PARTIAL_SWDV:
+            reflection = normalize_reflection(
+                reflection,
+                trace_skills_loaded=trace.skills_loaded,
+                enabled_organs=self.cognitive_config.enabled_organs,
+            )
+        else:
+            # Default full SWDV — call without ``enabled_organs`` so the
+            # legacy normalisation output is preserved bit-for-bit.
+            reflection = normalize_reflection(
+                reflection, trace_skills_loaded=trace.skills_loaded
+            )
+
+        # Tag the saved reflection with its schema/mode so downstream
+        # tooling (monitor, evolve engine) can route by schema.  Default
+        # mode keeps the bare schema-string field absent unless the
+        # config is non-default, preserving byte-equivalence with the
+        # original framework on the default code path.
+        if not self.cognitive_config.is_default:
+            reflection["reflection_schema"] = prompt_spec.schema
+            reflection["cognitive_config"] = self.cognitive_config.to_dict()
 
         trace.reflection = reflection
         self._save_reflection(reflection, episode_id=episode_id)
@@ -269,9 +401,22 @@ class AgentLoop:
     # -- Internals ------------------------------------------------------------
 
     def _build_system_prompt(self) -> str:
-        soul_path = AGENT_DIR / "soul.md"
-        soul_text = soul_path.read_text() if soul_path.exists() else ""
-        prompt = f"{soul_text}\n\nAvailable skills:\n{self.loader.get_descriptions()}"
+        cfg = self.cognitive_config
+
+        if cfg.mode == MODE_FULL_SWDV and cfg.use_soul:
+            # Default code path — read soul.md verbatim so any user edits to
+            # the canonical soul are preserved exactly.
+            soul_path = AGENT_DIR / "soul.md"
+            soul_text = soul_path.read_text() if soul_path.exists() else ""
+        elif cfg.mode == MODE_PARTIAL_SWDV and cfg.use_soul:
+            soul_text = _build_partial_swdv_soul(cfg.enabled_organs or SWDV_ORGANS)
+        elif cfg.mode == MODE_NO_SWDV or not cfg.use_soul:
+            soul_text = _NO_SWDV_BASE_PROMPT
+        else:
+            soul_text = ""
+
+        skill_label = "Available skills" if cfg.use_cognitive_skills else "Available learned skills"
+        prompt = f"{soul_text}\n\n{skill_label}:\n{self.loader.get_descriptions()}"
         if self.preload_skill_layer:
             prompt += (
                 f"\n\nPreloaded {self.preload_skill_layer} skills:\n"

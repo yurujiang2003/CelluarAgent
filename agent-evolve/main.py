@@ -32,9 +32,51 @@ from dotenv import load_dotenv
 
 load_dotenv(override=True)
 
+from agent.cognitive_config import (
+    ALLOWED_MODES,
+    MODE_FULL_SWDV,
+    MODE_NO_SWDV,
+    MODE_PARTIAL_SWDV,
+    SWDV_ORGANS,
+    CognitiveConfig,
+)
+
 PROJECT_ROOT = Path(__file__).resolve().parent
 EVOLVE_LOGS_DIR = PROJECT_ROOT / "evolve" / "logs"
 MONITOR_DIR = PROJECT_ROOT / "monitor" / "raw_logs"
+
+
+def _build_cognitive_config(
+    mode: str | None,
+    enabled_organs_csv: str | None,
+) -> CognitiveConfig:
+    """Translate CLI flags into a :class:`CognitiveConfig` instance."""
+    mode = (mode or MODE_FULL_SWDV).strip().lower()
+    if mode not in ALLOWED_MODES:
+        raise SystemExit(
+            f"--cognitive-mode={mode!r} is invalid; expected one of {ALLOWED_MODES}."
+        )
+    if mode == MODE_NO_SWDV:
+        return CognitiveConfig.no_swdv()
+    if mode == MODE_PARTIAL_SWDV:
+        organs = [
+            s.strip().lower()
+            for s in (enabled_organs_csv or "").split(",")
+            if s.strip()
+        ]
+        if not organs:
+            raise SystemExit(
+                "--cognitive-mode=swdv_partial requires --enabled-organs "
+                f"to list at least one of {SWDV_ORGANS}."
+            )
+        unknown = [o for o in organs if o not in SWDV_ORGANS]
+        if unknown:
+            raise SystemExit(
+                f"--enabled-organs contains unknown organ(s): {unknown}. "
+                f"Allowed organs: {SWDV_ORGANS}."
+            )
+        return CognitiveConfig.swdv_partial(organs)
+    return CognitiveConfig.default()
 
 
 def _resolve_experiment_paths(experiment: str | None) -> tuple[Path, Path]:
@@ -61,11 +103,13 @@ def _max_numeric_suffix(directory: Path, glob_pattern: str) -> int:
     return best
 
 
-def repl():
+def repl(cognitive_config: CognitiveConfig | None = None):
     from agent import AgentLoop
-    agent = AgentLoop()
+    agent = AgentLoop(cognitive_config=cognitive_config)
     print(f"Model: {os.getenv('MODEL_ID', 'gpt-4o')}")
     print(f"Skills: {len(agent.loader.skills)} ({', '.join(agent.loader.skills) or 'none'})")
+    if cognitive_config and not cognitive_config.is_default:
+        print(f"Cognitive config: {cognitive_config.to_dict()}")
     print("Type 'q' to quit.\n")
 
     history: list[dict] = []
@@ -80,7 +124,11 @@ def repl():
         print(f"\n{agent.chat(history)}\n")
 
 
-def single_episode(task: str, max_turns: int = 50):
+def single_episode(
+    task: str,
+    max_turns: int = 50,
+    cognitive_config: CognitiveConfig | None = None,
+):
     from agent import AgentLoop
     from agent.skills import SkillLoader
     from environment.tasks import resolve_runtime_task
@@ -90,10 +138,15 @@ def single_episode(task: str, max_turns: int = 50):
     episode_task = runtime_handler.build_episode_task(1) if runtime_handler else task
 
     env_rt = EnvironmentRuntime(active_task=runtime_handler.name if runtime_handler else None)
+    skill_loader = (
+        SkillLoader(skills_dir=_SKILLS_DIR, cognitive_config=cognitive_config)
+        if _SKILLS_DIR else None
+    )
     agent = AgentLoop(
-        skill_loader=SkillLoader(skills_dir=_SKILLS_DIR) if _SKILLS_DIR else None,
+        skill_loader=skill_loader,
         environment_runtime=env_rt,
         max_turns=max_turns,
+        cognitive_config=cognitive_config,
     )
     trace = agent.run(episode_task)
     print(f"\n--- Final Response ---\n{trace.final_response}")
@@ -105,6 +158,7 @@ def eval_run(
     experiment: str | None = None,
     skills_dir: Path | None = None,
     max_turns: int = 50,
+    cognitive_config: CognitiveConfig | None = None,
 ):
     """Run frozen-skill evaluation: no reflection, no evolution, no skill writes."""
     from agent import AgentLoop
@@ -114,11 +168,16 @@ def eval_run(
 
     runtime_handler = resolve_runtime_task(task)
     env_rt = EnvironmentRuntime(active_task=runtime_handler.name if runtime_handler else None)
+    skill_loader = (
+        SkillLoader(skills_dir=skills_dir, cognitive_config=cognitive_config)
+        if skills_dir else None
+    )
     agent = AgentLoop(
-        skill_loader=SkillLoader(skills_dir=skills_dir) if skills_dir else None,
+        skill_loader=skill_loader,
         environment_runtime=env_rt,
         max_turns=max_turns,
         preload_skill_layer="learned" if skills_dir else None,
+        cognitive_config=cognitive_config,
     )
 
     recorder = None
@@ -134,6 +193,7 @@ def eval_run(
                 "model": os.getenv("MODEL_ID", "gpt-4o"),
                 "max_turns": max_turns,
                 "skills_dir": str(skills_dir) if skills_dir else None,
+                "cognitive_config": (cognitive_config or agent.cognitive_config).to_dict(),
             },
         )
 
@@ -187,12 +247,15 @@ def auto_run(
     snapshot_skills_dir: Path | None = None,
     max_turns: int = 50,
     resume: bool = False,
+    cognitive_config: CognitiveConfig | None = None,
 ):
     from agent import AgentLoop
     from agent.skills import SkillLoader
     from evolve import EvolveEngine
     from environment.tasks import resolve_runtime_task
     from environment import EnvironmentRuntime
+
+    cognitive_config = cognitive_config or CognitiveConfig.default()
 
     reflection_dir, evolution_log = _resolve_experiment_paths(experiment)
 
@@ -232,6 +295,7 @@ def auto_run(
                 "evolve_every": evolve_every,
                 "model": os.getenv("MODEL_ID", "gpt-4o"),
                 "max_turns": max_turns,
+                "cognitive_config": cognitive_config.to_dict(),
             },
             save_messages=save_messages,
             initial_cycle_id=initial_cycle_id,
@@ -244,18 +308,23 @@ def auto_run(
 
     runtime_handler = resolve_runtime_task(task)
     env_rt = EnvironmentRuntime(active_task=runtime_handler.name if runtime_handler else None)
-    loader = SkillLoader(skills_dir=skills_dir) if skills_dir else None
+    loader = (
+        SkillLoader(skills_dir=skills_dir, cognitive_config=cognitive_config)
+        if skills_dir else None
+    )
     agent = AgentLoop(
         skill_loader=loader,
         environment_runtime=env_rt,
         reflection_dir=reflection_dir,
         max_turns=max_turns,
+        cognitive_config=cognitive_config,
     )
     engine = EvolveEngine(
         skill_loader=agent.loader,
         reflection_dir=reflection_dir,
         evolution_log=evolution_log,
         k=evolve_every,
+        cognitive_config=cognitive_config,
     )
 
     if resume:
@@ -400,6 +469,7 @@ def _run_episode_isolated(
     max_turns: int,
     episode_counter_value: int,
     status_queue: Any = None,
+    cognitive_config: CognitiveConfig | None = None,
 ) -> dict[str, Any]:
     """Run a single episode in an isolated process (used by parallel mode).
 
@@ -419,7 +489,10 @@ def _run_episode_isolated(
 
     runtime_handler = resolve_runtime_task(task_name)
     env_rt = EnvironmentRuntime(active_task=runtime_handler.name if runtime_handler else None)
-    loader = SkillLoader(skills_dir=skills_dir) if skills_dir else None
+    loader = (
+        SkillLoader(skills_dir=skills_dir, cognitive_config=cognitive_config)
+        if skills_dir else None
+    )
     agent = AgentLoop(
         skill_loader=loader,
         environment_runtime=env_rt,
@@ -427,6 +500,7 @@ def _run_episode_isolated(
         max_turns=max_turns,
         verbose=False,
         on_tool_call=_on_tool_call,
+        cognitive_config=cognitive_config,
     )
     agent._episode_counter = episode_counter_value - 1
 
@@ -485,6 +559,7 @@ def _run_episode_eval_only(
     skills_dir: Path | None,
     max_turns: int,
     status_queue: Any = None,
+    cognitive_config: CognitiveConfig | None = None,
 ) -> dict[str, Any]:
     """Like ``_run_episode_isolated`` but skips reflection (parallel eval)."""
     import io
@@ -499,7 +574,10 @@ def _run_episode_eval_only(
 
     runtime_handler = resolve_runtime_task(task_name)
     env_rt = EnvironmentRuntime(active_task=runtime_handler.name if runtime_handler else None)
-    loader = SkillLoader(skills_dir=skills_dir) if skills_dir else None
+    loader = (
+        SkillLoader(skills_dir=skills_dir, cognitive_config=cognitive_config)
+        if skills_dir else None
+    )
     agent = AgentLoop(
         skill_loader=loader,
         environment_runtime=env_rt,
@@ -507,6 +585,7 @@ def _run_episode_eval_only(
         max_turns=max_turns,
         verbose=False,
         on_tool_call=_on_tool_call,
+        cognitive_config=cognitive_config,
     )
 
     _real_stdout = sys.stdout
@@ -685,6 +764,7 @@ def auto_run_parallel(
     max_turns: int = 50,
     parallel_episodes: int = 1,
     resume: bool = False,
+    cognitive_config: CognitiveConfig | None = None,
 ):
     """Parallel-aware ``auto_run`` (used by SWE-Bench launchers).
 
@@ -698,6 +778,8 @@ def auto_run_parallel(
     from evolve import EvolveEngine
     from environment.tasks import resolve_runtime_task
     from environment import EnvironmentRuntime
+
+    cognitive_config = cognitive_config or CognitiveConfig.default()
 
     reflection_dir, evolution_log = _resolve_experiment_paths(experiment)
 
@@ -716,24 +798,30 @@ def auto_run_parallel(
                 "evolve_every": evolve_every,
                 "model": os.getenv("MODEL_ID", "gpt-4o"),
                 "max_turns": max_turns,
+                "cognitive_config": cognitive_config.to_dict(),
             },
             save_messages=save_messages,
         )
 
     runtime_handler = resolve_runtime_task(task)
     env_rt = EnvironmentRuntime(active_task=runtime_handler.name if runtime_handler else None)
-    loader = SkillLoader(skills_dir=skills_dir) if skills_dir else None
+    loader = (
+        SkillLoader(skills_dir=skills_dir, cognitive_config=cognitive_config)
+        if skills_dir else None
+    )
     agent = AgentLoop(
         skill_loader=loader,
         environment_runtime=env_rt,
         reflection_dir=reflection_dir,
         max_turns=max_turns,
+        cognitive_config=cognitive_config,
     )
     engine = EvolveEngine(
         skill_loader=agent.loader,
         reflection_dir=reflection_dir,
         evolution_log=evolution_log,
         k=evolve_every,
+        cognitive_config=cognitive_config,
     )
 
     use_parallel = parallel_episodes > 1
@@ -795,6 +883,7 @@ def auto_run_parallel(
                             max_turns=max_turns,
                             episode_counter_value=b_ep,
                             status_queue=status_queue,
+                            cognitive_config=cognitive_config,
                         )
                         futures_map[fut] = b_ep
 
@@ -933,6 +1022,7 @@ def eval_run_parallel(
     max_turns: int = 50,
     parallel_episodes: int = 1,
     resume: bool = False,
+    cognitive_config: CognitiveConfig | None = None,
 ):
     """Parallel-aware evaluation (used by SWE-Bench eval scripts).
 
@@ -942,6 +1032,7 @@ def eval_run_parallel(
     """
     from environment.tasks import resolve_runtime_task
 
+    cognitive_config = cognitive_config or CognitiveConfig.default()
     use_parallel = parallel_episodes > 1
     runtime_handler = resolve_runtime_task(task)
 
@@ -961,6 +1052,7 @@ def eval_run_parallel(
                 "model": os.getenv("MODEL_ID", "gpt-4o"),
                 "max_turns": max_turns,
                 "parallel_episodes": parallel_episodes,
+                "cognitive_config": cognitive_config.to_dict(),
             },
         )
 
@@ -1011,6 +1103,7 @@ def eval_run_parallel(
                         skills_dir=skills_dir,
                         max_turns=max_turns,
                         status_queue=status_queue,
+                        cognitive_config=cognitive_config,
                     )
                     futures_map[fut] = b_ep
 
@@ -1051,6 +1144,7 @@ def eval_run_parallel(
                         ep=b_ep,
                         skills_dir=skills_dir,
                         max_turns=max_turns,
+                        cognitive_config=cognitive_config,
                     )
                 except Exception as exc:
                     err_msg = str(exc).split("\n")[0][:120]
@@ -1151,7 +1245,20 @@ def main():
                         help="Continue an existing experiment from the episode after the "
                              "last saved reflection (sequential mode), or from a "
                              "checkpoint.json (when --parallel-episodes > 1).")
+    parser.add_argument("--cognitive-mode", type=str, default=MODE_FULL_SWDV,
+                        choices=list(ALLOWED_MODES),
+                        help="Cognitive ablation mode (default: %(default)s — "
+                             "full SWDV with soul + cognitive prompt + SWDV "
+                             "reflection + skill phase tags).")
+    parser.add_argument("--enabled-organs", type=str, default=",".join(SWDV_ORGANS),
+                        help="Comma-separated SWDV organs to enable when "
+                             "--cognitive-mode=swdv_partial. Allowed: "
+                             "sense,world_model,decide,value. Ignored in other modes.")
     args = parser.parse_args()
+
+    cognitive_config = _build_cognitive_config(args.cognitive_mode, args.enabled_organs)
+    if not cognitive_config.is_default:
+        print(f"  Cognitive ablation: {cognitive_config.to_dict()}")
 
     global _SKILLS_DIR
     _SKILLS_DIR = Path(args.skills_dir).expanduser().resolve() if args.skills_dir else None
@@ -1168,6 +1275,7 @@ def main():
                 max_turns=args.max_turns,
                 parallel_episodes=args.parallel_episodes,
                 resume=args.resume,
+                cognitive_config=cognitive_config,
             )
         else:
             eval_run(
@@ -1176,6 +1284,7 @@ def main():
                 experiment=args.experiment,
                 skills_dir=_SKILLS_DIR,
                 max_turns=args.max_turns,
+                cognitive_config=cognitive_config,
             )
     elif args.evolve:
         if use_parallel:
@@ -1190,6 +1299,7 @@ def main():
                 max_turns=args.max_turns,
                 parallel_episodes=args.parallel_episodes,
                 resume=args.resume,
+                cognitive_config=cognitive_config,
             )
         else:
             auto_run(
@@ -1202,11 +1312,16 @@ def main():
                 snapshot_skills_dir=snapshot_dir,
                 max_turns=args.max_turns,
                 resume=args.resume,
+                cognitive_config=cognitive_config,
             )
     elif args.task:
-        single_episode(args.task, max_turns=args.max_turns)
+        single_episode(
+            args.task,
+            max_turns=args.max_turns,
+            cognitive_config=cognitive_config,
+        )
     else:
-        repl()
+        repl(cognitive_config=cognitive_config)
 
 
 _SKILLS_DIR: Path | None = None
