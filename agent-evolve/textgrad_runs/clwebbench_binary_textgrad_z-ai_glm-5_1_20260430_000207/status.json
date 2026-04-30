@@ -1,7 +1,8 @@
 {
-  "phase": "initial_eval",
-  "step": 0,
-  "best_eval_mean": null,
-  "current_prompt_preview": "Read the action schema carefully, submit strict JSON only, and ensure the response matches the required state keys for the current environment.",
+  "phase": "finished",
+  "step": 4,
+  "best_eval_mean": 0.8,
+  "current_prompt_preview": "Call env_observe() to read the action schema carefully. Construct your answer using only the exact field names and values defined in its output; do not invent top-level wrapper keys (like `event_log` or `requests`) or...",
+  "total_duration_sec": 50676.124,
   "run_dir": "/Users/yurujiang/Desktop/newest/CelluarAgent/agent-evolve/textgrad_runs/clwebbench_binary_textgrad_z-ai_glm-5_1_20260430_000207"
 }

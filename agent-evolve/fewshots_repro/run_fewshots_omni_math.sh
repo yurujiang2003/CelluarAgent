@@ -24,11 +24,13 @@ export OPENAI_BASE_URL="${OPENAI_BASE_URL:-https://openrouter.ai/api/v1}"
 export OPENAI_API_KEY="${OPENAI_API_KEY:-}"
 export LLM_STREAM="${LLM_STREAM:-1}"
 
-export OMNI_MATH_DATASET="${OMNI_MATH_DATASET:-KbsdJames/Omni-MATH}"
 export OMNI_MATH_SEED="${OMNI_MATH_SEED:-0}"
 export OMNI_MATH_SHUFFLE="${OMNI_MATH_SHUFFLE:-1}"
 if [[ -z "${OMNI_MATH_LOCAL_DATASET:-}" && -d "environment/tasks/omni_math/dataset" ]]; then
     export OMNI_MATH_LOCAL_DATASET="environment/tasks/omni_math/dataset"
+fi
+if [[ -z "${OMNI_MATH_LOCAL_DATASET:-}" ]]; then
+    export OMNI_MATH_DATASET="${OMNI_MATH_DATASET:-KbsdJames/Omni-MATH}"
 fi
 
 if [[ -z "${OPENAI_API_KEY:-}" ]]; then

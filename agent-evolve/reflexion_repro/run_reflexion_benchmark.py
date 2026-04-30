@@ -89,12 +89,15 @@ def parse_args() -> argparse.Namespace:
         choices=["omni_math", "terminal_bench", "swebench", "clwebbench"],
     )
     parser.add_argument("--eval-episodes", type=int, default=4)
+    parser.add_argument("--validation-episodes", type=int, default=None)
+    parser.add_argument("--test-episodes", type=int, default=None)
+    parser.add_argument("--omni-validation-episodes", type=int, default=10)
     parser.add_argument("--num-trials", type=int, default=5,
                         help="N trials per task (paper recommends 6-12; we default to 5).")
     parser.add_argument("--memory-window", type=int, default=3,
                         help="Number of last reflections to include in extra_prompt.")
     parser.add_argument("--max-turns", type=int, default=50)
-    parser.add_argument("--pool", choices=["val", "test", "full"], default="test",
+    parser.add_argument("--pool", choices=["val", "test", "full", "eval"], default=None,
                         help="Which held-out subset to evaluate on. 'full' = legacy behavior "
                              "(entire eval pool, equivalent to old 'eval'). 'val' / 'test' "
                              "use the adapter's deterministic 50/50 sub-split (val_seed=42).")
@@ -112,7 +115,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--run-name", default=None)
     parser.add_argument("--initial-prompt-file", type=Path, default=None)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--clwebbench-env", default=os.getenv("CLWEBBENCH_ENV", "shopping"))
+    parser.add_argument("--clwebbench-env", default=os.getenv("CLWEBBENCH_ENV", "corpdesk"))
     parser.add_argument("--cl-train-size", type=int, default=50)
     parser.add_argument("--cl-eval-size", type=int, default=20)
     return parser.parse_args()
@@ -188,6 +191,29 @@ def print_trial_line(prefix: str, ep: int, trial: int, result: EpisodeResult) ->
     )
 
 
+def resolve_eval_split(args: argparse.Namespace) -> tuple[str, int, int]:
+    if args.pool is not None:
+        resolved_pool = "eval" if args.pool == "full" else args.pool
+        return resolved_pool, args.eval_episodes, 0
+
+    validation_episodes = args.validation_episodes
+    test_episodes = args.test_episodes
+
+    if validation_episodes is None and test_episodes is None:
+        if args.benchmark == "omni_math":
+            validation_episodes = min(args.omni_validation_episodes, args.eval_episodes)
+            test_episodes = max(args.eval_episodes - validation_episodes, 0)
+        else:
+            validation_episodes = args.eval_episodes
+            test_episodes = 0
+    else:
+        validation_episodes = args.eval_episodes if validation_episodes is None else validation_episodes
+        test_episodes = 0 if test_episodes is None else test_episodes
+
+    validation_pool = "val" if test_episodes > 0 else "eval"
+    return validation_pool, validation_episodes, test_episodes
+
+
 def main() -> None:
     args = parse_args()
 
@@ -209,6 +235,7 @@ def main() -> None:
         cl_eval_size=args.cl_eval_size,
         seed=args.seed,
     )
+    validation_pool, validation_episodes, test_episodes = resolve_eval_split(args)
 
     base_prompt = load_initial_prompt(args)
     (run_dir / "default_prompt.txt").write_text(base_prompt, encoding="utf-8")
@@ -217,7 +244,10 @@ def main() -> None:
 
     config = {
         "benchmark": args.benchmark,
+        "pool": validation_pool,
         "eval_episodes": args.eval_episodes,
+        "validation_episodes": validation_episodes,
+        "test_episodes": test_episodes,
         "num_trials": args.num_trials,
         "memory_window": args.memory_window,
         "max_turns": args.max_turns,
@@ -227,7 +257,10 @@ def main() -> None:
         "default_prompt": base_prompt,
     }
     print(f"Benchmark        : {args.benchmark}")
-    print(f"Eval episodes    : {args.eval_episodes}")
+    if test_episodes > 0:
+        print(f"Validation/Test  : {validation_episodes}/{test_episodes}")
+    else:
+        print(f"Eval episodes    : {validation_episodes}")
     print(f"Trials per task  : {args.num_trials}")
     print(f"Memory window    : {args.memory_window}")
     print(f"Max turns        : {args.max_turns}")
@@ -238,19 +271,19 @@ def main() -> None:
     episodes_records: list[dict[str, Any]] = []
     best_scores: list[float] = []
 
-    for ep in range(1, args.eval_episodes + 1):
+    for ep in range(1, validation_episodes + 1):
         memory: list[str] = []
         trial_records: list[dict[str, Any]] = []
         best_score = -1.0
         best_trial = 0
         early_stopped = False
-        task_key = adapter.task_key_for_episode(args.pool, ep)
+        task_key = adapter.task_key_for_episode(validation_pool, ep)
         task_prompt_recorded = ""
 
         for trial in range(1, args.num_trials + 1):
             extra_prompt = build_extra_prompt(base_prompt, memory, args.memory_window)
             result = adapter.run_episode(
-                pool=args.pool,
+                pool=validation_pool,
                 episode_index=ep,
                 extra_prompt=extra_prompt,
                 max_turns=args.max_turns,
@@ -329,6 +362,7 @@ def main() -> None:
             "summary": {
                 "completed_episodes": ep,
                 "mean_best_score": mean(best_scores) if best_scores else 0.0,
+                "eval_pool": validation_pool,
             },
         }
         (run_dir / "results.json").write_text(
@@ -336,9 +370,112 @@ def main() -> None:
             encoding="utf-8",
         )
 
+    test_records: list[dict[str, Any]] = []
+    test_scores: list[float] = []
+    if test_episodes > 0:
+        print("")
+        print(f"Running test split on {test_episodes} episode(s)")
+        for ep in range(1, test_episodes + 1):
+            memory = []
+            trial_records = []
+            best_score = -1.0
+            best_trial = 0
+            early_stopped = False
+            task_key = adapter.task_key_for_episode("test", ep)
+            task_prompt_recorded = ""
+
+            for trial in range(1, args.num_trials + 1):
+                extra_prompt = build_extra_prompt(base_prompt, memory, args.memory_window)
+                result = adapter.run_episode(
+                    pool="test",
+                    episode_index=ep,
+                    extra_prompt=extra_prompt,
+                    max_turns=args.max_turns,
+                    skills_dir=empty_skills_dir,
+                )
+                print_trial_line("test", ep, trial, result)
+                task_prompt_recorded = result.task_prompt
+                trial_records.append({
+                    "trial": trial,
+                    "extra_prompt": extra_prompt,
+                    "score": result.score,
+                    "status_line": result.status_line,
+                    "evidence": result.evidence,
+                    "tool_call_count": result.tool_call_count,
+                    "trace_summary": result.trace_summary,
+                    "final_response": result.final_response,
+                    "memory_at_trial_start": list(memory),
+                })
+
+                if result.score > best_score:
+                    best_score = result.score
+                    best_trial = trial
+
+                if result.score >= args.success_threshold:
+                    early_stopped = True
+                    break
+
+                if trial < args.num_trials:
+                    try:
+                        reflection = call_reflection_llm(
+                            task_prompt=result.task_prompt,
+                            trace_summary=result.trace_summary,
+                            score=result.score,
+                            status_line=result.status_line,
+                            model=reflection_model,
+                            max_tokens=args.reflection_max_tokens,
+                        )
+                    except Exception as exc:
+                        print(f"  test-reflection-{trial}: LLM call failed ({exc}); using empty reflection.")
+                        reflection = ""
+                    memory.append(reflection)
+                    preview = reflection[:160] + ("..." if len(reflection) > 160 else "")
+                    print(f"  test-reflection-{trial}: {preview if reflection else '(empty)'}")
+
+            episode_record = {
+                "episode_index": ep,
+                "task_key": task_key,
+                "task_prompt": task_prompt_recorded,
+                "best_score": best_score,
+                "best_trial": best_trial,
+                "early_stopped": early_stopped,
+                "num_trials_run": len(trial_records),
+                "final_memory": memory,
+                "trials": trial_records,
+            }
+            test_records.append(episode_record)
+            test_scores.append(best_score)
+            print(
+                f"  test episode {ep} done: best_trial={best_trial} best_score={best_score:.4f} "
+                f"early_stopped={early_stopped}\n"
+            )
+
     print("Finished.")
     if best_scores:
-        print(f"Mean best score: {mean(best_scores):.4f} over {len(best_scores)} episodes")
+        if test_episodes > 0:
+            print(f"Validation mean best score: {mean(best_scores):.4f} over {len(best_scores)} episodes")
+        else:
+            print(f"Mean best score: {mean(best_scores):.4f} over {len(best_scores)} episodes")
+    if test_scores:
+        print(f"Test mean best score: {mean(test_scores):.4f} over {len(test_scores)} episodes")
+    summary = {
+        "eval_pool": validation_pool,
+        "mean_best_score": mean(best_scores) if best_scores else 0.0,
+        "validation_mean_best_score": mean(best_scores) if best_scores else 0.0,
+        "validation_episodes_completed": len(best_scores),
+        "test_mean_best_score": mean(test_scores) if test_scores else None,
+        "test_episodes_completed": len(test_scores),
+    }
+    results = {
+        "config": config,
+        "episodes": episodes_records,
+        "test_episodes": test_records,
+        "summary": summary,
+    }
+    (run_dir / "results.json").write_text(
+        json.dumps(results, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
     print(f"Results       : {run_dir / 'results.json'}")
     print(f"Per-episode   : {episodes_dir}/")
 
