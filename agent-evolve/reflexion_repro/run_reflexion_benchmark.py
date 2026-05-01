@@ -100,10 +100,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--memory-window", type=int, default=3,
                         help="Number of last reflections to include in extra_prompt.")
     parser.add_argument("--max-turns", type=int, default=50)
-    parser.add_argument("--pool", choices=["val", "test", "full"], default="test",
-                        help="Which held-out subset to evaluate on. 'full' = legacy behavior "
-                             "(entire eval pool, equivalent to old 'eval'). 'val' / 'test' "
-                             "use the adapter's deterministic 50/50 sub-split (val_seed=42).")
+    parser.add_argument("--pool", default="test",
+                        help="Which held-out subset to evaluate on. Standard values: "
+                             "val, test, full. For SWE-Bench, also accepts the "
+                             "concrete pool names listed in "
+                             "SWEBenchAdapter._SUPPORTED_POOLS (e.g. 'val_small15', "
+                             "'val_test35', 'ood_val'). The adapter validates the "
+                             "value at runtime.")
     parser.add_argument("--success-threshold", type=float, default=1.0,
                         help="Stop trial loop early if score >= threshold. Default 1.0 "
                              "(only full success early-stops); lower for partial-credit benchmarks.")

@@ -1,9 +1,20 @@
 from __future__ import annotations
 
+import logging
 import os
+import time
 from typing import Any
 
 from openai import OpenAI
+
+logger = logging.getLogger(__name__)
+
+# Transient-failure retry defaults. GEPA's reflection step is the only LLM
+# call inside the inner optimizer loop, so a single 5xx / connection-reset
+# would otherwise kill a 20-hour run. Defaults match agent.llm_provider so
+# both layers behave consistently.
+_RETRY_ATTEMPTS = int(os.getenv("LLM_RETRY_ATTEMPTS", "3"))
+_RETRY_BASE_SLEEP = float(os.getenv("LLM_RETRY_BASE_SLEEP", "2.0"))
 
 
 class OpenRouterDirectLM:
@@ -71,7 +82,31 @@ class OpenRouterDirectLM:
         if self.max_tokens is not None:
             kwargs["max_tokens"] = self.max_tokens
 
-        completion = self.client.chat.completions.create(**kwargs)
+        last_err: Exception | None = None
+        completion = None
+        for attempt in range(1, _RETRY_ATTEMPTS + 1):
+            try:
+                completion = self.client.chat.completions.create(**kwargs)
+                if completion is None or not getattr(completion, "choices", None):
+                    raise RuntimeError(
+                        f"empty response (choices={getattr(completion, 'choices', 'missing')})"
+                    )
+                break
+            except Exception as exc:
+                last_err = exc
+                if attempt >= _RETRY_ATTEMPTS:
+                    raise RuntimeError(
+                        f"OpenRouter reflection LM failed after {attempt} attempts: {exc}"
+                    ) from exc
+                sleep_s = _RETRY_BASE_SLEEP * (2 ** (attempt - 1))
+                logger.warning(
+                    "OpenRouter reflection LM attempt %d/%d failed (%s); "
+                    "retrying in %.1fs",
+                    attempt, _RETRY_ATTEMPTS, exc, sleep_s,
+                )
+                time.sleep(sleep_s)
+
+        assert completion is not None  # loop guarantees either set or raise
 
         usage = getattr(completion, "usage", None)
         if usage is not None:

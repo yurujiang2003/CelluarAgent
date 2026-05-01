@@ -12,7 +12,6 @@ agent-evolve/monitor/raw_logs/
 agent-evolve/evolve/logs/
 agent-evolve/monitor/raw_logs/
 agent-evolve/environment/tasks/swebench/artifacts/
-agent-evolve/environment/tasks/swebench/data/
 agent-evolve/swebench_artifacts/
 agent-evolve/environment/tasks/terminal_bench/artifacts/
 agent-evolve/environment/tasks/terminal_bench/data/
@@ -24,4 +23,17 @@ agent-evolve/skills/
 omni_*
 gepa
 textgrad
+
+# Baseline launcher outputs (logs / results / per-episode JSON / cache)
 baseline_logs
+agent-evolve/baseline_runs/
+# Legacy per-baseline output dirs (still created if OUTPUT_DIR is overridden)
+agent-evolve/fewshots_runs/
+agent-evolve/textgrad_runs/
+agent-evolve/evoprompt_runs/
+agent-evolve/reflexion_runs/
+agent-evolve/gepa_runs/
+
+# Agent / harness JSONL session logs
+agent-evolve/logs/
+logs/

@@ -78,8 +78,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--pool",
         default="val",
-        choices=["train", "val", "test", "eval"],
-        help="Benchmark pool to run. Launch scripts typically use val for selection and test for final evaluation.",
+        help=(
+            "Benchmark pool to run. Standard values: train, val, test, eval. "
+            "For SWE-Bench, also accepts the concrete pool names listed in "
+            "SWEBenchAdapter._SUPPORTED_POOLS (e.g. 'val_small15', 'val_test35', "
+            "'ood_val'). The adapter validates the value at runtime."
+        ),
     )
     parser.add_argument("--eval-episodes", type=int, default=4)
     parser.add_argument("--max-turns", type=int, default=50)

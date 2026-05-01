@@ -96,14 +96,43 @@ export GEMINI_API_KEY="${GEMINI_API_KEY:-}"
 export GOOGLE_API_KEY="${GOOGLE_API_KEY:-}"
 
 # Default parallel knob, can be overridden per-baseline.
-export BAL_MAX_WORKERS="${BAL_MAX_WORKERS:-10}"
+export BAL_MAX_WORKERS="${BAL_MAX_WORKERS:-15}"
+
+# Single root for all baseline runs so each baseline keeps its own folder
+# (e.g. ``baseline_runs/textgrad/textgrad_<MODEL>_<TIMESTAMP>/``). Override by
+# setting BASELINE_OUTPUT_ROOT in the calling shell.
+export BASELINE_OUTPUT_ROOT="${BASELINE_OUTPUT_ROOT:-${REPO_ROOT}/baseline_runs}"
 
 # Baseline runner timestamp + run_name slug helpers.
 RUN_TIMESTAMP="${RUN_TIMESTAMP:-$(date +%Y%m%d_%H%M%S)}"
 
 bal_log() {
-  # Human-readable banner line — used at the start of every script for parity.
-  echo "[$(date '+%H:%M:%S')] $*"
+  # Banner-line printed to stdout (always visible) and mirrored to the run log.
+  local msg="[$(date '+%H:%M:%S')] $*"
+  echo "${msg}"
+  if [[ -n "${BAL_RUN_LOG:-}" ]]; then
+    mkdir -p "$(dirname "${BAL_RUN_LOG}")"
+    echo "${msg}" >> "${BAL_RUN_LOG}"
+  fi
+}
+
+bal_run_python() {
+  # Run a Python entrypoint with stdout+stderr redirected ONLY to the log
+  # file; on the terminal we just print start/end banners and a tail hint.
+  # All baseline launchers use this so the terminal stays quiet during
+  # multi-hour runs and full output lives on disk under the run dir.
+  local stage_log="$1"; shift
+  mkdir -p "$(dirname "${stage_log}")"
+  bal_log "Stage start: ${stage_log}"
+  bal_log "  monitor   : tail -f ${stage_log}"
+  local rc=0
+  if "$@" >> "${stage_log}" 2>&1; then
+    bal_log "Stage done : ${stage_log}"
+  else
+    rc=$?
+    bal_log "Stage FAIL : exit=${rc} log=${stage_log}"
+  fi
+  return ${rc}
 }
 
 preflight_docker_images() {

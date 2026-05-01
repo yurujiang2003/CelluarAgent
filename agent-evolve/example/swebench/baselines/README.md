@@ -2,100 +2,147 @@
 
 Five SWE-Bench launcher scripts, one per evolve baseline. All five share a
 common pre-flight (manifest + Docker image check), parallel SWE-Bench
-rollout helper, episode cache, and final-val pipeline through
+rollout helper, episode cache, and final-test pipeline through
 `fewshots_repro/run_fewshots_benchmark.py`.
 
-| Script | Baseline | Train | On-the-fly val | Final val | Est. runtime (10 workers, 15 min/task) |
+## Pools used
+
+We use a deterministic 15 / 35 partition of the 50-instance SWE-Bench Lite
+val pool (seed 12345):
+
+| Pool name     | File                                       | Size | Role |
+|---------------|--------------------------------------------|-----:|------|
+| `val_small15` | `val_instances_seed12345_n15.jsonl`        | 15   | Small / on-the-fly validation (prompt selection) |
+| `val_test35`  | `val_instances_seed12345_n35.jsonl`        | 35   | Final reported number ("test") |
+| `train`       | `train_instances.jsonl`                    | 200  | Baseline training pool (we use the first 100 by default) |
+
+Scripts default `SMALL_VAL_POOL=val_small15` (15 ep) and
+`FINAL_VAL_POOL=val_test35` (35 ep). To override, set the env vars before
+launch.
+
+## Per-baseline summary (15 workers, ~15 min/SWE-Bench task)
+
+| Script | Baseline | Train | Small val | Final test | Est. runtime |
 |---|---|---:|---:|---:|---:|
-| `run_baseline_fewshots.sh`  | Few-shots (static)  | —                       | val_mini=10 sanity | val=50 | **~1.5 h** |
-| `run_baseline_textgrad.sh`  | TextGrad            | 100 ep, batch=5, steps=20 | val_mini=10 every step | val=50 | **~11.5 h** |
-| `run_baseline_evoprompt.sh` | EvoPrompt-DE        | (1+T)*N*K = 100 ep      | val_mini=10 per slot | val=50 | **~7.25 h** |
-| `run_baseline_reflexion.sh` | Reflexion           | —                       | (per-task trial loop) | val=50, trial=3 | **~4 h** |
-| `run_baseline_gepa.sh`      | GEPA (halved)       | 50 ep, mmc=80           | val_mini=10        | val=50 | **~22 h** |
+| `run_baseline_fewshots.sh`  | Few-shots (static)  | —                       | val_small15=15 sanity | val_test35=35 | **~1.0 h** |
+| `run_baseline_textgrad.sh`  | TextGrad            | 100 ep, batch=5, steps=20 | val_small15=15 every step | val_test35=35 | **~10.75 h** |
+| `run_baseline_evoprompt.sh` | EvoPrompt-DE        | (1+T)*N*K = 100 ep      | val_small15=15 per slot | val_test35=35 | **~6.75 h** |
+| `run_baseline_reflexion.sh` | Reflexion           | —                       | (per-task trial loop) | val_test35=35, trial=3 | **~2.5 h** |
+| `run_baseline_gepa.sh`      | GEPA (halved)       | 50 ep, mmc=80           | val_small15=15        | val_test35=35 | **~21.25 h** |
 
 GEPA is halved (train 100→50, max_metric_calls 200→80) because its
 optimizer core uses an in-process executor that is unsafe with the SWE-Bench
-singleton; without the halving the run would exceed 24 h.
+singleton; without halving the run would exceed 24 h. Increasing
+`BAL_MAX_WORKERS` does not speed up GEPA's core (it stays at 1) — only the
+wrapper-level baseline / optimized / final evals benefit.
 
-## Conventions shared by all 5 scripts
+## Output layout
 
-* **Pool routing** uses `SWEBENCH_TRAIN_POOL=train` and `SWEBENCH_EVAL_POOL`
-  set to `val_mini` (on-the-fly) or `val` (final). The relevant Python
-  runner reads those env vars through `SWEBenchAdapter._pool_map`.
-* **Run directory layout**
+All baselines now write under one consolidated tree, controlled by
+`BASELINE_OUTPUT_ROOT` (default `${REPO_ROOT}/baseline_runs`):
 
-  ```
-  <output_dir>/<RUN_NAME>/
-  ├── episode_cache/                  # shared across stages, resume key
-  │   └── swebench/<pool>/ep0001_p<sha>.json ...
-  ├── stage1_<train_or_main>/
-  │   ├── logs/run.log
-  │   ├── results.json
-  │   ├── status.json                 # textgrad only
-  │   ├── best_prompt.txt
-  │   └── episodes/
-  └── stage2_final_val/               # uniform across baselines
-      ├── logs/run.log
-      ├── results.json
-      └── episodes/
-  ```
+```
+baseline_runs/
+├── fewshots/
+│   └── <RUN_NAME>/
+│       ├── logs/launcher.log              ← shell driver lines
+│       ├── episode_cache/<bench>/<pool>/   ← shared resume key (see below)
+│       ├── stage1_small_val/
+│       │   ├── logs/run.log               ← Python stdout+stderr (full)
+│       │   ├── results.json
+│       │   └── episodes/
+│       └── stage2_final_val/
+│           ├── logs/run.log
+│           ├── results.json
+│           └── episodes/
+├── textgrad/<RUN_NAME>/...
+├── evoprompt/<RUN_NAME>/...
+├── reflexion/<RUN_NAME>/...
+└── gepa/<RUN_NAME>/...
+```
 
-* **Episode cache** keyed by `(benchmark, pool, episode_index, sha256(prompt+max_turns))`.
-  Re-running any script re-uses cached results; this is the canonical
-  resume mechanism. Delete `episode_cache/` to force a fresh run.
-* **Parallelism** is opt-in per baseline via `--*-max-workers` flags; the
-  scripts default them to `${BAL_MAX_WORKERS:-10}`. SWE-Bench safety:
-  every worker is a separate process with its own Docker session and its
-  own `_LAST_SUBMISSIONS` / `_eval_cache` module dicts; container names
-  embed a uuid so cross-process collisions are nil. The atexit container
-  cleanup is suppressed in subprocess workers (only the parent runs it).
-* **Logs** are tee'd to `<run_dir>/<stage>/logs/run.log` so a failed run
-  leaves a complete stdout trail.
-* **Final val** always uses the unified `fewshots_repro` runner with
-  `--fewshots-file <best_prompt.txt>`; this guarantees identical
-  `results.json` schema and identical eval semantics for cross-baseline
-  comparison tables.
+Each Python invocation has its own `logs/run.log`. The terminal sees only
+banner lines from `bal_log` plus the `tail -f <log>` hint emitted by
+`bal_run_python` — no per-episode spam, even on multi-hour runs. The full
+Python stdout / stderr lives in the per-stage log file.
 
-## Common environment variables
+## Resume + cache
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `BAL_MAX_WORKERS` | `10` | Default parallelism level used by all baselines. |
-| `MAX_TURNS` | `100` | Per-episode tool-call budget for the agent loop. |
-| `SEED` | `42` | Seeds prompts/perturbations + adapter caches. |
-| `MODEL_ID` | from `.env` | LLM used for the agent rollouts. |
-| `SWEBENCH_OFFLINE` | `1` | Skip HuggingFace network calls. |
-| `ALLOW_MISSING_IMAGES` | `0` | Skip the interactive prompt when images are missing. |
-
-Per-baseline knobs are documented in the header comment of each script.
-
-## Resume
-
-Every script is resume-friendly out of the box:
+Every script is resume-friendly out of the box. The episode cache is keyed
+by `(benchmark, pool, episode_index, sha256(prompt + max_turns))` and lives
+at `<RUN_DIR>/episode_cache/`. A failed rollout is **not** cached — the
+helper builds a stub `EpisodeResult(score=0.0, _error=True)` so the rest of
+the batch can finish and a re-run will retry only the failed episodes.
 
 ```bash
-RUN_NAME=textgrad_my_experiment bash run_baseline_textgrad.sh
+RUN_NAME=textgrad_my_exp bash run_baseline_textgrad.sh
 # ... interrupted at step 8/20 ...
-RUN_NAME=textgrad_my_experiment bash run_baseline_textgrad.sh
-# Resumes by re-using episode_cache; the runner replays the optimizer
-# loop but skips already-cached rollouts so the next un-cached episode
-# is the one that actually executes.
+RUN_NAME=textgrad_my_exp bash run_baseline_textgrad.sh
+# Resumes by re-using episode_cache; the optimizer loop runs but skips
+# already-cached rollouts so the next un-cached episode is the one that
+# actually executes.
 ```
 
 Reflexion additionally writes per-episode JSON snapshots under
 `episodes/episode_NNN.json`, and on resume skips those eps entirely
 (no need to re-run the trial loop).
 
+## Robustness
+
+* **Network/API errors** — every LLM call has 3-attempt exponential backoff:
+  - Agent loop:               `agent/llm_provider.py` (env: `LLM_RETRY_ATTEMPTS=3`, `LLM_RETRY_BASE_SLEEP=2.0`)
+  - TextGrad backward engine: `tenacity` `@retry(stop_after_attempt(5))`
+  - GEPA reflection LM:       same shape as agent loop (added in this round)
+  - Reflexion / EvoPrompt:    LLM failures degrade gracefully (empty reflection, fallback to base prompt)
+* **One-off rollout failures**: caught at the worker level, recorded as a
+  `score=0.0` stub with `metrics["_error"]=True`, NOT cached, so a re-run
+  retries only the failed episodes. The rest of the batch finishes.
+* **Container leaks**: each `ProcessPoolExecutor` batch invokes
+  `cleanup_orphan_swebench_containers()` after `executor.__exit__` joins
+  the workers — mirrors the main framework's per-batch hygiene. The atexit
+  cleanup is suppressed in subprocess workers (only the parent runs it).
+
+## Common environment variables
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `BASELINE_OUTPUT_ROOT` | `${REPO_ROOT}/baseline_runs` | Where every baseline writes its `<BASELINE_NAME>/<RUN_NAME>/` tree. |
+| `BAL_MAX_WORKERS` | `15` | Default parallelism level used by all baselines. |
+| `MAX_TURNS` | `100` | Per-episode tool-call budget for the agent loop. |
+| `SEED` | `42` | Seeds prompts/perturbations + adapter caches. |
+| `MODEL_ID` | from `.env` | LLM used for the agent rollouts. |
+| `SWEBENCH_OFFLINE` | `1` | Skip HuggingFace network calls. |
+| `ALLOW_MISSING_IMAGES` | `0` | Skip the interactive prompt when images are missing. |
+| `LLM_RETRY_ATTEMPTS` | `3` | Per-call retry budget shared by agent + GEPA reflection LM. |
+| `LLM_RETRY_BASE_SLEEP` | `2.0` | Base sleep (seconds) between retries; doubles each attempt. |
+
+Per-baseline knobs are documented in the header comment of each script.
+
+## Dependencies
+
+`requirements.txt` covers all baseline-required packages, including:
+
+* Core LLM SDKs: `openai`, `anthropic`, `google-genai`
+* Runtime: `python-dotenv`, `pyyaml`, `pandas`, `matplotlib`, `jupyter`,
+  `datasets`, `huggingface_hub`, `socksio`
+* SWE-Bench harness: `swebench`, `sympy==1.12`, `antlr4-python3-runtime==4.11.1`
+* TextGrad baseline: `textgrad>=0.1.8`, `tenacity`, `platformdirs`
+* GEPA baseline: `tqdm`, `cloudpickle` (the GEPA library itself lives at
+  `../gepa` and is imported via `sys.path`; install editable with
+  `pip install -e ../gepa` if you ever need to call its CLI directly)
+
 ## Smoke test before launching
 
 ```bash
-# Validate parallel + cache helper (no Docker needed):
-python /tmp/smoke_baseline_pipeline.py
-python /tmp/smoke_parallel_pipeline.py
+# Pipeline correctness (no Docker, no network):
+python /tmp/smoke_robust.py     # if you saved this from the repo conversation
 
-# Validate every baseline runner imports + parses args:
+# Or just verify imports + arg parsing for all 5 runners:
 for f in fewshots textgrad evoprompt reflexion gepa; do
   python ${f}_repro/run_${f}_benchmark.py --benchmark swebench --help \
     > /dev/null && echo "OK: ${f}" || echo "FAIL: ${f}"
 done
+
+# Bash syntax for all launchers:
+for sh in example/swebench/baselines/*.sh; do bash -n "$sh"; done && echo OK
 ```

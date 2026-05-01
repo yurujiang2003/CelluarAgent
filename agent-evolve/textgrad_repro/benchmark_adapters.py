@@ -403,7 +403,14 @@ class SWEBenchAdapter(BenchmarkAdapter):
     # Files actually shipped under ``swebench/data/``. Anything matching one of
     # these names is treated as a valid pool name and used verbatim, so callers
     # can also pass concrete names like ``ood_val`` directly.
-    _SUPPORTED_POOLS = {"train", "test", "val", "val_mini", "full", "ood_test", "ood_val", "retry"}
+    _SUPPORTED_POOLS = {
+        "train", "test", "val", "val_mini",
+        # New SWE-Bench rebalanced pools (val_small15 + val_test35 = original val).
+        # Files use bespoke names rather than the ``<pool>_instances.jsonl`` pattern,
+        # so the manifest entry must include a ``filename`` field (see env_for_pool).
+        "val_small15", "val_test35",
+        "full", "ood_test", "ood_val", "retry",
+    }
 
     def __init__(
         self,
@@ -460,9 +467,13 @@ class SWEBenchAdapter(BenchmarkAdapter):
     def env_for_pool(self, pool: str) -> dict[str, str | None]:
         resolved = self._resolve_pool(pool)
         spec = self.manifest.get(resolved, {}) if self.manifest else {}
+        # Pool entries may pin a custom filename when the dataset on disk
+        # does not follow the conventional ``<pool>_instances.jsonl`` name.
+        # Falls back to the convention when ``filename`` is absent.
+        filename = spec.get("filename") or f"{resolved}_instances.jsonl"
         overrides: dict[str, str | None] = {
             "SWEBENCH_LOCAL_DATASET": str(self.data_dir),
-            "SWEBENCH_DATASET_FILE": f"{resolved}_instances.jsonl",
+            "SWEBENCH_DATASET_FILE": str(filename),
             "SWEBENCH_SUBSET": str(spec.get("subset", os.getenv("SWEBENCH_SUBSET", "lite"))),
             "SWEBENCH_SPLIT": str(spec.get("split", os.getenv("SWEBENCH_SPLIT", "test"))),
         }
@@ -629,6 +640,37 @@ def _run_episode_in_worker(
     )
 
 
+def _make_error_episode(
+    *,
+    benchmark: str,
+    pool: str,
+    episode_index: int,
+    extra_prompt: str,
+    error: Exception,
+) -> EpisodeResult:
+    """Build a stub EpisodeResult for a failed rollout.
+
+    Used when a worker throws (e.g. transient LLM/Docker error) so the rest
+    of the batch can finish. The stub is *not* written to the cache, so a
+    subsequent re-run will retry the failed episode.
+    """
+    msg = str(error)[:600]
+    return EpisodeResult(
+        benchmark=benchmark,
+        pool=pool,
+        episode_index=episode_index,
+        task_key=f"{benchmark}:{pool}:{episode_index}",
+        task_prompt="",
+        score=0.0,
+        status_line=f"FAILED: {type(error).__name__}: {msg[:200]}",
+        evidence=[f"error_type={type(error).__name__}"],
+        final_response="",
+        trace_summary=f"WORKER_FAILURE: {msg}",
+        tool_call_count=0,
+        metrics={"_error": True, "_error_type": type(error).__name__, "_error_msg": msg},
+    )
+
+
 def run_episodes_for_prompt(
     *,
     benchmark: str,
@@ -695,14 +737,26 @@ def run_episodes_for_prompt(
                 seed=seed,
             )
             for ep in todo:
-                result = local_adapter.run_episode(
-                    pool=pool,
-                    episode_index=ep,
-                    extra_prompt=extra_prompt,
-                    max_turns=max_turns,
-                    skills_dir=skills_dir,
-                )
-                if cache_dir is not None:
+                cache_this = True
+                try:
+                    result = local_adapter.run_episode(
+                        pool=pool,
+                        episode_index=ep,
+                        extra_prompt=extra_prompt,
+                        max_turns=max_turns,
+                        skills_dir=skills_dir,
+                    )
+                except Exception as exc:
+                    # One bad rollout (transient LLM/Docker error) should
+                    # not abort the rest of the batch. Record a stub so the
+                    # caller can compute a partial mean; do NOT cache it so
+                    # a re-run will retry the failed episode.
+                    result = _make_error_episode(
+                        benchmark=benchmark, pool=pool, episode_index=ep,
+                        extra_prompt=extra_prompt, error=exc,
+                    )
+                    cache_this = False
+                if cache_this and cache_dir is not None:
                     _save_cached_episode(
                         _episode_cache_path(
                             cache_dir,
@@ -740,8 +794,20 @@ def run_episodes_for_prompt(
                 }
                 for fut in concurrent.futures.as_completed(future_to_ep):
                     ep = future_to_ep[fut]
-                    result = fut.result()
-                    if cache_dir is not None:
+                    cache_this = True
+                    try:
+                        result = fut.result()
+                    except Exception as exc:
+                        # Worker subprocess crash (transient API/Docker error,
+                        # OOM, segfault, etc.). Same handling as the inline
+                        # path: stub result with score=0.0, no cache write,
+                        # so a re-run picks up the failed episode.
+                        result = _make_error_episode(
+                            benchmark=benchmark, pool=pool, episode_index=ep,
+                            extra_prompt=extra_prompt, error=exc,
+                        )
+                        cache_this = False
+                    if cache_this and cache_dir is not None:
                         _save_cached_episode(
                             _episode_cache_path(
                                 cache_dir,
