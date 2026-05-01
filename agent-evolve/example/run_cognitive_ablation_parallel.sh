@@ -18,15 +18,22 @@ BENCHMARKS="${BENCHMARKS:-omni_math clwebbench}"
 ABLATIONS="${ABLATIONS:-no_swdv no_sense no_world_model no_value no_decide}"
 MAX_JOBS="${MAX_JOBS:-30}"
 PARALLEL_EPISODES="${PARALLEL_EPISODES:-1}"
+EVAL_PARALLEL_EPISODES="${EVAL_PARALLEL_EPISODES:-$PARALLEL_EPISODES}"
+RUN_EVAL="${RUN_EVAL:-1}"
 SAVE_MESSAGES="${SAVE_MESSAGES:-}"
+SKILLS_SNAPSHOT_ROOT="${SKILLS_SNAPSHOT_ROOT:-ablation_skills/${RUN_STAMP}}"
 
 OMNI_EPISODES="${OMNI_EPISODES:-100}"
 OMNI_EVOLVE_EVERY="${OMNI_EVOLVE_EVERY:-5}"
 OMNI_MAX_TURNS="${OMNI_MAX_TURNS:-20}"
+OMNI_EVAL_EPISODES="${OMNI_EVAL_EPISODES:-$OMNI_EPISODES}"
+OMNI_EVAL_MAX_TURNS="${OMNI_EVAL_MAX_TURNS:-$OMNI_MAX_TURNS}"
 
 CLWEBBENCH_EPISODES="${CLWEBBENCH_EPISODES:-100}"
 CLWEBBENCH_EVOLVE_EVERY="${CLWEBBENCH_EVOLVE_EVERY:-5}"
 CLWEBBENCH_MAX_TURNS="${CLWEBBENCH_MAX_TURNS:-10}"
+CLWEBBENCH_EVAL_EPISODES="${CLWEBBENCH_EVAL_EPISODES:-$CLWEBBENCH_EPISODES}"
+CLWEBBENCH_EVAL_MAX_TURNS="${CLWEBBENCH_EVAL_MAX_TURNS:-$CLWEBBENCH_MAX_TURNS}"
 
 export OMNI_MATH_SPLIT="${OMNI_MATH_SPLIT:-train}"
 export OMNI_MATH_SEED="${OMNI_MATH_SEED:-0}"
@@ -68,6 +75,11 @@ fi
 
 if ! [[ "$PARALLEL_EPISODES" =~ ^[0-9]+$ ]] || [[ "$PARALLEL_EPISODES" -le 0 ]]; then
     echo "ERROR: PARALLEL_EPISODES must be a positive integer."
+    exit 1
+fi
+
+if ! [[ "$EVAL_PARALLEL_EPISODES" =~ ^[0-9]+$ ]] || [[ "$EVAL_PARALLEL_EPISODES" -le 0 ]]; then
+    echo "ERROR: EVAL_PARALLEL_EPISODES must be a positive integer."
     exit 1
 fi
 
@@ -133,6 +145,28 @@ max_turns_for() {
     esac
 }
 
+eval_episodes_for() {
+    case "$1" in
+        omni_math) echo "$OMNI_EVAL_EPISODES" ;;
+        clwebbench) echo "$CLWEBBENCH_EVAL_EPISODES" ;;
+        *)
+            echo "Unsupported benchmark: $1" >&2
+            return 1
+            ;;
+    esac
+}
+
+eval_max_turns_for() {
+    case "$1" in
+        omni_math) echo "$OMNI_EVAL_MAX_TURNS" ;;
+        clwebbench) echo "$CLWEBBENCH_EVAL_MAX_TURNS" ;;
+        *)
+            echo "Unsupported benchmark: $1" >&2
+            return 1
+            ;;
+    esac
+}
+
 ablation_mode_for() {
     case "$1" in
         no_swdv) echo "no_swdv" ;;
@@ -174,8 +208,9 @@ launch_one() {
     local ablation="$2"
     local model="$3"
     local task_arg mode organs episodes evolve_every max_turns
-    local model_tag run_name log_path
-    local -a cmd
+    local eval_episodes eval_max_turns train_run_name eval_run_name
+    local model_tag log_path skills_snapshot_dir
+    local -a train_cmd eval_cmd
 
     task_arg="$(task_for "$benchmark")"
     mode="$(ablation_mode_for "$ablation")"
@@ -183,47 +218,88 @@ launch_one() {
     episodes="$(episodes_for "$benchmark")"
     evolve_every="$(evolve_every_for "$benchmark")"
     max_turns="$(max_turns_for "$benchmark")"
+    eval_episodes="$(eval_episodes_for "$benchmark")"
+    eval_max_turns="$(eval_max_turns_for "$benchmark")"
 
     model_tag="$(sanitize_tag "$model")"
-    run_name="${benchmark}_${ablation}_${model_tag}_${RUN_STAMP}"
-    log_path="${LOG_DIR}/${run_name}.log"
+    train_run_name="${benchmark}_${ablation}_${model_tag}_${RUN_STAMP}"
+    eval_run_name="${train_run_name}_eval"
+    log_path="${LOG_DIR}/${train_run_name}.log"
+    skills_snapshot_dir="${SKILLS_SNAPSHOT_ROOT}/${train_run_name}"
 
-    cmd=(
+    train_cmd=(
         python main.py
         --evolve
         --task "$task_arg"
         --episodes "$episodes"
         --evolve-every "$evolve_every"
         --max-turns "$max_turns"
-        --experiment "$run_name"
+        --experiment "$train_run_name"
+        --cognitive-mode "$mode"
+        --snapshot-skills-dir "$skills_snapshot_dir"
+    )
+
+    if [[ -n "$organs" ]]; then
+        train_cmd+=(--enabled-organs "$organs")
+    fi
+
+    if [[ "$PARALLEL_EPISODES" -gt 1 ]]; then
+        train_cmd+=(--parallel-episodes "$PARALLEL_EPISODES")
+    fi
+
+    if [[ -n "$SAVE_MESSAGES" ]]; then
+        train_cmd+=(--save-messages)
+    fi
+
+    eval_cmd=(
+        python main.py
+        --eval
+        --task "$task_arg"
+        --episodes "$eval_episodes"
+        --max-turns "$eval_max_turns"
+        --experiment "$eval_run_name"
+        --skills-dir "$skills_snapshot_dir"
         --cognitive-mode "$mode"
     )
 
     if [[ -n "$organs" ]]; then
-        cmd+=(--enabled-organs "$organs")
+        eval_cmd+=(--enabled-organs "$organs")
     fi
 
-    if [[ "$PARALLEL_EPISODES" -gt 1 ]]; then
-        cmd+=(--parallel-episodes "$PARALLEL_EPISODES")
-    fi
-
-    if [[ -n "$SAVE_MESSAGES" ]]; then
-        cmd+=(--save-messages)
+    if [[ "$EVAL_PARALLEL_EPISODES" -gt 1 ]]; then
+        eval_cmd+=(--parallel-episodes "$EVAL_PARALLEL_EPISODES")
     fi
 
     echo "Launching ${benchmark} / ${ablation} / ${model}"
-    echo "  run_name : ${run_name}"
+    echo "  train    : ${train_run_name}"
+    if [[ -n "$RUN_EVAL" && "$RUN_EVAL" != "0" && "$RUN_EVAL" != "false" && "$RUN_EVAL" != "False" ]]; then
+        echo "  eval     : ${eval_run_name}"
+    fi
+    echo "  skills   : ${skills_snapshot_dir}"
     echo "  log      : ${log_path}"
 
     throttle_jobs
 
     (
+        echo "===== TRAIN: ${train_run_name} ====="
         MODEL_ID="$model" \
-        "${cmd[@]}"
+        "${train_cmd[@]}"
+
+        if [[ -n "$RUN_EVAL" && "$RUN_EVAL" != "0" && "$RUN_EVAL" != "false" && "$RUN_EVAL" != "False" ]]; then
+            echo ""
+            echo "===== EVAL: ${eval_run_name} ====="
+            if [[ "$benchmark" == "omni_math" ]]; then
+                OMNI_MATH_SPLIT=test MODEL_ID="$model" "${eval_cmd[@]}"
+            elif [[ "$benchmark" == "clwebbench" && -z "${CLWEBBENCH_TASK_ID:-}" ]]; then
+                CLWEBBENCH_SPLIT=test MODEL_ID="$model" "${eval_cmd[@]}"
+            else
+                MODEL_ID="$model" "${eval_cmd[@]}"
+            fi
+        fi
     ) >"$log_path" 2>&1 &
 
     PIDS+=("$!")
-    RUN_NAMES+=("$run_name")
+    RUN_NAMES+=("$train_run_name")
     LOG_PATHS+=("$log_path")
 }
 
@@ -237,11 +313,16 @@ echo "  Benchmarks      : ${BENCHMARKS}"
 echo "  Ablations       : ${ABLATIONS}"
 echo "  Models          : ${MODELS[*]}"
 echo "  Max jobs        : ${MAX_JOBS}"
-echo "  Parallel eps    : ${PARALLEL_EPISODES}"
+echo "  Train parallel  : ${PARALLEL_EPISODES}"
+echo "  Run eval        : ${RUN_EVAL}"
+echo "  Eval parallel   : ${EVAL_PARALLEL_EPISODES}"
 echo "  Omni-MATH       : episodes=${OMNI_EPISODES}, evolve_every=${OMNI_EVOLVE_EVERY}, max_turns=${OMNI_MAX_TURNS}"
 echo "  Omni split      : ${OMNI_MATH_SPLIT}"
+echo "  Omni eval       : episodes=${OMNI_EVAL_EPISODES}, split=test, max_turns=${OMNI_EVAL_MAX_TURNS}"
 echo "  CLWebBench      : episodes=${CLWEBBENCH_EPISODES}, evolve_every=${CLWEBBENCH_EVOLVE_EVERY}, max_turns=${CLWEBBENCH_MAX_TURNS}"
 echo "  CL env/task     : env=${CLWEBBENCH_ENV}, split=${CLWEBBENCH_SPLIT}, task_id=${CLWEBBENCH_TASK_ID:-<none>}, reward=${CLWEBBENCH_REWARD_MODE}"
+echo "  CL eval         : episodes=${CLWEBBENCH_EVAL_EPISODES}, split=test, max_turns=${CLWEBBENCH_EVAL_MAX_TURNS}"
+echo "  Skill snapshots : ${SKILLS_SNAPSHOT_ROOT}"
 echo "  Logs            : ${LOG_DIR}"
 echo "══════════════════════════════════════════════════════════"
 echo ""
