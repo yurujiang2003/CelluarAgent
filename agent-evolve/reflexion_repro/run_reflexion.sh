@@ -52,6 +52,10 @@ MODELS=(
     "${MODEL_3:-z-ai/glm-5.1}"
 )
 
+sanitize_name() {
+    printf '%s' "$1" | tr -c '[:alnum:]_-' '_'
+}
+
 max_turns_for() {
     case "$1" in
         omni_math) echo "${MAX_TURNS_OMNI_MATH:-20}" ;;
@@ -106,7 +110,7 @@ launch_model() {
                 run_name="${benchmark}_reflexion_${model_tag}_${RUN_STAMP}_run$(printf '%02d' "$i")_test"
             fi
             log_path="${model_log_dir}/${run_name}.log"
-            results_path="reflexion_runs/${run_name}/results.json"
+            results_path="reflexion_runs/$(sanitize_name "$run_name")/results.json"
 
             echo "Launching ${model} test-time reflexion run ${i}/${REPEATS}"
             echo "  benchmark: ${benchmark}"
