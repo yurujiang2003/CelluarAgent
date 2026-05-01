@@ -61,10 +61,14 @@ baseline_runs/
 └── gepa/<RUN_NAME>/...
 ```
 
-Each Python invocation has its own `logs/run.log`. The terminal sees only
-banner lines from `bal_log` plus the `tail -f <log>` hint emitted by
-`bal_run_python` — no per-episode spam, even on multi-hour runs. The full
-Python stdout / stderr lives in the per-stage log file.
+Each Python invocation has its own `logs/run.log`. The terminal shows a
+filtered "progress pulse" — per-episode result lines, optimizer step
+banners, stage banners, errors, and final summary — while the full Python
+stdout / stderr is mirrored to the per-stage log file via `tee`.
+
+* `BAL_QUIET=1` — silence terminal entirely (only `bal_log` banner lines remain)
+* `BAL_PROGRESS_RE='<regex>'` — override the progress filter (default is in
+  `_common.sh::BAL_PROGRESS_RE_DEFAULT`)
 
 ## Resume + cache
 
@@ -108,6 +112,8 @@ Reflexion additionally writes per-episode JSON snapshots under
 |---|---|---|
 | `BASELINE_OUTPUT_ROOT` | `${REPO_ROOT}/baseline_runs` | Where every baseline writes its `<BASELINE_NAME>/<RUN_NAME>/` tree. |
 | `BAL_MAX_WORKERS` | `15` | Default parallelism level used by all baselines. |
+| `BAL_QUIET` | `0` | Silence terminal output (full output still goes to the stage log). |
+| `BAL_PROGRESS_RE` | (regex) | Override the terminal progress-line filter. |
 | `MAX_TURNS` | `100` | Per-episode tool-call budget for the agent loop. |
 | `SEED` | `42` | Seeds prompts/perturbations + adapter caches. |
 | `MODEL_ID` | from `.env` | LLM used for the agent rollouts. |

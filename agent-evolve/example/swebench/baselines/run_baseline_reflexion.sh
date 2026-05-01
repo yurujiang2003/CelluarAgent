@@ -30,10 +30,12 @@ source "${SCRIPT_DIR}/_common.sh"
 
 BASELINE_NAME="reflexion"
 RUN_NAME="${RUN_NAME:-${BASELINE_NAME}_${_MODEL_SLUG}_${RUN_TIMESTAMP}}"
+RUN_NAME="$(sanitize_run_name "${RUN_NAME}")"
 OUTPUT_DIR="${OUTPUT_DIR:-${BASELINE_OUTPUT_ROOT}/${BASELINE_NAME}}"
 RUN_DIR="${OUTPUT_DIR}/${RUN_NAME}"
 mkdir -p "${RUN_DIR}/logs"
 BAL_RUN_LOG="${RUN_DIR}/logs/launcher.log"
+register_baseline_cleanup
 
 FINAL_VAL_POOL="${FINAL_VAL_POOL:-val_test35}"
 FINAL_VAL_EPISODES="${FINAL_VAL_EPISODES:-35}"

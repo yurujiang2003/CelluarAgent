@@ -147,7 +147,16 @@ class DockerSession:
                 )
             _docker_pull_with_retries(self.image, timeout_per_attempt=self.pull_timeout)
 
-        name = f"agent-evolve-swebench-{uuid.uuid4().hex[:8]}"
+        # Container name prefix can be overridden via SWEBENCH_CONTAINER_PREFIX.
+        # Baseline launchers set this to a per-launcher unique value so their
+        # cleanup only targets their own containers and never clobbers a
+        # sibling launcher running concurrently. Default keeps the legacy
+        # ``agent-evolve-swebench-`` prefix so main.py and existing scripts
+        # are unaffected.
+        prefix = os.getenv("SWEBENCH_CONTAINER_PREFIX", "agent-evolve-swebench").strip()
+        if not prefix:
+            prefix = "agent-evolve-swebench"
+        name = f"{prefix}-{uuid.uuid4().hex[:8]}"
         cmd = [
             DOCKER_EXECUTABLE, "run", "-d",
             "--name", name,

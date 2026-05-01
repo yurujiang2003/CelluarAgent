@@ -52,9 +52,27 @@ PY
   [[ -n "${_env_model_id}" ]] && export MODEL_ID="${_env_model_id}"
 fi
 
+# Sanitization MUST match the Python runners' ``sanitize_name`` (alnum + -_
+# only) so the launcher's RUN_DIR matches where the runner actually writes
+# its results. A previous version kept ``.`` here but the runners replaced
+# it with ``_``, causing RUN_DIR/results.json to be at a different path
+# than the runner's actual output.
 _MODEL_SLUG=$(python3 -c \
-  'import re, sys; print(re.sub(r"[^A-Za-z0-9._-]+", "_", sys.argv[1] or "default").strip("_") or "default")' \
+  'import sys
+text = sys.argv[1] or "default"
+out = "".join(ch if ch.isalnum() or ch in {"-", "_"} else "_" for ch in text).strip("_") or "default"
+print(out)' \
   "${MODEL_ID:-default}")
+
+sanitize_run_name() {
+  # Mirror Python ``sanitize_name`` exactly. Each launcher should pipe its
+  # RUN_NAME through this so the launcher-side RUN_DIR matches the runner's
+  # own ``output_dir / sanitize(run_name)``.
+  python3 -c \
+    'import sys
+print("".join(ch if ch.isalnum() or ch in {"-", "_"} else "_" for ch in sys.argv[1]))' \
+    "$1"
+}
 
 # ─── SWE-Bench dataset auto-detection ────────────────────────────────────────
 if [[ ! -f "${LOCAL_DATA_DIR}/train_instances.jsonl" ]]; then
@@ -116,20 +134,48 @@ bal_log() {
   fi
 }
 
+# Default progress filter: shown on terminal while full output goes to the
+# log file. Includes per-episode result lines, optimizer step banners,
+# stage banners, and any error/summary lines. Override via BAL_PROGRESS_RE.
+#
+# Examples that match (intentionally conservative — keeps the terminal
+# readable during multi-hour runs):
+#   "eval ep=12 task=django__... score=0.0000 tools=14"
+#   "Step 3/20 train episodes 11-15 (workers=15)"
+#   "  init slot 0: fitness=0.5500"
+#   "  episode 7 done: best_trial=2 best_score=1.0000 early_stopped=True"
+#   "=== Generation 2 ==="
+#   "Stage done : .../stage1_train/logs/run.log"
+#   any line containing FAIL|ERROR|WARNING|Mean|Best|Resolved
+BAL_PROGRESS_RE_DEFAULT='ep=|score=|fitness=|^Step |^Cycle |^=== |^--- |^Stage |Finished|Mean |Best |Resolved |Patch |Avg |Improvement|FAIL|ERROR|WARN|^val_(mini|small15|test35) mean|^val mean|episodes\?$|episode [0-9]+ done|init slot|val slot|gen [0-9]+ done|slot=[0-9]+'
+BAL_PROGRESS_RE="${BAL_PROGRESS_RE:-${BAL_PROGRESS_RE_DEFAULT}}"
+
 bal_run_python() {
-  # Run a Python entrypoint with stdout+stderr redirected ONLY to the log
-  # file; on the terminal we just print start/end banners and a tail hint.
-  # All baseline launchers use this so the terminal stays quiet during
-  # multi-hour runs and full output lives on disk under the run dir.
+  # Run a Python entrypoint with full stdout+stderr written to the stage log
+  # file. On the terminal we still show a live progress pulse: the lines
+  # that match BAL_PROGRESS_RE (per-episode results, step banners, stage
+  # banners, errors, summary). Set BAL_QUIET=1 to silence terminal entirely.
   local stage_log="$1"; shift
   mkdir -p "$(dirname "${stage_log}")"
   bal_log "Stage start: ${stage_log}"
   bal_log "  monitor   : tail -f ${stage_log}"
+
   local rc=0
-  if "$@" >> "${stage_log}" 2>&1; then
+  if [[ "${BAL_QUIET:-0}" == "1" ]]; then
+    "$@" >> "${stage_log}" 2>&1 || rc=$?
+  else
+    # tee writes the full stream to the log; grep filters a quieter view to
+    # the terminal. PIPESTATUS[0] is the python exit code (we don't care
+    # about tee/grep returning non-zero on no-match).
+    set +e
+    "$@" 2>&1 | tee -a "${stage_log}" | grep -E --line-buffered "${BAL_PROGRESS_RE}" || true
+    rc=${PIPESTATUS[0]}
+    set -e
+  fi
+
+  if [[ ${rc} -eq 0 ]]; then
     bal_log "Stage done : ${stage_log}"
   else
-    rc=$?
     bal_log "Stage FAIL : exit=${rc} log=${stage_log}"
   fi
   return ${rc}
@@ -203,21 +249,42 @@ bal_summary() {
 }
 
 cleanup_swebench_containers() {
-  # Belt-and-suspenders: kill any agent-evolve-swebench-* containers still
-  # running. The Python ``run_episodes_for_prompt`` helper already invokes
-  # this between parallel batches and on atexit, but if the shell script
-  # itself is interrupted (SIGKILL from OOM killer, kill -9 etc.) the
-  # atexit hook never fires. This shell-level reaper guarantees no SWE-Bench
-  # container survives past ``trap`` invocation regardless of how Python
-  # exits. Mirrors ``main._cleanup_orphan_containers``.
+  # Kill ONLY containers created by THIS launcher invocation. Each launcher
+  # tags containers with a unique prefix (see register_baseline_cleanup
+  # below), so this trap cannot clobber a sibling baseline running in
+  # another terminal. The Python ``run_episodes_for_prompt`` helper already
+  # invokes the per-batch reaper, but if the shell script itself is killed
+  # (SIGKILL from OOM, kill -9 etc.) the atexit hook never fires; this
+  # shell-level reaper is the safety net for that case.
+  local prefix="${SWEBENCH_CONTAINER_PREFIX:-}"
+  if [[ -z "${prefix}" ]]; then
+    # No per-launcher prefix set → don't touch any containers; the global
+    # ``agent-evolve-swebench-*`` filter would risk killing other launchers
+    # running concurrently. Leave cleanup to Python atexit + container
+    # timeouts in that case.
+    return 0
+  fi
   local cids
-  cids=$(docker ps -q --filter "name=agent-evolve-swebench" 2>/dev/null || true)
+  cids=$(docker ps -q --filter "name=${prefix}" 2>/dev/null || true)
   if [[ -n "${cids}" ]]; then
-    bal_log "Killing $(echo "${cids}" | wc -l | tr -d ' ') leftover swebench container(s)..."
+    bal_log "Killing $(echo "${cids}" | wc -l | tr -d ' ') container(s) (prefix=${prefix})..."
     echo "${cids}" | xargs -r docker kill >/dev/null 2>&1 || true
   fi
 }
 
-# Ensure containers are reaped on every exit path (success, failure, signal).
-# Each baseline launcher gets this trap automatically by sourcing _common.sh.
-trap 'cleanup_swebench_containers' EXIT INT TERM
+register_baseline_cleanup() {
+  # Called by each launcher AFTER it has set RUN_NAME / RUN_DIR. Generates a
+  # per-launcher unique container prefix and exports it for Python (via
+  # SWEBENCH_CONTAINER_PREFIX) and for the bash trap. This MUST be called
+  # before any python rollout starts so DockerSession.start picks it up.
+  #
+  # The prefix is launcher-instance-unique:
+  #   agent-evolve-swebench-l<bash_pid>-<run_timestamp>
+  # so simultaneous launchers in different terminals get disjoint container
+  # namespaces and cannot reap each other's containers.
+  local launcher_id
+  launcher_id="${BASELINE_NAME:-bal}-l${$}-${RUN_TIMESTAMP}"
+  export SWEBENCH_CONTAINER_PREFIX="agent-evolve-swebench-${launcher_id}"
+  trap 'cleanup_swebench_containers' EXIT INT TERM
+  bal_log "Container namespace: ${SWEBENCH_CONTAINER_PREFIX}"
+}

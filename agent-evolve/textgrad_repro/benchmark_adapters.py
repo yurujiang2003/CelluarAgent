@@ -335,7 +335,19 @@ class TerminalBenchAdapter(BenchmarkAdapter):
         return self._cached_test_size
 
 
-_SWEBENCH_CONTAINER_NAME_PREFIX = "agent-evolve-swebench"
+_SWEBENCH_CONTAINER_NAME_PREFIX_DEFAULT = "agent-evolve-swebench"
+
+
+def _swebench_container_filter() -> str:
+    """Container name prefix used by ``docker ps --filter name=...``.
+
+    Honors ``SWEBENCH_CONTAINER_PREFIX`` so per-launcher cleanup only kills
+    the launcher's own containers (set by baseline launchers in
+    ``_common.sh``). Falls back to the legacy global prefix when unset, for
+    backward compatibility with scripts that don't set the env var.
+    """
+    val = os.getenv("SWEBENCH_CONTAINER_PREFIX", "").strip()
+    return val or _SWEBENCH_CONTAINER_NAME_PREFIX_DEFAULT
 
 
 def _kill_orphan_swebench_containers() -> None:
@@ -357,7 +369,7 @@ def _kill_orphan_swebench_containers() -> None:
         return
     try:
         ls = subprocess.run(
-            ["docker", "ps", "-q", "--filter", f"name={_SWEBENCH_CONTAINER_NAME_PREFIX}"],
+            ["docker", "ps", "-q", "--filter", f"name={_swebench_container_filter()}"],
             capture_output=True, text=True, timeout=10, check=False,
         )
         cids = ls.stdout.strip().splitlines()

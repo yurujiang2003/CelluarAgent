@@ -34,10 +34,12 @@ source "${SCRIPT_DIR}/_common.sh"
 
 BASELINE_NAME="fewshots"
 RUN_NAME="${RUN_NAME:-${BASELINE_NAME}_${_MODEL_SLUG}_${RUN_TIMESTAMP}}"
+RUN_NAME="$(sanitize_run_name "${RUN_NAME}")"
 OUTPUT_DIR="${OUTPUT_DIR:-${BASELINE_OUTPUT_ROOT}/${BASELINE_NAME}}"
 RUN_DIR="${OUTPUT_DIR}/${RUN_NAME}"
 mkdir -p "${RUN_DIR}/logs"
 BAL_RUN_LOG="${RUN_DIR}/logs/launcher.log"
+register_baseline_cleanup
 
 FEWSHOTS_FILE="${FEWSHOTS_FILE:-${REPO_ROOT}/fewshots_repro/fewshots/swebench.md}"
 SMALL_VAL_POOL="${SMALL_VAL_POOL:-val_small15}"
@@ -47,6 +49,7 @@ FINAL_VAL_EPISODES="${FINAL_VAL_EPISODES:-35}"
 MAX_TURNS="${MAX_TURNS:-100}"
 MAX_WORKERS="${MAX_WORKERS:-${BAL_MAX_WORKERS}}"
 SKIP_SMALL_VAL="${SKIP_SMALL_VAL:-0}"
+SEED="${SEED:-42}"
 
 if [[ ! -f "${FEWSHOTS_FILE}" ]]; then
   echo "ERROR: fewshots file not found: ${FEWSHOTS_FILE}" >&2
@@ -79,10 +82,10 @@ if [[ "${SKIP_SMALL_VAL}" != "1" ]]; then
       --max-turns "${MAX_TURNS}" \
       --max-workers "${MAX_WORKERS}" \
       --fewshots-file "${FEWSHOTS_FILE}" \
-      --output-dir "${OUTPUT_DIR}" \
-      --run-name "${RUN_NAME}/stage1_small_val" \
+      --output-dir "${RUN_DIR}" \
+      --run-name "stage1_small_val" \
       --cache-dir "${RUN_DIR}/episode_cache" \
-      --seed "${SEED:-42}"
+      --seed "${SEED}"
 fi
 
 # ─── Stage 2: final test eval ────────────────────────────────────────────────
@@ -96,10 +99,10 @@ bal_run_python "${STAGE2_DIR}/logs/run.log" \
     --max-turns "${MAX_TURNS}" \
     --max-workers "${MAX_WORKERS}" \
     --fewshots-file "${FEWSHOTS_FILE}" \
-    --output-dir "${OUTPUT_DIR}" \
-    --run-name "${RUN_NAME}/stage2_final_val" \
+    --output-dir "${RUN_DIR}" \
+    --run-name "stage2_final_val" \
     --cache-dir "${RUN_DIR}/episode_cache" \
-    --seed "${SEED:-42}"
+    --seed "${SEED}"
 
 bal_summary "Few-shots baseline finished" \
   "${STAGE2_DIR}/results.json" \

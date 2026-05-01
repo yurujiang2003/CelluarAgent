@@ -44,10 +44,12 @@ source "${SCRIPT_DIR}/_common.sh"
 
 BASELINE_NAME="gepa"
 RUN_NAME="${RUN_NAME:-${BASELINE_NAME}_${_MODEL_SLUG}_${RUN_TIMESTAMP}}"
+RUN_NAME="$(sanitize_run_name "${RUN_NAME}")"
 OUTPUT_DIR="${OUTPUT_DIR:-${BASELINE_OUTPUT_ROOT}/${BASELINE_NAME}}"
 RUN_DIR="${OUTPUT_DIR}/${RUN_NAME}"
 mkdir -p "${RUN_DIR}/logs"
 BAL_RUN_LOG="${RUN_DIR}/logs/launcher.log"
+register_baseline_cleanup
 
 TRAIN_EPISODES="${TRAIN_EPISODES:-50}"
 MAX_METRIC_CALLS="${MAX_METRIC_CALLS:-80}"
@@ -95,8 +97,8 @@ bal_run_python "${STAGE1_DIR}/logs/run.log" \
     --max-workers 1 \
     --external-eval-max-workers "${MAX_WORKERS}" \
     --max-turns "${MAX_TURNS}" \
-    --run-dir "${OUTPUT_DIR}" \
-    --run-name "${RUN_NAME}/stage1_gepa" \
+    --run-dir "${RUN_DIR}" \
+    --run-name "stage1_gepa" \
     --cache-dir "${RUN_DIR}/episode_cache" \
     --seed "${SEED}"
 
@@ -119,8 +121,8 @@ if [[ "${SKIP_FINAL_VAL}" != "1" ]]; then
       --max-turns "${MAX_TURNS}" \
       --max-workers "${MAX_WORKERS}" \
       --fewshots-file "${BEST_PROMPT_FILE}" \
-      --output-dir "${OUTPUT_DIR}" \
-      --run-name "${RUN_NAME}/stage2_final_val" \
+      --output-dir "${RUN_DIR}" \
+      --run-name "stage2_final_val" \
       --cache-dir "${RUN_DIR}/episode_cache" \
       --seed "${SEED}"
 
