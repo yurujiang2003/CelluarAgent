@@ -22,6 +22,7 @@ EVAL_PARALLEL_EPISODES="${EVAL_PARALLEL_EPISODES:-$PARALLEL_EPISODES}"
 RUN_EVAL="${RUN_EVAL:-1}"
 SAVE_MESSAGES="${SAVE_MESSAGES:-}"
 SKILLS_SNAPSHOT_ROOT="${SKILLS_SNAPSHOT_ROOT:-ablation_skills/${RUN_STAMP}}"
+SNAPSHOT_GLOB="${SNAPSHOT_GLOB:-*}"
 
 OMNI_EPISODES="${OMNI_EPISODES:-100}"
 OMNI_EVOLVE_EVERY="${OMNI_EVOLVE_EVERY:-5}"
@@ -208,9 +209,10 @@ launch_one() {
     local ablation="$2"
     local model="$3"
     local task_arg mode organs episodes evolve_every max_turns
-    local eval_episodes eval_max_turns train_run_name eval_run_name
-    local model_tag log_path skills_snapshot_dir
-    local -a train_cmd eval_cmd
+    local eval_episodes eval_max_turns train_run_name
+    local model_tag log_path skills_snapshot_dir train_skill_files_root
+    local snapshot_path snapshot_name eval_run_name
+    local -a train_cmd eval_cmd snapshot_paths matched_snapshots
 
     task_arg="$(task_for "$benchmark")"
     mode="$(ablation_mode_for "$ablation")"
@@ -223,9 +225,9 @@ launch_one() {
 
     model_tag="$(sanitize_tag "$model")"
     train_run_name="${benchmark}_${ablation}_${model_tag}_${RUN_STAMP}"
-    eval_run_name="${train_run_name}_eval"
     log_path="${LOG_DIR}/${train_run_name}.log"
     skills_snapshot_dir="${SKILLS_SNAPSHOT_ROOT}/${train_run_name}"
+    train_skill_files_root="monitor/raw_logs/${train_run_name}/skill_files"
 
     train_cmd=(
         python main.py
@@ -251,31 +253,12 @@ launch_one() {
         train_cmd+=(--save-messages)
     fi
 
-    eval_cmd=(
-        python main.py
-        --eval
-        --task "$task_arg"
-        --episodes "$eval_episodes"
-        --max-turns "$eval_max_turns"
-        --experiment "$eval_run_name"
-        --skills-dir "$skills_snapshot_dir"
-        --cognitive-mode "$mode"
-    )
-
-    if [[ -n "$organs" ]]; then
-        eval_cmd+=(--enabled-organs "$organs")
-    fi
-
-    if [[ "$EVAL_PARALLEL_EPISODES" -gt 1 ]]; then
-        eval_cmd+=(--parallel-episodes "$EVAL_PARALLEL_EPISODES")
-    fi
-
     echo "Launching ${benchmark} / ${ablation} / ${model}"
     echo "  train    : ${train_run_name}"
     if [[ -n "$RUN_EVAL" && "$RUN_EVAL" != "0" && "$RUN_EVAL" != "false" && "$RUN_EVAL" != "False" ]]; then
-        echo "  eval     : ${eval_run_name}"
+        echo "  eval     : snapshots under ${train_skill_files_root} (${SNAPSHOT_GLOB})"
     fi
-    echo "  skills   : ${skills_snapshot_dir}"
+    echo "  final    : ${skills_snapshot_dir}"
     echo "  log      : ${log_path}"
 
     throttle_jobs
@@ -286,15 +269,64 @@ launch_one() {
         "${train_cmd[@]}"
 
         if [[ -n "$RUN_EVAL" && "$RUN_EVAL" != "0" && "$RUN_EVAL" != "false" && "$RUN_EVAL" != "False" ]]; then
-            echo ""
-            echo "===== EVAL: ${eval_run_name} ====="
-            if [[ "$benchmark" == "omni_math" ]]; then
-                OMNI_MATH_SPLIT=test MODEL_ID="$model" "${eval_cmd[@]}"
-            elif [[ "$benchmark" == "clwebbench" && -z "${CLWEBBENCH_TASK_ID:-}" ]]; then
-                CLWEBBENCH_SPLIT=test MODEL_ID="$model" "${eval_cmd[@]}"
-            else
-                MODEL_ID="$model" "${eval_cmd[@]}"
+            if [[ ! -d "$train_skill_files_root" ]]; then
+                echo "ERROR: expected skill_files root not found: $train_skill_files_root"
+                exit 1
             fi
+
+            shopt -s nullglob
+            snapshot_paths=("$train_skill_files_root"/$SNAPSHOT_GLOB)
+            shopt -u nullglob
+
+            matched_snapshots=()
+            for snapshot_path in "${snapshot_paths[@]}"; do
+                [[ -d "$snapshot_path" ]] && matched_snapshots+=("$snapshot_path")
+            done
+
+            if [[ ${#matched_snapshots[@]} -eq 0 ]]; then
+                echo "ERROR: no snapshot directories matched: ${train_skill_files_root}/${SNAPSHOT_GLOB}"
+                exit 1
+            fi
+
+            echo ""
+            echo "===== EVAL SNAPSHOTS: ${train_run_name} ====="
+            echo "snapshot_root : ${train_skill_files_root}"
+            echo "matched       : ${#matched_snapshots[@]}"
+
+            for snapshot_path in "${matched_snapshots[@]}"; do
+                snapshot_name="$(basename "$snapshot_path")"
+                eval_run_name="${train_run_name}_eval_${snapshot_name}"
+                eval_cmd=(
+                    python main.py
+                    --eval
+                    --task "$task_arg"
+                    --episodes "$eval_episodes"
+                    --max-turns "$eval_max_turns"
+                    --experiment "$eval_run_name"
+                    --skills-dir "$snapshot_path"
+                    --cognitive-mode "$mode"
+                )
+
+                if [[ -n "$organs" ]]; then
+                    eval_cmd+=(--enabled-organs "$organs")
+                fi
+
+                if [[ "$EVAL_PARALLEL_EPISODES" -gt 1 ]]; then
+                    eval_cmd+=(--parallel-episodes "$EVAL_PARALLEL_EPISODES")
+                fi
+
+                echo ""
+                echo "===== EVAL: ${eval_run_name} ====="
+                echo "snapshot  : ${snapshot_path}"
+
+                if [[ "$benchmark" == "omni_math" ]]; then
+                    OMNI_MATH_SPLIT=test MODEL_ID="$model" "${eval_cmd[@]}"
+                elif [[ "$benchmark" == "clwebbench" && -z "${CLWEBBENCH_TASK_ID:-}" ]]; then
+                    CLWEBBENCH_SPLIT=test MODEL_ID="$model" "${eval_cmd[@]}"
+                else
+                    MODEL_ID="$model" "${eval_cmd[@]}"
+                fi
+            done
         fi
     ) >"$log_path" 2>&1 &
 
@@ -322,6 +354,7 @@ echo "  Omni eval       : episodes=${OMNI_EVAL_EPISODES}, split=test, max_turns=
 echo "  CLWebBench      : episodes=${CLWEBBENCH_EPISODES}, evolve_every=${CLWEBBENCH_EVOLVE_EVERY}, max_turns=${CLWEBBENCH_MAX_TURNS}"
 echo "  CL env/task     : env=${CLWEBBENCH_ENV}, split=${CLWEBBENCH_SPLIT}, task_id=${CLWEBBENCH_TASK_ID:-<none>}, reward=${CLWEBBENCH_REWARD_MODE}"
 echo "  CL eval         : episodes=${CLWEBBENCH_EVAL_EPISODES}, split=test, max_turns=${CLWEBBENCH_EVAL_MAX_TURNS}"
+echo "  Snapshot glob   : ${SNAPSHOT_GLOB}"
 echo "  Skill snapshots : ${SKILLS_SNAPSHOT_ROOT}"
 echo "  Logs            : ${LOG_DIR}"
 echo "══════════════════════════════════════════════════════════"
