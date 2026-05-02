@@ -257,14 +257,21 @@ cleanup_tb_containers() {
   # tags containers with a unique prefix (see register_baseline_cleanup
   # below). TB compose project names are also derived from this prefix where
   # the runner supports it — see ``DockerSession`` / ``compose -p`` handling.
-  local prefix="${TB_CONTAINER_PREFIX:-}"
-  if [[ -z "${prefix}" ]]; then
+  #
+  # Container name patterns from docker_utils.py:
+  #   TB-1: agent-evolve-tb-<TB_PREFIX_TAG>-<safe_id>-<uuid>-client
+  #   TB-2: agent-evolve-tb2-<TB_PREFIX_TAG>-<safe_id>-<uuid>-client
+  # so we filter on BOTH the `tb-` and `tb2-` namespaces.
+  local tag="${TB_PREFIX_TAG:-}"
+  if [[ -z "${tag}" ]]; then
     return 0
   fi
   local cids
-  cids=$(docker ps -q --filter "name=${prefix}" 2>/dev/null || true)
+  cids=$(docker ps -q \
+      --filter "name=agent-evolve-tb-${tag}-" \
+      --filter "name=agent-evolve-tb2-${tag}-" 2>/dev/null || true)
   if [[ -n "${cids}" ]]; then
-    bal_log "Killing $(echo "${cids}" | wc -l | tr -d ' ') container(s) (prefix=${prefix})..."
+    bal_log "Killing $(echo "${cids}" | wc -l | tr -d ' ') container(s) (tag=${tag})..."
     echo "${cids}" | xargs -r docker kill >/dev/null 2>&1 || true
   fi
 }
@@ -287,7 +294,11 @@ register_baseline_cleanup() {
 
   local launcher_id
   launcher_id="${BASELINE_NAME:-bal}-l${$}-${RUN_TIMESTAMP}"
-  export TB_CONTAINER_PREFIX="agent-evolve-tb-${launcher_id}"
+  # TB_PREFIX_TAG is read by terminal_bench{,_2}/docker_utils.py at session
+  # start to namespace container/compose-project names. TB_CONTAINER_PREFIX
+  # mirrors the resulting full prefix for the cleanup matcher below.
+  export TB_PREFIX_TAG="${launcher_id}"
+  export TB_CONTAINER_PREFIX="agent-evolve-tb-${TB_PREFIX_TAG}"
   trap 'cleanup_tb_containers' EXIT INT TERM
   bal_log "Container namespace: ${TB_CONTAINER_PREFIX}"
   bal_log "Resume cache dir   : ${RUN_DIR}/episode_cache"
