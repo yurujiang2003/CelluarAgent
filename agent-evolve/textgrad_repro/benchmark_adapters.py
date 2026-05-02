@@ -269,26 +269,191 @@ class OmniMathAdapter(BenchmarkAdapter):
 
 
 class TerminalBenchAdapter(BenchmarkAdapter):
+    """Pool-aware Terminal-Bench adapter.
+
+    Pool routing:
+    - ``train`` / ``val``      : TB-1 (env=terminal_bench, TB_SPLIT=train). Both
+                                 names map to the same TB-1 train pool — Phase A
+                                 wrappers historically passed either name when
+                                 they meant "TB-1 training data". Kept exactly
+                                 as-is for backward compat.
+    - ``test`` / ``full`` / ``eval`` : LEGACY TB-2 routing. Reads the full
+                                 88-task ``data/test_instances.jsonl``. ``test``
+                                 still triggers the base-class ``_val_size()=44``
+                                 shift (rows 44..87) — older Phase A wrappers
+                                 expect that exact slice.
+    - ``val18`` / ``test70``   : Paper-grade held-out OOD split (locked
+                                 seed=12345, val_frac=0.2; manifest at
+                                 ``data/eval_split/manifest.json``). val18 = 18
+                                 task_ids, test70 = 70 task_ids, disjoint by
+                                 construction. Routes to TB-2 via per-pool view
+                                 dirs containing only the chosen subset, so the
+                                 env's ``TB2_SPLIT=test`` reader sees the right
+                                 rows without any env code change.
+    """
+
     name = "terminal_bench"
 
+    _TB2_DATA_DIR = AGENT_EVOLVE_ROOT / "environment/tasks/terminal_bench_2/data"
+    _TB2_EVAL_SPLIT_DIR = _TB2_DATA_DIR / "eval_split"
+    # New paper-grade pools — disjoint task_id subsets of TB-2 holdout.
+    _SUBSET_POOLS = {"val18": "val_instances.jsonl", "test70": "test_instances.jsonl"}
+    # All accepted pool names. Mirrors ``SWEBenchAdapter._SUPPORTED_POOLS``: any
+    # pool name not in this set hard-fails to surface typos early instead of
+    # silently routing to whichever default branch happens to come first.
+    _TB1_POOLS = {"train", "val"}
+    _TB2_LEGACY_POOLS = {"test", "full", "eval"}
+    _SUPPORTED_POOLS = _TB1_POOLS | _TB2_LEGACY_POOLS | set(_SUBSET_POOLS)
+
+    def _check_pool(self, pool: str) -> None:
+        if pool not in self._SUPPORTED_POOLS:
+            supported = ", ".join(sorted(self._SUPPORTED_POOLS))
+            raise ValueError(
+                f"TerminalBenchAdapter: pool {pool!r} is not supported. "
+                f"Valid pools: {supported}"
+            )
+
     def env_for_pool(self, pool: str) -> dict[str, str | None]:
-        if pool in {"train", "val"}:
+        self._check_pool(pool)
+        if pool in self._TB1_POOLS:
             return {"TB_SPLIT": "train"}
+        if pool in self._SUBSET_POOLS:
+            view_dir = self._ensure_subset_view_dir(pool)
+            return {
+                "TB2_LOCAL_DATASET": str(view_dir),
+                "TB2_SPLIT": "test",
+            }
+        # Legacy TB-2 routing: ``test`` / ``full`` / ``eval`` continue to read
+        # the default 88-task TB-2 test pool.
         return {"TB2_SPLIT": "test"}
 
     def task_for_episode(self, pool: str, episode_index: int) -> str:
-        return "terminal_bench" if pool in {"train", "val"} else "terminal_bench_2"
+        self._check_pool(pool)
+        if pool in self._TB1_POOLS:
+            return "terminal_bench"
+        return "terminal_bench_2"
+
+    def _effective_episode_index(self, pool: str, episode_index: int) -> int:
+        # val18 / test70 each map onto their own jsonl (already pool-relative);
+        # the base-class val/test shift would overshoot, so skip it here.
+        if pool in self._SUBSET_POOLS:
+            return episode_index
+        return super()._effective_episode_index(pool, episode_index)
 
     def _full_test_size(self) -> int:
         if not hasattr(self, "_cached_test_size"):
-            # Eval pool is TB-2's test split (cross-distribution layout).
-            path = AGENT_EVOLVE_ROOT / "environment/tasks/terminal_bench_2/data/test_instances.jsonl"
+            # Legacy pool size = TB-2 full holdout (88 tasks).
+            path = self._TB2_DATA_DIR / "test_instances.jsonl"
             try:
                 with open(path, encoding="utf-8") as f:
                     self._cached_test_size = sum(1 for ln in f if ln.strip())
             except Exception:
                 self._cached_test_size = 0
         return self._cached_test_size
+
+    @classmethod
+    def _ensure_subset_view_dir(cls, pool: str) -> Path:
+        """Create (idempotent, race-safe) a TB-2 ``data/`` view dir whose only
+        ``test_instances.jsonl`` is a relative symlink to the val18/test70
+        subset.
+
+        The TB-2 env reads ``<TB2_LOCAL_DATASET>/<TB2_SPLIT>_instances.jsonl``
+        and only accepts splits in ``("train","test","full")``. Routing val18 /
+        test70 through ``TB2_SPLIT=test`` plus a per-pool ``TB2_LOCAL_DATASET``
+        keeps the env unchanged while still loading the disjoint subset rows.
+
+        Concurrency: parallel baseline workers may all hit a fresh checkout
+        simultaneously. We create the link via ``os.symlink(..., tmp)`` +
+        ``os.replace(tmp, link)`` so the publish step is atomic, and we wrap
+        the create-or-replace path in a small retry that tolerates
+        ``FileExistsError`` and re-checks the final target.
+        """
+        if pool not in cls._SUBSET_POOLS:
+            raise ValueError(f"_ensure_subset_view_dir: unknown subset pool {pool!r}")
+        source_name = cls._SUBSET_POOLS[pool]
+        source = cls._TB2_EVAL_SPLIT_DIR / source_name
+        if not source.exists():
+            raise FileNotFoundError(
+                f"TerminalBenchAdapter pool={pool!r}: split file missing at {source}. "
+                "Re-run the eval-split generator before using val18/test70."
+            )
+        view_dir = cls._TB2_EVAL_SPLIT_DIR / "views" / pool
+        view_dir.mkdir(parents=True, exist_ok=True)
+        link = view_dir / "test_instances.jsonl"
+        rel_target = os.path.relpath(source, view_dir)
+
+        def _link_target_ok() -> bool:
+            try:
+                return os.readlink(link) == rel_target if link.is_symlink() else False
+            except OSError:
+                return False
+
+        # Fast path: link already correct.
+        if _link_target_ok():
+            return view_dir
+
+        # Atomic publish via os.replace. Use a per-process unique tmp name so
+        # concurrent workers don't fight over the same staging path.
+        tmp = view_dir / f".test_instances.jsonl.tmp.{os.getpid()}"
+        try:
+            tmp.unlink()
+        except FileNotFoundError:
+            pass
+        try:
+            os.symlink(rel_target, tmp)
+            os.replace(tmp, link)
+        except FileExistsError:
+            # Another worker raced ahead. Accept their link iff it points at
+            # the same target; otherwise fall through to the post-check raise.
+            try:
+                tmp.unlink()
+            except FileNotFoundError:
+                pass
+        finally:
+            try:
+                if tmp.exists() or tmp.is_symlink():
+                    tmp.unlink()
+            except OSError:
+                pass
+
+        if not _link_target_ok():
+            raise RuntimeError(
+                f"_ensure_subset_view_dir({pool!r}): final link {link} does not "
+                f"point at expected target {rel_target!r}."
+            )
+        return view_dir
+
+    def pool_task_ids(self, pool: str) -> list[str]:
+        """Return the ordered task_id list for ``pool``.
+
+        Useful for smoke tests, sanity checks, and disjointness assertions
+        without spinning up the env.
+        """
+        self._check_pool(pool)
+        if pool in self._SUBSET_POOLS:
+            path = self._TB2_EVAL_SPLIT_DIR / self._SUBSET_POOLS[pool]
+        elif pool in self._TB2_LEGACY_POOLS:
+            # Legacy ``test`` / ``full`` / ``eval`` all read the full 88-task
+            # TB-2 holdout. The val_size shift on legacy ``test`` happens at
+            # episode-index time, not in the task-id listing.
+            path = self._TB2_DATA_DIR / "test_instances.jsonl"
+        else:
+            # ``train`` / ``val`` route to TB-1, which uses a different env's
+            # data files. Listing TB-1 task_ids is out of scope for this
+            # adapter — return empty so callers can still introspect without
+            # raising.
+            return []
+        ids: list[str] = []
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                row = json.loads(line)
+                tid = row.get("task_id")
+                if tid:
+                    ids.append(str(tid))
+        return ids
 
 
 _SWEBENCH_CONTAINER_NAME_PREFIX = "agent-evolve-swebench"
