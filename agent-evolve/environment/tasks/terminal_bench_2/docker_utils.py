@@ -75,7 +75,14 @@ class DockerSession:
         """
         safe_id = _sanitize_id(self.task_id)
         suffix = uuid.uuid4().hex[:8]
-        self.prefix = f"agent-evolve-tb2-{safe_id}-{suffix}"
+        # Optional TB_PREFIX_TAG lets a wrapper (e.g. GEPA Phase 2) carve its
+        # containers into a uniquely-named namespace; cleanup matchers can then
+        # target only its own containers, not concurrent Phase-A sessions.
+        tag = re.sub(r"[^a-z0-9_-]", "-", os.getenv("TB_PREFIX_TAG", "").lower()).strip("-")
+        if tag:
+            self.prefix = f"agent-evolve-tb2-{tag}-{safe_id}-{suffix}"
+        else:
+            self.prefix = f"agent-evolve-tb2-{safe_id}-{suffix}"
         self.container_name = f"{self.prefix}-client"
 
         if self.storage and self.storage != "10G":

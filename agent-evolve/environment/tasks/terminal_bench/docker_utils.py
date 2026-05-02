@@ -91,7 +91,14 @@ class ComposeSession:
         # non-conforming char to '-', lowercase for safety.
         safe_id = re.sub(r"[^a-z0-9_-]", "-", self.task_id.lower()).strip("-") or "task"
         suffix = uuid.uuid4().hex[:8]
-        self.prefix = f"agent-evolve-tb-{safe_id}-{suffix}"
+        # Optional TB_PREFIX_TAG lets a wrapper (e.g. GEPA) carve its containers
+        # into a uniquely-named namespace so cleanup matchers can target only
+        # its own containers, not concurrent Phase-A / other-wrapper sessions.
+        tag = re.sub(r"[^a-z0-9_-]", "-", os.getenv("TB_PREFIX_TAG", "").lower()).strip("-")
+        if tag:
+            self.prefix = f"agent-evolve-tb-{tag}-{safe_id}-{suffix}"
+        else:
+            self.prefix = f"agent-evolve-tb-{safe_id}-{suffix}"
         # Keyed by prefix (which carries the per-episode UUID) so concurrent
         # runs on the same task can't clobber each other's on-disk artifacts.
         host_logs = self.host_artifacts_dir / self.task_id / self.prefix / "logs"
