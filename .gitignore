@@ -22,6 +22,11 @@ agent-evolve/environment/tasks/omni_math/dataset/
 agent-evolve/skills/
 .DS_Store
 omni_*
+!agent-evolve/environment/tasks/omni_math/
+!agent-evolve/environment/tasks/omni_math/scripts/
+!agent-evolve/environment/tasks/omni_math/ood_dataset/
+!agent-evolve/environment/tasks/omni_math/ood_dataset/**
+!agent-evolve/environment/tasks/omni_math/scripts/prepare_math_ood_datasets.py
 gepa
 textgrad
 baseline_logs

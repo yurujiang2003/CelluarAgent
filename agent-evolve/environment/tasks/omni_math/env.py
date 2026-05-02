@@ -71,9 +71,15 @@ def _load_local_dataset(path: Path, split: str) -> list[dict[str, Any]]:
     raise ValueError(f"Unsupported Omni-MATH dataset file type: {path}")
 
 
-def _load_hf_dataset(dataset: str, split: str) -> list[dict[str, Any]]:
+def _load_hf_dataset(
+    dataset: str,
+    split: str,
+    dataset_config: str | None = None,
+) -> list[dict[str, Any]]:
     from datasets import load_dataset  # type: ignore[import-untyped]
 
+    if dataset_config:
+        return list(load_dataset(dataset, dataset_config, split=split))
     return list(load_dataset(dataset, split=split))
 
 

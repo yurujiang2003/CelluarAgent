@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-04-27T13:47:47+00:00",
+  "benchmarks": {
+    "math": {
+      "dataset": "EleutherAI/hendrycks_math",
+      "config": "all",
+      "split": "test",
+      "configs": [
+        "algebra",
+        "counting_and_probability",
+        "geometry",
+        "intermediate_algebra",
+        "number_theory",
+        "prealgebra",
+        "precalculus"
+      ],
+      "rows": 5000,
+      "path": "/Users/yurujiang/Desktop/newest/CelluarAgent/agent-evolve/environment/tasks/omni_math/ood_dataset/math_test.jsonl",
+      "hf_commit_sha": "21a5633873b6a120296cce3e2df9d5550074f4a3"
+    },
+    "aime": {
+      "dataset": "AI-MO/aimo-validation-aime",
+      "config": "default",
+      "split": "train",
+      "rows": 90,
+      "path": "/Users/yurujiang/Desktop/newest/CelluarAgent/agent-evolve/environment/tasks/omni_math/ood_dataset/aime_train.jsonl",
+      "hf_commit_sha": "13f9e12f613e720c2a2b2f345dd04b998a29494d"
+    },
+    "olympiadbench": {
+      "dataset": "knoveleng/OlympiadBench",
+      "config": "default",
+      "split": "train",
+      "rows": 675,
+      "path": "/Users/yurujiang/Desktop/newest/CelluarAgent/agent-evolve/environment/tasks/omni_math/ood_dataset/olympiadbench_train.jsonl",
+      "hf_commit_sha": "7c37e02cee035997dfa7f5faa71a126194e3d20d"
+    },
+    "numinamath": {
+      "dataset": "AI-MO/NuminaMath-1.5",
+      "config": "default",
+      "split": "train",
+      "rows": 5000,
+      "path": "/Users/yurujiang/Desktop/newest/CelluarAgent/agent-evolve/environment/tasks/omni_math/ood_dataset/numinamath_train.jsonl",
+      "max_rows": 5000,
+      "hf_commit_sha": "1b05109f9e5c1ad06c0663519502416c30b300f8"
+    },
+    "svamp": {
+      "dataset": "MU-NLPC/Calc-svamp",
+      "config": "default",
+      "split": "test",
+      "rows": 1000,
+      "path": "/Users/yurujiang/Desktop/newest/CelluarAgent/agent-evolve/environment/tasks/omni_math/ood_dataset/svamp_test.jsonl",
+      "hf_commit_sha": "1895931ce53425d46db1ffeb055d74ca1d912f17"
+    }
+  }
+}

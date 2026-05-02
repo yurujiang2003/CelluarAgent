@@ -41,11 +41,19 @@ def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def _load_rows(*, split: str, dataset: str, local_dataset: str | None) -> list[dict[str, Any]]:
-    local_path = Path(local_dataset) if local_dataset else PROJECT_ROOT / "environment/tasks/omni_math/dataset"
-    if local_path.exists():
+def _load_rows(
+    *,
+    split: str,
+    dataset: str,
+    dataset_config: str | None,
+    local_dataset: str | None,
+) -> list[dict[str, Any]]:
+    local_path = Path(local_dataset) if local_dataset else None
+    if local_path is None and dataset == DEFAULT_DATASET:
+        local_path = PROJECT_ROOT / "environment/tasks/omni_math/dataset"
+    if local_path is not None and local_path.exists():
         return _load_local_dataset(local_path, split)
-    return _load_hf_dataset(dataset, split)
+    return _load_hf_dataset(dataset, split, dataset_config=dataset_config)
 
 
 def _default_rule_root() -> Path | None:
@@ -111,11 +119,21 @@ def _load_rule_math_equal(rule_root: Path):
     return math_equal
 
 
+def _gold_answer_from_row(row: dict[str, Any]) -> str:
+    answer = _first_present(row, ("answer", "target", "final_answer", "gold", "label"), None)
+    if answer not in (None, ""):
+        return _extract_final_answer(answer)
+    solution = _first_present(row, ("solution", "rationale"), None)
+    if solution not in (None, ""):
+        return _extract_final_answer(solution)
+    return ""
+
+
 def _valid_samples(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     samples: list[dict[str, Any]] = []
     for i, row in enumerate(rows):
         problem = _first_present(row, ("problem", "question", "prompt"))
-        answer = _first_present(row, ("answer", "target", "final_answer"))
+        answer = _gold_answer_from_row(row)
         if not problem or answer in (None, ""):
             continue
         samples.append(
@@ -127,6 +145,9 @@ def _valid_samples(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                     "domain": _first_present(row, ("domain",), ""),
                     "difficulty": _first_present(row, ("difficulty",), ""),
                     "source": _first_present(row, ("source",), ""),
+                    "subject": _first_present(row, ("subject", "type", "category"), ""),
+                    "level": _first_present(row, ("level",), ""),
+                    "year": _first_present(row, ("year",), ""),
                 },
             }
         )
@@ -150,9 +171,17 @@ def _select_samples(
     return selected[start : start + episodes]
 
 
-def _system_prompt(skills_dir: Path | None) -> tuple[str, list[str]]:
+def _normalize_skills_dir(skills_dir: Path | None) -> Path | None:
+    if skills_dir is None:
+        return None
+    if skills_dir.name == "learned" and skills_dir.parent.exists():
+        return skills_dir.parent
+    return skills_dir
+
+
+def _system_prompt(skills_dir: Path | None, *, task_name: str) -> tuple[str, list[str]]:
     base = (
-        "You are solving Omni-MATH olympiad-style math problems.\n"
+        f"You are solving {task_name} math problems.\n"
         "Use the preloaded learned skills when relevant.\n"
         "Keep your reasoning concise enough to leave room for the final answer.\n"
         "Your response must end with exactly one line in this format:\n"
@@ -162,7 +191,7 @@ def _system_prompt(skills_dir: Path | None) -> tuple[str, list[str]]:
     if not skills_dir:
         return base, []
 
-    loader = SkillLoader(skills_dir=skills_dir)
+    loader = SkillLoader(skills_dir=_normalize_skills_dir(skills_dir))
     learned_names = [name for name, skill in loader.skills.items() if skill["layer"] == "learned"]
     return (
         f"{base}\n\nPreloaded learned skills:\n{loader.get_full_context(layer='learned')}",
@@ -348,6 +377,7 @@ def run_eval(args: argparse.Namespace) -> dict[str, Any]:
     rows = _load_rows(
         split=args.split,
         dataset=args.dataset,
+        dataset_config=args.dataset_config,
         local_dataset=local_dataset,
     )
     samples = _valid_samples(rows)
@@ -361,8 +391,8 @@ def run_eval(args: argparse.Namespace) -> dict[str, Any]:
     if not selected:
         raise SystemExit("No valid Omni-MATH samples selected.")
 
-    skills_dir = args.skills_dir.expanduser().resolve() if args.skills_dir else None
-    system_prompt, learned_names = _system_prompt(skills_dir)
+    skills_dir = _normalize_skills_dir(args.skills_dir.expanduser().resolve()) if args.skills_dir else None
+    system_prompt, learned_names = _system_prompt(skills_dir, task_name=args.task_name)
     provider = get_llm_provider()
     model = os.getenv("MODEL_ID", "gpt-4o")
     judge_model = args.judge_model
@@ -459,12 +489,13 @@ def run_eval(args: argparse.Namespace) -> dict[str, Any]:
         "mode": "direct_inference",
         "eval_method": active_eval_method,
         "requested_eval_method": requested_eval_method,
-        "task": "omni_math",
+        "task": args.task_name,
         "model": model,
         "judge_model": judge_model,
         "provider": os.getenv("LLM_PROVIDER", "openai"),
         "split": args.split,
         "dataset": args.dataset,
+        "dataset_config": args.dataset_config,
         "local_dataset": local_dataset,
         "rule_eval_root": str(rule_root) if rule_root else None,
         "skills_dir": str(skills_dir) if skills_dir else None,
@@ -661,6 +692,7 @@ def main() -> None:
     parser.add_argument("--rule-eval-root", type=Path, default=os.getenv("OMNI_MATH_RULE_ROOT") or None)
     parser.add_argument("--allow-missing-rule-eval", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--split", default=os.getenv("OMNI_MATH_SPLIT", DEFAULT_SPLIT))
+    parser.add_argument("--task-name", default=os.getenv("OMNI_MATH_TASK_NAME", "omni_math"))
     parser.add_argument("--seed", type=int, default=int(os.getenv("OMNI_MATH_SEED", "0")))
     parser.add_argument(
         "--shuffle",
@@ -668,6 +700,7 @@ def main() -> None:
         default=os.getenv("OMNI_MATH_SHUFFLE", "1").strip().lower() not in {"0", "false", "no"},
     )
     parser.add_argument("--dataset", default=os.getenv("OMNI_MATH_DATASET", DEFAULT_DATASET))
+    parser.add_argument("--dataset-config", default=os.getenv("OMNI_MATH_DATASET_CONFIG") or None)
     parser.add_argument("--local-dataset", default=os.getenv("OMNI_MATH_LOCAL_DATASET") or None)
     parser.add_argument("--save-problems", action="store_true")
     parser.add_argument(
