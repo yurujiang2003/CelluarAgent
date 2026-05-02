@@ -121,10 +121,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--eval-episodes", type=int, default=4,
                         help="Test-pool size for the final reported number (run only on the "
                              "best-on-val prompt). Pass --eval-pool full for legacy behavior.")
-    parser.add_argument("--eval-pool", choices=["val", "test", "full"], default="test",
+    parser.add_argument("--eval-pool", choices=["val", "test", "full", "val18", "test70"], default="test",
                         help="Held-out pool for the final reported number. Default 'test' "
                              "uses the val/test sub-split (val for selection, test for report). "
-                             "'full' = legacy (single eval pool).")
+                             "'full' = legacy (single eval pool). 'val18' / 'test70' = paper-grade "
+                             "TerminalBench-2 OOD subsets (seed=12345).")
     parser.add_argument("--max-turns", type=int, default=50)
     parser.add_argument("--donor-random", action="store_true",
                         help="If set, donor c = uniform random non-self peer (paper variant). "

@@ -305,6 +305,29 @@ class TerminalBenchAdapter(BenchmarkAdapter):
     _TB2_LEGACY_POOLS = {"test", "full", "eval"}
     _SUPPORTED_POOLS = _TB1_POOLS | _TB2_LEGACY_POOLS | set(_SUBSET_POOLS)
 
+    def __init__(self) -> None:
+        # Mirror SWEBenchAdapter's TRAIN_POOL / EVAL_POOL env override pattern
+        # so wrappers can redirect the runners' "train" / "val" / "eval" pool
+        # names onto the paper-grade val18 / test70 subsets without having to
+        # change every runner's CLI.
+        self._pool_overrides: dict[str, str] = {}
+        if (env_train := os.getenv("TB_TRAIN_POOL", "").strip()):
+            self._pool_overrides["train"] = env_train
+        if (env_eval := os.getenv("TB_EVAL_POOL", "").strip()):
+            # Override both 'val' (intra-step selection signal in textgrad/gepa)
+            # and 'eval' (legacy alias used by some runners' resolve_eval_split).
+            self._pool_overrides["val"] = env_eval
+            self._pool_overrides["eval"] = env_eval
+
+    def _resolve_pool(self, pool: str) -> str:
+        """Apply TB_TRAIN_POOL / TB_EVAL_POOL env overrides. Validates the
+        post-override pool name; the validation against ``_SUPPORTED_POOLS``
+        catches typos in env-var values too (e.g. ``TB_EVAL_POOL=val_18``).
+        """
+        resolved = self._pool_overrides.get(pool, pool)
+        self._check_pool(resolved)
+        return resolved
+
     def _check_pool(self, pool: str) -> None:
         if pool not in self._SUPPORTED_POOLS:
             supported = ", ".join(sorted(self._SUPPORTED_POOLS))
@@ -314,7 +337,7 @@ class TerminalBenchAdapter(BenchmarkAdapter):
             )
 
     def env_for_pool(self, pool: str) -> dict[str, str | None]:
-        self._check_pool(pool)
+        pool = self._resolve_pool(pool)
         if pool in self._TB1_POOLS:
             return {"TB_SPLIT": "train"}
         if pool in self._SUBSET_POOLS:
@@ -328,12 +351,13 @@ class TerminalBenchAdapter(BenchmarkAdapter):
         return {"TB2_SPLIT": "test"}
 
     def task_for_episode(self, pool: str, episode_index: int) -> str:
-        self._check_pool(pool)
+        pool = self._resolve_pool(pool)
         if pool in self._TB1_POOLS:
             return "terminal_bench"
         return "terminal_bench_2"
 
     def _effective_episode_index(self, pool: str, episode_index: int) -> int:
+        pool = self._resolve_pool(pool)
         # val18 / test70 each map onto their own jsonl (already pool-relative);
         # the base-class val/test shift would overshoot, so skip it here.
         if pool in self._SUBSET_POOLS:
@@ -429,7 +453,7 @@ class TerminalBenchAdapter(BenchmarkAdapter):
         Useful for smoke tests, sanity checks, and disjointness assertions
         without spinning up the env.
         """
-        self._check_pool(pool)
+        pool = self._resolve_pool(pool)
         if pool in self._SUBSET_POOLS:
             path = self._TB2_EVAL_SPLIT_DIR / self._SUBSET_POOLS[pool]
         elif pool in self._TB2_LEGACY_POOLS:
