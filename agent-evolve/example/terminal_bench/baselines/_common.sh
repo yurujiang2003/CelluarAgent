@@ -165,8 +165,13 @@ bal_run_python() {
   if [[ "${BAL_QUIET:-0}" == "1" ]]; then
     "$@" >> "${stage_log}" 2>&1 || rc=$?
   else
+    # IMPORTANT: do NOT add `|| true` after the pipeline — it would reset
+    # PIPESTATUS to reflect `true`'s exit code (always 0), masking real
+    # failures of "$@". With `set +e`, an unexpected pipe failure is
+    # already non-fatal; we capture PIPESTATUS[0] which holds the actual
+    # exit code of the head command of the pipeline.
     set +e
-    "$@" 2>&1 | tee -a "${stage_log}" | grep -E --line-buffered "${BAL_PROGRESS_RE}" || true
+    "$@" 2>&1 | tee -a "${stage_log}" | grep -E --line-buffered "${BAL_PROGRESS_RE}"
     rc=${PIPESTATUS[0]}
     set -e
   fi
