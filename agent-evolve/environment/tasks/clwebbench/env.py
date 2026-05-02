@@ -65,6 +65,26 @@ def _ensure_clwebbench_on_path(root: Path) -> Path:
     return root
 
 
+def _task_number(task_id: str) -> int | None:
+    try:
+        return int(str(task_id).rsplit("_", 1)[-1])
+    except (TypeError, ValueError):
+        return None
+
+
+def _split_bounds(split: str) -> tuple[int | None, int | None]:
+    normalized = (split or "all").strip().lower()
+    if normalized in {"all", "full", "*"}:
+        return None, None
+    if normalized == "train":
+        return 1, 100
+    if normalized == "test":
+        return 101, None
+    raise ValueError(
+        f"Unsupported CLWebBench split={split!r}; expected one of all/train/test."
+    )
+
+
 def _parse_jsonish(answer: str | dict[str, Any]) -> dict[str, Any]:
     if isinstance(answer, dict):
         return answer
@@ -170,6 +190,7 @@ class CLWebBenchEnvironment(TaskEnvironment):
         *,
         env: str = "shopping",
         task_id: str | None = None,
+        split: str = "all",
         seed: int | None = None,
         shuffle: bool = True,
         limit: int | None = None,
@@ -188,6 +209,19 @@ class CLWebBenchEnvironment(TaskEnvironment):
         else:
             env_name = env
             tasks = registry.list_by_env(env_name)
+            lo, hi = _split_bounds(split)
+            if lo is not None or hi is not None:
+                filtered_tasks: list[Any] = []
+                for candidate in tasks:
+                    task_num = _task_number(candidate.task_id)
+                    if task_num is None:
+                        continue
+                    if lo is not None and task_num < lo:
+                        continue
+                    if hi is not None and task_num > hi:
+                        continue
+                    filtered_tasks.append(candidate)
+                tasks = filtered_tasks
             if shuffle:
                 rng = random.Random(seed)
                 rng.shuffle(tasks)
@@ -288,4 +322,27 @@ class CLWebBenchEnvironment(TaskEnvironment):
         }
 
 
-__all__ = ["CLWebBenchEnvironment", "DEFAULT_CLWEBBENCH_ROOT"]
+def list_clwebbench_task_ids(
+    *,
+    env: str = "shopping",
+    split: str = "all",
+    clwebbench_root: str | None = None,
+) -> list[str]:
+    root = Path(clwebbench_root) if clwebbench_root else DEFAULT_CLWEBBENCH_ROOT
+    root = _ensure_clwebbench_on_path(root)
+
+    from cwb.tasks.registry import TaskRegistry  # type: ignore[import-not-found]
+
+    lo, hi = _split_bounds(split)
+    task_ids: list[str] = []
+    for task in TaskRegistry().list_by_env(env):
+        task_num = _task_number(task.task_id)
+        if lo is not None and (task_num is None or task_num < lo):
+            continue
+        if hi is not None and (task_num is None or task_num > hi):
+            continue
+        task_ids.append(task.task_id)
+    return task_ids
+
+
+__all__ = ["CLWebBenchEnvironment", "DEFAULT_CLWEBBENCH_ROOT", "list_clwebbench_task_ids"]

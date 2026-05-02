@@ -494,6 +494,69 @@ class CLWebBenchAdapter(BenchmarkAdapter):
         # episode_index is already pool-relative — no shift needed.
         return episode_index
 
+    def run_episode(
+        self,
+        *,
+        pool: str,
+        episode_index: int,
+        extra_prompt: str,
+        max_turns: int,
+        skills_dir: Path,
+    ) -> EpisodeResult:
+        from environment.tasks.clwebbench.direct_eval import run_direct_clwebbench_episode
+
+        task_id = self.task_key_for_episode(pool, episode_index)
+        reward_mode = os.getenv("CLWEBBENCH_REWARD_MODE", "binary")
+        direct = run_direct_clwebbench_episode(
+            task_id=task_id,
+            env_name=self.env_name,
+            skills_dir=skills_dir,
+            extra_prompt=extra_prompt,
+            reward_mode=reward_mode,
+            clwebbench_root=os.getenv("CLWEBBENCH_ROOT"),
+            max_tokens=int(os.getenv("MAX_TOKENS", "8000")),
+            max_turns=max_turns,
+            save_messages=False,
+        )
+        step = dict(direct.get("env_step", {}) or {})
+        score = float(step.get("reward", 0.0) or 0.0)
+        status_line = str(direct.get("status_line", "") or "")
+        details = step.get("details")
+        evidence = [
+            f"task_id={task_id}",
+            f"correct={bool(step.get('correct', False))}",
+            f"reward={score:.4f}",
+            f"details={details}",
+        ]
+        output_text = str(direct.get("output_text", "") or "")
+        submitted_answer = direct.get("submitted_answer")
+        observation = direct.get("observation", {})
+        trace_summary = (
+            f"score={score:.4f}\n"
+            f"status={status_line}\n"
+            f"evidence={json.dumps(evidence, ensure_ascii=False)}\n"
+            "tool_calls=0\n"
+            f"final_response={output_text[:1000]}\n"
+            f"submitted_answer={json.dumps(submitted_answer, ensure_ascii=False)[:1000]}\n"
+            f"observation={json.dumps(observation, ensure_ascii=False)[:1500]}\n"
+            "recent_tools:\n(no tool calls; direct JSON evaluation)"
+        )
+
+        return EpisodeResult(
+            benchmark=self.name,
+            pool=pool,
+            episode_index=episode_index,
+            task_key=task_id,
+            task_prompt=str(direct.get("task_prompt", "") or ""),
+            score=score,
+            status_line=status_line,
+            evidence=evidence,
+            final_response=output_text,
+            trace_summary=trace_summary,
+            tool_call_count=0,
+            metrics=step,
+        )
+
 
 def make_adapter(name: str, *, cl_env: str, cl_train_size: int, cl_eval_size: int, seed: int) -> BenchmarkAdapter:
     normalized = name.strip().lower().replace("-", "_")

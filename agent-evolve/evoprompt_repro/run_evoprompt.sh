@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
 # run_evoprompt.sh — Run EvoPrompt on Omni-MATH and CLWebBench with project-aligned defaults.
+# For CLWebBench, this launcher uses the direct JSON eval path: the model reads
+# one task observation and submits the final JSON state/action directly.
 #
 # Usage:
 #   bash evoprompt_repro/run_evoprompt.sh
 #   BENCHMARKS="omni_math clwebbench" bash evoprompt_repro/run_evoprompt.sh
 #   BENCHMARKS="clwebbench" CLWEBBENCH_ENV=corpdesk bash evoprompt_repro/run_evoprompt.sh
+# CLWebBench notes:
+#   - direct JSON eval, not live webpage interaction
+#   - reward is computed by CLWebBench's rule-based evaluator from env_step()
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -49,8 +54,8 @@ SEED="${SEED:-42}"
 VAL_EPISODES_OMNI_MATH="${VAL_EPISODES_OMNI_MATH:-10}"
 TEST_EPISODES_OMNI_MATH="${TEST_EPISODES_OMNI_MATH:-40}"
 
-VAL_EPISODES_CLWEBBENCH="${VAL_EPISODES_CLWEBBENCH:-10}"
-TEST_EPISODES_CLWEBBENCH="${TEST_EPISODES_CLWEBBENCH:-22}"
+VAL_EPISODES_CLWEBBENCH="${VAL_EPISODES_CLWEBBENCH:-12}"
+TEST_EPISODES_CLWEBBENCH="${TEST_EPISODES_CLWEBBENCH:-20}"
 
 MODELS=(
     "${MODEL_1:-qwen/qwen3-30b-a3b-instruct-2507}"
@@ -165,6 +170,7 @@ print_benchmark_plan() {
     echo "  Benchmark           : ${benchmark}"
     if [[ "$benchmark" == "clwebbench" ]]; then
         echo "  Env                 : ${CLWEBBENCH_ENV}"
+        echo "  Eval mode           : direct JSON eval"
         echo "  Reward mode         : ${reward_mode}"
     fi
     echo "  Models              : ${MODELS[*]}"

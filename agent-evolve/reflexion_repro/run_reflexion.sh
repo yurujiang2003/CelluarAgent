@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
 # run_reflexion.sh — Run Reflexion on Omni-MATH and CLWebBench with project-aligned defaults.
+# For CLWebBench, this launcher uses the direct JSON eval path: the model reads
+# one task observation and submits the final JSON state/action directly.
 #
 # Usage:
 #   bash reflexion_repro/run_reflexion.sh
 #   BENCHMARKS="omni_math clwebbench" bash reflexion_repro/run_reflexion.sh
 #   BENCHMARKS="clwebbench" CLWEBBENCH_ENV=corpdesk bash reflexion_repro/run_reflexion.sh
 #   REPEATS=20 BENCHMARKS="omni_math" bash reflexion_repro/run_reflexion.sh
+# CLWebBench notes:
+#   - direct JSON eval, not live webpage interaction
+#   - reward is computed by CLWebBench's rule-based evaluator from env_step()
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -44,7 +49,7 @@ BASE_SEED="${BASE_SEED:-42}"
 
 OMNI_TEST_EPISODES="${OMNI_TEST_EPISODES:-40}"
 
-CLWEBBENCH_TEST_EPISODES="${CLWEBBENCH_TEST_EPISODES:-22}"
+CLWEBBENCH_TEST_EPISODES="${CLWEBBENCH_TEST_EPISODES:-20}"
 
 MODELS=(
     "${MODEL_1:-qwen/qwen3-30b-a3b-instruct-2507}"
@@ -199,6 +204,7 @@ run_benchmark() {
     echo "  Benchmark           : ${benchmark}"
     if [[ "$benchmark" == "clwebbench" ]]; then
         echo "  Env                 : ${CLWEBBENCH_ENV}"
+        echo "  Eval mode           : direct JSON eval"
         echo "  Reward mode         : ${reward_mode}"
     fi
     echo "  Models              : ${MODELS[*]}"
