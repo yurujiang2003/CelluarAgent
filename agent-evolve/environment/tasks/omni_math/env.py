@@ -300,6 +300,7 @@ class OmniMathEnvironment(TaskEnvironment):
         seed: int | None = None,
         shuffle: bool = True,
         limit: int | None = None,
+        sample_index: int | None = None,
         dataset: str = DEFAULT_DATASET,
         local_dataset: str | None = None,
     ) -> dict[str, Any]:
@@ -316,6 +317,13 @@ class OmniMathEnvironment(TaskEnvironment):
         if shuffle:
             rng = random.Random(seed)
             rng.shuffle(samples)
+        if sample_index is not None:
+            if sample_index < 0 or sample_index >= len(samples):
+                raise IndexError(
+                    f"Omni-MATH sample_index out of range: {sample_index} for split={split!r} "
+                    f"with {len(samples)} samples"
+                )
+            samples = [samples[sample_index]]
         if limit is not None:
             samples = samples[:limit]
         if not samples:

@@ -248,13 +248,14 @@ class BenchmarkAdapter:
 
 class OmniMathAdapter(BenchmarkAdapter):
     name = "omni_math"
+    val_seed = 12345
 
     def env_for_pool(self, pool: str) -> dict[str, str | None]:
-        split = "train" if pool in {"train", "val"} else "test"
-        return {"OMNI_MATH_SPLIT": split}
+        split = "train" if pool == "train" else "test"
+        return {"OMNI_MATH_SPLIT": split, "OMNI_MATH_SHUFFLE": "0"}
 
     def task_for_episode(self, pool: str, episode_index: int) -> str:
-        split = "train" if pool in {"train", "val"} else "test"
+        split = "train" if pool == "train" else "test"
         return f"omni_math:{split}"
 
     def _full_test_size(self) -> int:
@@ -266,6 +267,48 @@ class OmniMathAdapter(BenchmarkAdapter):
             except Exception:
                 self._cached_test_size = 0
         return self._cached_test_size
+
+    def _val_size(self) -> int:
+        return min(50, self._full_test_size())
+
+    def _effective_episode_index(self, pool: str, episode_index: int) -> int:
+        if pool == "train":
+            return episode_index
+
+        total = self._full_test_size()
+        if total <= 0:
+            return episode_index
+
+        if not hasattr(self, "_cached_eval_order"):
+            rng = random.Random(self.val_seed)
+            order = list(range(total))
+            rng.shuffle(order)
+            self._cached_eval_order = order
+
+        order = self._cached_eval_order
+        if pool == "val":
+            mapped = order[: self._val_size()]
+        elif pool == "test":
+            mapped = order[self._val_size() :]
+        else:
+            mapped = order
+
+        if not mapped:
+            raise IndexError(f"No Omni-MATH episodes available for pool={pool!r}")
+        if episode_index < 1 or episode_index > len(mapped):
+            raise IndexError(
+                f"Omni-MATH episode_index out of range for pool={pool!r}: "
+                f"{episode_index} > {len(mapped)}"
+            )
+        # Runtime expects 1-based episode indices and now resolves them via
+        # sample_index=episode_index-1 into the local split file.
+        return mapped[episode_index - 1] + 1
+
+    def task_key_for_episode(self, pool: str, episode_index: int) -> str:
+        if pool == "train":
+            return self.task_for_episode(pool, episode_index)
+        sample_index = self._effective_episode_index(pool, episode_index) - 1
+        return f"omni_math:test:{sample_index}"
 
 
 class TerminalBenchAdapter(BenchmarkAdapter):
