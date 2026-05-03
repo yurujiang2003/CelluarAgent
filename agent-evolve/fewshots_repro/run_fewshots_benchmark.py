@@ -78,8 +78,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--pool",
         default="val",
-        choices=["train", "val", "test", "eval"],
-        help="Benchmark pool to run. Launch scripts typically use val for selection and test for final evaluation.",
+        choices=["train", "val", "test", "eval", "full", "val18", "test70",
+                 "val_small15", "val_test35"],
+        help="Benchmark pool to run. Launch scripts typically use val for selection and test for "
+             "final evaluation. val18/test70 = TerminalBench-2 paper-grade OOD subsets (seed=12345); "
+             "val_small15/val_test35 = SWE-Bench equivalent.",
     )
     parser.add_argument("--eval-episodes", type=int, default=4)
     parser.add_argument("--max-turns", type=int, default=50)
