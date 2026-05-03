@@ -164,11 +164,18 @@ class ComposeSession:
         if not compose_file.exists():
             raise FileNotFoundError(f"docker-compose.yaml missing at {compose_file}")
 
+        # When TB1_USE_ACR=1 is set the operator has pre-pulled the client
+        # image to a stable local tag (matching ${T_BENCH_TASK_DOCKER_CLIENT_IMAGE_NAME})
+        # so compose can skip the Dockerfile build entirely. Falls back to
+        # --build if the image is somehow missing locally.
+        skip_build = os.getenv("TB1_USE_ACR", "0").strip() == "1"
+        up_args = ["up", "-d"] if skip_build else ["up", "-d", "--build"]
+
         # Any failure from this point on — build error, partial service-up,
         # missing container, docker cp error — must tear down whatever state
         # compose already registered. Otherwise re-runs accumulate zombies.
         try:
-            up_cmd = self._compose_cmd(["up", "-d", "--build"])
+            up_cmd = self._compose_cmd(up_args)
             logger.info("[%s] compose up: %s", self.task_id, shlex.join(up_cmd))
             result = self._run(up_cmd, timeout=self.build_timeout)
             if result.returncode != 0:
