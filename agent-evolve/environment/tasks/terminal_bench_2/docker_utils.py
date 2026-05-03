@@ -289,18 +289,26 @@ class DockerSession:
             # subdirs owned by the host's regular user. Without it, pip checks
             # `os.access(write)` against the host owner and *silently disables
             # caching* (with a "directory not owned by current user" warning),
-            # while HF and apt fall through via Linux's CAP_DAC_OVERRIDE.
+            # while HF and apt fall through via Linux's CAP_DAC_OVERRIDE. The
+            # chmod is best-effort: once container root chowns the subdir
+            # contents to root:root the host user can no longer chmod the
+            # dir, but the container can still write to it (it owns it).
             for sub in ("hf", "pip", "apt", "torch"):
                 sub_path = os.path.join(cache_root, sub)
                 try:
                     os.makedirs(sub_path, exist_ok=True)
-                    os.chmod(sub_path, 0o777)
                 except OSError as exc:
                     raise RuntimeError(
-                        f"TB2_CACHE_HOST_DIR={cache_root}: cannot create/chmod '{sub}/' "
+                        f"TB2_CACHE_HOST_DIR={cache_root}: cannot create '{sub}/' "
                         f"({exc}). Fix permissions on host or unset the env to "
                         f"disable cache mounts."
                     ) from exc
+                try:
+                    os.chmod(sub_path, 0o777)
+                except OSError:
+                    # Already root-owned from a prior run; container root
+                    # can still write via dir ownership.
+                    pass
             cmd += [
                 "-v", f"{cache_root}/hf:/root/.cache/huggingface",
                 "-v", f"{cache_root}/pip:/root/.cache/pip",
