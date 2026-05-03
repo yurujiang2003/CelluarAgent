@@ -42,7 +42,7 @@ from typing import Any
 
 from dotenv import load_dotenv
 
-load_dotenv(override=True)
+load_dotenv(override=os.getenv("CELLULAR_DOTENV_OVERRIDE", "1") == "1")
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 AGENT_EVOLVE_ROOT = Path(__file__).resolve().parents[1]

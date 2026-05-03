@@ -14,7 +14,7 @@ from typing import Any
 
 from dotenv import load_dotenv
 
-load_dotenv(override=True)
+load_dotenv(override=os.getenv("CELLULAR_DOTENV_OVERRIDE", "1") == "1")
 
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
 if str(PROJECT_ROOT) not in sys.path:

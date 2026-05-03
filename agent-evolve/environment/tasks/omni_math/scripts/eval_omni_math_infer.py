@@ -363,7 +363,7 @@ def run_eval(args: argparse.Namespace) -> dict[str, Any]:
     try:
         from dotenv import load_dotenv
 
-        load_dotenv(override=True)
+        load_dotenv(override=os.getenv("CELLULAR_DOTENV_OVERRIDE", "1") == "1")
     except Exception:
         pass
 

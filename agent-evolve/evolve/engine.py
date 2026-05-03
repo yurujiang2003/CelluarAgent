@@ -24,7 +24,7 @@ from agent.cognitive_config import (
 from agent.skills import SkillLoader
 from agent.llm_provider import ChatCompletionParams, BaseLLMProvider, get_llm_provider
 
-load_dotenv(override=True)
+load_dotenv(override=os.getenv("CELLULAR_DOTENV_OVERRIDE", "1") == "1")
 
 MODEL = os.getenv("MODEL_ID", "gpt-4o")
 EVOLVE_K = int(os.getenv("EVOLVE_K", "5"))
