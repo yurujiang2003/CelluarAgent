@@ -285,12 +285,19 @@ class DockerSession:
         # falling back to no-cache would burn the bandwidth budget unseen.
         cache_root = os.getenv("TB2_CACHE_HOST_DIR", "").strip()
         if cache_root:
+            # chmod 0o777 so the container's root user (UID 0) can write into
+            # subdirs owned by the host's regular user. Without it, pip checks
+            # `os.access(write)` against the host owner and *silently disables
+            # caching* (with a "directory not owned by current user" warning),
+            # while HF and apt fall through via Linux's CAP_DAC_OVERRIDE.
             for sub in ("hf", "pip", "apt", "torch"):
+                sub_path = os.path.join(cache_root, sub)
                 try:
-                    os.makedirs(os.path.join(cache_root, sub), exist_ok=True)
+                    os.makedirs(sub_path, exist_ok=True)
+                    os.chmod(sub_path, 0o777)
                 except OSError as exc:
                     raise RuntimeError(
-                        f"TB2_CACHE_HOST_DIR={cache_root}: cannot create '{sub}/' "
+                        f"TB2_CACHE_HOST_DIR={cache_root}: cannot create/chmod '{sub}/' "
                         f"({exc}). Fix permissions on host or unset the env to "
                         f"disable cache mounts."
                     ) from exc
