@@ -293,7 +293,26 @@ class DockerSession:
             # chmod is best-effort: once container root chowns the subdir
             # contents to root:root the host user can no longer chmod the
             # dir, but the container can still write to it (it owns it).
-            for sub in ("hf", "pip", "apt", "torch"):
+            #
+            # Subdirs covered (host -> container):
+            #   hf          -> /root/.cache/huggingface
+            #   pip         -> /root/.cache/pip
+            #   apt         -> /var/cache/apt/archives        (.deb files)
+            #   apt_lists   -> /var/lib/apt/lists             (sources lists, ~100MB/task)
+            #   torch       -> /root/.cache/torch
+            #   uv          -> /root/.cache/uv                (uv pip install)
+            #   cargo_reg   -> /root/.cargo/registry          (Rust crates)
+            #   cargo_git   -> /root/.cargo/git               (Rust git deps)
+            #   go_mod      -> /root/go/pkg/mod               (Go modules)
+            #   go_build    -> /root/.cache/go-build          (Go build cache)
+            #   npm         -> /root/.npm                     (Node packages)
+            #   gem         -> /root/.gem                     (Ruby gems)
+            cache_subs = (
+                "hf", "pip", "apt", "apt_lists", "torch",
+                "uv", "cargo_reg", "cargo_git", "go_mod", "go_build",
+                "npm", "gem",
+            )
+            for sub in cache_subs:
                 sub_path = os.path.join(cache_root, sub)
                 try:
                     os.makedirs(sub_path, exist_ok=True)
@@ -313,12 +332,27 @@ class DockerSession:
                 "-v", f"{cache_root}/hf:/root/.cache/huggingface",
                 "-v", f"{cache_root}/pip:/root/.cache/pip",
                 "-v", f"{cache_root}/apt:/var/cache/apt/archives",
+                "-v", f"{cache_root}/apt_lists:/var/lib/apt/lists",
                 "-v", f"{cache_root}/torch:/root/.cache/torch",
+                "-v", f"{cache_root}/uv:/root/.cache/uv",
+                "-v", f"{cache_root}/cargo_reg:/root/.cargo/registry",
+                "-v", f"{cache_root}/cargo_git:/root/.cargo/git",
+                "-v", f"{cache_root}/go_mod:/root/go/pkg/mod",
+                "-v", f"{cache_root}/go_build:/root/.cache/go-build",
+                "-v", f"{cache_root}/npm:/root/.npm",
+                "-v", f"{cache_root}/gem:/root/.gem",
                 "-e", "HF_HOME=/root/.cache/huggingface",
                 "-e", "HF_HUB_CACHE=/root/.cache/huggingface/hub",
                 "-e", "TRANSFORMERS_CACHE=/root/.cache/huggingface",
                 "-e", "PIP_CACHE_DIR=/root/.cache/pip",
                 "-e", "TORCH_HOME=/root/.cache/torch",
+                "-e", "UV_CACHE_DIR=/root/.cache/uv",
+                "-e", "CARGO_HOME=/root/.cargo",
+                "-e", "GOPATH=/root/go",
+                "-e", "GOMODCACHE=/root/go/pkg/mod",
+                "-e", "GOCACHE=/root/.cache/go-build",
+                "-e", "npm_config_cache=/root/.npm",
+                "-e", "GEM_HOME=/root/.gem",
             ]
 
         proxy = os.getenv("TB2_CONTAINER_PROXY", "").strip()
