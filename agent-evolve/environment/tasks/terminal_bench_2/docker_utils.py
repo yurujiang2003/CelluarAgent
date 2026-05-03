@@ -275,6 +275,37 @@ class DockerSession:
             f"--cpus={self.cpus}",
             f"--memory={self.memory}",
         ]
+
+        # Optional cache volumes — host-side dir bind-mounted into container
+        # cache locations. Lets repeated runs across ckpts share downloaded
+        # HF models, pip wheels, apt deb files. Set TB2_CACHE_HOST_DIR to a
+        # writable host path (e.g. ``/home/star/tb2_cache``); subdirs are
+        # auto-created. No-op when env unset (default). Hard-fails on mkdir
+        # error: if the env is set, the operator is asking for cache; silently
+        # falling back to no-cache would burn the bandwidth budget unseen.
+        cache_root = os.getenv("TB2_CACHE_HOST_DIR", "").strip()
+        if cache_root:
+            for sub in ("hf", "pip", "apt", "torch"):
+                try:
+                    os.makedirs(os.path.join(cache_root, sub), exist_ok=True)
+                except OSError as exc:
+                    raise RuntimeError(
+                        f"TB2_CACHE_HOST_DIR={cache_root}: cannot create '{sub}/' "
+                        f"({exc}). Fix permissions on host or unset the env to "
+                        f"disable cache mounts."
+                    ) from exc
+            cmd += [
+                "-v", f"{cache_root}/hf:/root/.cache/huggingface",
+                "-v", f"{cache_root}/pip:/root/.cache/pip",
+                "-v", f"{cache_root}/apt:/var/cache/apt/archives",
+                "-v", f"{cache_root}/torch:/root/.cache/torch",
+                "-e", "HF_HOME=/root/.cache/huggingface",
+                "-e", "HF_HUB_CACHE=/root/.cache/huggingface/hub",
+                "-e", "TRANSFORMERS_CACHE=/root/.cache/huggingface",
+                "-e", "PIP_CACHE_DIR=/root/.cache/pip",
+                "-e", "TORCH_HOME=/root/.cache/torch",
+            ]
+
         proxy = os.getenv("TB2_CONTAINER_PROXY", "").strip()
         if proxy:
             cmd += [
