@@ -22,6 +22,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 logger = logging.getLogger(__name__)
 
 DOCKER_EXECUTABLE = os.getenv("TB_DOCKER_EXECUTABLE", "docker")
@@ -33,6 +35,46 @@ CONTAINER_AGENT_LOGS_PATH = "/agent-logs"
 CONTAINER_TEST_DIR = "/tests"
 CLIENT_SERVICE_NAME = "client"
 CLIENT_CWD = "/app"
+
+# Cache mount config (used when TB1_CACHE_HOST_DIR is set). Same set as TB-2
+# for parity. Keep as module-level constants — defining as `tuple` annotated
+# class attrs on the dataclass would cause @dataclass to misread them as fields.
+_CACHE_SUBS: tuple[str, ...] = (
+    "hf", "pip", "apt", "apt_lists", "torch",
+    "uv", "cargo_reg", "cargo_git", "go_mod", "go_build",
+    "npm", "gem",
+)
+_CACHE_VOLUMES: tuple[tuple[str, str], ...] = (
+    ("hf", "/root/.cache/huggingface"),
+    ("pip", "/root/.cache/pip"),
+    ("apt", "/var/cache/apt/archives"),
+    ("apt_lists", "/var/lib/apt/lists"),
+    ("torch", "/root/.cache/torch"),
+    ("uv", "/root/.cache/uv"),
+    ("cargo_reg", "/root/.cargo/registry"),
+    ("cargo_git", "/root/.cargo/git"),
+    ("go_mod", "/root/go/pkg/mod"),
+    ("go_build", "/root/.cache/go-build"),
+    ("npm", "/root/.npm"),
+    ("gem", "/root/.gem"),
+)
+# Use list-of-"K=V" form to match TB-1 base compose schema. Mixing list+dict
+# in the merge would either error or replace the whole list (compose behavior
+# is documented as "same type only" for environment), so we mirror the base.
+_CACHE_ENV: tuple[str, ...] = (
+    "HF_HOME=/root/.cache/huggingface",
+    "HF_HUB_CACHE=/root/.cache/huggingface/hub",
+    "TRANSFORMERS_CACHE=/root/.cache/huggingface",
+    "PIP_CACHE_DIR=/root/.cache/pip",
+    "TORCH_HOME=/root/.cache/torch",
+    "UV_CACHE_DIR=/root/.cache/uv",
+    "CARGO_HOME=/root/.cargo",
+    "GOPATH=/root/go",
+    "GOMODCACHE=/root/go/pkg/mod",
+    "GOCACHE=/root/.cache/go-build",
+    "npm_config_cache=/root/.npm",
+    "GEM_HOME=/root/.gem",
+)
 
 
 def build_t_bench_env_vars(
@@ -76,6 +118,7 @@ class ComposeSession:
     prefix: str = field(default="", init=False, repr=False)
     env: dict[str, str] = field(default_factory=dict, init=False, repr=False)
     container_id: str | None = field(default=None, init=False, repr=False)
+    cache_override_path: Path | None = field(default=None, init=False, repr=False)
 
     # ------------------------------------------------------------------
     # Lifecycle
@@ -107,6 +150,15 @@ class ComposeSession:
             prefix=self.prefix,
             host_logs_dir=host_logs,
         )
+
+        # Optional cache mount via TB1_CACHE_HOST_DIR — writes a per-episode
+        # compose override yaml that injects bind-mount volumes + env vars
+        # for HF / pip / apt / etc. into the client service at RUNTIME (not
+        # build-time; Dockerfile RUN apt/pip steps are baked in image build
+        # and don't see these mounts). No-op when env unset. Must run before
+        # the compose up call below so the override participates in the
+        # compose CLI invocation.
+        self.cache_override_path = self._maybe_write_cache_override()
 
         compose_file = self.task_dir / "docker-compose.yaml"
         if not compose_file.exists():
@@ -219,12 +271,18 @@ class ComposeSession:
     def _compose_cmd(self, args: list[str], *, prefix_override: str | None = None) -> list[str]:
         prefix = prefix_override or self.prefix
         compose_file = self.task_dir / "docker-compose.yaml"
-        return [
+        cmd = [
             DOCKER_EXECUTABLE, "compose",
             "-p", prefix,
             "-f", str(compose_file.absolute()),
-            *args,
         ]
+        # Stack override yaml (if any) AFTER the base compose file. Compose
+        # merges multiple -f files: list keys (volumes, ports) are appended,
+        # mapping keys (environment) are merged with later wins.
+        if self.cache_override_path is not None:
+            cmd += ["-f", str(self.cache_override_path.absolute())]
+        cmd += args
+        return cmd
 
     def _run(self, cmd: list[str], *, timeout: int) -> subprocess.CompletedProcess:
         return subprocess.run(
@@ -288,3 +346,142 @@ class ComposeSession:
                 f"docker cp {src} → {dst} failed (rc={result.returncode}): "
                 f"{(result.stderr or result.stdout or '').strip()[-500:]}"
             )
+
+    # ------------------------------------------------------------------
+    # Optional cache mount (TB1_CACHE_HOST_DIR)
+    # ------------------------------------------------------------------
+
+    def _maybe_write_cache_override(self) -> Path | None:
+        """Write a docker-compose override yaml that adds cache bind-mounts
+        + env vars to the client service.
+
+        Returns the path of the written override file, or ``None`` when
+        ``TB1_CACHE_HOST_DIR`` is unset.
+
+        Affects RUNTIME only — Dockerfile ``RUN apt-get/pip`` steps during
+        ``compose up --build`` are baked at image-build time and do not see
+        these bind mounts. Only task-script-internal apt/pip/curl/etc inside
+        the running container benefit.
+
+        Skips any cache target whose container path is already mounted by
+        the base compose file (some tasks pre-populate /root/.cache/* for
+        their own fixtures; we must not shadow those).
+
+        chmod 0o777 is best-effort: pip checks ``os.access(write)`` against
+        the host-side owner and silently disables caching if it can't write
+        as the host UID, while HF / apt fall through via the container's
+        CAP_DAC_OVERRIDE. The host user always retains chmod rights on the
+        parent subdir it created via ``os.makedirs`` (only file contents
+        inside get chowned to root by the container, not the dir itself).
+        """
+        cache_root_raw = os.getenv("TB1_CACHE_HOST_DIR", "").strip()
+        if not cache_root_raw:
+            return None
+
+        # Normalize: expand ~ then resolve to absolute. Compose -v requires
+        # an absolute host path; relative paths bind from the wrong cwd.
+        cache_root = str(Path(cache_root_raw).expanduser().resolve())
+        if not os.path.isabs(cache_root):
+            raise RuntimeError(
+                f"TB1_CACHE_HOST_DIR={cache_root_raw}: must resolve to an "
+                f"absolute path (got {cache_root})."
+            )
+
+        for sub in _CACHE_SUBS:
+            sub_path = os.path.join(cache_root, sub)
+            try:
+                os.makedirs(sub_path, exist_ok=True)
+            except OSError as exc:
+                raise RuntimeError(
+                    f"TB1_CACHE_HOST_DIR={cache_root}: cannot create '{sub}/' "
+                    f"({exc}). Fix permissions on host or unset the env to "
+                    f"disable cache mounts."
+                ) from exc
+            try:
+                os.chmod(sub_path, 0o777)
+            except OSError:
+                # Already root-owned from a prior run with a different host
+                # UID; container root can still write via dir ownership.
+                pass
+
+        # Skip any cache target whose container path is already mounted in
+        # the base compose. compose merges volumes by APPEND (not by-target
+        # replace), so duplicate targets become "last bind wins" at docker-run
+        # time — we'd silently shadow a task's task-specific mount. Only
+        # writing safe (non-overlapping) ones avoids that risk.
+        base_targets = self._client_volume_targets()
+        skipped = [
+            (sub, container_path)
+            for sub, container_path in _CACHE_VOLUMES
+            if container_path in base_targets
+        ]
+        kept = [
+            (sub, container_path)
+            for sub, container_path in _CACHE_VOLUMES
+            if container_path not in base_targets
+        ]
+        if skipped:
+            logger.warning(
+                "[%s] cache mount: skipping %d target(s) already mounted by "
+                "base compose: %s",
+                self.task_id, len(skipped),
+                [container_path for _, container_path in skipped],
+            )
+        if not kept:
+            # Nothing to add; treat as no-op (caller's _compose_cmd path will
+            # see cache_override_path is None and behave as if disabled).
+            return None
+
+        override = {
+            "services": {
+                CLIENT_SERVICE_NAME: {
+                    "volumes": [
+                        f"{cache_root}/{sub}:{container_path}"
+                        for sub, container_path in kept
+                    ],
+                    "environment": list(_CACHE_ENV),
+                }
+            }
+        }
+
+        override_path = (
+            self.host_artifacts_dir / self.task_id / self.prefix
+            / "compose.cache.override.yaml"
+        )
+        override_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(override_path, "w") as f:
+            yaml.safe_dump(override, f, sort_keys=False)
+        return override_path
+
+    def _client_volume_targets(self) -> set[str]:
+        """Parse base docker-compose.yaml; return container-side volume
+        targets defined on the client service. Empty set on parse error or
+        when no client service / volumes are present.
+
+        Volume entries can be short-form (``"src:tgt"`` or ``"src:tgt:opts"``)
+        or long-form (``{type, source, target, ...}``). We extract target only.
+        """
+        compose_file = self.task_dir / "docker-compose.yaml"
+        if not compose_file.exists():
+            return set()
+        try:
+            with open(compose_file) as f:
+                data = yaml.safe_load(f) or {}
+        except (yaml.YAMLError, OSError) as exc:
+            logger.debug("could not parse base compose for volume scan: %s", exc)
+            return set()
+
+        client = (data.get("services") or {}).get(CLIENT_SERVICE_NAME) or {}
+        vols = client.get("volumes") or []
+        targets: set[str] = set()
+        for v in vols:
+            if isinstance(v, str):
+                # short form "src:tgt[:opts]"; tgt is segment 1 (after split)
+                parts = v.split(":")
+                if len(parts) >= 2:
+                    targets.add(parts[1])
+            elif isinstance(v, dict):
+                tgt = v.get("target")
+                if isinstance(tgt, str):
+                    targets.add(tgt)
+        return targets
