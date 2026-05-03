@@ -23,6 +23,14 @@ logger = logging.getLogger(__name__)
 # without asking the outer harness to care.
 _LLM_RETRY_ATTEMPTS = int(os.getenv("LLM_RETRY_ATTEMPTS", "3"))
 _LLM_RETRY_BASE_SLEEP = float(os.getenv("LLM_RETRY_BASE_SLEEP", "2.0"))
+# Per-call HTTP timeout in seconds. Without this, certain failure modes
+# (Cloudflare CLOSE-WAIT mid-stream, half-open connections) hang the openai
+# SDK forever — observed in production with sockets stuck in CLOSE-WAIT
+# while the Python process waited indefinitely for a response that never
+# came. 300s lets the longest legitimate reasoning-model call complete
+# (DeepSeek/GLM-5.1 thinking can take 60-180s) while putting a hard ceiling
+# on hangs. Our outer retry loop handles the resulting timeout exception.
+_LLM_HTTP_TIMEOUT = float(os.getenv("LLM_HTTP_TIMEOUT", "300.0"))
 
 
 def _reasoning_extra_body(model: str) -> dict[str, Any] | None:
@@ -99,6 +107,8 @@ class OpenAIProvider(BaseLLMProvider):
         self._client = OpenAI(
             api_key=os.getenv("OPENAI_API_KEY"),
             base_url=os.getenv("OPENAI_BASE_URL"),
+            timeout=_LLM_HTTP_TIMEOUT,
+            max_retries=0,
         )
 
     @staticmethod
