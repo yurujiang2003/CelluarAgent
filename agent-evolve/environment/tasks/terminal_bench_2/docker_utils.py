@@ -264,11 +264,29 @@ class DockerSession:
             )
 
     def _docker_run(self) -> str:
+        # Optional proxy env injection. Set TB2_CONTAINER_PROXY to a proxy URL
+        # (e.g. ``http://172.17.0.1:7891``) when the host's outbound network
+        # only works through a proxy that isn't reachable from inside the
+        # container by default. Tasks that need huggingface / pypi / apt
+        # mirrors then pick up HTTPS_PROXY/HTTP_PROXY at exec time.
         cmd = [
             DOCKER_EXECUTABLE, "run", "-d",
             "--name", self.container_name,
             f"--cpus={self.cpus}",
             f"--memory={self.memory}",
+        ]
+        proxy = os.getenv("TB2_CONTAINER_PROXY", "").strip()
+        if proxy:
+            cmd += [
+                "--add-host=host.docker.internal:host-gateway",
+                "-e", f"HTTPS_PROXY={proxy}",
+                "-e", f"HTTP_PROXY={proxy}",
+                "-e", f"https_proxy={proxy}",
+                "-e", f"http_proxy={proxy}",
+                "-e", "NO_PROXY=localhost,127.0.0.1",
+                "-e", "no_proxy=localhost,127.0.0.1",
+            ]
+        cmd += [
             self.docker_image,
             "sleep", "infinity",
         ]
