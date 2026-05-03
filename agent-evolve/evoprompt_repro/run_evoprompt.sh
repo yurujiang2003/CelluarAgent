@@ -7,6 +7,7 @@
 #   bash evoprompt_repro/run_evoprompt.sh
 #   BENCHMARKS="omni_math clwebbench" bash evoprompt_repro/run_evoprompt.sh
 #   BENCHMARKS="clwebbench" CLWEBBENCH_ENV=corpdesk bash evoprompt_repro/run_evoprompt.sh
+#   BENCHMARKS="clwebbench" VAL_WORKERS=8 EVAL_WORKERS=8 bash evoprompt_repro/run_evoprompt.sh
 # CLWebBench notes:
 #   - direct JSON eval, not live webpage interaction
 #   - reward is computed by CLWebBench's rule-based evaluator from env_step()
@@ -50,6 +51,8 @@ POP_SIZE="${POP_SIZE:-10}"
 NUM_GENERATIONS="${NUM_GENERATIONS:-10}"
 FITNESS_K="${FITNESS_K:-10}"
 SEED="${SEED:-42}"
+VAL_WORKERS="${VAL_WORKERS:-8}"
+EVAL_WORKERS="${EVAL_WORKERS:-8}"
 
 VAL_EPISODES_OMNI_MATH="${VAL_EPISODES_OMNI_MATH:-10}"
 TEST_EPISODES_OMNI_MATH="${TEST_EPISODES_OMNI_MATH:-40}"
@@ -134,7 +137,9 @@ launch_one() {
         --num-generations "$NUM_GENERATIONS"
         --fitness-k "$FITNESS_K"
         --val-episodes "$val_episodes"
+        --val-workers "$VAL_WORKERS"
         --eval-episodes "$test_episodes"
+        --eval-workers "$EVAL_WORKERS"
         --eval-pool test
         --max-turns "$max_turns"
         --run-name "$run_name"
@@ -176,6 +181,7 @@ print_benchmark_plan() {
     echo "  Models              : ${MODELS[*]}"
     echo "  Fitness K           : ${FITNESS_K}"
     echo "  Validation/Test     : ${val_episodes}/${test_episodes}"
+    echo "  Val/Eval workers    : ${VAL_WORKERS}/${EVAL_WORKERS}"
     echo "  Pop size / Gens     : ${POP_SIZE}/${NUM_GENERATIONS}"
     echo "  Max turns           : $(max_turns_for "$benchmark")"
     echo "══════════════════════════════════════════════════════════"

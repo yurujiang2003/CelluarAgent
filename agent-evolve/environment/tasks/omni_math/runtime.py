@@ -14,11 +14,13 @@ def build_single_episode_task_prompt(
     split: str,
     seed: int,
     shuffle: bool = True,
+    sample_index: int | None = None,
     dataset: str = DEFAULT_DATASET,
     local_dataset: str | None = None,
 ) -> str:
     shuffle_str = "true" if shuffle else "false"
     local_arg = f", local_dataset='{local_dataset}'" if local_dataset else ""
+    sample_index_arg = f", sample_index={sample_index}" if sample_index is not None else ""
     return (
         "You will solve exactly ONE Omni-MATH olympiad-style math problem using tools.\n"
         "Rules:\n"
@@ -28,7 +30,7 @@ def build_single_episode_task_prompt(
         "\n"
         "Workflow:\n"
         f"1) Call env_reset(task='omni_math', split='{split}', seed={seed}, "
-        f"shuffle={shuffle_str}, limit=1, dataset='{dataset}'{local_arg})\n"
+        f"shuffle={shuffle_str}, limit=1{sample_index_arg}, dataset='{dataset}'{local_arg})\n"
         "2) Call env_observe() to get the problem.\n"
         "3) Solve carefully.\n"
         "4) Call env_step(answer=YOUR_FINAL_ANSWER).\n"
@@ -70,7 +72,8 @@ def resolve_omni_math(task: str) -> Any:
         return build_single_episode_task_prompt(
             split=split,
             seed=seed_base + ep_index_1_based - 1,
-            shuffle=shuffle,
+            shuffle=False,
+            sample_index=ep_index_1_based - 1,
             dataset=dataset,
             local_dataset=local_dataset,
         )
