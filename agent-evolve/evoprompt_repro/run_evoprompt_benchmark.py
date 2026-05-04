@@ -116,6 +116,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--fitness-k", type=int, default=10,
                         help="K = train episodes per fitness call (paper uses 200 NLP examples; "
                              "we use 10 agent rollouts).")
+    parser.add_argument("--fitness-workers", type=int, default=None,
+                        help="Parallel workers for the K fitness evals of a single prompt. "
+                             "Default: same as --val-workers. K episodes are i.i.d. so "
+                             "parallelizing them is paper-faithful (DE slot loop stays serial).")
     parser.add_argument("--val-episodes", type=int, default=10,
                         help="Number of val-pool episodes to score each final population "
                              "member on, in order to pick best prompt without peeking at test.")
@@ -287,18 +291,47 @@ def evaluate_member(
     fitness_k: int,
     max_turns: int,
     skills_dir: Path,
+    max_workers: int = 1,
 ) -> tuple[float, list[EpisodeResult]]:
-    """Run K train episodes with this prompt; return mean score + per-episode results."""
-    results = [
-        adapter.run_episode(
-            pool="train",
-            episode_index=ep,
-            extra_prompt=prompt_text,
-            max_turns=max_turns,
-            skills_dir=skills_dir,
-        )
-        for ep in range(1, fitness_k + 1)
-    ]
+    """Run K train episodes with this prompt; return mean score + per-episode results.
+
+    K episodes for a single fixed prompt are i.i.d. dev-set evaluations — no
+    sequential dependency per Algorithm 3 — so we may parallelize them. The DE
+    generation loop itself stays sequential at the slot level (slot i+1's
+    accept/reject depends on slot i), preserving paper semantics.
+
+    max_workers=1 (default) keeps the legacy serial behavior. Set to
+    min(K, host_workers) for a free wallclock speedup; the adapter's per-call
+    state is read-only after init (cache fields) so thread-sharing is safe.
+    """
+    if max_workers <= 1 or fitness_k <= 1:
+        results = [
+            adapter.run_episode(
+                pool="train",
+                episode_index=ep,
+                extra_prompt=prompt_text,
+                max_turns=max_turns,
+                skills_dir=skills_dir,
+            )
+            for ep in range(1, fitness_k + 1)
+        ]
+    else:
+        with concurrent.futures.ThreadPoolExecutor(
+            max_workers=min(max_workers, fitness_k)
+        ) as executor:
+            futures = [
+                executor.submit(
+                    adapter.run_episode,
+                    pool="train",
+                    episode_index=ep,
+                    extra_prompt=prompt_text,
+                    max_turns=max_turns,
+                    skills_dir=skills_dir,
+                )
+                for ep in range(1, fitness_k + 1)
+            ]
+            results = [future.result() for future in futures]
+        results.sort(key=lambda r: r.episode_index)
     score = mean([r.score for r in results]) if results else 0.0
     return score, results
 
@@ -443,6 +476,10 @@ def main() -> None:
             "DE needs to sample 3 distinct non-self peers."
         )
 
+    # Default --fitness-workers to --val-workers when caller did not set it.
+    if args.fitness_workers is None:
+        args.fitness_workers = args.val_workers
+
     run_name = args.run_name or f"{args.benchmark}_evoprompt_de_{args.seed}"
     run_name = sanitize_name(run_name)
     run_dir = args.output_dir / run_name
@@ -476,6 +513,7 @@ def main() -> None:
         "pop_size": args.pop_size,
         "num_generations": args.num_generations,
         "fitness_k": args.fitness_k,
+        "fitness_workers": args.fitness_workers,
         "val_episodes": args.val_episodes,
         "eval_episodes": args.eval_episodes,
         "eval_pool": args.eval_pool,
@@ -491,6 +529,7 @@ def main() -> None:
     print(f"Benchmark        : {args.benchmark}")
     print(f"Pop size / Gens  : {args.pop_size} / {args.num_generations}")
     print(f"Fitness K        : {args.fitness_k}")
+    print(f"Fitness workers  : {args.fitness_workers}")
     print(f"Val workers      : {args.val_workers}")
     print(f"Eval episodes    : {args.eval_episodes}")
     print(f"Eval workers     : {args.eval_workers}")
@@ -530,6 +569,7 @@ def main() -> None:
             fitness_k=args.fitness_k,
             max_turns=args.max_turns,
             skills_dir=empty_skills_dir,
+            max_workers=args.fitness_workers,
         )
         fitness.append(score)
         slot = init_pop_dir / f"slot_{i:02d}"
@@ -610,6 +650,7 @@ def main() -> None:
                 fitness_k=args.fitness_k,
                 max_turns=args.max_turns,
                 skills_dir=empty_skills_dir,
+                max_workers=args.fitness_workers,
             )
 
             replaced = cand_score > fitness[i]
