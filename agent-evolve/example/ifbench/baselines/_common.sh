@@ -95,7 +95,7 @@ export GOOGLE_API_KEY="${GOOGLE_API_KEY:-}"
 # Default parallel knob, can be overridden per-baseline. IFBench
 # rollouts are short (single-turn, no Docker) so a higher default is
 # safe; keep the same default as SWE-Bench for consistency.
-export BAL_MAX_WORKERS="${BAL_MAX_WORKERS:-15}"
+export BAL_MAX_WORKERS="${BAL_MAX_WORKERS:-50}"
 
 # Single root for all baseline runs so each baseline keeps its own
 # folder. Override by setting BASELINE_OUTPUT_ROOT in the calling shell.
