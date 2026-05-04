@@ -66,15 +66,39 @@ def build_single_episode_task_prompt(
 
 
 def _extract_last_step_result(trace: Any) -> dict[str, Any]:
+    """Recover the last env_step verdict from the trace.
+
+    The AgentLoop truncates ``result_preview`` to 500 chars
+    (``agent/loop.py``), which is routinely shorter than a full IFBench
+    verdict (the dict carries the full prompt text + the full agent
+    response + per-instruction arrays). When the JSON is incomplete we
+    fall back to the per-process module cache published by ``env.step``
+    — same pattern SWE-Bench uses with ``_LAST_SUBMISSIONS`` so a
+    truncated trace doesn't silently zero-out the reward signal.
+    """
+    from .env import get_last_verdict
+
+    found_env_step = False
     for tc in reversed(getattr(trace, "tool_calls_log", []) or []):
         if tc.get("tool") != "env_step":
             continue
+        found_env_step = True
         try:
             data = json.loads(tc.get("result_preview", "{}"))
         except Exception:
-            continue
-        if isinstance(data, dict) and data.get("task") == "ifbench":
+            data = {}
+        if isinstance(data, dict) and data.get("task") == "ifbench" and "reward" in data:
             return data
+        # Preview was truncated / malformed; try the module-level cache
+        # which holds the full verdict dict from the most recent step.
+        cached = get_last_verdict()
+        if cached and cached.get("task") == "ifbench":
+            return cached
+        # The cache may not contain *this* episode's verdict if the
+        # agent never actually called env_step; skip to next iteration.
+        break
+    if not found_env_step:
+        return {}
     return {}
 
 

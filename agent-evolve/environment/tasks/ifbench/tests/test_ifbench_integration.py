@@ -390,6 +390,68 @@ def test_runtime_handler_extracts_outcome_and_evidence_from_trace():
     assert "format:emoji: loose_pass=True strict_pass=False" in evidence
 
 
+def test_runtime_handler_recovers_from_truncated_result_preview():
+    """Regression for the bug where the AgentLoop's 500-char truncation
+    of ``result_preview`` broke ``extract_outcome`` for every IFBench
+    episode whose verdict JSON exceeded 500 chars (i.e. essentially
+    every episode — prompt + response + per-instruction arrays usually
+    sum to >1 KB). A passing episode was reported as score=0.0 to the
+    reflection loop, poisoning all five baselines.
+
+    The runtime now falls back to the module-level ``_LAST_VERDICT``
+    cache published by ``env.step`` when the preview cannot be parsed.
+    """
+    from environment.tasks.ifbench import env as ifbench_env
+
+    full_verdict = {
+        "task": "ifbench",
+        "reward": 1.0,
+        "done": True,
+        "id": "158",
+        "split": "train",
+        "sample_index": 0,
+        "prompt": "A" * 800,  # long enough that 500-char trunc kills JSON
+        "response": "B" * 400,
+        "instruction_id_list": ["count:numbers", "format:emoji"],
+        "loose_pass": True,
+        "strict_pass": True,
+        "loose_per_instruction": [True, True],
+        "strict_per_instruction": [True, True],
+        "loose_score": 1.0,
+        "strict_score": 1.0,
+        "correct": True,
+    }
+    # Simulate what ``env.step`` does at end-of-step: publish full verdict.
+    ifbench_env._LAST_VERDICT = dict(full_verdict)
+
+    # Truncate exactly like AgentLoop does (agent/loop.py:342).
+    truncated_preview = json.dumps(full_verdict)[:500]
+    assert truncated_preview.endswith("A"), "precondition: preview must be chopped"
+
+    class _FakeTrace:
+        tool_calls_log = [
+            {
+                "tool": "env_step",
+                "args": {"answer": "B" * 400},
+                "result_preview": truncated_preview,
+            }
+        ]
+        final_response = "B" * 400
+
+    handler = resolve_ifbench("ifbench:train")
+    # Without the cache fallback this returned 0.0 — the poisoned signal
+    # that silently broke every IFBench training run.
+    assert handler.extract_outcome(_FakeTrace()) == 1.0
+    status = handler.format_episode_status(_FakeTrace())
+    assert "loose_pass=True" in status
+    evidence = handler.build_evidence(_FakeTrace())
+    assert len(evidence) == 2
+    assert all("loose_pass=True" in row for row in evidence)
+
+    # Clean up so other tests aren't polluted.
+    ifbench_env._LAST_VERDICT = None
+
+
 def test_build_episode_task_prompt_is_self_contained():
     """The per-episode prompt must include the env_reset call sketch
     so the LLM has a concrete recipe; this is what the framework
@@ -573,14 +635,23 @@ def test_run_episode_with_stub_agent_uses_evaluator_score(monkeypatch, tmp_path)
             split = os.environ.get("IFBENCH_SPLIT", "test")
             reset_args = {"task": "ifbench", "split": split, "limit": 1, "seed": 0}
             reset_result = self.environment_runtime.dispatch("env_reset", reset_args)
-            tool_calls_log.append({"tool": "env_reset", "args": reset_args, "result_preview": reset_result})
+            # Truncate at 500 chars to match AgentLoop's ``result_preview``
+            # behavior (agent/loop.py:342). Anything less faithful would
+            # have let the truncation bug slip through this e2e test.
+            tool_calls_log.append(
+                {"tool": "env_reset", "args": reset_args, "result_preview": str(reset_result)[:500]}
+            )
 
             obs_result = self.environment_runtime.dispatch("env_observe", {})
-            tool_calls_log.append({"tool": "env_observe", "args": {}, "result_preview": obs_result})
+            tool_calls_log.append(
+                {"tool": "env_observe", "args": {}, "result_preview": str(obs_result)[:500]}
+            )
 
             step_args = {"answer": answer}
             step_result = self.environment_runtime.dispatch("env_step", step_args)
-            tool_calls_log.append({"tool": "env_step", "args": step_args, "result_preview": step_result})
+            tool_calls_log.append(
+                {"tool": "env_step", "args": step_args, "result_preview": str(step_result)[:500]}
+            )
 
             class _FakeTrace:
                 pass
