@@ -22,6 +22,18 @@ load_dotenv(override=True)
 MODEL = os.getenv("MODEL_ID", "gpt-4o")
 EVOLVE_K = int(os.getenv("EVOLVE_K", "5"))
 
+# Opt-in debug toggle for the propose() step. Default: OFF (no extra output,
+# no extra files). Enable by setting EVOLVE_DEBUG_PROPOSAL=1 (or true/yes/on)
+# to persist the raw LLM proposal output under
+# ``<evolution_log.parent>/proposals_raw/<ts>_<status>.txt`` and print a
+# head/tail preview on parse failures. Useful for diagnosing recurring
+# "Invalid JSON in proposal." / "Could not parse proposal JSON." regressions.
+_DEBUG_PROPOSAL_TRUTHY = {"1", "true", "yes", "on"}
+
+
+def _is_debug_proposal_enabled() -> bool:
+    return os.getenv("EVOLVE_DEBUG_PROPOSAL", "").strip().lower() in _DEBUG_PROPOSAL_TRUTHY
+
 
 class EvolveEngine:
     """Reads reflections, proposes skill mutations, applies and tests them.
@@ -106,7 +118,10 @@ class EvolveEngine:
         )
 
         raw = self._llm(system, user)
-        return self._parse_proposal(raw)
+        proposal, reason = self._parse_proposal_with_reason(raw)
+        if _is_debug_proposal_enabled():
+            self._save_raw_proposal(raw, status=reason)
+        return proposal
 
     # =========================================================================
     # Apply / Revert
@@ -117,30 +132,43 @@ class EvolveEngine:
         action = proposal.get("action")
         name = proposal.get("skill_name", "")
         content = proposal.get("content", "")
-        skill_dir = self.loader.skills_dir / "learned" / name
-        backup = {"action": action, "skill_name": name, "old_content": None}
+        backup: dict = {
+            "action": action,
+            "skill_name": name,
+            "skill_md_path": None,
+            "old_content": None,
+        }
 
         if action == "create":
+            # ``create`` keeps the legacy behaviour: the top-level
+            # ``skill_name`` field doubles as the directory name. The loader
+            # may later re-key this skill under the frontmatter ``name:`` if
+            # the two disagree — ``modify``/``delete`` below handle that.
+            skill_dir = self.loader.skills_dir / "learned" / name
             skill_dir.mkdir(parents=True, exist_ok=True)
-            (skill_dir / "SKILL.md").write_text(content)
+            path = skill_dir / "SKILL.md"
+            path.write_text(content)
+            backup["skill_md_path"] = str(path)
             print(f"  Created skill: {name}")
 
         elif action == "modify":
-            path = skill_dir / "SKILL.md"
-            if not path.exists():
+            path = self._resolve_skill_path(name)
+            if path is None or not path.exists():
                 print(f"  Skill '{name}' not found for modification.")
                 return None
+            backup["skill_md_path"] = str(path)
             backup["old_content"] = path.read_text()
             path.write_text(content)
             print(f"  Modified skill: {name}")
 
         elif action == "delete":
-            path = skill_dir / "SKILL.md"
-            if not path.exists():
+            path = self._resolve_skill_path(name)
+            if path is None or not path.exists():
                 print(f"  Skill '{name}' not found for deletion.")
                 return None
+            backup["skill_md_path"] = str(path)
             backup["old_content"] = path.read_text()
-            shutil.rmtree(skill_dir)
+            shutil.rmtree(path.parent)
             print(f"  Deleted skill: {name}")
         else:
             return None
@@ -153,17 +181,50 @@ class EvolveEngine:
         """Undo a previously applied proposal."""
         action = backup["action"]
         name = backup["skill_name"]
-        skill_dir = self.loader.skills_dir / "learned" / name
 
-        if action == "create" and skill_dir.exists():
-            shutil.rmtree(skill_dir)
-        elif action in ("modify", "delete") and backup["old_content"] is not None:
-            skill_dir.mkdir(parents=True, exist_ok=True)
-            (skill_dir / "SKILL.md").write_text(backup["old_content"])
+        # Prefer the exact path recorded at apply-time. Legacy backups
+        # (written before the skill_md_path fix) fall back to the naive
+        # guess so in-flight cycles still roll back cleanly.
+        path_str = backup.get("skill_md_path")
+        if path_str:
+            path = Path(path_str)
+        else:
+            path = self.loader.skills_dir / "learned" / name / "SKILL.md"
+
+        if action == "create" and path.parent.exists():
+            shutil.rmtree(path.parent)
+        elif action in ("modify", "delete") and backup.get("old_content") is not None:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(backup["old_content"])
 
         self._log(proposal, "reverted", evaluation=evaluation)
         self.loader.reload()
         print(f"  Reverted: {action} '{name}'")
+
+    def _resolve_skill_path(self, name: str) -> Path | None:
+        """Locate the SKILL.md file for a skill named ``name``.
+
+        The loader registers each skill under the frontmatter ``name:``
+        value (falling back to the directory name). That key can differ
+        from the original ``skill_name`` the proposer used at create time
+        — e.g. Qwen sometimes emits ``enforce_word_count_increment`` in
+        the top-level JSON but ``name: enforce-word-count-increment`` in
+        the embedded SKILL.md frontmatter. After reload() the loader sees
+        the hyphenated version; the next proposal correctly references it
+        as ``enforce-word-count-increment``, so we must follow the
+        loader's recorded path rather than re-deriving ``learned/<name>/``.
+
+        Returns the loader's registered path when available, otherwise
+        the naive ``learned/<name>/SKILL.md`` guess (preserving legacy
+        behaviour for skills created outside this flow or before the
+        loader has reloaded).
+        """
+        registered = self.loader.skills.get(name)
+        if registered is not None:
+            path_str = registered.get("path")
+            if path_str:
+                return Path(path_str)
+        return self.loader.skills_dir / "learned" / name / "SKILL.md"
 
     # =========================================================================
     # Test
@@ -383,21 +444,73 @@ class EvolveEngine:
 
     @staticmethod
     def _parse_proposal(raw: str) -> dict | None:
+        """Backwards-compatible wrapper — returns only the parsed proposal."""
+        proposal, _reason = EvolveEngine._parse_proposal_with_reason(raw)
+        return proposal
+
+    @staticmethod
+    def _parse_proposal_with_reason(raw: str) -> tuple[dict | None, str]:
+        """Parse the raw LLM proposal and report which branch it landed in.
+
+        Reason codes (aligned with the printed messages):
+          - "no_braces"    : output has no ``{...}`` span at all.
+          - "invalid_json" : span exists but ``json.loads`` failed.
+          - "action_none"  : valid JSON with ``action == "none"`` — the
+                             engine legitimately voted for no change.
+          - "ok"           : valid proposal, returned for apply/test.
+        """
         m = re.search(r"\{.*\}", raw, re.DOTALL)
         if not m:
             print("  Could not parse proposal JSON.")
-            return None
+            return None, "no_braces"
         try:
             proposal = json.loads(m.group())
         except json.JSONDecodeError:
             print("  Invalid JSON in proposal.")
-            return None
+            return None, "invalid_json"
         if proposal.get("action") == "none":
             print("  Evolution engine: no change warranted.")
-            return None
+            return None, "action_none"
         print(f"  Proposal: {proposal.get('action')} '{proposal.get('skill_name')}' "
               f"[{proposal.get('phase')}] — {proposal.get('reason','')[:100]}")
-        return proposal
+        return proposal, "ok"
+
+    def _save_raw_proposal(self, raw: str, *, status: str) -> None:
+        """Persist the raw LLM proposal output (opt-in via EVOLVE_DEBUG_PROPOSAL).
+
+        Called only from ``propose()`` and only when the debug switch is on;
+        in the default configuration this function is never invoked and
+        leaves no artifacts on disk.
+        """
+        dest_dir = self.evolution_log.parent / "proposals_raw"
+        try:
+            dest_dir.mkdir(parents=True, exist_ok=True)
+        except Exception as exc:  # pragma: no cover — disk errors
+            print(f"  [debug] failed to create {dest_dir}: {exc}")
+            return
+
+        ts = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+        path = dest_dir / f"{ts}_{status}.txt"
+        header = (
+            f"# evolution proposal raw LLM output\n"
+            f"# timestamp: {datetime.now().isoformat()}\n"
+            f"# status: {status}\n"
+            f"# raw_length: {len(raw)}\n"
+            f"# ----- RAW BELOW -----\n"
+        )
+        try:
+            path.write_text(header + raw, encoding="utf-8")
+        except Exception as exc:  # pragma: no cover — disk errors
+            print(f"  [debug] failed to save raw proposal: {exc}")
+            return
+
+        print(f"  [debug] raw proposal saved to {path}")
+        if status in ("invalid_json", "no_braces"):
+            head = raw[:400].replace("\n", "\\n")
+            print(f"  [debug] raw head (≤400ch): {head}")
+            if len(raw) > 400:
+                tail = raw[-400:].replace("\n", "\\n")
+                print(f"  [debug] raw tail (≤400ch): {tail}")
 
     def _log(self, proposal: dict, status: str, evaluation: dict | None = None):
         self.evolution_log.parent.mkdir(parents=True, exist_ok=True)
