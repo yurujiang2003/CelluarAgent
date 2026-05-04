@@ -390,6 +390,146 @@ def test_runtime_handler_extracts_outcome_and_evidence_from_trace():
     assert "format:emoji: loose_pass=True strict_pass=False" in evidence
 
 
+def test_runtime_handler_recovers_from_truncated_result_preview():
+    """Regression: a passing episode reported as score=0.0.
+
+    ``AgentLoop`` (agent/loop.py) truncates every tool result to 500
+    chars in ``result_preview``. IFBench verdicts routinely exceed that
+    (prompt + response + per-instruction arrays). Before the fix,
+    ``_extract_last_step_result`` did ``json.loads`` on the truncated
+    preview, silently caught the JSONDecodeError, and returned ``{}`` —
+    so ``extract_outcome`` returned 0.0 even on passing episodes and
+    every baseline's reflection/evolution signal was poisoned.
+
+    With the fix, ``env.step`` publishes the full verdict to a module-
+    level cache and the runtime falls back to it when the preview is
+    unrecoverable.
+    """
+    from environment.tasks.ifbench import env as ifbench_env
+
+    full_verdict = {
+        "task": "ifbench",
+        "reward": 1.0,
+        "done": True,
+        "id": "158",
+        "split": "train",
+        "sample_index": 0,
+        "prompt": "A" * 800,  # alone exceeds 500-char preview cap
+        "response": "B" * 400,
+        "instruction_id_list": ["count:numbers", "format:emoji"],
+        "loose_pass": True,
+        "strict_pass": True,
+        "loose_per_instruction": [True, True],
+        "strict_per_instruction": [True, True],
+        "loose_score": 1.0,
+        "strict_score": 1.0,
+        "correct": True,
+    }
+    # Emulate what env.step does at success: publish the full verdict.
+    ifbench_env._LAST_VERDICT = dict(full_verdict)
+
+    truncated_preview = json.dumps(full_verdict)[:500]
+    assert len(truncated_preview) == 500
+    # Sanity: truncation must actually break the JSON (otherwise the
+    # regression isn't exercised and the test would pass for the wrong
+    # reason).
+    try:
+        json.loads(truncated_preview)
+        raise AssertionError("precondition: 500-char truncation must break JSON")
+    except json.JSONDecodeError:
+        pass
+
+    class _FakeTrace:
+        tool_calls_log = [
+            {
+                "tool": "env_step",
+                "args": {"answer": "B" * 400},
+                "result_preview": truncated_preview,
+            }
+        ]
+        final_response = "B" * 400
+
+    handler = resolve_ifbench("ifbench:train")
+    # Before the fix this returned 0.0 and poisoned every baseline's
+    # IFBench reflection signal.
+    assert handler.extract_outcome(_FakeTrace()) == 1.0
+    status = handler.format_episode_status(_FakeTrace())
+    assert "loose_pass=True" in status
+    evidence = handler.build_evidence(_FakeTrace())
+    assert len(evidence) == 2
+    assert all("loose_pass=True" in row for row in evidence)
+
+    # Cleanup so other tests never see a leaked cache from this one.
+    ifbench_env._LAST_VERDICT = None
+
+
+def test_runtime_handler_returns_empty_when_no_env_step_called():
+    """If the agent never called ``env_step`` in this episode, the
+    runtime must return ``{}`` — not silently fall back to a stale
+    previous-episode verdict from the module cache.
+
+    This guards against cross-episode cache leakage when an agent
+    produces a final answer via text only and skips the submission
+    tool.
+    """
+    from environment.tasks.ifbench import env as ifbench_env
+
+    ifbench_env._LAST_VERDICT = {
+        "task": "ifbench",
+        "reward": 1.0,
+        "id": "previous_episode",
+    }
+
+    class _FakeTrace:
+        # No env_step entry — only a load_skill + env_observe.
+        tool_calls_log = [
+            {"tool": "load_skill", "args": {"name": "x"}, "result_preview": "ok"},
+            {"tool": "env_observe", "args": {}, "result_preview": "{}"},
+        ]
+        final_response = "some answer"
+
+    handler = resolve_ifbench("ifbench:train")
+    assert handler.extract_outcome(_FakeTrace()) == 0.0
+    assert handler.format_episode_status(_FakeTrace()) == "IFBench: no env_step result found"
+    assert handler.build_evidence(_FakeTrace()) == []
+
+    ifbench_env._LAST_VERDICT = None
+
+
+def test_env_step_clears_cache_on_mid_step_exception():
+    """If ``evaluate_response`` raises mid-step, ``_LAST_VERDICT`` must
+    NOT retain the previous episode's verdict. Otherwise the next
+    episode's ``extract_outcome`` would silently read a stale pass.
+    """
+    from environment.tasks.ifbench import env as ifbench_env
+
+    ifbench_env._LAST_VERDICT = {
+        "task": "ifbench",
+        "reward": 1.0,
+        "id": "previous",
+    }
+
+    env = ifbench_env.IFBenchEnvironment()
+    env.reset(split="val", limit=1)
+
+    def _boom(**_):
+        raise RuntimeError("simulated verifier failure")
+
+    import environment.tasks.ifbench.env as env_mod
+    original = env_mod.evaluate_response
+    env_mod.evaluate_response = _boom
+    try:
+        try:
+            env.step(answer="x")
+        except RuntimeError:
+            pass
+    finally:
+        env_mod.evaluate_response = original
+
+    # Cache must have been invalidated at step() entry.
+    assert ifbench_env.get_last_verdict() is None
+
+
 def test_build_episode_task_prompt_is_self_contained():
     """The per-episode prompt must include the env_reset call sketch
     so the LLM has a concrete recipe; this is what the framework
@@ -573,14 +713,24 @@ def test_run_episode_with_stub_agent_uses_evaluator_score(monkeypatch, tmp_path)
             split = os.environ.get("IFBENCH_SPLIT", "test")
             reset_args = {"task": "ifbench", "split": split, "limit": 1, "seed": 0}
             reset_result = self.environment_runtime.dispatch("env_reset", reset_args)
-            tool_calls_log.append({"tool": "env_reset", "args": reset_args, "result_preview": reset_result})
+            # Truncate at 500 chars — same truncation AgentLoop applies
+            # in agent/loop.py. Keeping the fake trace faithful to real
+            # AgentLoop behavior is critical: without this truncation
+            # this test missed the silent-score-zero bug in production.
+            tool_calls_log.append(
+                {"tool": "env_reset", "args": reset_args, "result_preview": str(reset_result)[:500]}
+            )
 
             obs_result = self.environment_runtime.dispatch("env_observe", {})
-            tool_calls_log.append({"tool": "env_observe", "args": {}, "result_preview": obs_result})
+            tool_calls_log.append(
+                {"tool": "env_observe", "args": {}, "result_preview": str(obs_result)[:500]}
+            )
 
             step_args = {"answer": answer}
             step_result = self.environment_runtime.dispatch("env_step", step_args)
-            tool_calls_log.append({"tool": "env_step", "args": step_args, "result_preview": step_result})
+            tool_calls_log.append(
+                {"tool": "env_step", "args": step_args, "result_preview": str(step_result)[:500]}
+            )
 
             class _FakeTrace:
                 pass

@@ -66,15 +66,52 @@ def build_single_episode_task_prompt(
 
 
 def _extract_last_step_result(trace: Any) -> dict[str, Any]:
+    """Recover the last env_step verdict from the episode trace.
+
+    ``AgentLoop`` truncates every tool result to 500 chars in
+    ``tool_calls_log.result_preview`` (see ``agent/loop.py``), which is
+    routinely shorter than an IFBench verdict (prompt + response + per-
+    instruction arrays). When the preview cannot be parsed we fall back
+    to the module cache published by ``env.step`` — same pattern
+    SWE-Bench uses with ``_LAST_SUBMISSIONS`` so a truncated trace does
+    not silently zero-out the reward signal.
+
+    Returns ``{}`` if the agent never called ``env_step`` in this
+    episode (so callers can distinguish "agent skipped submission" from
+    "submission failed loose verification" — the former always yields
+    score=0.0 regardless of the cache).
+    """
+    from .env import get_last_verdict
+
+    saw_env_step = False
     for tc in reversed(getattr(trace, "tool_calls_log", []) or []):
         if tc.get("tool") != "env_step":
             continue
+        saw_env_step = True
+
         try:
             data = json.loads(tc.get("result_preview", "{}"))
         except Exception:
-            continue
-        if isinstance(data, dict) and data.get("task") == "ifbench":
+            data = {}
+
+        if isinstance(data, dict) and data.get("task") == "ifbench" and "reward" in data:
             return data
+
+        # Preview was truncated or malformed. Fall back to the module
+        # cache which holds the full verdict from the most recent step()
+        # that completed successfully in this process.
+        cached = get_last_verdict()
+        if cached and cached.get("task") == "ifbench":
+            return cached
+
+        # Trace had env_step but cache is empty (step() raised mid-way
+        # or cache was never populated). Stop here — do NOT keep walking
+        # backward, otherwise a prior env_step (e.g. agent called it
+        # twice) could shadow the current one.
+        break
+
+    if not saw_env_step:
+        return {}
     return {}
 
 

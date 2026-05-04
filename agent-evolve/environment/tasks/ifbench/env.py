@@ -25,6 +25,26 @@ from .evaluator import evaluate_response
 DEFAULT_DATASET = "allenai/IFBench_test"
 DEFAULT_SPLIT = "test"
 
+# Per-process cache of the most recent env_step verdict.
+#
+# Why: ``AgentLoop`` truncates every tool result to 500 chars in
+# ``trace.tool_calls_log.result_preview`` (see ``agent/loop.py``), but a
+# complete IFBench verdict carries the full prompt + full response +
+# per-instruction arrays and routinely exceeds 1 KB. The truncated JSON
+# is unparseable, so ``runtime._extract_last_step_result`` would
+# ``json.loads`` → fail → return ``{}`` → ``extract_outcome`` returns
+# 0.0, silently zeroing the reward signal even on passing episodes.
+#
+# Mirrors SWE-Bench's ``_LAST_SUBMISSIONS`` pattern: ``step()`` publishes
+# the full verdict here; the runtime falls back to ``get_last_verdict()``
+# when the trace preview is unrecoverable.
+#
+# Invariant: ``_LAST_VERDICT`` holds either the verdict of the most
+# recent **completed** ``step()`` call in this process, or ``None``.
+# ``step()`` clears it at entry so a mid-step exception cannot leak a
+# stale previous-episode verdict into the current episode's outcome.
+_LAST_VERDICT: dict[str, Any] | None = None
+
 # Files on disk are produced by ``scripts/prepare_ifbench_dataset.py``.
 # They follow the shared "<split>.jsonl" convention used by Omni-MATH /
 # Terminal-Bench so the launcher scripts can autodiscover them.
@@ -200,10 +220,22 @@ class IFBenchEnvironment(TaskEnvironment):
         agent that calls ``env_step`` twice does not move the cursor
         forward without ``env_next``).
         """
+        global _LAST_VERDICT
+        # Clear the module cache at entry. Only a *completed* verdict
+        # should be visible to ``runtime.extract_outcome``; a stale
+        # previous-episode verdict leaking through on a mid-step raise
+        # would silently mis-attribute one episode's reward to another.
+        _LAST_VERDICT = None
+
         if self._session is None:
             raise RuntimeError("Environment not initialized. Call env_reset().")
         if self._session.last_result is not None and self._session.done:
-            return dict(self._session.last_result)
+            cached = dict(self._session.last_result)
+            # Idempotent repeat: re-publish so fallback still works if
+            # the agent calls env_step twice (the 2nd result_preview is
+            # also truncated).
+            _LAST_VERDICT = dict(cached)
+            return cached
 
         sample = self._session.current()
         verdict = evaluate_response(
@@ -239,6 +271,10 @@ class IFBenchEnvironment(TaskEnvironment):
         }
         self._session.idx += 1
         self._session.last_result = dict(out)
+        # Publish the full verdict to the module cache *after* the
+        # session state is updated, so a concurrent reader (there is
+        # none today, but be explicit) always sees a consistent pair.
+        _LAST_VERDICT = dict(out)
         return out
 
     def next_sample(self) -> dict[str, Any]:
@@ -249,4 +285,20 @@ class IFBenchEnvironment(TaskEnvironment):
         return self.observe()
 
 
-__all__ = ["IFBenchEnvironment", "DEFAULT_DATASET", "DEFAULT_SPLIT"]
+def get_last_verdict() -> dict[str, Any] | None:
+    """Return a *copy* of the most recent completed ``step()`` verdict
+    in this process, or ``None`` if no step has completed yet / the last
+    step raised mid-way.
+
+    Used by the runtime handler as a fallback when the trace's
+    ``result_preview`` was truncated beyond JSON-recoverability.
+    """
+    return dict(_LAST_VERDICT) if _LAST_VERDICT else None
+
+
+__all__ = [
+    "IFBenchEnvironment",
+    "DEFAULT_DATASET",
+    "DEFAULT_SPLIT",
+    "get_last_verdict",
+]
