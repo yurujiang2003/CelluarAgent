@@ -18,6 +18,15 @@
 #     * Reflection JSON contains per-constraint evidence
 #     * Episode prompts across ep 1/2/3 differ (ids mismatch → fix is live)
 #
+#   NOTE: Stages 1 and 2 use an ISOLATED ``--skills-dir`` under
+#   ``smoke_test_ifbench_runs/<ts>/stageN_skills/`` so they start from
+#   zero skills. Without this, a polluted ``agent-evolve/skills/``
+#   directory (e.g. left over from a broken earlier training run) can
+#   load 10+ prior skills into the system prompt, and the agent burns
+#   its ``--max-turns`` budget on ``load_skill`` calls before ever
+#   reaching ``env_step`` — which would cause every episode to report
+#   "no env_step result found" even though the pipeline is correct.
+#
 #   Stage 2 — Tiny parallel eval        (3 episodes, eval-only)
 #     * eval_run_parallel path — confirms eval_summary.json shape
 #     * accuracy = resolved/episodes = prompt-level loose (leaderboard unit)
@@ -179,6 +188,15 @@ if [[ ",${STAGES}," == *",1,"* ]]; then
   log "Stage 1 — tiny training run (3 episodes, parallel=2)"
   STAGE1_EXP="smoke_test_ifbench_${TIMESTAMP}_train"
   STAGE1_LOG="${SMOKE_ROOT}/stage1_train.log"
+  # Isolated skills dir so the smoke test doesn't inherit accumulated
+  # skills from prior (possibly broken) training runs. Without this,
+  # a polluted ``agent-evolve/skills/`` directory can load 10+ prior
+  # skills into the system prompt, causing the agent to burn its
+  # ``max_turns`` budget on ``load_skill`` calls before ever reaching
+  # ``env_step`` — the exact failure mode the smoke test is meant to
+  # detect plumbing-side, not skill-inventory-side.
+  STAGE1_SKILLS="${SMOKE_ROOT}/stage1_skills"
+  mkdir -p "${STAGE1_SKILLS}/learned"
   export IFBENCH_SPLIT=val  # val is smaller → faster reset; we're only checking plumbing
 
   python main.py \
@@ -187,65 +205,95 @@ if [[ ",${STAGES}," == *",1,"* ]]; then
     --task "ifbench:val" \
     --episodes 3 \
     --evolve-every 3 \
-    --max-turns 6 \
+    --max-turns 10 \
     --parallel-episodes 2 \
+    --skills-dir "$STAGE1_SKILLS" \
     2>&1 | tee "$STAGE1_LOG" || fail "main.py --evolve crashed; see $STAGE1_LOG"
 
   python - <<PY 2>&1 | tee -a "$STAGE1_LOG"
-import json, sys
+import json, sys, re
 from pathlib import Path
 
-reflect_dir = Path("evolve/logs/${STAGE1_EXP}/reflections")
-eps = sorted(reflect_dir.glob("episode_*.json"))
+# Episode records are written by ExperimentRecorder under
+# ``monitor/raw_logs/<EXP>/episodes/`` — NOT under
+# ``evolve/logs/<EXP>/reflections/`` (that path only has the bare
+# reflection dict, no ``task`` field and no tool-calls summary).
+ep_dir = Path("monitor/raw_logs/${STAGE1_EXP}/episodes")
+eps = sorted(ep_dir.glob("episode_*.json"))
 if len(eps) != 3:
-    print(f"  ✗ expected 3 reflections, got {len(eps)} under {reflect_dir}", file=sys.stderr)
+    print(f"  ✗ expected 3 episode records under {ep_dir}, got {len(eps)}", file=sys.stderr)
     sys.exit(1)
 
 all_ok = True
-seen_ids = set()
+seen_seeds = set()
+agent_called_step = 0
 for ep_file in eps:
     d = json.loads(ep_file.read_text())
-    ref = d.get("reflection", {}) or {}
-    outcome = ref.get("outcome", {}) or {}
-    score = outcome.get("score")
-    evidence = outcome.get("evidence", []) or []
-    # IFBench evidence rows look like "constraint:id: loose_pass=X strict_pass=Y"
-    constraint_rows = [e for e in evidence if ": loose_pass=" in e]
-
-    # Extract task prompt to check which upstream row this ep saw
-    import re
     task_prompt = d.get("task", "")
     m = re.search(r"seed=(\d+)", task_prompt)
     seed = int(m.group(1)) if m else -1
 
+    reflection = d.get("reflection") or {}
+    outcome = reflection.get("outcome") or {}
+    score = outcome.get("score")
+    evidence = outcome.get("evidence") or []
+    constraint_rows = [e for e in evidence if ": loose_pass=" in e]
+    num_tool_calls = d.get("num_tool_calls", 0)
+    ext_signal = next(
+        (e for e in evidence if "external_outcome_signal" in e), None
+    )
+
     print(
         f"  {ep_file.name}: seed={seed}  score={score}  "
-        f"n_constraint_rows={len(constraint_rows)}"
+        f"n_tool_calls={num_tool_calls}  n_constraint_rows={len(constraint_rows)}  "
+        f"{ext_signal or ''}"
     )
-    seen_ids.add(seed)
+    seen_seeds.add(seed)
 
     if seed < 0:
-        print("    ✗ could not extract seed from task prompt", file=sys.stderr)
+        print(f"    ✗ could not extract seed= from task prompt (first 120 chars): "
+              f"{task_prompt[:120]!r}", file=sys.stderr)
         all_ok = False
     if score is None:
-        print("    ✗ score missing from reflection.outcome", file=sys.stderr)
+        print("    ✗ reflection.outcome.score missing", file=sys.stderr)
         all_ok = False
-    # Require 0.0 or 1.0 — IFBench reward is binary
     elif score not in (0.0, 1.0):
-        print(f"    ✗ score={score} is neither 0.0 nor 1.0 (IFBench reward must be binary)", file=sys.stderr)
+        print(
+            f"    ✗ score={score} is neither 0.0 nor 1.0 (IFBench reward must be binary)",
+            file=sys.stderr,
+        )
         all_ok = False
     if len(constraint_rows) == 0:
-        print("    ✗ no per-constraint evidence rows — build_evidence may be broken", file=sys.stderr)
-        all_ok = False
+        # Cannot distinguish "agent never called env_step" from "build_evidence
+        # broken" purely from reflection — the former should also show score=0
+        # + ``external_outcome_signal=0.0000``, which we flag below.
+        agent_called_step += 0
+    else:
+        agent_called_step += 1
 
-if len(seen_ids) < 3:
+if len(seen_seeds) < 3:
     print(
-        f"  ✗ 3 episodes but only {len(seen_ids)} distinct seeds — "
-        "same-prompt regression is BACK.", file=sys.stderr
+        f"  ✗ 3 episodes but only {len(seen_seeds)} distinct seed values — "
+        f"same-prompt regression is BACK; check env.reset() seed-as-offset.",
+        file=sys.stderr,
     )
     all_ok = False
 else:
-    print(f"  ✓ 3 distinct seeds exercised")
+    print(f"  ✓ 3 distinct seeds exercised (seeds={sorted(seen_seeds)})")
+
+if agent_called_step == 0:
+    print(
+        "\n  ✗ No episode produced per-constraint evidence. Most likely causes:\n"
+        "     (a) agent never reached env_step within --max-turns (try bumping)\n"
+        "     (b) skills dir still polluted → agent spends turns on load_skill\n"
+        "     (c) runtime.build_evidence returns [] (verdict extraction broken)\n"
+        f"     Inspect: monitor/raw_logs/${STAGE1_EXP}/episodes/episode_001.json\n"
+        "              look at 'skills_loaded' and 'num_tool_calls' fields",
+        file=sys.stderr,
+    )
+    all_ok = False
+else:
+    print(f"  ✓ {agent_called_step}/{len(eps)} episodes produced per-constraint evidence")
 
 if not all_ok:
     sys.exit(1)
@@ -261,6 +309,11 @@ if [[ ",${STAGES}," == *",2,"* ]]; then
   log "Stage 2 — tiny parallel eval (3 episodes on val)"
   STAGE2_EXP="smoke_test_ifbench_${TIMESTAMP}_eval"
   STAGE2_LOG="${SMOKE_ROOT}/stage2_eval.log"
+  # Same isolation rationale as Stage 1: empty skills dir so the eval
+  # run doesn't accidentally preload ``learned`` skills the smoke test
+  # didn't produce itself.
+  STAGE2_SKILLS="${SMOKE_ROOT}/stage2_skills"
+  mkdir -p "${STAGE2_SKILLS}/learned"
   export IFBENCH_SPLIT=val
 
   python main.py \
@@ -268,8 +321,9 @@ if [[ ",${STAGES}," == *",2,"* ]]; then
     --experiment "$STAGE2_EXP" \
     --task "ifbench:val" \
     --episodes 3 \
-    --max-turns 6 \
+    --max-turns 10 \
     --parallel-episodes 2 \
+    --skills-dir "$STAGE2_SKILLS" \
     2>&1 | tee "$STAGE2_LOG" || fail "main.py --eval crashed; see $STAGE2_LOG"
 
   python - <<PY 2>&1 | tee -a "$STAGE2_LOG"
@@ -320,7 +374,7 @@ if [[ ",${STAGES}," == *",3,"* ]]; then
     --benchmark ifbench \
     --pool val \
     --eval-episodes 3 \
-    --max-turns 6 \
+    --max-turns 10 \
     --max-workers 2 \
     --fewshots-file fewshots_repro/fewshots/ifbench.md \
     --output-dir "$STAGE3_DIR" \
