@@ -49,6 +49,12 @@ DEFAULT_PROMPTS = {
         "Follow the requested JSON schema strictly, avoid extra commentary, and make sure the final "
         "submitted state matches the environment's expected keys."
     ),
+    "ifbench": (
+        "Read every constraint in the prompt's instruction list before composing, satisfy each one "
+        "literally (the verifier is deterministic Python — exact word counts, keyword presence, "
+        "character-level format), and submit ONLY the answer text via env_step(answer=...) with no "
+        "preamble, code fences, or markdown decoration."
+    ),
 }
 
 OBJECTIVES = {
@@ -56,6 +62,7 @@ OBJECTIVES = {
     "terminal_bench": "Optimize an agent instruction so the agent completes more Terminal-Bench tasks successfully.",
     "swebench": "Optimize an agent instruction so the agent resolves more SWE-Bench issues with correct patches.",
     "clwebbench": "Optimize an agent instruction so the agent achieves higher CLWebBench rewards with valid JSON actions.",
+    "ifbench": "Optimize an agent instruction so the agent satisfies more per-constraint IFBench checks (prompt-level loose accuracy).",
 }
 
 BACKGROUNDS = {
@@ -74,6 +81,13 @@ BACKGROUNDS = {
     "clwebbench": (
         "The agent reads a task description and must submit a JSON state/action. "
         "Good instructions improve schema compliance and reward-targeted decision making."
+    ),
+    "ifbench": (
+        "Each IFBench item is a single-turn instruction-following task: the prompt lists multiple "
+        "constraints (word counts, keyword presence, formatting rules) verified deterministically by "
+        "Python. The agent submits ONE response via env_step(answer=...) — only that string is graded; "
+        "any extra preamble or markdown breaks character-level constraints. Good instructions improve "
+        "per-constraint compliance and discourage decorative output."
     ),
 }
 

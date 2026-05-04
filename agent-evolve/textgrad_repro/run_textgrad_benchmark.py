@@ -49,6 +49,12 @@ DEFAULT_PROMPTS = {
         "Read the action schema carefully, submit strict JSON only, and ensure the response "
         "matches the required state keys for the current environment."
     ),
+    "ifbench": (
+        "Read every constraint in the prompt's instruction list before composing, satisfy each one "
+        "literally (the verifier is deterministic Python — exact word counts, keyword presence, "
+        "character-level format), and submit ONLY the answer text via env_step(answer=...) with no "
+        "preamble, code fences, or markdown decoration."
+    ),
 }
 
 
