@@ -162,13 +162,29 @@ def resolve_ifbench(task: str) -> Any:
         if not data:
             return "IFBench: no env_step result found"
         ids = data.get("instruction_id_list") or []
+        # The leaderboard / paper headline metric for IFBench is
+        # **prompt-level loose accuracy**: a prompt counts as correct iff
+        # all constraints pass loosely, aggregated as
+        # mean(loose_pass) across the dataset. So the per-episode
+        # "reward" IS binary and IS the unit that aggregates to the
+        # leaderboard number. We surface it explicitly as ``score=0|1``
+        # here so main.py's ``status[status.rindex("score="):]`` trim
+        # (inherited from SWE-Bench) displays the training reward —
+        # earlier the trim landed on the middle of ``strict_score=…``
+        # and the terminal misleadingly showed a per-instruction
+        # fraction that was neither the reward nor the leaderboard
+        # metric.
+        #
+        # The per-instruction fractions are renamed to ``*_pct`` so they
+        # can't be confused with the headline score by substring match.
+        reward_bit = 1 if bool(data.get("loose_pass", False)) else 0
         return (
             f"IFBench: split={split} id={data.get('id')} "
             f"loose_pass={bool(data.get('loose_pass', False))} "
             f"strict_pass={bool(data.get('strict_pass', False))} "
-            f"loose_score={float(data.get('loose_score', 0.0)):.2f} "
-            f"strict_score={float(data.get('strict_score', 0.0)):.2f} "
-            f"n_instr={len(ids)}"
+            f"loose_pct={float(data.get('loose_score', 0.0)):.2f} "
+            f"strict_pct={float(data.get('strict_score', 0.0)):.2f} "
+            f"score={reward_bit} n_instr={len(ids)}"
         )
 
     def build_evidence(trace: Any) -> list[str]:

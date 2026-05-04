@@ -383,11 +383,72 @@ def test_runtime_handler_extracts_outcome_and_evidence_from_trace():
     status = handler.format_episode_status(_FakeTrace())
     assert "loose_pass=True" in status
     assert "strict_pass=False" in status
+    # Headline binary reward (= leaderboard unit) must be present AND
+    # must be the last ``score=`` substring so main.py's
+    # ``status[rindex("score="):]`` trim picks it, not the per-
+    # instruction ``loose_pct``/``strict_pct`` fractions.
+    assert "score=1" in status
+    assert status.rindex("score=") > status.find("loose_pct=")
+    assert status.rindex("score=") > status.find("strict_pct=")
 
     evidence = handler.build_evidence(_FakeTrace())
     assert len(evidence) == 2
     assert "count:numbers: loose_pass=True strict_pass=True" in evidence
     assert "format:emoji: loose_pass=True strict_pass=False" in evidence
+
+
+def test_format_episode_status_headline_score_matches_reward():
+    """The ``score=<0|1>`` field in status_line must equal the training
+    reward (= ``loose_pass`` binary). This is what aggregates to the
+    IFBench paper / leaderboard's prompt-level loose accuracy.
+
+    Also verifies the ``rindex("score=")`` trim (inherited from
+    SWE-Bench in main.py) lands on this headline field, not on the
+    per-instruction ``*_pct`` fractions.
+    """
+    handler = resolve_ifbench("ifbench:train")
+
+    def _trace(loose_pass: bool, strict_pass: bool, loose_score: float, strict_score: float):
+        class _T:
+            tool_calls_log = [
+                {
+                    "tool": "env_step",
+                    "args": {"answer": "x"},
+                    "result_preview": json.dumps({
+                        "task": "ifbench",
+                        "reward": 1.0 if loose_pass else 0.0,
+                        "id": "id_x",
+                        "loose_pass": loose_pass,
+                        "strict_pass": strict_pass,
+                        "loose_score": loose_score,
+                        "strict_score": strict_score,
+                        "instruction_id_list": ["c1", "c2"],
+                        "loose_per_instruction": [True, loose_pass],
+                        "strict_per_instruction": [strict_pass, strict_pass],
+                    }),
+                }
+            ]
+            final_response = "x"
+        return _T()
+
+    # Passing episode: loose_pass=True → headline score=1.
+    status_pass = handler.format_episode_status(_trace(True, True, 1.0, 1.0))
+    assert "score=1" in status_pass
+    trimmed = status_pass[status_pass.rindex("score="):]
+    assert trimmed.startswith("score=1 ")
+    assert "n_instr=2" in trimmed
+
+    # Failing episode where the strict per-instruction fraction is
+    # non-trivial — exactly the case where the old display showed
+    # ``score=0.50`` (strict_score) and misled the reader.
+    status_fail = handler.format_episode_status(_trace(False, False, 0.50, 0.50))
+    assert "score=0" in status_fail
+    trimmed = status_fail[status_fail.rindex("score="):]
+    assert trimmed.startswith("score=0 ")
+    # strict/loose per-instruction fractions survive under ``_pct`` names
+    # so reflection still has the diagnostic breakdown.
+    assert "loose_pct=0.50" in status_fail
+    assert "strict_pct=0.50" in status_fail
 
 
 def test_runtime_handler_recovers_from_truncated_result_preview():
