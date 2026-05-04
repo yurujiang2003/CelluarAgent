@@ -25,19 +25,6 @@ from .evaluator import evaluate_response
 DEFAULT_DATASET = "allenai/IFBench_test"
 DEFAULT_SPLIT = "test"
 
-# Last-verdict cache (per-process). The AgentLoop truncates every tool
-# result to 500 chars in ``tool_calls_log.result_preview`` for trace
-# compactness, but a full IFBench ``env_step`` payload (prompt + response
-# + per-instruction arrays) easily exceeds that — the truncated JSON is
-# unparseable, so ``runtime._extract_last_step_result`` would silently
-# return ``{}`` and ``extract_outcome`` would return 0.0 even on passing
-# episodes. Mirroring SWE-Bench's ``_LAST_SUBMISSIONS`` pattern we stash
-# the last full verdict here keyed by nothing (single-process agents run
-# one episode at a time inside a worker), and the runtime falls back to
-# this cache when JSON parsing fails. Cleared implicitly on each
-# ``step()`` so only the current episode's verdict is visible.
-_LAST_VERDICT: dict[str, Any] | None = None
-
 # Files on disk are produced by ``scripts/prepare_ifbench_dataset.py``.
 # They follow the shared "<split>.jsonl" convention used by Omni-MATH /
 # Terminal-Bench so the launcher scripts can autodiscover them.
@@ -252,11 +239,6 @@ class IFBenchEnvironment(TaskEnvironment):
         }
         self._session.idx += 1
         self._session.last_result = dict(out)
-        # Publish the full verdict to the module-level cache so the
-        # runtime handler's ``extract_outcome`` / ``build_evidence`` can
-        # recover it when the trace's ``result_preview`` was truncated.
-        global _LAST_VERDICT
-        _LAST_VERDICT = dict(out)
         return out
 
     def next_sample(self) -> dict[str, Any]:
@@ -268,12 +250,3 @@ class IFBenchEnvironment(TaskEnvironment):
 
 
 __all__ = ["IFBenchEnvironment", "DEFAULT_DATASET", "DEFAULT_SPLIT"]
-
-
-def get_last_verdict() -> dict[str, Any] | None:
-    """Return (a copy of) the most recent env_step verdict in this process.
-
-    Runtime handlers use this as the fallback when trace-level
-    ``result_preview`` JSON is truncated beyond recovery.
-    """
-    return dict(_LAST_VERDICT) if _LAST_VERDICT else None
