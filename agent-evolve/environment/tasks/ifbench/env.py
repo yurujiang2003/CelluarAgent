@@ -179,20 +179,46 @@ class IFBenchEnvironment(TaskEnvironment):
     ) -> dict[str, Any]:
         """Initialize a session over the requested split.
 
-        ``shuffle`` defaults to ``False`` because the prep script writes
-        rows in a deterministic order (seeded shuffle + slice) and most
-        callers want stable per-episode IDs across runs. Set ``shuffle``
-        explicitly when you need randomized iteration within a split.
+        Three iteration modes, all deterministic and all in a single
+        consistent ``(seed, shuffle, limit)`` contract so every caller
+        — main.py's auto_run, the five baselines, and direct ad-hoc
+        scripts — selects samples the same way:
+
+        1. ``shuffle=True``  → shuffle with ``seed`` then take ``limit``.
+           Same sample iff same seed.
+        2. ``shuffle=False, seed is not None`` → use ``seed`` as a
+           **deterministic rotation offset**. ``seed=N, limit=1`` picks
+           ``samples[N % len]`` (wraps when ``N >= len``). This is the
+           contract the runtime handler relies on: ``ep_index_1_based``
+           maps to ``seed = base + ep - 1``, so ep 1 → row 0, ep 2 →
+           row 1, … which aligns with
+           ``IFBenchAdapter.task_key_for_episode`` (``keys[ep-1]``).
+           Before this, ``shuffle=False`` ignored ``seed`` and
+           ``limit=1`` always returned row 0, silently training every
+           episode on the same prompt.
+        3. ``shuffle=False, seed is None``  → legacy sequential slice
+           ``samples[:limit]``. Used by ad-hoc tests that don't care
+           about which sample they get. Preserved for backwards
+           compatibility.
         """
         rows = self._load_dataset(split=split, local_dataset=local_dataset)
         samples = [_format_sample(row, idx=i) for i, row in enumerate(rows)]
+        if not samples:
+            raise RuntimeError(f"No IFBench samples loaded for split={split!r}.")
         if shuffle:
             rng = random.Random(seed)
             rng.shuffle(samples)
+        elif seed is not None:
+            # Rotate so index ``seed`` becomes the first element. With
+            # ``limit=1`` this picks ``samples[seed % len]``; with larger
+            # limits it continues sequentially and wraps, which keeps
+            # any multi-sample session deterministic on the seed.
+            offset = int(seed) % len(samples)
+            samples = samples[offset:] + samples[:offset]
         if limit is not None:
             samples = samples[: max(0, int(limit))]
         if not samples:
-            raise RuntimeError(f"No IFBench samples loaded for split={split!r}.")
+            raise RuntimeError(f"No IFBench samples after limit={limit!r}.")
         self._session = _IFBenchSession(split=split, samples=samples, idx=0)
         return self.observe()
 

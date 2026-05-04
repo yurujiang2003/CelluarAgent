@@ -328,6 +328,81 @@ def test_env_step_before_reset_raises():
         env.step(answer="x")
 
 
+def test_env_reset_seed_rotates_sample_index_without_shuffle():
+    """Regression for the silent-training bug: before the fix,
+    ``env.reset(shuffle=False, seed=N, limit=1)`` ignored ``seed``
+    entirely and always returned ``samples[0]`` for every ``N``. That
+    meant every episode of the parallel trainer / every baseline
+    rollout of ``run_episodes_for_prompt`` trained on the SAME prompt
+    (``train[0]`` = key 158, whose 2-constraint combo happens to be
+    unusually hard), silently capping the benchmark's reported score
+    at 0 across the board.
+
+    Contract after the fix:
+      * ``seed=0, limit=1`` → first prompt (``train[0]``).
+      * ``seed=1, limit=1`` → second prompt (``train[1]``).
+      * ``seed=N, limit=1`` → ``samples[N % len]`` (wraps).
+
+    This matches ``IFBenchAdapter.task_key_for_episode(ep)`` which
+    returns ``keys[(ep-1) % len]`` — so the task_key reported in
+    baseline result JSONs actually corresponds to the prompt the agent
+    rolled out on.
+    """
+    env0 = IFBenchEnvironment()
+    obs0 = env0.reset(split="train", seed=0, shuffle=False, limit=1)
+    env1 = IFBenchEnvironment()
+    obs1 = env1.reset(split="train", seed=1, shuffle=False, limit=1)
+    env2 = IFBenchEnvironment()
+    obs2 = env2.reset(split="train", seed=2, shuffle=False, limit=1)
+
+    # Each seed must map to a *different* IFBench prompt.
+    assert obs0["id"] != obs1["id"], (
+        f"seed=0 and seed=1 returned the same sample ({obs0['id']}); "
+        f"reset is still ignoring seed (silent training bug regressed)"
+    )
+    assert obs1["id"] != obs2["id"]
+    assert obs0["prompt"] != obs1["prompt"]
+
+    # Alignment check: ep N (seed = ep-1) must match the N-th row of
+    # the JSONL, which is what IFBenchAdapter.task_key_for_episode
+    # independently computes from.
+    rows = _load_jsonl(TRAIN_FILE)
+    assert str(rows[0].get("key")) == obs0["id"]
+    assert str(rows[1].get("key")) == obs1["id"]
+    assert str(rows[2].get("key")) == obs2["id"]
+
+
+def test_env_reset_seed_wraps_beyond_split_size():
+    """``seed >= len(samples)`` must wrap — otherwise ``episodes > N``
+    training loops would crash or silently drop episodes.
+    """
+    env = IFBenchEnvironment()
+    rows = _load_jsonl(TRAIN_FILE)
+    n = len(rows)
+    obs_first = env.reset(split="train", seed=0, shuffle=False, limit=1)
+    env2 = IFBenchEnvironment()
+    obs_wrap = env2.reset(split="train", seed=n, shuffle=False, limit=1)
+    # seed=0 and seed=n (==len) must return the same prompt due to the
+    # modulo wrap; any other mapping means integer overflow or
+    # off-by-one.
+    assert obs_first["id"] == obs_wrap["id"]
+
+
+def test_env_reset_seed_none_is_backwards_compatible():
+    """``seed=None, shuffle=False`` must behave like the pre-fix
+    implementation: ``samples[:limit]`` (legacy sequential slice).
+    Tests that don't care about ordering rely on this.
+    """
+    env = IFBenchEnvironment()
+    obs = env.reset(split="train", limit=2)
+    rows = _load_jsonl(TRAIN_FILE)
+    assert obs["id"] == str(rows[0].get("key"))
+    # Step once, next_sample should land on rows[1].
+    env.step(answer="x")
+    nxt = env.next_sample()
+    assert nxt["id"] == str(rows[1].get("key"))
+
+
 def test_env_handles_full_pool_split():
     """``split='full'`` must locate the deduped 300-prompt pool (or
     fall back to the vendored upstream copy). Used by callers that
@@ -601,6 +676,63 @@ def test_build_episode_task_prompt_is_self_contained():
     assert "env_observe" in prompt
     assert "env_step" in prompt
     assert "split='val'" in prompt or 'split="val"' in prompt
+
+
+def test_build_episode_task_prompt_warns_against_skipping_env_step():
+    """Regression: Qwen3-30B / GLM trained against the pre-hardening
+    prompt silently skipped ``env_step`` on >40% of episodes (agent
+    wrote the answer as chat text, verifier saw nothing, score=0).
+
+    The hardened prompt must keep the "chat text is ignored" /
+    "skipping env_step = score 0" warnings so future edits that
+    accidentally soften the language immediately fail this test.
+    """
+    handler = resolve_ifbench("ifbench:train")
+    prompt = handler.build_episode_task(1)
+    # Warning must be explicit AND appear before the workflow so the
+    # model reads it first.
+    critical_idx = prompt.find("CRITICAL")
+    workflow_idx = prompt.find("Workflow:")
+    assert critical_idx != -1, "CRITICAL header missing from prompt"
+    assert workflow_idx != -1, "Workflow: header missing from prompt"
+    assert critical_idx < workflow_idx, (
+        "CRITICAL warning must appear before Workflow: so the model "
+        "internalizes the scoring contract before the step list"
+    )
+    # Core negative-framing clauses that must stay.
+    lower = prompt.lower()
+    assert "score 0" in lower or "score of 0" in lower, (
+        "prompt no longer mentions 'score 0' — the negative example "
+        "that steered Qwen3 / GLM onto env_step is missing"
+    )
+    assert "ignored" in lower or "ignores" in lower, (
+        "prompt must explicitly say chat text is ignored by the "
+        "verifier — otherwise mid-size models revert to writing "
+        "the answer as chat content"
+    )
+    # Env_step must be described as THE / ONLY submission channel.
+    assert "env_step" in prompt  # trivially true but keeps the list dense
+    assert "submission" in lower or "submit" in lower
+
+
+def test_env_step_tool_description_flags_as_only_submission_channel():
+    """Regression: the ``env_step`` tool description must scream
+    MANDATORY / ONLY SUBMISSION CHANNEL so the LLM's tool planner
+    doesn't treat it as peer-level with env_observe."""
+    from environment.tasks.ifbench.tool_library import TOOL_DEFS
+
+    env_step_def = next(
+        t for t in TOOL_DEFS
+        if t.get("function", {}).get("name") == "env_step"
+    )
+    desc = env_step_def["function"]["description"].lower()
+    assert "only" in desc, "env_step description must say 'ONLY submission channel'"
+    assert "submit" in desc or "submission" in desc
+    assert "must" in desc or "mandatory" in desc, (
+        "env_step description must use MUST/MANDATORY language"
+    )
+    # Negative example: skipping env_step → score 0.
+    assert "score" in desc and ("0" in desc or "zero" in desc)
 
 
 def test_runtime_split_env_var_overrides_uri_suffix(monkeypatch):

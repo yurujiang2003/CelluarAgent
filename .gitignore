@@ -35,9 +35,15 @@ omni_*
 gepa
 textgrad
 
+# Smoke test outputs — verifies the IFBench pipeline end-to-end; each
+# run is self-contained under a timestamped dir and never needs to be
+# committed.
+agent-evolve/smoke_test_ifbench_runs/
+
 # Baseline launcher outputs (logs / results / per-episode JSON / cache)
 baseline_logs
 agent-evolve/baseline_runs/
+agent-evolve/baseline_runs_ifbench/
 # Legacy per-baseline output dirs (still created if OUTPUT_DIR is overridden)
 agent-evolve/fewshots_runs/
 agent-evolve/textgrad_runs/

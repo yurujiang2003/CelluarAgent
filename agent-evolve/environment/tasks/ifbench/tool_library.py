@@ -55,9 +55,14 @@ TOOL_DEFS = [
         "function": {
             "name": "env_step",
             "description": (
-                "Submit a final IFBench response. The verifier runs IFBench's strict + loose "
-                "evaluators (vendored under ifbench_lib) and returns a structured verdict "
-                "including per-instruction pass flags."
+                "SUBMIT an IFBench answer for scoring. This is the ONLY submission "
+                "channel — writing the answer as plain chat text WITHOUT calling "
+                "env_step yields an automatic score of 0, regardless of answer "
+                "quality. You MUST call env_step once per episode to receive any "
+                "non-zero reward. The verifier runs IFBench's strict + loose "
+                "evaluators (vendored under ifbench_lib) against the `answer` "
+                "argument and returns a structured verdict including per-"
+                "instruction pass flags."
             ),
             "parameters": {
                 "type": "object",
@@ -65,10 +70,12 @@ TOOL_DEFS = [
                     "answer": {
                         "type": "string",
                         "description": (
-                            "The full final response. Output ONLY the answer text — no "
-                            "preamble, headers, code fences, or markdown decoration. The "
-                            "verifier checks character-level layout (newlines, parentheses, "
-                            "punctuation) so any extra wrapping changes the score."
+                            "The full final response. Pass ONLY the answer text — no "
+                            "preamble, explanation, headers, code fences, or markdown "
+                            "decoration. The verifier checks character-level layout "
+                            "(newlines, parentheses, punctuation, emoji) so any extra "
+                            "wrapping changes the score. Submitting the empty string "
+                            "or skipping this call entirely both yield score 0."
                         ),
                     }
                 },

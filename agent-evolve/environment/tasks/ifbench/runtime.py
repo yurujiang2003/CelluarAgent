@@ -39,29 +39,57 @@ def build_single_episode_task_prompt(
     flag is wired through to ``env_reset`` so callers that want
     randomized iteration within a split (e.g. EvoPrompt fitness
     sampling) can still get it without forking this prompt.
+
+    Prompt-hardening notes (empirically derived from Qwen3-30B / GLM
+    rollouts where >40% of episodes *silently skipped* ``env_step`` and
+    produced their answer as chat text):
+
+    * The old prompt listed "Output ONLY YOUR_RESPONSE" as step 5
+      *after* env_step, which many mid-size models collapsed into "just
+      output the response and I'm done" — they never actually called
+      env_step, the verifier saw nothing, and the episode got score 0
+      regardless of content quality.
+    * The new prompt puts a **CRITICAL** block *before* the workflow,
+      explicitly states that chat text is **ignored** by the verifier,
+      and moves "close the episode with a short chat message" to *after*
+      env_step so it cannot be confused with submission.
     """
     shuffle_str = "true" if shuffle else "false"
     local_arg = f", local_dataset='{local_dataset}'" if local_dataset else ""
     return (
         "You will solve exactly ONE IFBench instruction-following problem using tools.\n"
+        "\n"
+        "CRITICAL — how this task is scored:\n"
+        "- The verifier ONLY sees the string you pass to env_step(answer=...).\n"
+        "- Your chat content / reasoning / assistant text is IGNORED.\n"
+        "- Skipping env_step = automatic score 0, even if the answer text in your\n"
+        "  chat response is perfect. There is no other submission channel.\n"
+        "\n"
         "Rules:\n"
         "- Use the env_* tools only (env_reset, env_observe, env_step, env_next).\n"
         "- Do NOT use bash/read/write/edit.\n"
         "- The verifier is strict: every constraint named in the prompt is checked\n"
-        "  by a deterministic Python function. Output ONLY the answer text.\n"
-        "- Do NOT prepend or append explanations, headers, code fences, or quotes.\n"
-        "- After env_step(answer=...), stop. Output only the same answer string.\n"
+        "  by a deterministic Python function (exact word counts, specific\n"
+        "  keywords, character-level layout, punctuation, etc.).\n"
+        "- The `answer` string you pass to env_step MUST be ONLY the answer text\n"
+        "  — no preamble, explanation, headers, code fences, or markdown\n"
+        "  decoration. Any extra characters change the layout the verifier sees.\n"
         "\n"
         "Workflow:\n"
         f"1) Call env_reset(task='ifbench', split='{split}', seed={seed}, "
         f"shuffle={shuffle_str}, limit={limit}, dataset='{dataset}'{local_arg})\n"
         "2) Call env_observe() to read the prompt + the list of instruction IDs\n"
         "   that will be checked.\n"
-        "3) Compose a single response that satisfies EVERY constraint in the\n"
-        "   prompt. Re-read the constraints carefully — they are deterministic\n"
-        "   (e.g. exact word counts, specific keywords, character-level layout).\n"
-        "4) Call env_step(answer=YOUR_RESPONSE).\n"
-        "5) Output ONLY YOUR_RESPONSE.\n"
+        "3) Internally compose a response that satisfies EVERY constraint. Do\n"
+        "   NOT emit this response as chat text — keep it in working memory.\n"
+        "4) Call env_step(answer=YOUR_RESPONSE). This is THE submission.\n"
+        "5) The episode is complete. Return a short acknowledgement (or empty\n"
+        "   chat) — the verifier has already seen your answer via env_step.\n"
+        "\n"
+        "Common failure mode to avoid: writing the answer as chat text and\n"
+        "stopping without calling env_step. The harness will record score 0\n"
+        "for that episode. If you have composed an answer, you MUST pass it\n"
+        "through env_step(answer=...).\n"
     )
 
 
