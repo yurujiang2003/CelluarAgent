@@ -24,6 +24,16 @@ logger = logging.getLogger(__name__)
 _LLM_RETRY_ATTEMPTS = int(os.getenv("LLM_RETRY_ATTEMPTS", "3"))
 _LLM_RETRY_BASE_SLEEP = float(os.getenv("LLM_RETRY_BASE_SLEEP", "2.0"))
 
+# Per-request HTTP timeout in seconds. Without this, openai SDK's default is
+# 600s (10 min) and the SDK also silently retries internally up to 2 times —
+# combined with our own ``_LLM_RETRY_ATTEMPTS`` loop a single hung call could
+# block a worker for 90+ minutes when a TCP half-open / stalled-read happens
+# (OpenRouter shows the request as "complete" on its side, but the response
+# bytes never reach us). 120s per attempt + our 3 attempts = 6 min upper
+# bound, which is long enough for any real reasoning model and short enough
+# that a real network issue doesn't silently eat a training cycle.
+_LLM_REQUEST_TIMEOUT = float(os.getenv("LLM_REQUEST_TIMEOUT", "120"))
+
 
 def _reasoning_extra_body(model: str) -> dict[str, Any] | None:
     """Return provider-specific reasoning controls for OpenAI-compatible APIs.
@@ -99,6 +109,12 @@ class OpenAIProvider(BaseLLMProvider):
         self._client = OpenAI(
             api_key=os.getenv("OPENAI_API_KEY"),
             base_url=os.getenv("OPENAI_BASE_URL"),
+            # Cap per-request wall time so a stalled TCP read cannot block
+            # an episode worker indefinitely. Our outer retry loop handles
+            # transient timeouts; disable the SDK's own retries to avoid
+            # compounding wait times (``3 * 2 = 6 attempts`` → minutes).
+            timeout=_LLM_REQUEST_TIMEOUT,
+            max_retries=0,
         )
 
     @staticmethod
