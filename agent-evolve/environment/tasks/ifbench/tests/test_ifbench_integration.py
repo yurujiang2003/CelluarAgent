@@ -606,8 +606,6 @@ def test_run_episode_with_stub_agent_uses_evaluator_score(monkeypatch, tmp_path)
     assert result.benchmark == "ifbench"
     assert result.pool == "val"
     assert result.episode_index == 1
-    # Score should be 0.0 because the stub answer fails every constraint.
-    assert result.score == 0.0
     # Status line should be the runtime handler's IFBench-shaped one.
     assert "IFBench" in result.status_line
     # task_key should be the stable upstream ID, not the opaque
@@ -615,9 +613,19 @@ def test_run_episode_with_stub_agent_uses_evaluator_score(monkeypatch, tmp_path)
     assert result.task_key.startswith("ifbench:val:")
     assert not result.task_key.endswith(":1") or result.task_key == "ifbench:val:1"
     # Metrics must include strict/loose breakdowns for reflection loops.
-    assert result.metrics.get("loose_pass") is False
     assert "loose_per_instruction" in result.metrics
     assert "strict_per_instruction" in result.metrics
+    assert "loose_score" in result.metrics
+    assert "strict_score" in result.metrics
     # build_evidence wired up: should report the per-id pass/fail rows.
     assert result.evidence
     assert all(": loose_pass=" in row for row in result.evidence)
+    # The adapter's reported score MUST match the evaluator's loose_score
+    # verbatim — this is what catches integration bugs between the
+    # runtime handler's extract_outcome path and the verifier. We do NOT
+    # assert a specific score value because the stub answer might happen
+    # to satisfy some constraints (e.g. min-word-count) on some episodes;
+    # the invariant we care about is "score == what the verifier said",
+    # not "score == 0".
+    assert result.score == float(result.metrics["loose_score"])
+    assert result.metrics.get("loose_pass") is (result.score >= 1.0)
