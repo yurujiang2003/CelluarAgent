@@ -22,7 +22,7 @@
 #   NUM_TRIALS           default: 3
 #   MEMORY_WINDOW        default: 2
 #   SUCCESS_THRESHOLD    default: 1.0
-#   MAX_TURNS            default: 12
+#   MAX_TURNS            default: 20
 #   MAX_WORKERS          default: 15
 #   REFLECTION_ENGINE    default: (uses MODEL_ID)
 #   SEED                 default: 42
@@ -43,7 +43,7 @@ FINAL_VAL_EPISODES="${FINAL_VAL_EPISODES:-100}"
 NUM_TRIALS="${NUM_TRIALS:-3}"
 MEMORY_WINDOW="${MEMORY_WINDOW:-2}"
 SUCCESS_THRESHOLD="${SUCCESS_THRESHOLD:-1.0}"
-MAX_TURNS="${MAX_TURNS:-12}"
+MAX_TURNS="${MAX_TURNS:-20}"
 MAX_WORKERS="${MAX_WORKERS:-${BAL_MAX_WORKERS}}"
 REFLECTION_ENGINE="${REFLECTION_ENGINE:-}"
 SEED="${SEED:-42}"

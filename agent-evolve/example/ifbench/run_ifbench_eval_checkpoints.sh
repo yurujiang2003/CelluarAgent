@@ -141,7 +141,7 @@ _MODEL_SLUG=$(python3 -c 'import re,sys; print(re.sub(r"[^A-Za-z0-9._-]+", "_", 
 RUN_GROUP="${RUN_GROUP:-ifbench_checkpoint_eval_${_MODEL_SLUG}_${TRAIN_LABEL}_$(date +%Y%m%d_%H%M%S)}"
 EPISODES="${EPISODES:-$EVAL_COUNT}"
 PARALLEL="${PARALLEL:-5}"
-MAX_TURNS="${MAX_TURNS:-12}"
+MAX_TURNS="${MAX_TURNS:-20}"
 # RESUME=1 (default): per-checkpoint skip when eval_summary.json exists,
 # and pass --resume to main.py so per-episode caches are reused.
 # RESUME=0: re-run every checkpoint.

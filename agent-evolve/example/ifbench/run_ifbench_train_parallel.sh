@@ -71,7 +71,7 @@ _MODEL_SLUG=$(python3 -c 'import re,sys; print(re.sub(r"[^A-Za-z0-9._-]+", "_", 
 EXPERIMENT="${EXPERIMENT:-ifbench_train_parallel_${_MODEL_SLUG}_$(date +%Y%m%d_%H%M%S)}"
 EPISODES="${EPISODES:-${TRAIN_COUNT}}"
 EVOLVE_EVERY="${EVOLVE_EVERY:-5}"
-MAX_TURNS="${MAX_TURNS:-12}"
+MAX_TURNS="${MAX_TURNS:-20}"
 PARALLEL="${PARALLEL:-${EVOLVE_EVERY}}"
 SAVE_MESSAGES="${SAVE_MESSAGES:-}"
 # Resume policy:

@@ -23,7 +23,7 @@
 #   SMALL_VAL_EPISODES  default: 50
 #   FINAL_VAL_POOL      default: test
 #   FINAL_VAL_EPISODES  default: 100
-#   MAX_TURNS           default: 12
+#   MAX_TURNS           default: 20
 #   MAX_WORKERS         default: 15
 #   BACKWARD_ENGINE     default: experimental:gpt-4o
 #   SEED                default: 42
@@ -48,7 +48,7 @@ SMALL_VAL_POOL="${SMALL_VAL_POOL:-val}"
 SMALL_VAL_EPISODES="${SMALL_VAL_EPISODES:-50}"
 FINAL_VAL_POOL="${FINAL_VAL_POOL:-test}"
 FINAL_VAL_EPISODES="${FINAL_VAL_EPISODES:-100}"
-MAX_TURNS="${MAX_TURNS:-12}"
+MAX_TURNS="${MAX_TURNS:-20}"
 MAX_WORKERS="${MAX_WORKERS:-${BAL_MAX_WORKERS}}"
 BACKWARD_ENGINE="${BACKWARD_ENGINE:-experimental:gpt-4o}"
 SEED="${SEED:-42}"
