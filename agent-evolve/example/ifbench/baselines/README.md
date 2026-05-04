@@ -62,10 +62,13 @@ network for verification.
 
 ## First-time setup on a fresh machine
 
-The dataset splits (`ifbench_{train,val,test,full,upstream}.jsonl`) and
-the NLTK resource cache (`ifbench_lib/.nltk_data/`) are intentionally
-gitignored — they are large, easy to regenerate, and identical across
-checkouts when produced from the pinned seed. After `git pull`, run:
+Generated artefacts (the four `ifbench_{train,val,test,full}.jsonl`
+splits, `manifest.json`, and the `ifbench_lib/.nltk_data/` cache) are
+gitignored. The raw upstream copy `ifbench_upstream.jsonl` (~412 KB,
+300 prompts) **is** committed so the prep script runs fully offline
+on a fresh clone — no HuggingFace access required for normal use.
+
+After `git pull`, run:
 
 ```bash
 cd agent-evolve
@@ -74,28 +77,48 @@ cd agent-evolve
 #    on top of the existing agent-evolve requirements).
 pip install -r requirements.txt
 
-# 2. Prepare splits (deterministic — seed=12345; train=100 / val=50 /
-#    test=100) AND warm the NLTK cache so subprocess workers can run
-#    with IFBENCH_OFFLINE=1. Pulls the upstream IFBench_test dataset
-#    from HuggingFace once on first run and caches it under
-#    environment/tasks/ifbench/dataset/ifbench_upstream.jsonl.
+# 2. Regenerate splits (deterministic — seed=12345; train=100 / val=50
+#    / test=100) AND warm the NLTK cache so subprocess workers can run
+#    with IFBENCH_OFFLINE=1. Reads the vendored
+#    environment/tasks/ifbench/dataset/ifbench_upstream.jsonl directly
+#    — NO network call needed.
 python environment/tasks/ifbench/scripts/prepare_ifbench_dataset.py
 
 # 3. Sanity check (fast — does NOT call any LLM):
 python -m pytest environment/tasks/ifbench/tests -q
 ```
 
+### When huggingface.co is unreachable (e.g. PRC networks)
+
+The default flow does NOT touch HuggingFace because we vendor
+`ifbench_upstream.jsonl`. You only need a mirror if you (a) explicitly
+pass `--force-download`, or (b) deleted the vendored upstream copy.
+In that case:
+
+```bash
+HF_ENDPOINT=https://hf-mirror.com \
+    python environment/tasks/ifbench/scripts/prepare_ifbench_dataset.py \
+    --force-download
+```
+
+`HF_ENDPOINT` is honored natively by `huggingface_hub` and `datasets`,
+so both `load_dataset` and `HfApi` route through the mirror
+automatically. The NLTK cache warm-up step also tolerates the mirror
+(it falls back gracefully if the NLTK download server is unreachable;
+a manual `python -c "import nltk; nltk.download('punkt'); ..."` will
+finish the job from another network).
+
 After step 2 you should see, under
 `environment/tasks/ifbench/dataset/`:
 
-| File | Lines | Purpose |
-|---|---|---|
-| `ifbench_train.jsonl` | 100 | training pool |
-| `ifbench_val.jsonl`   | 50  | selection / probation pool |
-| `ifbench_test.jsonl`  | 100 | held-out final-score pool |
-| `ifbench_full.jsonl`  | 300 | deduped + validated upstream |
-| `ifbench_upstream.jsonl` | 300 | raw upstream cache (offline source) |
-| `manifest.json`       |  -  | seed + per-split ID lists |
+| File | Lines | Purpose | In git? |
+|---|---|---|---|
+| `ifbench_upstream.jsonl` | 300 | raw upstream cache (offline source) | ✓ |
+| `ifbench_train.jsonl` | 100 | training pool | gen |
+| `ifbench_val.jsonl`   | 50  | selection / probation pool | gen |
+| `ifbench_test.jsonl`  | 100 | held-out final-score pool | gen |
+| `ifbench_full.jsonl`  | 300 | deduped + validated upstream | gen |
+| `manifest.json`       |  -  | seed + per-split ID lists | gen |
 
 Re-running the prep script is idempotent — it reuses the cached
 upstream copy. Pass `--force-download` to refresh from HuggingFace.

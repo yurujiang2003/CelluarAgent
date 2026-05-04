@@ -12,10 +12,11 @@ agent-evolve:
     test : 100 samples  (held-out final score for the chosen
                          best-on-val checkpoint)
 
-The ``IFBench_test.jsonl`` file already lives under ``dataset/`` (it
-ships with the repo so the verifier tests can run offline). This script
-re-uses that local copy when present and only hits HuggingFace when the
-file is missing or ``--force-download`` is set.
+The ``ifbench_upstream.jsonl`` file is vendored under ``dataset/`` (it
+ships with the repo so the prep script and verifier tests can run
+fully offline). This script re-uses that local copy when present and
+only hits HuggingFace when the file is missing or ``--force-download``
+is set.
 
 In addition to writing the JSONL splits, the script warms up the NLTK
 data cache used by the verifier (``punkt``, ``punkt_tab``,
@@ -30,6 +31,19 @@ Usage (from agent-evolve/):
     python environment/tasks/ifbench/scripts/prepare_ifbench_dataset.py \
         --train-size 100 --val-size 50 --test-size 100 --seed 12345
 
+If huggingface.co is unreachable from the host (common in PRC
+environments) AND ``ifbench_upstream.jsonl`` is missing, route the
+download through the official mirror:
+
+    HF_ENDPOINT=https://hf-mirror.com \
+        python environment/tasks/ifbench/scripts/prepare_ifbench_dataset.py
+
+``HF_ENDPOINT`` is honored natively by ``huggingface_hub`` and
+``datasets`` — both ``load_dataset`` and ``HfApi`` route through the
+mirror automatically. The script does NOT touch the network when the
+vendored upstream copy is already present, so on a fresh ``git clone``
+no mirror is needed.
+
 The split convention (seeded shuffle + disjoint slices + manifest with
 ID lists) intentionally matches Omni-MATH / Terminal-Bench so the four
 benchmarks stay comparable downstream.
@@ -39,6 +53,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import random
 import sys
 from datetime import datetime, timezone
@@ -73,11 +88,46 @@ def _load_local_rows(path: Path) -> list[dict[str, Any]]:
 def _load_hf_rows(dataset: str, split: str) -> list[dict[str, Any]]:
     """Pull from HuggingFace and tag rows with their raw position so
     fallback IDs stay anchored to the upstream split even when
-    validation drops rows."""
+    validation drops rows.
+
+    On hosts that cannot reach huggingface.co directly (e.g. PRC
+    networks), set ``HF_ENDPOINT=https://hf-mirror.com`` before
+    running this script — both ``huggingface_hub`` and ``datasets``
+    honor that env var natively. We translate the resulting connection
+    error into an actionable message so users don't have to dig
+    through the underlying urllib3 stack trace.
+    """
     from datasets import load_dataset  # lazy so --help works without the dep
 
-    logger.info("Loading %s split=%s from HuggingFace…", dataset, split)
-    ds = load_dataset(dataset, split=split)
+    endpoint = os.getenv("HF_ENDPOINT", "https://huggingface.co")
+    logger.info(
+        "Loading %s split=%s from HuggingFace (endpoint=%s)…",
+        dataset, split, endpoint,
+    )
+    try:
+        ds = load_dataset(dataset, split=split)
+    except Exception as exc:
+        is_timeout = "timed out" in str(exc).lower() or "timeout" in str(exc).lower()
+        hint = (
+            "\n\nFAILED to fetch the dataset from HuggingFace.\n"
+            f"Endpoint in use: {endpoint}\n"
+        )
+        if is_timeout and endpoint == "https://huggingface.co":
+            hint += (
+                "huggingface.co looks unreachable from this host. Retry via "
+                "the official mirror by re-running with:\n\n"
+                "    HF_ENDPOINT=https://hf-mirror.com "
+                "python environment/tasks/ifbench/scripts/prepare_ifbench_dataset.py\n"
+            )
+        else:
+            hint += (
+                "Check your network / proxy. The vendored "
+                "``dataset/ifbench_upstream.jsonl`` lets the script run "
+                "fully offline; if you have it from another machine, "
+                "drop it into ``environment/tasks/ifbench/dataset/`` and "
+                "re-run.\n"
+            )
+        raise SystemExit(hint) from exc
     rows: list[dict[str, Any]] = []
     for raw_idx, r in enumerate(ds):
         row = dict(r)
