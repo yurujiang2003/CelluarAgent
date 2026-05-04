@@ -626,11 +626,33 @@ class _LiveDashboard:
     def _render(self) -> None:
         if not self._use_ansi:
             return
+
+        # Clamp dashboard height to the visible terminal so we never write
+        # past the bottom. If we overflow, the terminal scrolls during the
+        # write and the next render's ``\033[{N}F`` (CPL) clamps to the
+        # visible top — it cannot reach into the scrollback — which causes
+        # each refresh to burn a few rows into scrollback and produces the
+        # "a new row appears every update" symptom at high parallelism.
+        #
+        # Reserve 3 rows above the dashboard for the ``Cycle …`` header
+        # and one pad row so the caller's ``print()`` calls (Results/
+        # Evolution/etc.) don't overlap the dashboard.
+        term_rows = shutil.get_terminal_size(fallback=(120, 40)).lines
+        max_dashboard_rows = max(4, term_rows - 3)
+        # 1 row is reserved for the summary/separator at the bottom.
+        max_eps_visible = max(1, max_dashboard_rows - 1)
+        visible_eps = self._eps[:max_eps_visible]
+        hidden_count = len(self._eps) - len(visible_eps)
+
+        # Cursor-up to the top of the previous render, then erase from
+        # the cursor to end-of-screen. The ED ("\033[J") handles the
+        # dashboard *shrinking* between renders (e.g. after a terminal
+        # resize) so no stale tails linger below.
         if self._lines_printed > 0:
-            sys.stdout.write(f"\033[{self._lines_printed}F")
+            sys.stdout.write(f"\033[{self._lines_printed}F\033[J")
 
         lines: list[str] = []
-        for ep in self._eps:
+        for ep in visible_eps:
             turn, tool, phase, elapsed = self._state[ep]
             phase_icon = {
                 "pending": "  ⏳",
@@ -645,10 +667,20 @@ class _LiveDashboard:
                 f"turn {turn:>3d}  {tool_display:<20s}  "
                 f"{elapsed:>5.0f}s"
             )
-            lines.append(line)
+            # EL ("\033[K") clears trailing characters from prior renders
+            # so transitions from a long tool name to a short one (e.g.
+            # "load_skill" → "-") don't leave a visual residue.
+            lines.append(line + "\033[K")
 
         done_count = sum(1 for _, _, p, _ in self._state.values() if p == "done")
-        lines.append(f"  {'─' * 50}  [{done_count}/{len(self._eps)} done]")
+        if hidden_count > 0:
+            summary = (
+                f"  … {hidden_count} more ep(s) hidden (terminal too short)  "
+                f"[{done_count}/{len(self._eps)} done]"
+            )
+        else:
+            summary = f"  {'─' * 50}  [{done_count}/{len(self._eps)} done]"
+        lines.append(summary + "\033[K")
 
         output = "\n".join(lines) + "\n"
         sys.stdout.write(output)
