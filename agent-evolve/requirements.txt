@@ -39,5 +39,8 @@ cloudpickle     # gepa/src/gepa/core/state.py serialization
 nltk
 emoji
 syllapy
-setuptools  # syllapy imports pkg_resources; minimal/conda envs may lack it
+# syllapy still imports ``pkg_resources``; setuptools 82.0 removed that
+# module entirely (PR pypa/setuptools#5007, released 2026-01). Pin below
+# 81 until syllapy migrates to importlib.metadata.
+setuptools<81
 unicodedata2
