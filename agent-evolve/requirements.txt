@@ -39,4 +39,5 @@ cloudpickle     # gepa/src/gepa/core/state.py serialization
 nltk
 emoji
 syllapy
+setuptools  # syllapy imports pkg_resources; minimal/conda envs may lack it
 unicodedata2
