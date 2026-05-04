@@ -312,6 +312,117 @@ class OmniMathAdapter(BenchmarkAdapter):
         return self._cached_test_size
 
 
+class IFBenchAdapter(BenchmarkAdapter):
+    """IFBench (Allen AI) — single-turn instruction following.
+
+    Uses three explicit data files produced by
+    ``environment/tasks/ifbench/scripts/prepare_ifbench_dataset.py``:
+
+    - ``ifbench_train.jsonl``  (100 prompts) — DE / Reflexion / TextGrad / GEPA train pool
+    - ``ifbench_val.jsonl``    ( 15 prompts) — small-val for prompt selection
+    - ``ifbench_test.jsonl``   ( 35 prompts) — held-out final-test pool
+
+    Because the val and test pools live in **separate** files (just
+    like SWE-Bench), ``_effective_episode_index`` returns the
+    pool-relative index unchanged — no ``_full_test_size`` shifting
+    needed. ``full`` and ``eval`` route to the deduped ``ifbench_full``
+    pool (300 prompts) so callers that want the whole upstream set
+    (e.g. cross-checking against the IFBench paper) can still get it.
+    """
+
+    name = "ifbench"
+
+    _SUPPORTED_SPLITS = {"train", "val", "test", "full"}
+
+    _POOL_MAP = {
+        "train": "train",
+        "val": "val",
+        "test": "test",
+        "full": "full",
+        "eval": "test",
+    }
+
+    def __init__(self, data_dir: Path | None = None) -> None:
+        self.data_dir = data_dir or (AGENT_EVOLVE_ROOT / "environment/tasks/ifbench/dataset")
+        # Lazy per-split prompt-key cache so ``task_key_for_episode``
+        # can return the upstream IFBench ``key`` instead of the
+        # opaque ``ifbench:<split>``. The episode_cache filename
+        # tracks (pool, ep, prompt+max_turns) already, so a stable
+        # human-readable key is just diagnostic — it shows up in the
+        # baseline-runner result JSONs and helps cross-reference
+        # against the IFBench paper's per-instruction tables.
+        self._key_cache: dict[str, list[str]] = {}
+
+    def _resolve_split(self, pool: str) -> str:
+        resolved = self._POOL_MAP.get(pool, pool)
+        if resolved not in self._SUPPORTED_SPLITS:
+            supported = ", ".join(sorted(self._SUPPORTED_SPLITS))
+            raise ValueError(
+                f"IFBenchAdapter: pool {pool!r} resolved to {resolved!r} which is not "
+                f"a supported IFBench split ({supported}). Pass a concrete split or "
+                f"set IFBENCH_SPLIT in the environment."
+            )
+        return resolved
+
+    def env_for_pool(self, pool: str) -> dict[str, str | None]:
+        split = self._resolve_split(pool)
+        return {
+            "IFBENCH_SPLIT": split,
+            # Reset shuffle/seed so the rollout is deterministic per
+            # episode_index — Reflexion's trial loop and EvoPrompt's
+            # fitness sampling both rely on (pool, episode_index)
+            # mapping back to the same prompt across rollouts.
+            "IFBENCH_SHUFFLE": "0",
+        }
+
+    def task_for_episode(self, pool: str, episode_index: int) -> str:
+        return f"ifbench:{self._resolve_split(pool)}"
+
+    def _load_keys(self, split: str) -> list[str]:
+        if split in self._key_cache:
+            return self._key_cache[split]
+        candidates = [
+            self.data_dir / f"ifbench_{split}.jsonl",
+            self.data_dir / f"{split}.jsonl",
+        ]
+        if split == "full":
+            candidates.append(self.data_dir / "ifbench_full.jsonl")
+            candidates.append(self.data_dir / "ifbench_upstream.jsonl")
+        keys: list[str] = []
+        for path in candidates:
+            if not path.exists():
+                continue
+            try:
+                with open(path, encoding="utf-8") as f:
+                    for line in f:
+                        line = line.strip()
+                        if not line:
+                            continue
+                        row = json.loads(line)
+                        raw = row.get("key")
+                        keys.append(str(raw) if raw not in (None, "") else f"idx_{len(keys)}")
+                break
+            except Exception:
+                # Cache failure is non-fatal — fall back to opaque keys.
+                break
+        self._key_cache[split] = keys
+        return keys
+
+    def task_key_for_episode(self, pool: str, episode_index: int) -> str:
+        split = self._resolve_split(pool)
+        keys = self._load_keys(split)
+        if not keys:
+            return f"ifbench:{split}:{episode_index}"
+        # Episode indices are 1-based per the framework convention.
+        return f"ifbench:{split}:{keys[(episode_index - 1) % len(keys)]}"
+
+    def _effective_episode_index(self, pool: str, episode_index: int) -> int:
+        # IFBench has separate per-split data files (not a single test
+        # pool to sub-split), so the env's episode_index is already
+        # pool-relative — no shift needed.
+        return episode_index
+
+
 class TerminalBenchAdapter(BenchmarkAdapter):
     name = "terminal_bench"
 
@@ -600,6 +711,8 @@ def make_adapter(name: str, *, cl_env: str, cl_train_size: int, cl_eval_size: in
             env_name=cl_env,
             seed=seed,
         )
+    if normalized == "ifbench":
+        return IFBenchAdapter()
     raise ValueError(f"Unsupported benchmark: {name}")
 
 

@@ -30,3 +30,13 @@ tqdm            # gepa/src/gepa/core/engine.py progress bar
 cloudpickle     # gepa/src/gepa/core/state.py serialization
 
 # EvoPrompt / Reflexion baselines: no extra deps beyond agent core.
+
+# IFBench verifier (environment/tasks/ifbench/ifbench_lib/) — vendored
+# from allenai/IFBench (Apache-2.0). The instruction checkers use these
+# four libraries; ``langdetect`` / ``immutabledict`` / ``spacy`` listed
+# in upstream's requirements.txt are NOT actually imported by the
+# subset we vendor and are intentionally omitted.
+nltk
+emoji
+syllapy
+unicodedata2

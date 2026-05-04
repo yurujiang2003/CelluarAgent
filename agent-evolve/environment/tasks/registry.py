@@ -56,6 +56,8 @@ class TaskEnvironmentRegistry:
         _register_clwebbench(self)
         from .omni_math import register as _register_omni_math
         _register_omni_math(self)
+        from .ifbench import register as _register_ifbench
+        _register_ifbench(self)
 
     def register(
         self,

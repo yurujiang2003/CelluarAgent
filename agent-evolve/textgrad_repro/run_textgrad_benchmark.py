@@ -56,7 +56,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Standalone TextGrad-style prompt optimization for agent-evolve benchmarks.",
     )
-    parser.add_argument("--benchmark", required=True, choices=["omni_math", "terminal_bench", "swebench", "clwebbench"])
+    parser.add_argument("--benchmark", required=True, choices=["omni_math", "terminal_bench", "swebench", "clwebbench", "ifbench"])
     parser.add_argument("--backward-engine", default="experimental:gpt-4o")
     parser.add_argument("--train-episodes", type=int, default=8)
     parser.add_argument("--eval-episodes", type=int, default=4)

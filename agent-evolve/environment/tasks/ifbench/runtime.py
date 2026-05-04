@@ -1,0 +1,169 @@
+"""IFBench runtime helpers.
+
+Exposes ``resolve_ifbench`` which returns the ``RuntimeTaskHandler``
+the auto-run loop and the baseline adapters need:
+  * ``build_episode_task`` — produces the per-episode prompt the agent
+    sees (workflow scaffolding + tool call recipe).
+  * ``extract_outcome`` — pulls the loose-pass reward from the last
+    ``env_step`` result so the framework's score plumbing is reused.
+  * ``format_episode_status`` — short one-liner used in launcher logs.
+
+Routing is via ``ifbench`` or ``ifbench:<split>`` so callers can pin a
+split (train / val / test / full) without touching env vars; env vars
+remain the canonical override channel for parallel workers spawned by
+the BenchmarkAdapter.
+"""
+from __future__ import annotations
+
+import json
+import os
+from typing import Any
+
+from .env import DEFAULT_DATASET, DEFAULT_SPLIT
+
+
+def build_single_episode_task_prompt(
+    *,
+    split: str,
+    seed: int,
+    shuffle: bool = False,
+    limit: int = 1,
+    dataset: str = DEFAULT_DATASET,
+    local_dataset: str | None = None,
+) -> str:
+    """Return the user-facing instructions the agent receives per episode.
+
+    The recipe forces the agent through ``env_reset → env_observe →
+    env_step`` so the verdict is always anchored to the active sample
+    (no ambiguity about which prompt the reward refers to). The shuffle
+    flag is wired through to ``env_reset`` so callers that want
+    randomized iteration within a split (e.g. EvoPrompt fitness
+    sampling) can still get it without forking this prompt.
+    """
+    shuffle_str = "true" if shuffle else "false"
+    local_arg = f", local_dataset='{local_dataset}'" if local_dataset else ""
+    return (
+        "You will solve exactly ONE IFBench instruction-following problem using tools.\n"
+        "Rules:\n"
+        "- Use the env_* tools only (env_reset, env_observe, env_step, env_next).\n"
+        "- Do NOT use bash/read/write/edit.\n"
+        "- The verifier is strict: every constraint named in the prompt is checked\n"
+        "  by a deterministic Python function. Output ONLY the answer text.\n"
+        "- Do NOT prepend or append explanations, headers, code fences, or quotes.\n"
+        "- After env_step(answer=...), stop. Output only the same answer string.\n"
+        "\n"
+        "Workflow:\n"
+        f"1) Call env_reset(task='ifbench', split='{split}', seed={seed}, "
+        f"shuffle={shuffle_str}, limit={limit}, dataset='{dataset}'{local_arg})\n"
+        "2) Call env_observe() to read the prompt + the list of instruction IDs\n"
+        "   that will be checked.\n"
+        "3) Compose a single response that satisfies EVERY constraint in the\n"
+        "   prompt. Re-read the constraints carefully — they are deterministic\n"
+        "   (e.g. exact word counts, specific keywords, character-level layout).\n"
+        "4) Call env_step(answer=YOUR_RESPONSE).\n"
+        "5) Output ONLY YOUR_RESPONSE.\n"
+    )
+
+
+def _extract_last_step_result(trace: Any) -> dict[str, Any]:
+    for tc in reversed(getattr(trace, "tool_calls_log", []) or []):
+        if tc.get("tool") != "env_step":
+            continue
+        try:
+            data = json.loads(tc.get("result_preview", "{}"))
+        except Exception:
+            continue
+        if isinstance(data, dict) and data.get("task") == "ifbench":
+            return data
+    return {}
+
+
+def resolve_ifbench(task: str) -> Any:
+    """Return a ``RuntimeTaskHandler`` for ``ifbench`` / ``ifbench:<split>``.
+
+    Env vars take precedence over the URI suffix when both are set,
+    matching how SWE-Bench resolves its own pool overrides — this lets
+    parallel workers spawned by ``run_episodes_for_prompt`` pin a split
+    via ``IFBENCH_SPLIT`` regardless of the cached task string.
+    """
+    from ..runtime import RuntimeTaskHandler
+
+    raw = (task or "").strip().lower()
+    if raw != "ifbench" and not raw.startswith("ifbench:"):
+        return None
+
+    split = os.getenv("IFBENCH_SPLIT", DEFAULT_SPLIT)
+    if raw.startswith("ifbench:"):
+        split_from_uri = raw.split(":", 1)[1].strip()
+        if split_from_uri:
+            split = split_from_uri
+    # Honor env override after URI parse so the BenchmarkAdapter can
+    # always pin the canonical split it computed for this rollout.
+    if (env_split := os.getenv("IFBENCH_SPLIT", "").strip()):
+        split = env_split
+
+    seed_base = int(os.getenv("IFBENCH_SEED", "0"))
+    shuffle = os.getenv("IFBENCH_SHUFFLE", "0").strip().lower() in {"1", "true", "yes"}
+    dataset = os.getenv("IFBENCH_DATASET", DEFAULT_DATASET)
+    local_dataset = os.getenv("IFBENCH_LOCAL_DATASET") or None
+
+    def build_episode_task(ep_index_1_based: int) -> str:
+        return build_single_episode_task_prompt(
+            split=split,
+            seed=seed_base + ep_index_1_based - 1,
+            shuffle=shuffle,
+            dataset=dataset,
+            local_dataset=local_dataset,
+        )
+
+    def extract_outcome(trace: Any) -> float | None:
+        data = _extract_last_step_result(trace)
+        return float(data.get("reward", 0.0) or 0.0)
+
+    def format_episode_status(trace: Any) -> str | None:
+        data = _extract_last_step_result(trace)
+        if not data:
+            return "IFBench: no env_step result found"
+        ids = data.get("instruction_id_list") or []
+        return (
+            f"IFBench: split={split} id={data.get('id')} "
+            f"loose_pass={bool(data.get('loose_pass', False))} "
+            f"strict_pass={bool(data.get('strict_pass', False))} "
+            f"loose_score={float(data.get('loose_score', 0.0)):.2f} "
+            f"strict_score={float(data.get('strict_score', 0.0)):.2f} "
+            f"n_instr={len(ids)}"
+        )
+
+    def build_evidence(trace: Any) -> list[str]:
+        """Per-instruction pass/fail breakdown for reflection loops.
+
+        Reflexion / TextGrad use evidence strings as the natural-
+        language signal that drives prompt updates. Surfacing each
+        constraint id together with its pass/fail flag is precisely
+        the kind of structured feedback that the IFBench paper
+        recommends for IF-RLVR — the agent learns *which* constraint
+        it violated, not just that the overall response failed.
+        """
+        data = _extract_last_step_result(trace)
+        if not data:
+            return []
+        ids = data.get("instruction_id_list") or []
+        loose = data.get("loose_per_instruction") or []
+        strict = data.get("strict_per_instruction") or []
+        out: list[str] = []
+        for i, iid in enumerate(ids):
+            l = bool(loose[i]) if i < len(loose) else False
+            s = bool(strict[i]) if i < len(strict) else False
+            out.append(f"{iid}: loose_pass={l} strict_pass={s}")
+        return out
+
+    return RuntimeTaskHandler(
+        name="ifbench",
+        build_episode_task=build_episode_task,
+        extract_outcome=extract_outcome,
+        format_episode_status=format_episode_status,
+        build_evidence=build_evidence,
+    )
+
+
+__all__ = ["build_single_episode_task_prompt", "resolve_ifbench"]
