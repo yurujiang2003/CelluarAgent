@@ -87,16 +87,53 @@ def main() -> None:
     if not run_group_dir.is_dir():
         raise SystemExit(f"ERROR: run group dir not found: {run_group_dir}")
 
+    # Task-ID file resolution priority:
+    #   1. Explicit --task-ids-file (caller override)
+    #   2. Canonical repo manifest (the locked task ordering used by the
+    #      paper's `docs/tb2_val_test_split_seed12345.json`). Lives at a
+    #      fixed path so all aggregations across runs/agents reproduce the
+    #      same val/test split deterministically.
+    #   3. Per-run tb2_test_ids.txt (legacy fallback). NOTE: reorganize
+    #      scripts may write this in alphabetical order, which differs
+    #      from the canonical natural ordering and will produce a
+    #      DIFFERENT shuffle output even with the same seed.
     if args.task_ids_file:
         task_ids_path = Path(args.task_ids_file)
     else:
-        task_ids_path = run_group_dir / "tb2_test_ids.txt"
+        # Canonical manifest sits next to this script. Tracked in git so
+        # all aggregations across machines / agents reproduce the SAME
+        # val/test split deterministically (the runtime ``data/`` dir is
+        # gitignored, so we cannot stash it there).
+        canonical_path = Path(__file__).resolve().parent / "canonical_task_order.txt"
+        per_run_path = run_group_dir / "tb2_test_ids.txt"
+        if canonical_path.exists():
+            task_ids_path = canonical_path
+        else:
+            task_ids_path = per_run_path
     if not task_ids_path.exists():
         raise SystemExit(f"ERROR: task ids file not found: {task_ids_path}")
 
     task_ids = [l.strip() for l in task_ids_path.read_text().splitlines() if l.strip()]
     if not task_ids:
         raise SystemExit(f"ERROR: empty task list at {task_ids_path}")
+
+    # Drift check: if a per-run tb2_test_ids.txt exists alongside, warn
+    # when its task SET differs from canonical (ordering differences are
+    # fine — only set membership matters once we use canonical ordering).
+    per_run_path = run_group_dir / "tb2_test_ids.txt"
+    if per_run_path.exists() and per_run_path != task_ids_path:
+        per_run_set = {
+            l.strip() for l in per_run_path.read_text().splitlines() if l.strip()
+        }
+        canonical_set = set(task_ids)
+        if per_run_set != canonical_set:
+            print(
+                f"WARNING: per-run task set ({len(per_run_set)} tasks) differs "
+                f"from canonical ({len(canonical_set)} tasks). Aggregation will use "
+                f"canonical; tasks only in per-run will be ignored. "
+                f"only_in_per_run={sorted(per_run_set - canonical_set)[:5]}, "
+                f"only_in_canonical={sorted(canonical_set - per_run_set)[:5]}"
+            )
 
     matrix = build_matrix(run_group_dir)
     if not matrix:
