@@ -186,10 +186,10 @@ class ComposeSession:
 
             self.container_id = self._resolve_client_cid()
             self._copy_tests_into_container()
-        except Exception:
+        except Exception as start_exc:
             logger.warning(
-                "[%s] start() failed after project=%s was registered; rolling back",
-                self.task_id, self.prefix,
+                "[%s] start() failed: prefix=%r container=%r exc_type=%s msg=%s; rolling back",
+                self.task_id, self.prefix, self.container_id, type(start_exc).__name__, str(start_exc)[:400],
             )
             try:
                 self.cleanup()
