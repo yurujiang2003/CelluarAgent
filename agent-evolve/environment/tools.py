@@ -38,13 +38,32 @@ class EnvironmentConfig:
 class EnvironmentRuntime:
     """Encapsulates executable environment and tool permission policy.
 
-    Tool schemas for the active task are looked up via the shared
+    Tool schemas for the active task are looked up via a per-runtime
     ``TaskEnvironmentRegistry`` — no hardcoded per-task logic.
+
+    Thread safety: each ``EnvironmentRuntime`` owns its own registry
+    instance by default. The registry holds mutable per-task state
+    (``_instances`` cache + ``_active_task``) that must NOT be shared
+    across concurrent workers — sharing causes thread A's ``env_reset``
+    to clobber thread B's in-flight ``ComposeSession.prefix`` etc. The
+    process-wide singleton from ``get_default_registry()`` is reserved
+    for callers that explicitly opt-in to a shared registry.
     """
 
-    def __init__(self, config: EnvironmentConfig | None = None, *, active_task: str | None = None):
+    def __init__(
+        self,
+        config: EnvironmentConfig | None = None,
+        *,
+        active_task: str | None = None,
+        task_registry: TaskEnvironmentRegistry | None = None,
+    ):
         self.config = config or EnvironmentConfig()
-        self.task_registry: TaskEnvironmentRegistry = get_default_registry()
+        # Default: fresh registry per runtime (race-safe under threads).
+        # Pass an explicit ``task_registry`` to share with another runtime,
+        # or call ``get_default_registry()`` for the legacy singleton.
+        self.task_registry: TaskEnvironmentRegistry = (
+            task_registry if task_registry is not None else TaskEnvironmentRegistry()
+        )
         self.active_task = active_task
 
     @property
