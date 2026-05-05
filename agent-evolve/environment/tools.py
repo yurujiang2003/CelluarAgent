@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from environment.tool_library import COMMON_TOOL_DEFS
-from environment.tasks.registry import get_default_registry, TaskEnvironmentRegistry
+from environment.tasks.registry import TaskEnvironmentRegistry
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 

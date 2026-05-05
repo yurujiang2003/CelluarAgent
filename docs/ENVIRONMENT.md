@@ -267,6 +267,12 @@ After implementing all three steps, verify:
 cd agent-evolve
 
 # 1. Registry recognizes the new task
+# NOTE: get_default_registry() returns a process-wide singleton with mutable
+# state (_instances cache + _active_task). Safe for read-only introspection
+# like below, but DO NOT call .reset()/.step()/.observe() on the singleton
+# from concurrent threads — those methods mutate per-task state and will
+# race. EnvironmentRuntime constructs its own registry per-instance precisely
+# for this reason.
 python -c "
 from environment.tasks import get_default_registry
 reg = get_default_registry()
