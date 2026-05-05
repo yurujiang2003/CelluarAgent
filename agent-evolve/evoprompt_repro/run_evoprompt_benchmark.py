@@ -119,7 +119,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--fitness-workers", type=int, default=None,
                         help="Parallel workers for the K fitness evals of a single prompt. "
                              "Default: same as --val-workers. K episodes are i.i.d. so "
-                             "parallelizing them is paper-faithful (DE slot loop stays serial).")
+                             "parallelizing them is paper-faithful (DE slot loop stays serial). "
+                             "WARNING: for benchmarks that spin up a Docker container per "
+                             "episode (terminal_bench, swebench), high values multiply concurrent "
+                             "compose projects/networks. Default Docker has only ~30 address "
+                             "pool slots; with --fitness-workers=10 + start-fail retry storms, "
+                             "you can exhaust the pool in minutes. Configure docker daemon with "
+                             "expanded `default-address-pools` (e.g. 4 × /16 size 24 = 1024 "
+                             "subnets) before scaling this up. See doc 2026050501 for incident.")
     parser.add_argument("--val-episodes", type=int, default=10,
                         help="Number of val-pool episodes to score each final population "
                              "member on, in order to pick best prompt without peeking at test.")
@@ -303,6 +310,22 @@ def evaluate_member(
     max_workers=1 (default) keeps the legacy serial behavior. Set to
     min(K, host_workers) for a free wallclock speedup; the adapter's per-call
     state is read-only after init (cache fields) so thread-sharing is safe.
+
+    INFRA COST WARNING for container-spawning benchmarks (terminal_bench, swebench):
+    Each parallel rollout claims one docker network. Default docker
+    `default-address-pools` allocates ~30 /20 networks; with max_workers=10 and a
+    typical start-fail retry pattern (where each retry creates a new compose
+    project ID without reaping the prior network promptly), the pool exhausts
+    in ~5 minutes and ALL subsequent compose `up` returns "all predefined
+    address pools have been fully subnetted". Symptom = `start() failed`
+    storm in master log + 0 episodes producing. Mitigation: expand pool via
+    /etc/docker/daemon.json:
+        {"default-address-pools":[
+          {"base":"172.20.0.0/16","size":24},
+          {"base":"172.21.0.0/16","size":24}, ...
+        ]}
+    plus a `docker network prune -f` watchdog every 60s. We hit this on
+    Aliyun SG ECS 2026-05-04 with 10 workers.
     """
     if max_workers <= 1 or fitness_k <= 1:
         results = [
