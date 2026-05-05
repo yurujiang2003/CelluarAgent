@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import time
 from typing import Any
 
 from openai import OpenAI
@@ -71,7 +72,29 @@ class OpenRouterDirectLM:
         if self.max_tokens is not None:
             kwargs["max_tokens"] = self.max_tokens
 
-        completion = self.client.chat.completions.create(**kwargs)
+        # Bounded retry: 3 attempts with backoff. On exhaustion we re-raise
+        # the last exception — never return "" silently, because GEPA's DE
+        # algorithm cannot distinguish "model said nothing" from "infra failed"
+        # and would corrupt the run with a 0-fitness candidate.
+        completion = None
+        for attempt in range(1, 4):
+            try:
+                completion = self.client.chat.completions.create(**kwargs)
+                choices = getattr(completion, "choices", None)
+                if not choices:
+                    raise RuntimeError(
+                        f"OpenRouter returned empty/null choices (attempt {attempt}/3)"
+                    )
+                break
+            except Exception as e:
+                print(
+                    f"[OpenRouterDirectLM] attempt {attempt}/3 failed: "
+                    f"{type(e).__name__}: {str(e)[:200]}",
+                    flush=True,
+                )
+                if attempt == 3:
+                    raise
+                time.sleep(2 * attempt)
 
         usage = getattr(completion, "usage", None)
         if usage is not None:
