@@ -6,6 +6,7 @@ import os
 import random
 import subprocess
 import sys
+import threading
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -75,23 +76,233 @@ class EpisodeResult:
     metrics: dict[str, Any]
 
 
+_ENV_COND = threading.Condition(threading.RLock())
+_ACTIVE_ENV: dict[str, dict[str, Any]] = {}
+# Per-thread {key: {"value": v, "count": n}} mirroring _ACTIVE_ENV but
+# scoped to one thread. Needed so nested same-value `with` blocks correctly
+# refcount: inner exit must NOT remove the key while the outer still holds
+# it. Without this refcount, a later same-thread enter with a different
+# value would (incorrectly) pass the self-conflict check then deadlock on
+# its own ``wait_for`` (because globally the key is still _ACTIVE_ENV held
+# by the outer scope).
+_THREAD_HELD = threading.local()
+
+
+def _thread_held() -> dict[str, dict[str, Any]]:
+    held = getattr(_THREAD_HELD, "held", None)
+    if held is None:
+        held = {}
+        _THREAD_HELD.held = held
+    return held
+
+
+def _reset_thread_held_after_fork() -> None:
+    # After fork(), the child has only one thread (the one that called fork).
+    # Three problems to fix:
+    #   1. _ENV_COND.RLock may be inherited LOCKED if another parent thread
+    #      held it at fork time → child would deadlock on next acquire.
+    #      Replace with a fresh unlocked Condition.
+    #   2. _ACTIVE_ENV holds phantom entries from parent threads that don't
+    #      exist in child → no one will release them. Worse, the os.environ
+    #      values they set are still there. Restore os.environ to the
+    #      pre-context state for each phantom entry, then clear.
+    #   3. _THREAD_HELD for the surviving thread may be stale (the thread's
+    #      pre-fork held state is still relevant, but if we drop the global
+    #      _ACTIVE_ENV we should also drop the local held to stay consistent).
+    global _ENV_COND
+    try:
+        for k, entry in list(_ACTIVE_ENV.items()):
+            old = entry.get("old")
+            if old is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = old
+        _ACTIVE_ENV.clear()
+    except Exception:
+        pass
+    try:
+        # Use .clear() not reassign — any existing stack frames in child
+        # may already hold a reference to the old dict (captured as a
+        # local var by ``temporary_environ`` at enter time). Reassigning
+        # leaves their reference pointing at the stale outer-context
+        # entry; .clear() mutates in place so all references see empty.
+        if hasattr(_THREAD_HELD, "held"):
+            _THREAD_HELD.held.clear()
+    except Exception:
+        pass
+    try:
+        _ENV_COND = threading.Condition(threading.RLock())
+    except Exception:
+        pass
+
+
+# Register the after-fork-in-child hook once at import time. No-op on
+# platforms without os.register_at_fork (e.g., Windows).
+if hasattr(os, "register_at_fork"):
+    os.register_at_fork(after_in_child=_reset_thread_held_after_fork)
+
+
 @contextmanager
 def temporary_environ(overrides: dict[str, str | None]) -> Iterator[None]:
-    old: dict[str, str | None] = {}
-    for key, value in overrides.items():
-        old[key] = os.environ.get(key)
-        if value is None:
-            os.environ.pop(key, None)
-        else:
-            os.environ[key] = value
+    """Thread-safe context manager that temporarily mutates ``os.environ``.
+
+    Why a lock: ``os.environ`` is process-global. The pre-2026-05-05 version
+    of this function naively saved/restored per-call, which produced a silent
+    race when multiple ThreadPool workers entered concurrently:
+
+    - Thread A enters → sets ``TB_SPLIT=train``
+    - Thread B enters → saves "train" (A's value), sets "train" again
+    - Thread A exits → restores **None** (its captured "old"), clearing env
+    - Thread B continues running ``agent.run()`` but env now has no
+      TB_SPLIT → ``TaskEnvironment.reset()`` reads None → wrong dataset
+      path → ``docker-compose.yaml not found`` → episode fails silently
+      with score=0
+
+    Symptom: 96% of GEPA fitness evals on wolf 2026-05-05 ``compose_yaml_missing``
+    despite ``EnvironmentRuntime.task_registry`` already isolated per runtime.
+
+    Fix (value-aware refcount): same key+same value can re-enter (count++);
+    same key+different value blocks (``wait_for``) until the holder exits.
+    Restore only when the last holder exits.
+
+    Cost model:
+      - Single-threaded / no contention: ~sub-µs RLock acquire +
+        wait_for predicate eval, i.e. negligible vs minute-scale episodes.
+      - Same-key same-value concurrency: full parallelism, lock held only
+        for ~µs at enter/exit.
+      - Same-key DIFFERENT-value concurrency: serialized for the entire
+        ``with`` block (i.e. the whole episode), trading throughput for
+        correctness. This is intentional — race-corrupted data is worse
+        than slow data.
+
+    Self-conflict detection: a thread that re-enters with a different
+    value for a key it already holds raises ``RuntimeError`` immediately
+    rather than deadlocking on its own ``wait_for``.
+
+    Backward compatible: API identical; legacy single-threaded callers
+    behave exactly as before.
+    """
+    # Snapshot at entry so caller mutations to ``overrides`` after we yield
+    # cannot corrupt our predicate / update / restore logic.
+    items: tuple[tuple[str, str | None], ...] = tuple(overrides.items())
+
+    # Validate value types up-front (str or None). A late TypeError inside
+    # the mutation loop would partial-write env vars and leak refcounts.
+    for k, v in items:
+        if v is not None and not isinstance(v, str):
+            raise TypeError(
+                f"temporary_environ value for key={k!r} must be str or None, got {type(v).__name__}"
+            )
+
+    held = _thread_held()
+    # Same-thread self-conflict guard: if THIS thread already holds key=k
+    # with a different value, we'd block on wait_for waiting for ourselves.
+    # Use the held refcount dict, not just key-presence, so same-value
+    # nesting decrements correctly without erasing outer-scope state.
+    for k, v in items:
+        h_entry = held.get(k)
+        if h_entry is not None and h_entry["value"] != v:
+            raise RuntimeError(
+                f"temporary_environ self-conflict: thread already holds "
+                f"{k!r}={h_entry['value']!r}, cannot nest with {k!r}={v!r}"
+            )
+
+    # Track which keys we incremented so finally can decrement exactly those
+    # — even if mutation partially fails.
+    incremented: list[str] = []
+    with _ENV_COND:
+        # Wait until every key is either absent globally or already pinned
+        # to OUR desired value (cross-thread compat). Skip wait for keys
+        # this thread itself holds — those are guaranteed compatible by
+        # the self-conflict check above.
+        _ENV_COND.wait_for(
+            lambda: all(
+                (k in held)
+                or (k not in _ACTIVE_ENV)
+                or (_ACTIVE_ENV[k]["value"] == v)
+                for k, v in items
+            )
+        )
+        try:
+            for k, v in items:
+                entry = _ACTIVE_ENV.get(k)
+                if entry is None:
+                    old = os.environ.get(k)
+                    if v is None:
+                        os.environ.pop(k, None)
+                    else:
+                        os.environ[k] = v
+                    _ACTIVE_ENV[k] = {"value": v, "old": old, "count": 1}
+                else:
+                    entry["count"] += 1
+                # Per-thread refcount (separate from global _ACTIVE_ENV count).
+                h_entry = held.get(k)
+                if h_entry is None:
+                    held[k] = {"value": v, "count": 1}
+                else:
+                    h_entry["count"] += 1
+                incremented.append(k)
+        except Exception:
+            # Roll back partial mutation before raising. Mirror the finally
+            # block's logic, but only for keys we successfully touched.
+            _release_keys(incremented, held)
+            _ENV_COND.notify_all()
+            raise
     try:
         yield
     finally:
-        for key, value in old.items():
-            if value is None:
-                os.environ.pop(key, None)
+        with _ENV_COND:
+            restored_any = _release_keys(incremented, held)
+            # Only notify if we actually freed a key globally — avoids
+            # spurious wake-ups when count just decremented but key is
+            # still held by other threads or other nested holders.
+            if restored_any:
+                _ENV_COND.notify_all()
+
+
+def _release_keys(keys: list[str], held: dict[str, dict[str, Any]]) -> bool:
+    """Decrement refcounts for ``keys`` in both per-thread ``held`` and
+    global ``_ACTIVE_ENV``; restore os.environ on global count==0.
+
+    Caller must hold ``_ENV_COND``. Returns True if at least one global
+    entry was freed (so caller can decide whether to notify_all).
+
+    The per-thread ``held`` dict is the source of truth for ownership:
+    we only touch the global entry if THIS thread previously incremented
+    it (i.e. ``held`` had a positive count for that key). This guards
+    against the post-fork pathological case where the inherited
+    ``incremented`` list still names a key, but the fork hook has
+    cleared this thread's ``held`` (and another thread in the child has
+    since started a new ``temporary_environ`` block on the same key).
+    Without this guard, the inherited finally would corrupt that other
+    thread's _ACTIVE_ENV entry.
+    """
+    restored_any = False
+    for k in keys:
+        h_entry = held.get(k)
+        if h_entry is None:
+            # We don't own this entry (e.g., fork-cleared state). Skip
+            # both per-thread and global decrement — the actual holder
+            # will release in due course.
+            continue
+        h_entry["count"] -= 1
+        if h_entry["count"] <= 0:
+            del held[k]
+        entry = _ACTIVE_ENV.get(k)
+        if entry is None:
+            # Should not happen given our refcount discipline; defend
+            # against double-release / external mutation.
+            continue
+        entry["count"] -= 1
+        if entry["count"] <= 0:
+            old = entry["old"]
+            if old is None:
+                os.environ.pop(k, None)
             else:
-                os.environ[key] = value
+                os.environ[k] = old
+            del _ACTIVE_ENV[k]
+            restored_any = True
+    return restored_any
 
 
 def summarize_trace(trace: Any, status_line: str, evidence: list[str], score: float) -> str:
