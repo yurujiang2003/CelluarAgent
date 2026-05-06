@@ -33,7 +33,23 @@ import nltk
 if str(_nltk_data_dir) not in nltk.data.path:
     nltk.data.path.insert(0, str(_nltk_data_dir))
 import emoji
-import syllapy
+# ``syllapy`` (transitively) imports ``pkg_resources``, which raises a
+# loud ``UserWarning: pkg_resources is deprecated`` on import under
+# setuptools >= 67.5. Pinning ``setuptools<81`` (see
+# ``requirements.txt``) keeps the symbol available, but the warning
+# still fires on every IFBench worker startup and pollutes the
+# launcher logs. Silence ONLY this specific deprecation around the
+# syllapy import — every other ``DeprecationWarning`` /
+# ``UserWarning`` in the rest of the verifier remains visible.
+import warnings as _ifbench_warnings_shim
+with _ifbench_warnings_shim.catch_warnings():
+    _ifbench_warnings_shim.filterwarnings(
+        "ignore",
+        message=r".*pkg_resources is deprecated.*",
+        category=UserWarning,
+    )
+    import syllapy
+del _ifbench_warnings_shim
 import unicodedata
 from collections import Counter
 import csv
