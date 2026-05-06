@@ -159,6 +159,23 @@ ood_run_two_stages() {
       ood_section "Stage 1/2 — static model: SKIP (existing summary at $summary)"
     else
       ood_section "Stage 1/2 — static model (no skills)  experiment=${exp}"
+      # IMPORTANT: when ``--skills-dir`` is omitted, ``AgentLoop.__init__``
+      # silently falls back to ``SkillLoader()`` with the default
+      # ``agent-evolve/skills/`` path. That path is gitignored but is
+      # the same directory the EVOLVE training loop writes to, so it
+      # routinely contains stale ``learned/*`` files from previous
+      # runs which would then leak into the system prompt and turn
+      # this "static" stage into a contaminated baseline.
+      #
+      # Mirror the convention used by the five baseline runners
+      # (fewshots / textgrad / evoprompt / gepa / reflexion) and
+      # explicitly point ``--skills-dir`` at a freshly-created empty
+      # directory so the loader sees zero skills. ``mkdir -p`` is
+      # idempotent across resumed runs; we keep the dir under the
+      # experiment's monitor path so it gets cleaned up when the
+      # experiment dir is wiped.
+      local empty_skills_dir="monitor/raw_logs/${exp}/_empty_skills"
+      mkdir -p "$empty_skills_dir"
       local cmd=(
         python main.py
         --eval
@@ -167,6 +184,7 @@ ood_run_two_stages() {
         --episodes "$OOD_EPISODES"
         --max-turns "$max_turns"
         --parallel-episodes "$parallel"
+        --skills-dir "$empty_skills_dir"
       )
       if [[ "${#resume_flag[@]}" -gt 0 ]]; then
         cmd+=("${resume_flag[@]}")
