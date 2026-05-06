@@ -44,3 +44,18 @@ syllapy
 # 81 until syllapy migrates to importlib.metadata.
 setuptools<81
 unicodedata2
+
+# IFEval verifier (environment/tasks/ifeval/ifeval_lib/) — vendored
+# from google-research/instruction_following_eval (Apache-2.0). Adds
+# two extra deps not needed by IFBench:
+#   * langdetect    — used by ``language:response_language`` checker
+#   * immutabledict — language-code lookup table type
+# (``nltk`` is already pulled in by IFBench above.)
+langdetect
+immutabledict
+
+# AlpacaEval 1.0 / 2.0 (environment/tasks/alpaca_eval/) — we do NOT
+# install the upstream ``alpaca_eval`` PyPI package because we own the
+# generation pipeline (via the agent loop) and only need the judge
+# call. The judge uses the standard ``openai`` SDK which is already
+# pulled in at the top of this file. NO extra deps needed.

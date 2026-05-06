@@ -29,6 +29,25 @@ agent-evolve/environment/tasks/omni_math/dataset/
 agent-evolve/environment/tasks/ifbench/dataset/*
 !agent-evolve/environment/tasks/ifbench/dataset/ifbench_upstream.jsonl
 agent-evolve/environment/tasks/ifbench/ifbench_lib/.nltk_data/
+
+# IFEval generated artefacts — same policy as IFBench: commit only the
+# raw upstream copy (~614 KB, ``ifeval_upstream.jsonl``), regenerate
+# splits + NLTK cache locally via
+# ``scripts/prepare_ifeval_dataset.py``.
+agent-evolve/environment/tasks/ifeval/dataset/*
+!agent-evolve/environment/tasks/ifeval/dataset/ifeval_upstream.jsonl
+agent-evolve/environment/tasks/ifeval/ifeval_lib/.nltk_data/
+
+# AlpacaEval generated artefacts — commit both raw upstream copies
+# (``alpaca_eval_upstream.json``, davinci-003 reference, ~606 KB; and
+# ``alpaca_eval_2_upstream.json``, gpt-4-turbo reference, ~1.8 MB) so
+# the prep script can produce paired 1.0 / 2.0 splits offline. The
+# generated train/val/test/full JSONLs + manifest are deterministic
+# (seed 12345) and rebuilt by
+# ``scripts/prepare_alpaca_eval_dataset.py``.
+agent-evolve/environment/tasks/alpaca_eval/dataset/*
+!agent-evolve/environment/tasks/alpaca_eval/dataset/alpaca_eval_upstream.json
+!agent-evolve/environment/tasks/alpaca_eval/dataset/alpaca_eval_2_upstream.json
 agent-evolve/skills/
 .DS_Store
 omni_*

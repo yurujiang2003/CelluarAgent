@@ -73,7 +73,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--benchmark",
         required=True,
-        choices=["omni_math", "terminal_bench", "swebench", "clwebbench", "ifbench"],
+        choices=["omni_math", "terminal_bench", "swebench", "clwebbench", "ifbench", "ifeval", "alpaca_eval", "alpaca_eval_2"],
     )
     parser.add_argument(
         "--pool",

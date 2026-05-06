@@ -423,6 +423,202 @@ class IFBenchAdapter(BenchmarkAdapter):
         return episode_index
 
 
+class IFEvalAdapter(BenchmarkAdapter):
+    """IFEval (Google) — single-turn instruction following.
+
+    Sister adapter to ``IFBenchAdapter``: identical structure, just
+    different vendored verifier (``ifeval_lib`` vs ``ifbench_lib``)
+    and a different upstream prompt set. Used primarily as the OOD
+    target for IFBench-evolved skills (instruction following with
+    constraint families the agent never trained against).
+
+    Files (produced by
+    ``environment/tasks/ifeval/scripts/prepare_ifeval_dataset.py``):
+    - ``ifeval_train.jsonl``  (200 prompts) — exists for symmetry with
+      the rest of the framework so the five baseline runners can use
+      IFEval too; the OOD eval scripts only ever read ``test``.
+    - ``ifeval_val.jsonl``    ( 50 prompts)
+    - ``ifeval_test.jsonl``   (100 prompts) — held-out OOD pool
+                                              (seed=12345).
+    - ``ifeval_full.jsonl``   (541 prompts) — entire upstream pool.
+    """
+
+    name = "ifeval"
+
+    _SUPPORTED_SPLITS = {"train", "val", "test", "full"}
+    _POOL_MAP = {
+        "train": "train",
+        "val": "val",
+        "test": "test",
+        "full": "full",
+        "eval": "test",
+    }
+
+    def __init__(self, data_dir: Path | None = None) -> None:
+        self.data_dir = data_dir or (AGENT_EVOLVE_ROOT / "environment/tasks/ifeval/dataset")
+        self._key_cache: dict[str, list[str]] = {}
+
+    def _resolve_split(self, pool: str) -> str:
+        resolved = self._POOL_MAP.get(pool, pool)
+        if resolved not in self._SUPPORTED_SPLITS:
+            supported = ", ".join(sorted(self._SUPPORTED_SPLITS))
+            raise ValueError(
+                f"IFEvalAdapter: pool {pool!r} resolved to {resolved!r} which is not "
+                f"a supported IFEval split ({supported}). Pass a concrete split or "
+                f"set IFEVAL_SPLIT in the environment."
+            )
+        return resolved
+
+    def env_for_pool(self, pool: str) -> dict[str, str | None]:
+        split = self._resolve_split(pool)
+        return {
+            "IFEVAL_SPLIT": split,
+            "IFEVAL_SHUFFLE": "0",
+        }
+
+    def task_for_episode(self, pool: str, episode_index: int) -> str:
+        return f"ifeval:{self._resolve_split(pool)}"
+
+    def _load_keys(self, split: str) -> list[str]:
+        if split in self._key_cache:
+            return self._key_cache[split]
+        candidates = [
+            self.data_dir / f"ifeval_{split}.jsonl",
+            self.data_dir / f"{split}.jsonl",
+        ]
+        if split == "full":
+            candidates.append(self.data_dir / "ifeval_full.jsonl")
+            candidates.append(self.data_dir / "ifeval_upstream.jsonl")
+        keys: list[str] = []
+        for path in candidates:
+            if not path.exists():
+                continue
+            try:
+                with open(path, encoding="utf-8") as f:
+                    for line in f:
+                        line = line.strip()
+                        if not line:
+                            continue
+                        row = json.loads(line)
+                        raw = row.get("key")
+                        keys.append(str(raw) if raw not in (None, "") else f"idx_{len(keys)}")
+                break
+            except Exception:
+                break
+        self._key_cache[split] = keys
+        return keys
+
+    def task_key_for_episode(self, pool: str, episode_index: int) -> str:
+        split = self._resolve_split(pool)
+        keys = self._load_keys(split)
+        if not keys:
+            return f"ifeval:{split}:{episode_index}"
+        return f"ifeval:{split}:{keys[(episode_index - 1) % len(keys)]}"
+
+    def _effective_episode_index(self, pool: str, episode_index: int) -> int:
+        return episode_index
+
+
+class _AlpacaEvalAdapterBase(BenchmarkAdapter):
+    """Shared logic for the two AlpacaEval variants.
+
+    Same pool↔file mapping policy as IFBench / IFEval (separate
+    train/val/test files produced by ``prepare_alpaca_eval_dataset.py``).
+    Subclasses pin the variant + the runtime task prefix.
+    """
+
+    _SUPPORTED_SPLITS = {"train", "val", "test", "full"}
+    _POOL_MAP = {
+        "train": "train",
+        "val": "val",
+        "test": "test",
+        "full": "full",
+        "eval": "test",
+    }
+    variant: str = ""  # subclass override: "alpaca_eval" or "alpaca_eval_2"
+
+    def __init__(self, data_dir: Path | None = None) -> None:
+        self.data_dir = data_dir or (
+            AGENT_EVOLVE_ROOT / "environment/tasks/alpaca_eval/dataset"
+        )
+        self._key_cache: dict[str, list[str]] = {}
+
+    def _resolve_split(self, pool: str) -> str:
+        resolved = self._POOL_MAP.get(pool, pool)
+        if resolved not in self._SUPPORTED_SPLITS:
+            supported = ", ".join(sorted(self._SUPPORTED_SPLITS))
+            raise ValueError(
+                f"{type(self).__name__}: pool {pool!r} resolved to {resolved!r} "
+                f"which is not a supported AlpacaEval split ({supported}). Pass a "
+                f"concrete split or set ALPACAEVAL_SPLIT in the environment."
+            )
+        return resolved
+
+    def env_for_pool(self, pool: str) -> dict[str, str | None]:
+        split = self._resolve_split(pool)
+        return {
+            "ALPACAEVAL_VARIANT": self.variant,
+            "ALPACAEVAL_SPLIT": split,
+            "ALPACAEVAL_SHUFFLE": "0",
+        }
+
+    def task_for_episode(self, pool: str, episode_index: int) -> str:
+        return f"{self.variant}:{self._resolve_split(pool)}"
+
+    def _load_keys(self, split: str) -> list[str]:
+        cache_key = f"{self.variant}:{split}"
+        if cache_key in self._key_cache:
+            return self._key_cache[cache_key]
+        candidates = [
+            self.data_dir / f"{self.variant}_{split}.jsonl",
+            self.data_dir / f"{split}.jsonl",
+        ]
+        if split == "full":
+            candidates.append(self.data_dir / f"{self.variant}_full.jsonl")
+        keys: list[str] = []
+        for path in candidates:
+            if not path.exists():
+                continue
+            try:
+                with open(path, encoding="utf-8") as f:
+                    for line in f:
+                        line = line.strip()
+                        if not line:
+                            continue
+                        row = json.loads(line)
+                        raw = row.get("id")
+                        keys.append(str(raw) if raw not in (None, "") else f"idx_{len(keys)}")
+                break
+            except Exception:
+                break
+        self._key_cache[cache_key] = keys
+        return keys
+
+    def task_key_for_episode(self, pool: str, episode_index: int) -> str:
+        split = self._resolve_split(pool)
+        keys = self._load_keys(split)
+        if not keys:
+            return f"{self.variant}:{split}:{episode_index}"
+        return f"{self.variant}:{split}:{keys[(episode_index - 1) % len(keys)]}"
+
+    def _effective_episode_index(self, pool: str, episode_index: int) -> int:
+        return episode_index
+
+
+class AlpacaEvalAdapter(_AlpacaEvalAdapterBase):
+    """AlpacaEval 1.0 — head-to-head vs. text-davinci-003."""
+
+    name = "alpaca_eval"
+    variant = "alpaca_eval"
+
+
+class AlpacaEval2Adapter(_AlpacaEvalAdapterBase):
+    """AlpacaEval 2.0 — head-to-head vs. gpt-4-1106-preview (much harder)."""
+
+    name = "alpaca_eval_2"
+    variant = "alpaca_eval_2"
+
+
 class TerminalBenchAdapter(BenchmarkAdapter):
     name = "terminal_bench"
 
@@ -713,6 +909,12 @@ def make_adapter(name: str, *, cl_env: str, cl_train_size: int, cl_eval_size: in
         )
     if normalized == "ifbench":
         return IFBenchAdapter()
+    if normalized == "ifeval":
+        return IFEvalAdapter()
+    if normalized in {"alpaca_eval", "alpacaeval", "alpaca_eval_1"}:
+        return AlpacaEvalAdapter()
+    if normalized in {"alpaca_eval_2", "alpacaeval_2", "alpacaeval2", "alpaca_eval2"}:
+        return AlpacaEval2Adapter()
     raise ValueError(f"Unsupported benchmark: {name}")
 
 
