@@ -1,19 +1,18 @@
-# Skill Genome: A Self-Evolving Agent Framework
+# OvOSkills: Cognitive-Driven Skill Evolution of Language Agents
 
-> **Skill is All You Need** — a single-agent architecture where all intelligence is encoded as evolvable markdown skill files. No model weight updates, no hand-written heuristics — the agent adapts to arbitrary environments by evolving its skill library through structured self-reflection.
+A framework that enables an LLM agent to evolve purely by rewriting its own skill files, guided by structured cognitive failure attribution. No model weight updates, no hand-written heuristics — the agent adapts to arbitrary environments by evolving a library of markdown skill files through SWDV-structured self-reflection.
 
 ## Repository Layout
 
 ```
 .
 ├── README.md
-├── docs/
 └── agent-evolve/              # Core Python package + entrypoint
     ├── main.py                # Single entry point (REPL / single task / auto-evolve)
     ├── requirements.txt
     ├── agent/                 # Agent runtime (loop, tools, skills, LLM abstraction)
     ├── environment/           # Tool runtime + pluggable task environments
-    ├── evolve/                # Evolution engine (reflect → propose → test → keep/revert)
+    ├── evolve/                # Evolution engine (reflect → propose → apply)
     ├── example/               # Launch scripts per benchmark
     ├── monitor/               # Experiment recording & offline analysis
     ├── skills/                # Cognitive + learned skill files
@@ -22,25 +21,29 @@
 
 ## Core Idea
 
-This project implements a self-evolving agent that adapts to arbitrary environments **without any model weight updates**. All learning happens through **skill files** — structured markdown documents that the agent loads on demand and that evolve through a Reflect-Propose-Test cycle.
+Existing approaches to self-improving language agents face two limitations: (i) skill libraries rely on manual engineering and human feedback; and (ii) self-improving agents learn from weakly structured reflections that miss *where* and *how* to correct failures.
 
-The system draws on two foundational concepts:
+OvOSkills addresses both by introducing a **fixed cognitive scaffold** — a global prior ("soul") that governs overall behavior, together with four frozen cognitive skills: **Sense**, **World-model**, **Decide**, and **Value** (SWDV) — which decompose every task into cognitive stages and steer reflection toward stage-level failure attribution. After each attempt, the agent produces an SWDV-structured reflection tying outcomes to specific stages; a skill-evolution engine then uses these reflections to create, revise, delete, or retain learned skills.
 
-- **Biological evolution**: Skills are the agent's genome. New skills emerge (differentiation), existing skills improve (mutation), and useless skills are removed (apoptosis). Natural selection is driven by real task outcomes.
-- **SWDV cognitive architecture**: Four cognitive dimensions — **Sense**, **World-model**, **Decide**, **Value** — organize the skill library and provide structured failure attribution that turns random trial-and-error into directed adaptation.
+The key design principles:
+
+- **Skill is All You Need**: Every piece of learned knowledge is a markdown `SKILL.md` file. No hidden state, no databases, no weight updates. The agent's learned state is explicit, auditable, and portable.
+- **Single agent, many skills**: Capability grows by evolving the skill library, not by adding more agents.
+- **Directed evolution via SWDV**: Structured failure attribution tells the evolution engine *where* to improve (which cognitive stage failed), not just *that* it should improve.
+- **Environment universality**: The system adapts to any environment by evolving environment-specific learned skills. The language model, global prior, and cognitive scaffold remain fixed.
 
 ## Architecture
 
 ```
 main.py                       # Single entry point
 │
-├── agent/                    # Runtime (no evolution awareness)
+├── agent/                    # Frozen runtime (no evolution awareness)
 │   ├── loop.py               # AgentLoop — run / reflect / chat / reload
 │   ├── skills.py             # SkillLoader — two-layer skill injection
 │   ├── llm_provider.py       # Multi-provider LLM (OpenAI / Anthropic / Gemini)
 │   ├── cognitive_config.py   # SWDV cognitive mode configuration
-│   ├── value.py              # Value-based scoring and evaluation
-│   └── soul.md               # Layer 0 — always loaded, cognitive discipline
+│   ├── value.py              # Value-based post-episode reflection
+│   └── soul.md               # S0: Global prior — always loaded
 │
 ├── environment/              # Environment runtime + pluggable task adapters
 │   ├── tools.py              # EnvironmentRuntime — dispatch + permission policy
@@ -50,64 +53,73 @@ main.py                       # Single entry point
 │       ├── base.py           # TaskEnvironment abstract interface
 │       ├── registry.py       # Central registry (one register() call per task)
 │       ├── runtime.py        # RuntimeTaskHandler dataclass
-│       ├── swebench/         # SWE-Bench (software engineering)
-│       ├── terminal_bench/   # Terminal-Bench (terminal operations)
+│       ├── swebench/         # SWE-Bench Lite (repository-level bug fixing)
+│       ├── terminal_bench/   # Terminal-Bench (multi-step terminal tasks)
 │       ├── terminal_bench_2/ # Terminal-Bench v2
 │       ├── ifbench/          # IFBench (instruction following)
-│       ├── alpaca_eval/      # AlpacaEval 1.0 & 2.0 (open-ended generation)
+│       ├── alpaca_eval/      # AlpacaEval 1.0 & 2.0 (OOD generalization)
 │       └── SEABench/         # SEABench (stateful web-environment actions)
 │
 ├── evolve/                   # Evolution engine (no runtime awareness)
-│   ├── engine.py             # EvolveEngine (reflect / propose / test / cycle)
+│   ├── engine.py             # EvolveEngine — analyze reflections → propose skill edit
 │   └── logs/                 # Reflection logs + evolution changelog
 │
 ├── monitor/                  # Experiment recording & offline analysis
 │
 └── skills/
-    ├── cognitive/            # Layer 1 — SWDV methodology (4 fixed files)
+    ├── cognitive/            # Sc: Fixed SWDV cognitive skills
     │   ├── sense/
     │   ├── world-model/
     │   ├── decide/
     │   └── value/
-    └── learned/              # Layer 2 — domain skills (evolved, on-demand)
+    └── learned/              # Sl: Evolvable learned skills (SKILL.md files)
 ```
 
 The `agent/`, `evolve/`, and `environment/` packages are fully decoupled. `main.py` is the only place that wires them together.
 
-## The Three-Layer Skill Genome
+## Layered Skill Library
 
-| Layer | Files | Loading | Mutability | Content |
-|-------|-------|---------|------------|---------|
-| **Soul** | `agent/soul.md` | Always in system prompt | Slowest | WHY — identity, cognitive discipline, skill-use rules |
-| **Cognitive** | `skills/cognitive/*/SKILL.md` | On demand | Slow (modify only) | HOW — general methodology for each SWDV phase |
-| **Learned** | `skills/learned/*/SKILL.md` | On demand | Fast (create/modify/delete) | WHAT — domain-specific knowledge and strategies |
+The skill library separates stable agent-level guidance from experience-dependent knowledge:
 
-Skills are loaded via a two-layer injection mechanism:
-- **Layer 1**: Skill names and descriptions are always visible in the system prompt (~100 tokens each).
-- **Layer 2**: Full skill body is injected only when the agent calls `load_skill("name")`.
+
+| Layer                | Symbol | Files                         | Mutability | Role                                                                                   |
+| -------------------- | ------ | ----------------------------- | ---------- | -------------------------------------------------------------------------------------- |
+| **Global Prior**     | S0     | `agent/soul.md`               | Fixed      | Defines the agent's role, operating principles, and skill-usage discipline             |
+| **Cognitive Skills** | Sc     | `skills/cognitive/*/SKILL.md` | Fixed      | SWDV scaffold — four reusable cognitive procedures (Sense, World-model, Decide, Value) |
+| **Learned Skills**   | Sl     | `skills/learned/*/SKILL.md`   | Evolves    | Task-facing knowledge accumulated through experience                                   |
+
+
+At runtime, only YAML descriptions of Sc and Sl are injected into the system prompt. The agent loads full skill bodies on demand via `load_skill("name")`, keeping the prompt compact while letting the library scale.
 
 ## Evolution Cycle
 
-After each episode the agent produces a structured **reflection** (SWDV-attributed self-assessment). Every K episodes, the evolution engine analyzes accumulated reflections and proposes exactly one skill change:
+In each episode, the agent acts with its current skills, records a trajectory and outcome, then produces an **SWDV-structured reflection** — a record that summarizes what happened, which skills were useful or misleading, identifies the SWDV phase responsible for the main success or failure, and proposes what kind of capability change is needed.
+
+Every K episodes, the evolution engine reads recent reflections and the current learned skill library, then proposes a single targeted edit:
 
 ```
-Episode → Reflect → (accumulate K) → Propose → Apply → Test → Keep / Revert
+Episode → Trajectory + Outcome → SWDV Reflection → (accumulate K)
+    → Evolution Engine → {CREATE | MODIFY | DELETE | NONE} → Updated Sl
 ```
 
-- **Reflect**: Structured YAML with per-phase attribution, skill usage assessment, and capability gap identification.
-- **Propose**: One of create / modify / delete on a learned skill, targeted at the weakest SWDV dimension.
-- **Test**: Validated against a held-out set (if available) or enters a probation period.
+- **CREATE**: Add a new skill when reflections repeatedly reveal a missing capability.
+- **MODIFY**: Update an existing skill when it is useful but incomplete, unclear, or repeatedly misused.
+- **DELETE**: Remove a skill when evidence shows it is unused, misleading, or harmful.
+- **NONE**: Leave the library unchanged when evidence is not strong enough.
+
+Only the learned skills evolve; the language model, global prior, and cognitive skills remain fixed throughout.
 
 ## Supported Benchmarks
 
-| Benchmark | Task Type | Env Tools | Description |
-|-----------|-----------|-----------|-------------|
-| **SWE-Bench** | Software Engineering | `env_reset` / `env_step` (Docker) | Resolve GitHub issues with code patches |
-| **Terminal-Bench** | Terminal Operations | `env_reset` / `env_step` (Docker) | Complete terminal-based tasks |
-| **Terminal-Bench v2** | Terminal Operations | `env_reset` / `env_step` (Docker) | Extended terminal benchmark |
-| **IFBench** | Instruction Following | `env_reset` / `env_step` | Follow complex multi-constraint instructions |
-| **AlpacaEval** | Open-ended Generation | `env_reset` / `env_step` | Generate high-quality responses (v1 & v2) |
-| **SEABench** | Stateful Web Actions | `env_reset` / `env_step` | Submit JSON state/actions for web environments |
+
+| Benchmark                | Task Type             | Description                                                                |
+| ------------------------ | --------------------- | -------------------------------------------------------------------------- |
+| **SWE-Bench Lite**       | Software Engineering  | Resolve real GitHub issues with code patches, verified by regression tests |
+| **Terminal-Bench**       | Terminal Operations   | Multi-step command-line problem solving in sandboxed environments          |
+| **IFBench**              | Instruction Following | Precise instruction following under unseen, verifiable output constraints  |
+| **SEABench**             | Stateful Web Actions  | Structured state/action submission for web-style workflows                 |
+| **AlpacaEval 1.0 & 2.0** | Open-ended Generation | OOD generalization target for cross-benchmark skill transfer               |
+
 
 ## Quick Start
 
@@ -131,8 +143,8 @@ python main.py
 # Single episode (no evolution)
 python main.py --task "Explain how binary search works"
 
-# Auto-run with evolution
-python main.py --evolve --episodes 20 --evolve-every 5 --task "..."
+# Auto-run with evolution (100 episodes, evolve every 5)
+python main.py --evolve --episodes 100 --evolve-every 5 --task "..."
 ```
 
 ## Benchmark Setup & Run Guide
@@ -141,7 +153,7 @@ All commands below assume you are in `agent-evolve/`.
 
 ---
 
-### SWE-Bench
+### SWE-Bench Lite
 
 **Prerequisites**: Docker daemon running (x86_64 images; Apple Silicon needs Rosetta via Docker Desktop), Python `swebench` package (included in `requirements.txt`).
 
@@ -250,7 +262,7 @@ Key env vars: `IFBENCH_LOCAL_DATASET`, `IFBENCH_SPLIT`, `IFBENCH_OFFLINE=1`.
 python environment/tasks/alpaca_eval/scripts/prepare_alpaca_eval_dataset.py
 ```
 
-**Run** (typically used as OOD evaluation target):
+**Run** (used as OOD evaluation target for cross-benchmark skill transfer):
 
 ```bash
 bash example/ood/run_alpaca_eval_eval.sh    # AlpacaEval 1.0
@@ -263,7 +275,7 @@ Key env vars: `ALPACAEVAL_VARIANT` (alpaca_eval / alpaca_eval_2), `ALPACAEVAL_SP
 
 ### SEABench
 
-**Prerequisites**: The CLWebBench data (task definitions, catalogs, ontologies) is bundled under `environment/tasks/SEABench/CLWebBench/`. No Docker is required — evaluation is rule-based and runs entirely in-process.
+**Prerequisites**: Task data (definitions, catalogs, ontologies) is bundled under `environment/tasks/SEABench/CLWebBench/`. No Docker is required — evaluation is rule-based and runs entirely in-process.
 
 ```bash
 # No separate data preparation step needed — data ships with the repository.
@@ -291,22 +303,26 @@ Key env vars: `SEABENCH_ROOT`, `SEABENCH_ENV` (shopping/corpdesk), `SEABENCH_TAS
 
 This repo supports multiple providers via a unified interface (`agent/llm_provider.py`).
 
-| Provider | Variables |
-|----------|-----------|
-| **OpenAI** (default) | `LLM_PROVIDER=openai`, `OPENAI_API_KEY`, optional `OPENAI_BASE_URL` |
+
+| Provider                              | Variables                                                                 |
+| ------------------------------------- | ------------------------------------------------------------------------- |
+| **OpenAI** (default)                  | `LLM_PROVIDER=openai`, `OPENAI_API_KEY`, optional `OPENAI_BASE_URL`       |
 | **OpenAI-compatible** (e.g. DeepSeek) | `LLM_PROVIDER=openai`, `OPENAI_API_KEY`, `OPENAI_BASE_URL=https://.../v1` |
-| **Anthropic** | `LLM_PROVIDER=anthropic`, `ANTHROPIC_API_KEY` |
-| **Gemini** | `LLM_PROVIDER=gemini`, `GEMINI_API_KEY` or `GOOGLE_API_KEY` |
+| **Anthropic**                         | `LLM_PROVIDER=anthropic`, `ANTHROPIC_API_KEY`                             |
+| **Gemini**                            | `LLM_PROVIDER=gemini`, `GEMINI_API_KEY` or `GOOGLE_API_KEY`               |
+
 
 ## Key Environment Variables
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `LLM_PROVIDER` | `openai` | LLM backend: `openai` \| `anthropic` \| `gemini` |
-| `MODEL_ID` | `gpt-4o` | Model id for the selected provider |
-| `OPENAI_API_KEY` | — | API key (when `LLM_PROVIDER=openai`) |
-| `OPENAI_BASE_URL` | — | Optional OpenAI-compatible endpoint/proxy |
-| `EVOLVE_K` | `5` | Reflection window size for evolution |
+
+| Variable          | Default  | Description                                    |
+| ----------------- | -------- | ---------------------------------------------- |
+| `LLM_PROVIDER`    | `openai` | LLM backend: `openai` | `anthropic` | `gemini` |
+| `MODEL_ID`        | `gpt-4o` | Model id for the selected provider             |
+| `OPENAI_API_KEY`  | —        | API key (when `LLM_PROVIDER=openai`)           |
+| `OPENAI_BASE_URL` | —        | Optional OpenAI-compatible endpoint/proxy      |
+| `EVOLVE_K`        | `5`      | Reflection window size for evolution           |
+
 
 ## Extending to New Task Environments
 
@@ -322,9 +338,3 @@ Adding a new benchmark requires **three steps** — no changes to `agent/`, `evo
 - Evolution log: `evolve/logs/evolution_log.md`
 - Monitor runs: `monitor/raw_logs/`
 
-## Design Principles
-
-1. **Skill is All You Need**: Every piece of learned knowledge is a markdown file. No hidden state, no databases, no weight updates.
-2. **Single agent, many skills**: Capability grows by evolving the skill library, not by adding more agents.
-3. **Directed evolution**: SWDV attribution tells the evolution engine *where* to improve, not just *that* it should improve.
-4. **Environment universality**: The system adapts to any environment by evolving environment-specific skills. The cognitive core (soul + SWDV) is universal.
