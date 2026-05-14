@@ -652,34 +652,183 @@ def _cleanup_orphan_containers() -> None:
         pass
 
 
+def _episode_timeout_seconds() -> int:
+    """Per-episode hard timeout in seconds (0 = disabled, the default).
+
+    Read from the ``EPISODE_TIMEOUT_SECONDS`` env var on every call so a
+    user can override it via ``.env`` without restarting the launcher.
+    Setting any positive integer enables the watchdog in
+    :func:`_collect_futures_safe`; setting ``0`` (or leaving unset) is
+    the historical no-timeout behaviour and adds zero overhead.
+    """
+    raw = (os.getenv("EPISODE_TIMEOUT_SECONDS", "") or "").strip()
+    if not raw:
+        return 0
+    try:
+        val = int(raw)
+    except ValueError:
+        return 0
+    return max(0, val)
+
+
+def _force_kill_pool_workers(executor: Any) -> None:
+    """SIGKILL every worker process of a ``ProcessPoolExecutor``.
+
+    Touches ``executor._processes``, which is a CPython implementation
+    detail but stable across 3.8 → 3.13 and is the only way to drop a
+    *running* future on the floor (``Future.cancel()`` is a no-op once
+    the worker has picked the task up). We use ``Process.kill()``
+    (SIGKILL on POSIX, ``TerminateProcess`` on Windows) rather than
+    ``terminate()`` because hung workers may be blocked inside a C
+    call (e.g. httpx ``recv``) that ignores SIGTERM.
+    """
+    procs = getattr(executor, "_processes", None)
+    if not procs:
+        return
+    for proc in list(procs.values()):
+        try:
+            if proc.is_alive():
+                proc.kill()
+        except Exception:
+            # Best-effort: a worker may have died between is_alive()
+            # and kill(); we just want it gone, not a tidy log.
+            pass
+
+
+def _stub_failed_episode_result(
+    ep: int,
+    err_msg: str,
+    *,
+    timed_out: bool = False,
+) -> dict[str, Any]:
+    """Shared stub-result builder for both crash and timeout paths.
+
+    Mirrors the schema used by ``_run_episode_eval_only`` /
+    ``_run_episode_isolated`` so downstream consumers (the dashboard
+    finaliser, the JSON checkpoint writer, the recorder) treat it as
+    a regular completed-but-failed episode.
+    """
+    label = "TIMEOUT" if timed_out else "FAILED"
+    final = "Worker timed out" if timed_out else "Worker crashed"
+    return {
+        "ep": ep,
+        "outcome": 0.0,
+        "duration": 0.0,
+        "status_line": f"{label}: {err_msg}",
+        "tool_calls": 0,
+        "last_tool": "-",
+        "trace_dict": {
+            "task": "",
+            "skills_loaded": [],
+            "tool_calls_log": [],
+            "final_response": f"{final}: {err_msg}",
+        },
+        "reflection": None,
+        "_error": True,
+        "_timed_out": timed_out,
+    }
+
+
 def _collect_futures_safe(
     futures_map: dict[Any, int],
     dashboard: "_LiveDashboard | None" = None,
+    *,
+    executor: Any = None,
+    episode_timeout: int | None = None,
 ) -> dict[int, dict]:
-    """Collect results from futures, replacing per-worker exceptions with stubs."""
+    """Collect results from futures, replacing per-worker exceptions with stubs.
+
+    Optional per-episode hard timeout
+    ---------------------------------
+    When ``episode_timeout`` is a positive integer AND ``executor`` is
+    a live ``ProcessPoolExecutor``, any future that has not completed
+    within ``episode_timeout`` seconds of the call entry is treated as
+    failed (status ``TIMEOUT``), the underlying worker is force-killed,
+    and the rest of the batch can finish. ``episode_timeout=None`` (or
+    ``0``) preserves the historical "wait forever" semantics — no
+    overhead, no behavioural change.
+
+    Why a *batch-relative* deadline instead of *per-future*: parent
+    submits all futures back-to-back, so within ~10 ms all workers have
+    started running. Tracking one ``time.time()`` at function entry is
+    therefore an accurate per-episode budget for every member of the
+    batch, and is much simpler than tracking per-future submit times
+    (which the public ``Future`` API does not expose).
+    """
+    from concurrent.futures import FIRST_COMPLETED, wait
+
     results: dict[int, dict] = {}
-    for fut in as_completed(futures_map):
-        b_ep = futures_map[fut]
-        try:
-            res = fut.result()
-            results[res["ep"]] = res
-        except Exception as exc:
-            err_msg = str(exc).split("\n")[0][:120]
-            print(f"\n  ⚠ Episode {b_ep} FAILED: {err_msg}")
+    pending: set = set(futures_map.keys())
+
+    if not pending:
+        return results
+
+    # Disabled path: identical to the original ``as_completed`` loop.
+    # Kept as a separate branch so the historical behaviour has *zero*
+    # extra ``wait()`` polling overhead when the watchdog is off.
+    if not episode_timeout:
+        for fut in as_completed(futures_map):
+            b_ep = futures_map[fut]
+            try:
+                res = fut.result()
+                results[res["ep"]] = res
+            except Exception as exc:
+                err_msg = str(exc).split("\n")[0][:120]
+                print(f"\n  ⚠ Episode {b_ep} FAILED: {err_msg}")
+                if dashboard:
+                    dashboard.update(b_ep, 0, "ERROR", "done")
+                results[b_ep] = _stub_failed_episode_result(b_ep, err_msg)
+        return results
+
+    # Watchdog path: poll-until-deadline.
+    start = time.time()
+    while pending:
+        elapsed = time.time() - start
+        remaining = episode_timeout - elapsed
+        if remaining <= 0:
+            break
+        done, _still = wait(pending, timeout=remaining, return_when=FIRST_COMPLETED)
+        if not done:
+            # ``wait`` returned because the timeout fired, not because a
+            # future completed → fall through to the timeout-handling
+            # block below.
+            break
+        for fut in done:
+            b_ep = futures_map[fut]
+            try:
+                res = fut.result()
+                results[res["ep"]] = res
+            except Exception as exc:
+                err_msg = str(exc).split("\n")[0][:120]
+                print(f"\n  ⚠ Episode {b_ep} FAILED: {err_msg}")
+                if dashboard:
+                    dashboard.update(b_ep, 0, "ERROR", "done")
+                results[b_ep] = _stub_failed_episode_result(b_ep, err_msg)
+            pending.discard(fut)
+
+    if pending:
+        elapsed = time.time() - start
+        timed_out_eps = sorted(futures_map[f] for f in pending)
+        print(
+            f"\n  ⚠ Per-episode timeout {episode_timeout}s exceeded; "
+            f"force-killing {len(pending)} worker(s) for episodes "
+            f"{timed_out_eps}"
+        )
+        for fut in pending:
+            b_ep = futures_map[fut]
+            err_msg = f"episode timeout after {elapsed:.0f}s (limit={episode_timeout}s)"
             if dashboard:
-                dashboard.update(b_ep, 0, "ERROR", "done")
-            results[b_ep] = {
-                "ep": b_ep,
-                "outcome": 0.0,
-                "duration": 0.0,
-                "status_line": f"FAILED: {err_msg}",
-                "tool_calls": 0,
-                "last_tool": "-",
-                "trace_dict": {"task": "", "skills_loaded": [], "tool_calls_log": [],
-                               "final_response": f"Worker crashed: {err_msg}"},
-                "reflection": None,
-                "_error": True,
-            }
+                dashboard.update(b_ep, 0, "TIMEOUT", "done")
+            results[b_ep] = _stub_failed_episode_result(b_ep, err_msg, timed_out=True)
+            try:
+                fut.cancel()
+            except Exception:
+                pass
+        # Force-kill the workers so the executor's __exit__ can join
+        # them quickly instead of waiting on the hung HTTP read.
+        if executor is not None:
+            _force_kill_pool_workers(executor)
+
     return results
 
 
@@ -705,11 +854,33 @@ class _LiveDashboard:
     def _render(self) -> None:
         if not self._use_ansi:
             return
+
+        # Clamp dashboard height to the visible terminal so we never write
+        # past the bottom. If we overflow, the terminal scrolls during the
+        # write and the next render's ``\033[{N}F`` (CPL) clamps to the
+        # visible top — it cannot reach into the scrollback — which causes
+        # each refresh to burn a few rows into scrollback and produces the
+        # "a new row appears every update" symptom at high parallelism.
+        #
+        # Reserve 3 rows above the dashboard for the ``Cycle …`` header
+        # and one pad row so the caller's ``print()`` calls (Results/
+        # Evolution/etc.) don't overlap the dashboard.
+        term_rows = shutil.get_terminal_size(fallback=(120, 40)).lines
+        max_dashboard_rows = max(4, term_rows - 3)
+        # 1 row is reserved for the summary/separator at the bottom.
+        max_eps_visible = max(1, max_dashboard_rows - 1)
+        visible_eps = self._eps[:max_eps_visible]
+        hidden_count = len(self._eps) - len(visible_eps)
+
+        # Cursor-up to the top of the previous render, then erase from
+        # the cursor to end-of-screen. The ED ("\033[J") handles the
+        # dashboard *shrinking* between renders (e.g. after a terminal
+        # resize) so no stale tails linger below.
         if self._lines_printed > 0:
-            sys.stdout.write(f"\033[{self._lines_printed}F")
+            sys.stdout.write(f"\033[{self._lines_printed}F\033[J")
 
         lines: list[str] = []
-        for ep in self._eps:
+        for ep in visible_eps:
             turn, tool, phase, elapsed = self._state[ep]
             phase_icon = {
                 "pending": "  ⏳",
@@ -724,10 +895,20 @@ class _LiveDashboard:
                 f"turn {turn:>3d}  {tool_display:<20s}  "
                 f"{elapsed:>5.0f}s"
             )
-            lines.append(line)
+            # EL ("\033[K") clears trailing characters from prior renders
+            # so transitions from a long tool name to a short one (e.g.
+            # "load_skill" → "-") don't leave a visual residue.
+            lines.append(line + "\033[K")
 
         done_count = sum(1 for _, _, p, _ in self._state.values() if p == "done")
-        lines.append(f"  {'─' * 50}  [{done_count}/{len(self._eps)} done]")
+        if hidden_count > 0:
+            summary = (
+                f"  … {hidden_count} more ep(s) hidden (terminal too short)  "
+                f"[{done_count}/{len(self._eps)} done]"
+            )
+        else:
+            summary = f"  {'─' * 50}  [{done_count}/{len(self._eps)} done]"
+        lines.append(summary + "\033[K")
 
         output = "\n".join(lines) + "\n"
         sys.stdout.write(output)
@@ -887,7 +1068,12 @@ def auto_run_parallel(
                         )
                         futures_map[fut] = b_ep
 
-                    results_by_ep = _collect_futures_safe(futures_map, dashboard)
+                    results_by_ep = _collect_futures_safe(
+                        futures_map,
+                        dashboard,
+                        executor=pool,
+                        episode_timeout=_episode_timeout_seconds() or None,
+                    )
 
                 stop_event.set()
                 display_thread.join(timeout=1.0)
@@ -1107,7 +1293,12 @@ def eval_run_parallel(
                     )
                     futures_map[fut] = b_ep
 
-                results_by_ep = _collect_futures_safe(futures_map, dashboard)
+                results_by_ep = _collect_futures_safe(
+                    futures_map,
+                    dashboard,
+                    executor=pool,
+                    episode_timeout=_episode_timeout_seconds() or None,
+                )
 
             stop_event.set()
             display_thread.join(timeout=1.0)

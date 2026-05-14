@@ -30,7 +30,9 @@ with --reflection-engine.
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import json
+import multiprocessing
 import os
 import sys
 from pathlib import Path
@@ -48,7 +50,11 @@ if str(REPO_ROOT) not in sys.path:
 if str(AGENT_EVOLVE_ROOT) not in sys.path:
     sys.path.insert(0, str(AGENT_EVOLVE_ROOT))
 
-from reflexion_repro.benchmark_adapters import EpisodeResult, make_adapter
+from reflexion_repro.benchmark_adapters import (
+    EpisodeResult,
+    make_adapter,
+    run_episodes_for_prompt,
+)
 
 DEFAULT_PROMPTS = {
     "omni_math": (
@@ -66,6 +72,12 @@ DEFAULT_PROMPTS = {
     "clwebbench": (
         "Read the action schema carefully, submit strict JSON only, and ensure the response "
         "matches the required state keys for the current environment."
+    ),
+    "ifbench": (
+        "Read every constraint in the prompt's instruction list before composing, satisfy each one "
+        "literally (the verifier is deterministic Python — exact word counts, keyword presence, "
+        "character-level format), and submit ONLY the answer text via env_step(answer=...) with no "
+        "preamble, code fences, or markdown decoration."
     ),
 }
 
@@ -86,7 +98,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--benchmark",
         required=True,
-        choices=["omni_math", "terminal_bench", "swebench", "clwebbench"],
+        choices=["omni_math", "terminal_bench", "swebench", "clwebbench", "ifbench", "ifeval", "alpaca_eval", "alpaca_eval_2"],
     )
     parser.add_argument("--eval-episodes", type=int, default=4)
     parser.add_argument("--validation-episodes", type=int, default=None)
@@ -97,10 +109,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--memory-window", type=int, default=3,
                         help="Number of last reflections to include in extra_prompt.")
     parser.add_argument("--max-turns", type=int, default=50)
-    parser.add_argument("--pool", choices=["val", "test", "full", "eval"], default=None,
-                        help="Which held-out subset to evaluate on. 'full' = legacy behavior "
-                             "(entire eval pool, equivalent to old 'eval'). 'val' / 'test' "
-                             "use the adapter's deterministic 50/50 sub-split (val_seed=42).")
+    parser.add_argument("--pool", default="test",
+                        help="Which held-out subset to evaluate on. Standard values: "
+                             "val, test, full. For SWE-Bench, also accepts the "
+                             "concrete pool names listed in "
+                             "SWEBenchAdapter._SUPPORTED_POOLS (e.g. 'val_small15', "
+                             "'val_test35', 'ood_val'). The adapter validates the "
+                             "value at runtime.")
     parser.add_argument("--success-threshold", type=float, default=1.0,
                         help="Stop trial loop early if score >= threshold. Default 1.0 "
                              "(only full success early-stops); lower for partial-credit benchmarks.")
@@ -118,6 +133,20 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--clwebbench-env", default=os.getenv("CLWEBBENCH_ENV", "corpdesk"))
     parser.add_argument("--cl-train-size", type=int, default=50)
     parser.add_argument("--cl-eval-size", type=int, default=20)
+    parser.add_argument(
+        "--task-max-workers", type=int, default=1,
+        help="Run distinct evaluation tasks in parallel via ProcessPoolExecutor "
+             "(each worker owns the full trial-loop for one task). Trials *within* "
+             "a task remain serial because trial N depends on the reflection from "
+             "trial N-1. Default 1 (sequential, identical to legacy). SWE-Bench "
+             "safe: each worker creates its own adapter / Docker session.",
+    )
+    parser.add_argument(
+        "--cache-dir", type=Path, default=None,
+        help="Per-(pool, episode, prompt+max_turns) JSON cache directory. "
+             "Defaults to <run_dir>/episode_cache so re-running the script "
+             "skips already-completed trials (resume).",
+    )
     return parser.parse_args()
 
 
@@ -162,6 +191,116 @@ def call_reflection_llm(
     resp = provider.chat_completions_create(params)
     text = (resp.message.content or "").strip()
     return text
+
+
+def _run_one_task(
+    *,
+    benchmark: str,
+    pool: str,
+    ep: int,
+    base_prompt: str,
+    num_trials: int,
+    memory_window: int,
+    max_turns: int,
+    success_threshold: float,
+    reflection_model: str,
+    reflection_max_tokens: int,
+    skills_dir: str,
+    cache_dir: str | None,
+    cl_env: str,
+    cl_train_size: int,
+    cl_eval_size: int,
+    seed: int,
+) -> dict[str, Any]:
+    """Trial loop for a single Reflexion episode (runs in worker process).
+
+    Trials are sequential by design: each reflection depends on the prior
+    rollout. The episode is written to disk via the shared per-prompt cache
+    so a resumed run picks up at the next un-cached trial.
+    """
+    adapter = make_adapter(
+        benchmark,
+        cl_env=cl_env,
+        cl_train_size=cl_train_size,
+        cl_eval_size=cl_eval_size,
+        seed=seed,
+    )
+    cache_dir_path = Path(cache_dir) if cache_dir else None
+    skills_dir_path = Path(skills_dir)
+
+    memory: list[str] = []
+    trial_records: list[dict[str, Any]] = []
+    best_score = -1.0
+    best_trial = 0
+    early_stopped = False
+    task_key = adapter.task_key_for_episode(pool, ep)
+    task_prompt_recorded = ""
+
+    for trial in range(1, num_trials + 1):
+        extra_prompt = build_extra_prompt(base_prompt, memory, memory_window)
+        results = run_episodes_for_prompt(
+            benchmark=benchmark,
+            pool=pool,
+            episode_indices=[ep],
+            extra_prompt=extra_prompt,
+            max_turns=max_turns,
+            skills_dir=skills_dir_path,
+            max_workers=1,
+            cache_dir=cache_dir_path,
+            cl_env=cl_env,
+            cl_train_size=cl_train_size,
+            cl_eval_size=cl_eval_size,
+            seed=seed,
+            adapter=adapter,
+        )
+        result = results[0]
+        task_prompt_recorded = result.task_prompt
+        trial_records.append({
+            "trial": trial,
+            "extra_prompt": extra_prompt,
+            "score": result.score,
+            "status_line": result.status_line,
+            "evidence": result.evidence,
+            "tool_call_count": result.tool_call_count,
+            "trace_summary": result.trace_summary,
+            "final_response": result.final_response,
+            "memory_at_trial_start": list(memory),
+        })
+
+        if result.score > best_score:
+            best_score = result.score
+            best_trial = trial
+
+        if result.score >= success_threshold:
+            early_stopped = True
+            break
+
+        if trial < num_trials:
+            try:
+                reflection = call_reflection_llm(
+                    task_prompt=result.task_prompt,
+                    trace_summary=result.trace_summary,
+                    score=result.score,
+                    status_line=result.status_line,
+                    model=reflection_model,
+                    max_tokens=reflection_max_tokens,
+                )
+            except Exception as exc:
+                reflection = ""
+                trial_records[-1]["reflection_error"] = str(exc)[:240]
+            memory.append(reflection)
+
+    return {
+        "episode_index": ep,
+        "task_key": task_key,
+        "task_prompt": task_prompt_recorded,
+        "best_score": best_score,
+        "best_trial": best_trial,
+        "early_stopped": early_stopped,
+        "num_trials_run": len(trial_records),
+        "final_memory": memory,
+        "trials": trial_records,
+    }
 
 
 def build_extra_prompt(base_prompt: str, memory: list[str], window: int) -> str:
@@ -228,14 +367,7 @@ def main() -> None:
     episodes_dir = run_dir / "episodes"
     episodes_dir.mkdir(parents=True, exist_ok=True)
 
-    adapter = make_adapter(
-        args.benchmark,
-        cl_env=args.clwebbench_env,
-        cl_train_size=args.cl_train_size,
-        cl_eval_size=args.cl_eval_size,
-        seed=args.seed,
-    )
-    validation_pool, validation_episodes, test_episodes = resolve_eval_split(args)
+    cache_dir = args.cache_dir if args.cache_dir is not None else run_dir / "episode_cache"
 
     base_prompt = load_initial_prompt(args)
     (run_dir / "default_prompt.txt").write_text(base_prompt, encoding="utf-8")
@@ -244,10 +376,8 @@ def main() -> None:
 
     config = {
         "benchmark": args.benchmark,
-        "pool": validation_pool,
+        "pool": args.pool,
         "eval_episodes": args.eval_episodes,
-        "validation_episodes": validation_episodes,
-        "test_episodes": test_episodes,
         "num_trials": args.num_trials,
         "memory_window": args.memory_window,
         "max_turns": args.max_turns,
@@ -255,222 +385,138 @@ def main() -> None:
         "reflection_engine": reflection_model,
         "seed": args.seed,
         "default_prompt": base_prompt,
+        "task_max_workers": args.task_max_workers,
+        "cache_dir": str(cache_dir),
     }
     print(f"Benchmark        : {args.benchmark}")
-    if test_episodes > 0:
-        print(f"Validation/Test  : {validation_episodes}/{test_episodes}")
-    else:
-        print(f"Eval episodes    : {validation_episodes}")
+    print(f"Pool             : {args.pool}")
+    print(f"Eval episodes    : {args.eval_episodes}")
     print(f"Trials per task  : {args.num_trials}")
     print(f"Memory window    : {args.memory_window}")
     print(f"Max turns        : {args.max_turns}")
+    print(f"Task workers     : {args.task_max_workers}")
+    print(f"Cache dir        : {cache_dir}")
     print(f"Reflection model : {reflection_model}")
     print(f"Run dir          : {run_dir}")
     print("")
 
-    episodes_records: list[dict[str, Any]] = []
-    best_scores: list[float] = []
-
-    for ep in range(1, validation_episodes + 1):
-        memory: list[str] = []
-        trial_records: list[dict[str, Any]] = []
-        best_score = -1.0
-        best_trial = 0
-        early_stopped = False
-        task_key = adapter.task_key_for_episode(validation_pool, ep)
-        task_prompt_recorded = ""
-
-        for trial in range(1, args.num_trials + 1):
-            extra_prompt = build_extra_prompt(base_prompt, memory, args.memory_window)
-            result = adapter.run_episode(
-                pool=validation_pool,
-                episode_index=ep,
-                extra_prompt=extra_prompt,
-                max_turns=args.max_turns,
-                skills_dir=empty_skills_dir,
-            )
-            print_trial_line("trial", ep, trial, result)
-            task_prompt_recorded = result.task_prompt
-            trial_records.append({
-                "trial": trial,
-                "extra_prompt": extra_prompt,
-                "score": result.score,
-                "status_line": result.status_line,
-                "evidence": result.evidence,
-                "tool_call_count": result.tool_call_count,
-                "trace_summary": result.trace_summary,
-                "final_response": result.final_response,
-                "memory_at_trial_start": list(memory),
-            })
-
-            if result.score > best_score:
-                best_score = result.score
-                best_trial = trial
-
-            if result.score >= args.success_threshold:
-                early_stopped = True
-                break
-
-            if trial < args.num_trials:
-                # Catch reflection LLM failures so one transient API hiccup doesn't
-                # abort the whole benchmark. Empty reflection is filtered out by
-                # build_extra_prompt on the next trial.
-                try:
-                    reflection = call_reflection_llm(
-                        task_prompt=result.task_prompt,
-                        trace_summary=result.trace_summary,
-                        score=result.score,
-                        status_line=result.status_line,
-                        model=reflection_model,
-                        max_tokens=args.reflection_max_tokens,
-                    )
-                except Exception as exc:
-                    print(f"  reflection-{trial}: LLM call failed ({exc}); using empty reflection.")
-                    reflection = ""
-                memory.append(reflection)
-                preview = reflection[:160] + ("..." if len(reflection) > 160 else "")
-                print(f"  reflection-{trial}: {preview if reflection else '(empty)'}")
-
-        episode_record = {
-            "episode_index": ep,
-            "task_key": task_key,
-            "task_prompt": task_prompt_recorded,
-            "best_score": best_score,
-            "best_trial": best_trial,
-            "early_stopped": early_stopped,
-            "num_trials_run": len(trial_records),
-            "final_memory": memory,
-            "trials": trial_records,
-        }
-        episodes_records.append(episode_record)
-        best_scores.append(best_score)
-
+    # Resume: skip episodes that already have a complete record on disk.
+    episodes_records_by_ep: dict[int, dict[str, Any]] = {}
+    todo_eps: list[int] = []
+    for ep in range(1, args.eval_episodes + 1):
         ep_path = episodes_dir / f"episode_{ep:03d}.json"
+        if ep_path.exists():
+            try:
+                rec = json.loads(ep_path.read_text(encoding="utf-8"))
+                if "best_score" in rec and "trials" in rec:
+                    episodes_records_by_ep[ep] = rec
+                    continue
+            except Exception:
+                pass
+        todo_eps.append(ep)
+
+    if episodes_records_by_ep:
+        print(
+            f"Resume: {len(episodes_records_by_ep)} cached episode(s) found, "
+            f"{len(todo_eps)} remaining."
+        )
+
+    def handle_episode_record(ep_record: dict[str, Any]) -> None:
+        ep_idx = ep_record["episode_index"]
+        episodes_records_by_ep[ep_idx] = ep_record
+        ep_path = episodes_dir / f"episode_{ep_idx:03d}.json"
         ep_path.write_text(
-            json.dumps(episode_record, ensure_ascii=False, indent=2),
-            encoding="utf-8",
+            json.dumps(ep_record, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         print(
-            f"  episode {ep} done: best_trial={best_trial} best_score={best_score:.4f} "
-            f"early_stopped={early_stopped}\n"
+            f"  episode {ep_idx} done: best_trial={ep_record['best_trial']} "
+            f"best_score={ep_record['best_score']:.4f} "
+            f"early_stopped={ep_record['early_stopped']}"
         )
-
-        # Snapshot results.json after each episode for resume-friendliness
+        # Snapshot results.json after every completion for resume-friendliness.
+        ordered = [episodes_records_by_ep[i] for i in sorted(episodes_records_by_ep)]
+        scores = [r["best_score"] for r in ordered]
         snapshot = {
             "config": config,
-            "episodes": episodes_records,
+            "episodes": ordered,
             "summary": {
-                "completed_episodes": ep,
-                "mean_best_score": mean(best_scores) if best_scores else 0.0,
-                "eval_pool": validation_pool,
+                "completed_episodes": len(ordered),
+                "mean_best_score": mean(scores) if scores else 0.0,
             },
         }
         (run_dir / "results.json").write_text(
-            json.dumps(snapshot, ensure_ascii=False, indent=2),
-            encoding="utf-8",
+            json.dumps(snapshot, ensure_ascii=False, indent=2), encoding="utf-8"
         )
 
-    test_records: list[dict[str, Any]] = []
-    test_scores: list[float] = []
-    if test_episodes > 0:
-        print("")
-        print(f"Running test split on {test_episodes} episode(s)")
-        for ep in range(1, test_episodes + 1):
-            memory = []
-            trial_records = []
-            best_score = -1.0
-            best_trial = 0
-            early_stopped = False
-            task_key = adapter.task_key_for_episode("test", ep)
-            task_prompt_recorded = ""
+    worker_kwargs = dict(
+        benchmark=args.benchmark,
+        pool=args.pool,
+        base_prompt=base_prompt,
+        num_trials=args.num_trials,
+        memory_window=args.memory_window,
+        max_turns=args.max_turns,
+        success_threshold=args.success_threshold,
+        reflection_model=reflection_model,
+        reflection_max_tokens=args.reflection_max_tokens,
+        skills_dir=str(empty_skills_dir),
+        cache_dir=str(cache_dir),
+        cl_env=args.clwebbench_env,
+        cl_train_size=args.cl_train_size,
+        cl_eval_size=args.cl_eval_size,
+        seed=args.seed,
+    )
 
-            for trial in range(1, args.num_trials + 1):
-                extra_prompt = build_extra_prompt(base_prompt, memory, args.memory_window)
-                result = adapter.run_episode(
-                    pool="test",
-                    episode_index=ep,
-                    extra_prompt=extra_prompt,
-                    max_turns=args.max_turns,
-                    skills_dir=empty_skills_dir,
-                )
-                print_trial_line("test", ep, trial, result)
-                task_prompt_recorded = result.task_prompt
-                trial_records.append({
-                    "trial": trial,
-                    "extra_prompt": extra_prompt,
-                    "score": result.score,
-                    "status_line": result.status_line,
-                    "evidence": result.evidence,
-                    "tool_call_count": result.tool_call_count,
-                    "trace_summary": result.trace_summary,
-                    "final_response": result.final_response,
-                    "memory_at_trial_start": list(memory),
-                })
-
-                if result.score > best_score:
-                    best_score = result.score
-                    best_trial = trial
-
-                if result.score >= args.success_threshold:
-                    early_stopped = True
-                    break
-
-                if trial < args.num_trials:
+    if todo_eps:
+        if args.task_max_workers <= 1:
+            for ep in todo_eps:
+                ep_record = _run_one_task(ep=ep, **worker_kwargs)
+                handle_episode_record(ep_record)
+        else:
+            ctx = multiprocessing.get_context("spawn")
+            with concurrent.futures.ProcessPoolExecutor(
+                max_workers=args.task_max_workers, mp_context=ctx
+            ) as executor:
+                futures = {
+                    executor.submit(_run_one_task, ep=ep, **worker_kwargs): ep
+                    for ep in todo_eps
+                }
+                for fut in concurrent.futures.as_completed(futures):
+                    ep_idx = futures[fut]
                     try:
-                        reflection = call_reflection_llm(
-                            task_prompt=result.task_prompt,
-                            trace_summary=result.trace_summary,
-                            score=result.score,
-                            status_line=result.status_line,
-                            model=reflection_model,
-                            max_tokens=args.reflection_max_tokens,
-                        )
+                        ep_record = fut.result()
                     except Exception as exc:
-                        print(f"  test-reflection-{trial}: LLM call failed ({exc}); using empty reflection.")
-                        reflection = ""
-                    memory.append(reflection)
-                    preview = reflection[:160] + ("..." if len(reflection) > 160 else "")
-                    print(f"  test-reflection-{trial}: {preview if reflection else '(empty)'}")
+                        print(
+                            f"  episode {ep_idx} FAILED: {str(exc)[:200]}; "
+                            "writing stub record."
+                        )
+                        ep_record = {
+                            "episode_index": ep_idx,
+                            "task_key": f"unknown_ep_{ep_idx}",
+                            "task_prompt": "",
+                            "best_score": 0.0,
+                            "best_trial": 0,
+                            "early_stopped": False,
+                            "num_trials_run": 0,
+                            "final_memory": [],
+                            "trials": [],
+                            "_error": str(exc)[:1000],
+                        }
+                    handle_episode_record(ep_record)
 
-            episode_record = {
-                "episode_index": ep,
-                "task_key": task_key,
-                "task_prompt": task_prompt_recorded,
-                "best_score": best_score,
-                "best_trial": best_trial,
-                "early_stopped": early_stopped,
-                "num_trials_run": len(trial_records),
-                "final_memory": memory,
-                "trials": trial_records,
-            }
-            test_records.append(episode_record)
-            test_scores.append(best_score)
-            print(
-                f"  test episode {ep} done: best_trial={best_trial} best_score={best_score:.4f} "
-                f"early_stopped={early_stopped}\n"
-            )
+    final_records = [episodes_records_by_ep[i] for i in sorted(episodes_records_by_ep)]
+    best_scores = [r["best_score"] for r in final_records]
 
     print("Finished.")
     if best_scores:
-        if test_episodes > 0:
-            print(f"Validation mean best score: {mean(best_scores):.4f} over {len(best_scores)} episodes")
-        else:
-            print(f"Mean best score: {mean(best_scores):.4f} over {len(best_scores)} episodes")
-    if test_scores:
-        print(f"Test mean best score: {mean(test_scores):.4f} over {len(test_scores)} episodes")
-    summary = {
-        "eval_pool": validation_pool,
-        "mean_best_score": mean(best_scores) if best_scores else 0.0,
-        "validation_mean_best_score": mean(best_scores) if best_scores else 0.0,
-        "validation_episodes_completed": len(best_scores),
-        "test_mean_best_score": mean(test_scores) if test_scores else None,
-        "test_episodes_completed": len(test_scores),
-    }
+        print(f"Mean best score: {mean(best_scores):.4f} over {len(best_scores)} episodes")
     results = {
         "config": config,
-        "episodes": episodes_records,
-        "test_episodes": test_records,
-        "summary": summary,
+        "episodes": final_records,
+        "summary": {
+            "pool": args.pool,
+            "completed_episodes": len(final_records),
+            "mean_best_score": mean(best_scores) if best_scores else 0.0,
+        },
     }
     (run_dir / "results.json").write_text(
         json.dumps(results, ensure_ascii=False, indent=2),

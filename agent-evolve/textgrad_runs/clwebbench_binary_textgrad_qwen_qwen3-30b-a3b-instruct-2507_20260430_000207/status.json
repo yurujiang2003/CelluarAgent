@@ -1,8 +1,0 @@
-{
-  "phase": "finished",
-  "step": 4,
-  "best_eval_mean": 0.0,
-  "current_prompt_preview": "Read the action schema carefully, submit strict JSON only, and ensure the response matches the required state keys for the current environment.",
-  "total_duration_sec": 23113.632,
-  "run_dir": "/Users/yurujiang/Desktop/newest/CelluarAgent/agent-evolve/textgrad_runs/clwebbench_binary_textgrad_qwen_qwen3-30b-a3b-instruct-2507_20260430_000207"
-}

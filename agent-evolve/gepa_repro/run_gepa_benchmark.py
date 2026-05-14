@@ -23,7 +23,13 @@ if str(AGENT_EVOLVE_ROOT) not in sys.path:
 if str(GEPA_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(GEPA_ROOT / "src"))
 
-from gepa_repro.benchmark_adapters import BenchmarkExample, EpisodeResult, build_examples, make_adapter
+from gepa_repro.benchmark_adapters import (
+    BenchmarkExample,
+    EpisodeResult,
+    build_examples,
+    make_adapter,
+    run_episodes_for_prompt,
+)
 
 
 DEFAULT_PROMPTS = {
@@ -43,6 +49,12 @@ DEFAULT_PROMPTS = {
         "Follow the requested JSON schema strictly, avoid extra commentary, and make sure the final "
         "submitted state matches the environment's expected keys."
     ),
+    "ifbench": (
+        "Read every constraint in the prompt's instruction list before composing, satisfy each one "
+        "literally (the verifier is deterministic Python — exact word counts, keyword presence, "
+        "character-level format), and submit ONLY the answer text via env_step(answer=...) with no "
+        "preamble, code fences, or markdown decoration."
+    ),
 }
 
 OBJECTIVES = {
@@ -50,6 +62,7 @@ OBJECTIVES = {
     "terminal_bench": "Optimize an agent instruction so the agent completes more Terminal-Bench tasks successfully.",
     "swebench": "Optimize an agent instruction so the agent resolves more SWE-Bench issues with correct patches.",
     "clwebbench": "Optimize an agent instruction so the agent achieves higher CLWebBench rewards with valid JSON actions.",
+    "ifbench": "Optimize an agent instruction so the agent satisfies more per-constraint IFBench checks (prompt-level loose accuracy).",
 }
 
 BACKGROUNDS = {
@@ -69,6 +82,13 @@ BACKGROUNDS = {
         "The agent reads a task description and must submit a JSON state/action. "
         "Good instructions improve schema compliance and reward-targeted decision making."
     ),
+    "ifbench": (
+        "Each IFBench item is a single-turn instruction-following task: the prompt lists multiple "
+        "constraints (word counts, keyword presence, formatting rules) verified deterministically by "
+        "Python. The agent submits ONE response via env_step(answer=...) — only that string is graded; "
+        "any extra preamble or markdown breaks character-level constraints. Good instructions improve "
+        "per-constraint compliance and discourage decorative output."
+    ),
 }
 
 
@@ -76,7 +96,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Standalone GEPA-style prompt optimization for agent-evolve benchmarks.",
     )
-    parser.add_argument("--benchmark", required=True, choices=["omni_math", "terminal_bench", "swebench", "clwebbench"])
+    parser.add_argument("--benchmark", required=True, choices=["omni_math", "terminal_bench", "swebench", "clwebbench", "ifbench", "ifeval", "alpaca_eval", "alpaca_eval_2"])
     parser.add_argument("--reflection-lm", default="openrouter-direct")
     parser.add_argument("--train-episodes", type=int, default=8)
     parser.add_argument("--eval-episodes", type=int, default=4)
@@ -85,7 +105,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--omni-validation-episodes", type=int, default=10)
     parser.add_argument("--max-metric-calls", type=int, default=48)
     parser.add_argument("--reflection-minibatch-size", type=int, default=2)
-    parser.add_argument("--max-workers", type=int, default=8)
+    parser.add_argument("--max-workers", type=int, default=8,
+                        help="Workers for the GEPA optimizer's internal metric loop. "
+                             "Forced to 1 for SWE-Bench (the GEPA library uses an "
+                             "in-process executor that cannot share a SWEBenchEnvironment).")
+    parser.add_argument(
+        "--external-eval-max-workers", type=int, default=1,
+        help="Workers used outside GEPA's core, for the wrapper's "
+             "baseline_eval / optimized_eval / test_runs evaluations of a "
+             "single candidate prompt across many episodes. Default 1; "
+             "increase to parallelise SWE-Bench (each worker spawns its own "
+             "Docker session, so this is safe).",
+    )
     parser.add_argument("--max-turns", type=int, default=20)
     parser.add_argument("--run-dir", type=Path, default=AGENT_EVOLVE_ROOT / "gepa_runs")
     parser.add_argument("--run-name", default=None)
@@ -95,6 +126,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--cl-train-size", type=int, default=50)
     parser.add_argument("--cl-eval-size", type=int, default=20)
     parser.add_argument("--skip-perfect-score", action="store_true")
+    parser.add_argument(
+        "--cache-dir", type=Path, default=None,
+        help="Per-(pool, episode, prompt+max_turns) JSON cache directory. "
+             "Used by the wrapper's external evaluations (baseline / optimized / "
+             "test). Defaults to <run_dir>/episode_cache so re-running the script "
+             "skips already-completed wrapper-level rollouts (resume).",
+    )
     return parser.parse_args()
 
 
@@ -143,22 +181,55 @@ def result_to_side_info(result: EpisodeResult, prompt: str, example: BenchmarkEx
 
 def evaluate_candidate_on_examples(
     *,
+    benchmark: str,
     adapter: Any,
     prompt: str,
     examples: list[BenchmarkExample],
     max_turns: int,
     skills_dir: Path,
+    max_workers: int = 1,
+    cache_dir: Path | None = None,
+    cl_env: str = "shopping",
+    cl_train_size: int = 50,
+    cl_eval_size: int = 20,
+    seed: int = 42,
 ) -> list[EpisodeResult]:
-    return [
-        adapter.run_episode(
-            pool=example.pool,
-            episode_index=example.episode_index,
+    """Evaluate a single candidate prompt across a list of benchmark examples.
+
+    All examples in the list share a single prompt; episodes are independent
+    so a process pool can dispatch them in parallel. We group by ``pool`` so
+    each batch goes through the cache + parallel helper for one pool at a
+    time (different pools have different env overrides).
+    """
+    if not examples:
+        return []
+    by_pool: dict[str, list[BenchmarkExample]] = {}
+    order: dict[tuple[str, int], int] = {}
+    for idx, ex in enumerate(examples):
+        order[(ex.pool, ex.episode_index)] = idx
+        by_pool.setdefault(ex.pool, []).append(ex)
+
+    out: list[EpisodeResult | None] = [None] * len(examples)
+    for pool, group in by_pool.items():
+        results = run_episodes_for_prompt(
+            benchmark=benchmark,
+            pool=pool,
+            episode_indices=[ex.episode_index for ex in group],
             extra_prompt=prompt,
             max_turns=max_turns,
             skills_dir=skills_dir,
+            max_workers=max_workers,
+            cache_dir=cache_dir,
+            cl_env=cl_env,
+            cl_train_size=cl_train_size,
+            cl_eval_size=cl_eval_size,
+            seed=seed,
+            adapter=adapter,
         )
-        for example in examples
-    ]
+        for r in results:
+            out[order[(r.pool, r.episode_index)]] = r
+    # All slots should be filled at this point.
+    return [r for r in out if r is not None]
 
 
 def mean_score(results: list[EpisodeResult]) -> float:
@@ -252,6 +323,8 @@ def main() -> None:
     empty_skills_dir = run_dir / "empty_skills"
     empty_skills_dir.mkdir(parents=True, exist_ok=True)
 
+    cache_dir = args.cache_dir if args.cache_dir is not None else run_dir / "episode_cache"
+
     adapter = make_adapter(
         args.benchmark,
         cl_env=args.clwebbench_env,
@@ -277,25 +350,48 @@ def main() -> None:
         print(f"Eval episodes         : {args.eval_episodes}")
     print(f"Reflection minibatch  : {args.reflection_minibatch_size}")
     print(f"Max metric calls      : {args.max_metric_calls}")
+    print(f"External eval workers : {args.external_eval_max_workers}")
+    print(f"Cache dir             : {cache_dir}")
     print("")
 
     def evaluator(candidate: str, example: BenchmarkExample) -> tuple[float, dict[str, Any]]:
-        result = adapter.run_episode(
+        # GEPA's internal metric loop calls this for each (candidate, example).
+        # We must use the in-process adapter (cannot fork inside the GEPA
+        # callback loop because GEPA already controls its own concurrency).
+        # The cache is consulted so a resumed run skips already-scored
+        # (candidate, example) pairs created in earlier runs.
+        results = run_episodes_for_prompt(
+            benchmark=args.benchmark,
             pool=example.pool,
-            episode_index=example.episode_index,
+            episode_indices=[example.episode_index],
             extra_prompt=candidate,
             max_turns=args.max_turns,
             skills_dir=empty_skills_dir,
+            max_workers=1,
+            cache_dir=cache_dir,
+            cl_env=args.clwebbench_env,
+            cl_train_size=args.cl_train_size,
+            cl_eval_size=args.cl_eval_size,
+            seed=args.seed,
+            adapter=adapter,
         )
+        result = results[0]
         oa.log(result.trace_summary)
         return result.score, result_to_side_info(result, candidate, example)
 
     baseline_eval = evaluate_candidate_on_examples(
+        benchmark=args.benchmark,
         adapter=adapter,
         prompt=initial_prompt,
         examples=valset,
         max_turns=args.max_turns,
         skills_dir=empty_skills_dir,
+        max_workers=args.external_eval_max_workers,
+        cache_dir=cache_dir,
+        cl_env=args.clwebbench_env,
+        cl_train_size=args.cl_train_size,
+        cl_eval_size=args.cl_eval_size,
+        seed=args.seed,
     )
     baseline_eval_mean = mean_score(baseline_eval)
     for result in baseline_eval:
@@ -350,11 +446,18 @@ def main() -> None:
 
     best_prompt = result.best_candidate
     optimized_eval = evaluate_candidate_on_examples(
+        benchmark=args.benchmark,
         adapter=adapter,
         prompt=best_prompt,
         examples=valset,
         max_turns=args.max_turns,
         skills_dir=empty_skills_dir,
+        max_workers=args.external_eval_max_workers,
+        cache_dir=cache_dir,
+        cl_env=args.clwebbench_env,
+        cl_train_size=args.cl_train_size,
+        cl_eval_size=args.cl_eval_size,
+        seed=args.seed,
     )
     optimized_eval_mean = mean_score(optimized_eval)
     for result_item in optimized_eval:
@@ -385,11 +488,18 @@ def main() -> None:
         )
         for label, prompt, validation_score in selected_candidates:
             test_results = evaluate_candidate_on_examples(
+                benchmark=args.benchmark,
                 adapter=adapter,
                 prompt=prompt,
                 examples=testset,
                 max_turns=args.max_turns,
                 skills_dir=empty_skills_dir,
+                max_workers=args.external_eval_max_workers,
+                cache_dir=cache_dir,
+                cl_env=args.clwebbench_env,
+                cl_train_size=args.cl_train_size,
+                cl_eval_size=args.cl_eval_size,
+                seed=args.seed,
             )
             test_mean = mean_score(test_results)
             for result_item in test_results:

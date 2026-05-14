@@ -1,16 +1,19 @@
 from __future__ import annotations
 
 import atexit
+import concurrent.futures
+import hashlib
 import json
+import multiprocessing
 import os
 import random
 import subprocess
 import sys
 import threading
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Iterable, Iterator
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -140,6 +143,47 @@ def _reset_thread_held_after_fork() -> None:
 # platforms without os.register_at_fork (e.g., Windows).
 if hasattr(os, "register_at_fork"):
     os.register_at_fork(after_in_child=_reset_thread_held_after_fork)
+
+
+def _episode_cache_path(
+    cache_dir: Path,
+    *,
+    benchmark: str,
+    pool: str,
+    episode_index: int,
+    extra_prompt: str,
+    max_turns: int,
+) -> Path:
+    """Stable cache filename keyed by (pool, episode, prompt+max_turns).
+
+    Hashing the (extra_prompt, max_turns) tuple ensures that episodes re-runs
+    after a prompt update do *not* hit a stale cache entry. The filename
+    embeds the integer episode index for human readability.
+    """
+    payload = json.dumps(
+        {"prompt": extra_prompt, "max_turns": max_turns},
+        ensure_ascii=False,
+        sort_keys=True,
+    ).encode("utf-8")
+    digest = hashlib.sha256(payload).hexdigest()[:16]
+    return cache_dir / benchmark / pool / f"ep{episode_index:04d}_p{digest}.json"
+
+
+def _load_cached_episode(path: Path) -> EpisodeResult | None:
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return EpisodeResult(**data)
+    except Exception:
+        return None
+
+
+def _save_cached_episode(path: Path, result: EpisodeResult) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(asdict(result), ensure_ascii=False), encoding="utf-8")
+    tmp.replace(path)
 
 
 @contextmanager
@@ -522,6 +566,313 @@ class OmniMathAdapter(BenchmarkAdapter):
         return f"omni_math:test:{sample_index}"
 
 
+class IFBenchAdapter(BenchmarkAdapter):
+    """IFBench (Allen AI) — single-turn instruction following.
+
+    Uses three explicit data files produced by
+    ``environment/tasks/ifbench/scripts/prepare_ifbench_dataset.py``:
+
+    - ``ifbench_train.jsonl``  (100 prompts) — DE / Reflexion / TextGrad / GEPA train pool
+    - ``ifbench_val.jsonl``    ( 15 prompts) — small-val for prompt selection
+    - ``ifbench_test.jsonl``   ( 35 prompts) — held-out final-test pool
+
+    Because the val and test pools live in **separate** files (just
+    like SWE-Bench), ``_effective_episode_index`` returns the
+    pool-relative index unchanged — no ``_full_test_size`` shifting
+    needed. ``full`` and ``eval`` route to the deduped ``ifbench_full``
+    pool (300 prompts) so callers that want the whole upstream set
+    (e.g. cross-checking against the IFBench paper) can still get it.
+    """
+
+    name = "ifbench"
+
+    _SUPPORTED_SPLITS = {"train", "val", "test", "full"}
+
+    _POOL_MAP = {
+        "train": "train",
+        "val": "val",
+        "test": "test",
+        "full": "full",
+        "eval": "test",
+    }
+
+    def __init__(self, data_dir: Path | None = None) -> None:
+        self.data_dir = data_dir or (AGENT_EVOLVE_ROOT / "environment/tasks/ifbench/dataset")
+        # Lazy per-split prompt-key cache so ``task_key_for_episode``
+        # can return the upstream IFBench ``key`` instead of the
+        # opaque ``ifbench:<split>``. The episode_cache filename
+        # tracks (pool, ep, prompt+max_turns) already, so a stable
+        # human-readable key is just diagnostic — it shows up in the
+        # baseline-runner result JSONs and helps cross-reference
+        # against the IFBench paper's per-instruction tables.
+        self._key_cache: dict[str, list[str]] = {}
+
+    def _resolve_split(self, pool: str) -> str:
+        resolved = self._POOL_MAP.get(pool, pool)
+        if resolved not in self._SUPPORTED_SPLITS:
+            supported = ", ".join(sorted(self._SUPPORTED_SPLITS))
+            raise ValueError(
+                f"IFBenchAdapter: pool {pool!r} resolved to {resolved!r} which is not "
+                f"a supported IFBench split ({supported}). Pass a concrete split or "
+                f"set IFBENCH_SPLIT in the environment."
+            )
+        return resolved
+
+    def env_for_pool(self, pool: str) -> dict[str, str | None]:
+        split = self._resolve_split(pool)
+        return {
+            "IFBENCH_SPLIT": split,
+            # Reset shuffle/seed so the rollout is deterministic per
+            # episode_index — Reflexion's trial loop and EvoPrompt's
+            # fitness sampling both rely on (pool, episode_index)
+            # mapping back to the same prompt across rollouts.
+            "IFBENCH_SHUFFLE": "0",
+        }
+
+    def task_for_episode(self, pool: str, episode_index: int) -> str:
+        return f"ifbench:{self._resolve_split(pool)}"
+
+    def _load_keys(self, split: str) -> list[str]:
+        if split in self._key_cache:
+            return self._key_cache[split]
+        candidates = [
+            self.data_dir / f"ifbench_{split}.jsonl",
+            self.data_dir / f"{split}.jsonl",
+        ]
+        if split == "full":
+            candidates.append(self.data_dir / "ifbench_full.jsonl")
+            candidates.append(self.data_dir / "ifbench_upstream.jsonl")
+        keys: list[str] = []
+        for path in candidates:
+            if not path.exists():
+                continue
+            try:
+                with open(path, encoding="utf-8") as f:
+                    for line in f:
+                        line = line.strip()
+                        if not line:
+                            continue
+                        row = json.loads(line)
+                        raw = row.get("key")
+                        keys.append(str(raw) if raw not in (None, "") else f"idx_{len(keys)}")
+                break
+            except Exception:
+                # Cache failure is non-fatal — fall back to opaque keys.
+                break
+        self._key_cache[split] = keys
+        return keys
+
+    def task_key_for_episode(self, pool: str, episode_index: int) -> str:
+        split = self._resolve_split(pool)
+        keys = self._load_keys(split)
+        if not keys:
+            return f"ifbench:{split}:{episode_index}"
+        # Episode indices are 1-based per the framework convention.
+        return f"ifbench:{split}:{keys[(episode_index - 1) % len(keys)]}"
+
+    def _effective_episode_index(self, pool: str, episode_index: int) -> int:
+        # IFBench has separate per-split data files (not a single test
+        # pool to sub-split), so the env's episode_index is already
+        # pool-relative — no shift needed.
+        return episode_index
+
+
+class IFEvalAdapter(BenchmarkAdapter):
+    """IFEval (Google) — single-turn instruction following.
+
+    Sister adapter to ``IFBenchAdapter``: identical structure, just
+    different vendored verifier (``ifeval_lib`` vs ``ifbench_lib``)
+    and a different upstream prompt set. Used primarily as the OOD
+    target for IFBench-evolved skills (instruction following with
+    constraint families the agent never trained against).
+
+    Files (produced by
+    ``environment/tasks/ifeval/scripts/prepare_ifeval_dataset.py``):
+    - ``ifeval_train.jsonl``  (200 prompts) — exists for symmetry with
+      the rest of the framework so the five baseline runners can use
+      IFEval too; the OOD eval scripts only ever read ``test``.
+    - ``ifeval_val.jsonl``    ( 50 prompts)
+    - ``ifeval_test.jsonl``   (100 prompts) — held-out OOD pool
+                                              (seed=12345).
+    - ``ifeval_full.jsonl``   (541 prompts) — entire upstream pool.
+    """
+
+    name = "ifeval"
+
+    _SUPPORTED_SPLITS = {"train", "val", "test", "full"}
+    _POOL_MAP = {
+        "train": "train",
+        "val": "val",
+        "test": "test",
+        "full": "full",
+        "eval": "test",
+    }
+
+    def __init__(self, data_dir: Path | None = None) -> None:
+        self.data_dir = data_dir or (AGENT_EVOLVE_ROOT / "environment/tasks/ifeval/dataset")
+        self._key_cache: dict[str, list[str]] = {}
+
+    def _resolve_split(self, pool: str) -> str:
+        resolved = self._POOL_MAP.get(pool, pool)
+        if resolved not in self._SUPPORTED_SPLITS:
+            supported = ", ".join(sorted(self._SUPPORTED_SPLITS))
+            raise ValueError(
+                f"IFEvalAdapter: pool {pool!r} resolved to {resolved!r} which is not "
+                f"a supported IFEval split ({supported}). Pass a concrete split or "
+                f"set IFEVAL_SPLIT in the environment."
+            )
+        return resolved
+
+    def env_for_pool(self, pool: str) -> dict[str, str | None]:
+        split = self._resolve_split(pool)
+        return {
+            "IFEVAL_SPLIT": split,
+            "IFEVAL_SHUFFLE": "0",
+        }
+
+    def task_for_episode(self, pool: str, episode_index: int) -> str:
+        return f"ifeval:{self._resolve_split(pool)}"
+
+    def _load_keys(self, split: str) -> list[str]:
+        if split in self._key_cache:
+            return self._key_cache[split]
+        candidates = [
+            self.data_dir / f"ifeval_{split}.jsonl",
+            self.data_dir / f"{split}.jsonl",
+        ]
+        if split == "full":
+            candidates.append(self.data_dir / "ifeval_full.jsonl")
+            candidates.append(self.data_dir / "ifeval_upstream.jsonl")
+        keys: list[str] = []
+        for path in candidates:
+            if not path.exists():
+                continue
+            try:
+                with open(path, encoding="utf-8") as f:
+                    for line in f:
+                        line = line.strip()
+                        if not line:
+                            continue
+                        row = json.loads(line)
+                        raw = row.get("key")
+                        keys.append(str(raw) if raw not in (None, "") else f"idx_{len(keys)}")
+                break
+            except Exception:
+                break
+        self._key_cache[split] = keys
+        return keys
+
+    def task_key_for_episode(self, pool: str, episode_index: int) -> str:
+        split = self._resolve_split(pool)
+        keys = self._load_keys(split)
+        if not keys:
+            return f"ifeval:{split}:{episode_index}"
+        return f"ifeval:{split}:{keys[(episode_index - 1) % len(keys)]}"
+
+    def _effective_episode_index(self, pool: str, episode_index: int) -> int:
+        return episode_index
+
+
+class _AlpacaEvalAdapterBase(BenchmarkAdapter):
+    """Shared logic for the two AlpacaEval variants.
+
+    Same pool↔file mapping policy as IFBench / IFEval (separate
+    train/val/test files produced by ``prepare_alpaca_eval_dataset.py``).
+    Subclasses pin the variant + the runtime task prefix.
+    """
+
+    _SUPPORTED_SPLITS = {"train", "val", "test", "full"}
+    _POOL_MAP = {
+        "train": "train",
+        "val": "val",
+        "test": "test",
+        "full": "full",
+        "eval": "test",
+    }
+    variant: str = ""  # subclass override: "alpaca_eval" or "alpaca_eval_2"
+
+    def __init__(self, data_dir: Path | None = None) -> None:
+        self.data_dir = data_dir or (
+            AGENT_EVOLVE_ROOT / "environment/tasks/alpaca_eval/dataset"
+        )
+        self._key_cache: dict[str, list[str]] = {}
+
+    def _resolve_split(self, pool: str) -> str:
+        resolved = self._POOL_MAP.get(pool, pool)
+        if resolved not in self._SUPPORTED_SPLITS:
+            supported = ", ".join(sorted(self._SUPPORTED_SPLITS))
+            raise ValueError(
+                f"{type(self).__name__}: pool {pool!r} resolved to {resolved!r} "
+                f"which is not a supported AlpacaEval split ({supported}). Pass a "
+                f"concrete split or set ALPACAEVAL_SPLIT in the environment."
+            )
+        return resolved
+
+    def env_for_pool(self, pool: str) -> dict[str, str | None]:
+        split = self._resolve_split(pool)
+        return {
+            "ALPACAEVAL_VARIANT": self.variant,
+            "ALPACAEVAL_SPLIT": split,
+            "ALPACAEVAL_SHUFFLE": "0",
+        }
+
+    def task_for_episode(self, pool: str, episode_index: int) -> str:
+        return f"{self.variant}:{self._resolve_split(pool)}"
+
+    def _load_keys(self, split: str) -> list[str]:
+        cache_key = f"{self.variant}:{split}"
+        if cache_key in self._key_cache:
+            return self._key_cache[cache_key]
+        candidates = [
+            self.data_dir / f"{self.variant}_{split}.jsonl",
+            self.data_dir / f"{split}.jsonl",
+        ]
+        if split == "full":
+            candidates.append(self.data_dir / f"{self.variant}_full.jsonl")
+        keys: list[str] = []
+        for path in candidates:
+            if not path.exists():
+                continue
+            try:
+                with open(path, encoding="utf-8") as f:
+                    for line in f:
+                        line = line.strip()
+                        if not line:
+                            continue
+                        row = json.loads(line)
+                        raw = row.get("id")
+                        keys.append(str(raw) if raw not in (None, "") else f"idx_{len(keys)}")
+                break
+            except Exception:
+                break
+        self._key_cache[cache_key] = keys
+        return keys
+
+    def task_key_for_episode(self, pool: str, episode_index: int) -> str:
+        split = self._resolve_split(pool)
+        keys = self._load_keys(split)
+        if not keys:
+            return f"{self.variant}:{split}:{episode_index}"
+        return f"{self.variant}:{split}:{keys[(episode_index - 1) % len(keys)]}"
+
+    def _effective_episode_index(self, pool: str, episode_index: int) -> int:
+        return episode_index
+
+
+class AlpacaEvalAdapter(_AlpacaEvalAdapterBase):
+    """AlpacaEval 1.0 — head-to-head vs. text-davinci-003."""
+
+    name = "alpaca_eval"
+    variant = "alpaca_eval"
+
+
+class AlpacaEval2Adapter(_AlpacaEvalAdapterBase):
+    """AlpacaEval 2.0 — head-to-head vs. gpt-4-1106-preview (much harder)."""
+
+    name = "alpaca_eval_2"
+    variant = "alpaca_eval_2"
+
+
 class TerminalBenchAdapter(BenchmarkAdapter):
     """Pool-aware Terminal-Bench adapter.
 
@@ -734,20 +1085,41 @@ class TerminalBenchAdapter(BenchmarkAdapter):
         return ids
 
 
-_SWEBENCH_CONTAINER_NAME_PREFIX = "agent-evolve-swebench"
+_SWEBENCH_CONTAINER_NAME_PREFIX_DEFAULT = "agent-evolve-swebench"
+
+
+def _swebench_container_filter() -> str:
+    """Container name prefix used by ``docker ps --filter name=...``.
+
+    Honors ``SWEBENCH_CONTAINER_PREFIX`` so per-launcher cleanup only kills
+    the launcher's own containers (set by baseline launchers in
+    ``_common.sh``). Falls back to the legacy global prefix when unset, for
+    backward compatibility with scripts that don't set the env var.
+    """
+    val = os.getenv("SWEBENCH_CONTAINER_PREFIX", "").strip()
+    return val or _SWEBENCH_CONTAINER_NAME_PREFIX_DEFAULT
 
 
 def _kill_orphan_swebench_containers() -> None:
     """Best-effort: kill any leftover ``agent-evolve-swebench-*`` containers.
 
     Mirrors ``main._cleanup_orphan_containers`` but lives here so the baseline
-    runners stay independent of ``main.py``. Runs on interpreter shutdown so
-    long Reflexion / EvoPrompt / GEPA runs don't leak Docker workers (which
-    otherwise idle until ``SWEBENCH_CONTAINER_TIMEOUT``, default 2h).
+    runners stay independent of ``main.py``. Used both as an ``atexit`` hook
+    (final safety net at script exit) and called explicitly between parallel
+    batches by :func:`run_episodes_for_prompt` to mirror the per-batch
+    cleanup that ``main._cleanup_orphan_containers`` performs in the main
+    framework's parallel pipeline.
+
+    Skipped in subprocess workers (multiprocessing pool children) because the
+    docker filter cannot tell sibling workers' containers apart from this
+    worker's; killing all of them would clobber concurrent rollouts. The
+    parent process is the only place that runs the cleanup.
     """
+    if multiprocessing.parent_process() is not None:
+        return
     try:
         ls = subprocess.run(
-            ["docker", "ps", "-q", "--filter", f"name={_SWEBENCH_CONTAINER_NAME_PREFIX}"],
+            ["docker", "ps", "-q", "--filter", f"name={_swebench_container_filter()}"],
             capture_output=True, text=True, timeout=10, check=False,
         )
         cids = ls.stdout.strip().splitlines()
@@ -760,6 +1132,19 @@ def _kill_orphan_swebench_containers() -> None:
         pass
 
 
+def cleanup_orphan_swebench_containers() -> None:
+    """Public alias for the orphan container reaper.
+
+    Safe to call from the parent process at any batch boundary. A no-op when
+    nothing is running, when called in a subprocess worker, or when the
+    benchmark is non-SWE-Bench (the docker filter matches by container name
+    prefix only). This is what baseline launchers and
+    :func:`run_episodes_for_prompt` use to mirror ``main.py``'s mid-run
+    container hygiene.
+    """
+    _kill_orphan_swebench_containers()
+
+
 class SWEBenchAdapter(BenchmarkAdapter):
     name = "swebench"
 
@@ -767,7 +1152,7 @@ class SWEBenchAdapter(BenchmarkAdapter):
     # Our swebench/data/ already exposes train / val / test / ood_test /
     # ood_val / retry as separate files, so we map abstract pool names onto
     # concrete files. ``eval`` is the legacy alias used by older callers and
-    # routes to ``val`` (the in-distribution validation file). ``full`` maps
+    # routes to ``val`` (or ``SWEBENCH_EVAL_POOL`` when set). ``full`` maps
     # to ``test`` because SWEBench has no combined val+test file.
     _DEFAULT_POOL_MAP = {
         "train": "train",
@@ -780,7 +1165,14 @@ class SWEBenchAdapter(BenchmarkAdapter):
     # Files actually shipped under ``swebench/data/``. Anything matching one of
     # these names is treated as a valid pool name and used verbatim, so callers
     # can also pass concrete names like ``ood_val`` directly.
-    _SUPPORTED_POOLS = {"train", "test", "val", "full", "ood_test", "ood_val", "retry"}
+    _SUPPORTED_POOLS = {
+        "train", "test", "val", "val_mini",
+        # New SWE-Bench rebalanced pools (val_small15 + val_test35 = original val).
+        # Files use bespoke names rather than the ``<pool>_instances.jsonl`` pattern,
+        # so the manifest entry must include a ``filename`` field (see env_for_pool).
+        "val_small15", "val_test35",
+        "full", "ood_test", "ood_val", "retry",
+    }
 
     def __init__(
         self,
@@ -802,7 +1194,10 @@ class SWEBenchAdapter(BenchmarkAdapter):
             self._pool_map["eval"] = eval_pool
         # Centralised orphan-container cleanup so long baseline runs don't
         # leave SWE-Bench workers idling until the per-container 2h timeout.
-        atexit.register(_kill_orphan_swebench_containers)
+        # Skip in subprocess workers; the cleanup itself is a no-op there but
+        # registering creates an unnecessary atexit hook.
+        if multiprocessing.parent_process() is None:
+            atexit.register(_kill_orphan_swebench_containers)
 
     def _load_manifest(self) -> dict[str, Any]:
         manifest_path = self.data_dir / "manifest.json"
@@ -834,9 +1229,13 @@ class SWEBenchAdapter(BenchmarkAdapter):
     def env_for_pool(self, pool: str) -> dict[str, str | None]:
         resolved = self._resolve_pool(pool)
         spec = self.manifest.get(resolved, {}) if self.manifest else {}
+        # Pool entries may pin a custom filename when the dataset on disk
+        # does not follow the conventional ``<pool>_instances.jsonl`` name.
+        # Falls back to the convention when ``filename`` is absent.
+        filename = spec.get("filename") or f"{resolved}_instances.jsonl"
         overrides: dict[str, str | None] = {
             "SWEBENCH_LOCAL_DATASET": str(self.data_dir),
-            "SWEBENCH_DATASET_FILE": f"{resolved}_instances.jsonl",
+            "SWEBENCH_DATASET_FILE": str(filename),
             "SWEBENCH_SUBSET": str(spec.get("subset", os.getenv("SWEBENCH_SUBSET", "lite"))),
             "SWEBENCH_SPLIT": str(spec.get("split", os.getenv("SWEBENCH_SPLIT", "test"))),
         }
@@ -1014,4 +1413,257 @@ def make_adapter(name: str, *, cl_env: str, cl_train_size: int, cl_eval_size: in
             env_name=cl_env,
             seed=seed,
         )
+    if normalized == "ifbench":
+        return IFBenchAdapter()
+    if normalized == "ifeval":
+        return IFEvalAdapter()
+    if normalized in {"alpaca_eval", "alpacaeval", "alpaca_eval_1"}:
+        return AlpacaEvalAdapter()
+    if normalized in {"alpaca_eval_2", "alpacaeval_2", "alpacaeval2", "alpaca_eval2"}:
+        return AlpacaEval2Adapter()
     raise ValueError(f"Unsupported benchmark: {name}")
+
+
+# ---------------------------------------------------------------------------
+# Parallel episode helper (SWE-Bench-aware via ProcessPoolExecutor)
+# ---------------------------------------------------------------------------
+#
+# Each baseline (TextGrad / GEPA / EvoPrompt / Reflexion / Fewshots) used to
+# call ``adapter.run_episode`` in a tight ``for`` loop. SWE-Bench rollouts
+# take 5–20 minutes each, so 100+ episodes serialise to many hours. Workers
+# are safe to run in parallel processes because:
+#
+#   * SWEBenchEnvironment is a process-level singleton (registry cache); each
+#     subprocess imports it fresh and gets its own _LAST_SUBMISSIONS /
+#     _eval_cache / DockerSession / container.
+#   * Container names embed a random uuid so cross-process collisions are nil.
+#   * temporary_environ() flips ``SWEBENCH_DATASET_FILE`` per call, but each
+#     subprocess has its own ``os.environ`` so siblings don't fight.
+#
+# The helper also bakes in a per-(prompt, episode) JSON cache. Re-running the
+# same baseline with the same ``cache_dir`` therefore skips already-completed
+# episodes — that's the primary baseline-level resume mechanism.
+
+
+def _run_episode_in_worker(
+    benchmark: str,
+    pool: str,
+    episode_index: int,
+    extra_prompt: str,
+    max_turns: int,
+    skills_dir: str,
+    cl_env: str,
+    cl_train_size: int,
+    cl_eval_size: int,
+    seed: int,
+) -> EpisodeResult:
+    adapter = make_adapter(
+        benchmark,
+        cl_env=cl_env,
+        cl_train_size=cl_train_size,
+        cl_eval_size=cl_eval_size,
+        seed=seed,
+    )
+    return adapter.run_episode(
+        pool=pool,
+        episode_index=episode_index,
+        extra_prompt=extra_prompt,
+        max_turns=max_turns,
+        skills_dir=Path(skills_dir),
+    )
+
+
+def _make_error_episode(
+    *,
+    benchmark: str,
+    pool: str,
+    episode_index: int,
+    extra_prompt: str,
+    error: Exception,
+) -> EpisodeResult:
+    """Build a stub EpisodeResult for a failed rollout.
+
+    Used when a worker throws (e.g. transient LLM/Docker error) so the rest
+    of the batch can finish. The stub is *not* written to the cache, so a
+    subsequent re-run will retry the failed episode.
+    """
+    msg = str(error)[:600]
+    return EpisodeResult(
+        benchmark=benchmark,
+        pool=pool,
+        episode_index=episode_index,
+        task_key=f"{benchmark}:{pool}:{episode_index}",
+        task_prompt="",
+        score=0.0,
+        status_line=f"FAILED: {type(error).__name__}: {msg[:200]}",
+        evidence=[f"error_type={type(error).__name__}"],
+        final_response="",
+        trace_summary=f"WORKER_FAILURE: {msg}",
+        tool_call_count=0,
+        metrics={"_error": True, "_error_type": type(error).__name__, "_error_msg": msg},
+    )
+
+
+def run_episodes_for_prompt(
+    *,
+    benchmark: str,
+    pool: str,
+    episode_indices: Iterable[int],
+    extra_prompt: str,
+    max_turns: int,
+    skills_dir: Path,
+    max_workers: int = 1,
+    cache_dir: Path | None = None,
+    cl_env: str = "shopping",
+    cl_train_size: int = 50,
+    cl_eval_size: int = 20,
+    seed: int = 42,
+    on_result: Any = None,
+    adapter: BenchmarkAdapter | None = None,
+) -> list[EpisodeResult]:
+    """Run *episode_indices* against *extra_prompt*, with cache + optional pool.
+
+    * ``max_workers <= 1`` keeps the call inline in the current process; this
+      preserves the original sequential semantics for non-SWE-Bench baselines
+      so the change does **not** affect Omni-MATH / Terminal-Bench / CLWebBench.
+    * ``cache_dir`` enables resume: each (pool, ep, prompt+max_turns) is
+      cached to disk so re-running picks up where the last run stopped.
+    * ``on_result(EpisodeResult)`` is called as soon as each episode resolves
+      (cache hit or worker return) — useful for live logging.
+    * ``adapter`` is reused for the inline path; ignored for the pool path.
+    """
+    indices = list(episode_indices)
+    if not indices:
+        return []
+
+    cached: dict[int, EpisodeResult] = {}
+    todo: list[int] = []
+    if cache_dir is not None:
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        for ep in indices:
+            cp = _episode_cache_path(
+                cache_dir,
+                benchmark=benchmark,
+                pool=pool,
+                episode_index=ep,
+                extra_prompt=extra_prompt,
+                max_turns=max_turns,
+            )
+            hit = _load_cached_episode(cp)
+            if hit is not None:
+                cached[ep] = hit
+                if on_result is not None:
+                    on_result(hit)
+            else:
+                todo.append(ep)
+    else:
+        todo = list(indices)
+
+    fresh: dict[int, EpisodeResult] = {}
+    if todo:
+        if max_workers <= 1:
+            local_adapter = adapter or make_adapter(
+                benchmark,
+                cl_env=cl_env,
+                cl_train_size=cl_train_size,
+                cl_eval_size=cl_eval_size,
+                seed=seed,
+            )
+            for ep in todo:
+                cache_this = True
+                try:
+                    result = local_adapter.run_episode(
+                        pool=pool,
+                        episode_index=ep,
+                        extra_prompt=extra_prompt,
+                        max_turns=max_turns,
+                        skills_dir=skills_dir,
+                    )
+                except Exception as exc:
+                    # One bad rollout (transient LLM/Docker error) should
+                    # not abort the rest of the batch. Record a stub so the
+                    # caller can compute a partial mean; do NOT cache it so
+                    # a re-run will retry the failed episode.
+                    result = _make_error_episode(
+                        benchmark=benchmark, pool=pool, episode_index=ep,
+                        extra_prompt=extra_prompt, error=exc,
+                    )
+                    cache_this = False
+                if cache_this and cache_dir is not None:
+                    _save_cached_episode(
+                        _episode_cache_path(
+                            cache_dir,
+                            benchmark=benchmark,
+                            pool=pool,
+                            episode_index=ep,
+                            extra_prompt=extra_prompt,
+                            max_turns=max_turns,
+                        ),
+                        result,
+                    )
+                fresh[ep] = result
+                if on_result is not None:
+                    on_result(result)
+        else:
+            ctx = multiprocessing.get_context("spawn")
+            with concurrent.futures.ProcessPoolExecutor(
+                max_workers=max_workers, mp_context=ctx
+            ) as executor:
+                future_to_ep = {
+                    executor.submit(
+                        _run_episode_in_worker,
+                        benchmark,
+                        pool,
+                        ep,
+                        extra_prompt,
+                        max_turns,
+                        str(skills_dir),
+                        cl_env,
+                        cl_train_size,
+                        cl_eval_size,
+                        seed,
+                    ): ep
+                    for ep in todo
+                }
+                for fut in concurrent.futures.as_completed(future_to_ep):
+                    ep = future_to_ep[fut]
+                    cache_this = True
+                    try:
+                        result = fut.result()
+                    except Exception as exc:
+                        # Worker subprocess crash (transient API/Docker error,
+                        # OOM, segfault, etc.). Same handling as the inline
+                        # path: stub result with score=0.0, no cache write,
+                        # so a re-run picks up the failed episode.
+                        result = _make_error_episode(
+                            benchmark=benchmark, pool=pool, episode_index=ep,
+                            extra_prompt=extra_prompt, error=exc,
+                        )
+                        cache_this = False
+                    if cache_this and cache_dir is not None:
+                        _save_cached_episode(
+                            _episode_cache_path(
+                                cache_dir,
+                                benchmark=benchmark,
+                                pool=pool,
+                                episode_index=ep,
+                                extra_prompt=extra_prompt,
+                                max_turns=max_turns,
+                            ),
+                            result,
+                        )
+                    fresh[ep] = result
+                    if on_result is not None:
+                        on_result(result)
+            # All workers have exited (executor.__exit__ joined them). Any
+            # ``agent-evolve-swebench-*`` container still alive at this point
+            # belongs to a worker that crashed before its own DockerSession
+            # cleanup ran, so killing it now is safe and prevents the orphan
+            # from holding memory until SWEBENCH_CONTAINER_TIMEOUT (default
+            # 2h). Mirrors ``main._cleanup_orphan_containers`` invoked
+            # between parallel batches in the main framework. No-op for
+            # non-SWE-Bench benchmarks (the docker filter matches nothing).
+            cleanup_orphan_swebench_containers()
+
+    combined = {**cached, **fresh}
+    return [combined[ep] for ep in indices if ep in combined]

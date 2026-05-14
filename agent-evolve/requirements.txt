@@ -1,13 +1,61 @@
+# Core LLM SDKs (used by agent/llm_provider.py and baseline runners)
 openai
 anthropic
 google-genai
+
+# General runtime
 python-dotenv
 pyyaml
 pandas
 matplotlib
 jupyter
 datasets
+huggingface_hub
 socksio
+
+# SWE-Bench harness + math eval
 swebench
 sympy==1.12
 antlr4-python3-runtime==4.11.1
+
+# TextGrad baseline (textgrad_repro/)
+textgrad>=0.1.8
+tenacity        # retry decorator on OpenRouterDirectEngine.generate
+platformdirs    # textgrad_repro/openrouter_engine.py cache path
+
+# GEPA baseline (gepa_repro/) — GEPA library is a sibling git checkout
+# (../gepa). Install it with: `pip install -e ../gepa`.
+# Direct GEPA core requirements (used by optimize_anything path):
+tqdm            # gepa/src/gepa/core/engine.py progress bar
+cloudpickle     # gepa/src/gepa/core/state.py serialization
+
+# EvoPrompt / Reflexion baselines: no extra deps beyond agent core.
+
+# IFBench verifier (environment/tasks/ifbench/ifbench_lib/) — vendored
+# from allenai/IFBench (Apache-2.0). The instruction checkers use these
+# four libraries; ``langdetect`` / ``immutabledict`` / ``spacy`` listed
+# in upstream's requirements.txt are NOT actually imported by the
+# subset we vendor and are intentionally omitted.
+nltk
+emoji
+syllapy
+# syllapy still imports ``pkg_resources``; setuptools 82.0 removed that
+# module entirely (PR pypa/setuptools#5007, released 2026-01). Pin below
+# 81 until syllapy migrates to importlib.metadata.
+setuptools<81
+unicodedata2
+
+# IFEval verifier (environment/tasks/ifeval/ifeval_lib/) — vendored
+# from google-research/instruction_following_eval (Apache-2.0). Adds
+# two extra deps not needed by IFBench:
+#   * langdetect    — used by ``language:response_language`` checker
+#   * immutabledict — language-code lookup table type
+# (``nltk`` is already pulled in by IFBench above.)
+langdetect
+immutabledict
+
+# AlpacaEval 1.0 / 2.0 (environment/tasks/alpaca_eval/) — we do NOT
+# install the upstream ``alpaca_eval`` PyPI package because we own the
+# generation pipeline (via the agent loop) and only need the judge
+# call. The judge uses the standard ``openai`` SDK which is already
+# pulled in at the top of this file. NO extra deps needed.

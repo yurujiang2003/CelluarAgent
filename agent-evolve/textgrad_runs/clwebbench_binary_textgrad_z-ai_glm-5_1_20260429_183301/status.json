@@ -1,7 +1,0 @@
-{
-  "phase": "initial_eval",
-  "step": 0,
-  "best_eval_mean": null,
-  "current_prompt_preview": "Read the action schema carefully, submit strict JSON only, and ensure the response matches the required state keys for the current environment.",
-  "run_dir": "/Users/yurujiang/Desktop/newest/CelluarAgent/agent-evolve/textgrad_runs/clwebbench_binary_textgrad_z-ai_glm-5_1_20260429_183301"
-}
