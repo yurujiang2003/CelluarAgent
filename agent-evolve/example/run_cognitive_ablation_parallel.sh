@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # run_cognitive_ablation_parallel.sh — Launch cognitive ablations for
-# Omni-MATH and CLWebBench across 3 models with bounded parallelism.
+# Omni-MATH and SEABench across 3 models with bounded parallelism.
 #
 # Usage:
 #   bash example/run_cognitive_ablation_parallel.sh
@@ -14,7 +14,7 @@ RUN_STAMP="${RUN_STAMP:-$(date +%Y%m%d_%H%M%S)}"
 LOG_DIR="${LOG_DIR:-ablation_logs/cognitive_${RUN_STAMP}}"
 mkdir -p "$LOG_DIR"
 
-BENCHMARKS="${BENCHMARKS:-omni_math clwebbench}"
+BENCHMARKS="${BENCHMARKS:-omni_math seabench}"
 ABLATIONS="${ABLATIONS:-no_swdv no_sense no_world_model no_value no_decide}"
 MAX_JOBS="${MAX_JOBS:-30}"
 PARALLEL_EPISODES="${PARALLEL_EPISODES:-1}"
@@ -30,11 +30,11 @@ OMNI_MAX_TURNS="${OMNI_MAX_TURNS:-20}"
 OMNI_EVAL_EPISODES="${OMNI_EVAL_EPISODES:-$OMNI_EPISODES}"
 OMNI_EVAL_MAX_TURNS="${OMNI_EVAL_MAX_TURNS:-$OMNI_MAX_TURNS}"
 
-CLWEBBENCH_EPISODES="${CLWEBBENCH_EPISODES:-100}"
-CLWEBBENCH_EVOLVE_EVERY="${CLWEBBENCH_EVOLVE_EVERY:-5}"
-CLWEBBENCH_MAX_TURNS="${CLWEBBENCH_MAX_TURNS:-10}"
-CLWEBBENCH_EVAL_EPISODES="${CLWEBBENCH_EVAL_EPISODES:-$CLWEBBENCH_EPISODES}"
-CLWEBBENCH_EVAL_MAX_TURNS="${CLWEBBENCH_EVAL_MAX_TURNS:-$CLWEBBENCH_MAX_TURNS}"
+SEABENCH_EPISODES="${SEABENCH_EPISODES:-100}"
+SEABENCH_EVOLVE_EVERY="${SEABENCH_EVOLVE_EVERY:-5}"
+SEABENCH_MAX_TURNS="${SEABENCH_MAX_TURNS:-10}"
+SEABENCH_EVAL_EPISODES="${SEABENCH_EVAL_EPISODES:-$SEABENCH_EPISODES}"
+SEABENCH_EVAL_MAX_TURNS="${SEABENCH_EVAL_MAX_TURNS:-$SEABENCH_MAX_TURNS}"
 
 export OMNI_MATH_SPLIT="${OMNI_MATH_SPLIT:-train}"
 export OMNI_MATH_SEED="${OMNI_MATH_SEED:-0}"
@@ -46,13 +46,13 @@ if [[ -z "${OMNI_MATH_LOCAL_DATASET:-}" ]]; then
     export OMNI_MATH_DATASET="${OMNI_MATH_DATASET:-KbsdJames/Omni-MATH}"
 fi
 
-export CLWEBBENCH_ROOT="${CLWEBBENCH_ROOT:-environment/tasks/clwebbench/CLWebBench}"
-export CLWEBBENCH_ENV="${CLWEBBENCH_ENV:-shopping}"
-export CLWEBBENCH_SPLIT="${CLWEBBENCH_SPLIT:-train}"
-export CLWEBBENCH_TASK_ID="${CLWEBBENCH_TASK_ID:-}"
-export CLWEBBENCH_SEED="${CLWEBBENCH_SEED:-0}"
-export CLWEBBENCH_SHUFFLE="${CLWEBBENCH_SHUFFLE:-1}"
-export CLWEBBENCH_REWARD_MODE="${CLWEBBENCH_REWARD_MODE:-binary}"
+export SEABENCH_ROOT="${SEABENCH_ROOT:-environment/tasks/SEABench/CLWebBench}"
+export SEABENCH_ENV="${SEABENCH_ENV:-shopping}"
+export SEABENCH_SPLIT="${SEABENCH_SPLIT:-train}"
+export SEABENCH_TASK_ID="${SEABENCH_TASK_ID:-}"
+export SEABENCH_SEED="${SEABENCH_SEED:-0}"
+export SEABENCH_SHUFFLE="${SEABENCH_SHUFFLE:-1}"
+export SEABENCH_REWARD_MODE="${SEABENCH_REWARD_MODE:-binary}"
 
 export LLM_PROVIDER="${LLM_PROVIDER:-openai}"
 export LLM_STREAM="${LLM_STREAM:-1}"
@@ -99,11 +99,11 @@ task_for() {
         omni_math)
             echo "omni_math"
             ;;
-        clwebbench)
-            if [[ -n "${CLWEBBENCH_TASK_ID:-}" ]]; then
-                echo "clwebbench:${CLWEBBENCH_TASK_ID}"
+        seabench)
+            if [[ -n "${SEABENCH_TASK_ID:-}" ]]; then
+                echo "seabench:${SEABENCH_TASK_ID}"
             else
-                echo "clwebbench:${CLWEBBENCH_ENV}"
+                echo "seabench:${SEABENCH_ENV}"
             fi
             ;;
         *)
@@ -116,7 +116,7 @@ task_for() {
 episodes_for() {
     case "$1" in
         omni_math) echo "$OMNI_EPISODES" ;;
-        clwebbench) echo "$CLWEBBENCH_EPISODES" ;;
+        seabench) echo "$SEABENCH_EPISODES" ;;
         *)
             echo "Unsupported benchmark: $1" >&2
             return 1
@@ -127,7 +127,7 @@ episodes_for() {
 evolve_every_for() {
     case "$1" in
         omni_math) echo "$OMNI_EVOLVE_EVERY" ;;
-        clwebbench) echo "$CLWEBBENCH_EVOLVE_EVERY" ;;
+        seabench) echo "$SEABENCH_EVOLVE_EVERY" ;;
         *)
             echo "Unsupported benchmark: $1" >&2
             return 1
@@ -138,7 +138,7 @@ evolve_every_for() {
 max_turns_for() {
     case "$1" in
         omni_math) echo "$OMNI_MAX_TURNS" ;;
-        clwebbench) echo "$CLWEBBENCH_MAX_TURNS" ;;
+        seabench) echo "$SEABENCH_MAX_TURNS" ;;
         *)
             echo "Unsupported benchmark: $1" >&2
             return 1
@@ -149,7 +149,7 @@ max_turns_for() {
 eval_episodes_for() {
     case "$1" in
         omni_math) echo "$OMNI_EVAL_EPISODES" ;;
-        clwebbench) echo "$CLWEBBENCH_EVAL_EPISODES" ;;
+        seabench) echo "$SEABENCH_EVAL_EPISODES" ;;
         *)
             echo "Unsupported benchmark: $1" >&2
             return 1
@@ -160,7 +160,7 @@ eval_episodes_for() {
 eval_max_turns_for() {
     case "$1" in
         omni_math) echo "$OMNI_EVAL_MAX_TURNS" ;;
-        clwebbench) echo "$CLWEBBENCH_EVAL_MAX_TURNS" ;;
+        seabench) echo "$SEABENCH_EVAL_MAX_TURNS" ;;
         *)
             echo "Unsupported benchmark: $1" >&2
             return 1
@@ -321,8 +321,8 @@ launch_one() {
 
                 if [[ "$benchmark" == "omni_math" ]]; then
                     OMNI_MATH_SPLIT=test MODEL_ID="$model" "${eval_cmd[@]}"
-                elif [[ "$benchmark" == "clwebbench" && -z "${CLWEBBENCH_TASK_ID:-}" ]]; then
-                    CLWEBBENCH_SPLIT=test MODEL_ID="$model" "${eval_cmd[@]}"
+                elif [[ "$benchmark" == "seabench" && -z "${SEABENCH_TASK_ID:-}" ]]; then
+                    SEABENCH_SPLIT=test MODEL_ID="$model" "${eval_cmd[@]}"
                 else
                     MODEL_ID="$model" "${eval_cmd[@]}"
                 fi
@@ -351,9 +351,9 @@ echo "  Eval parallel   : ${EVAL_PARALLEL_EPISODES}"
 echo "  Omni-MATH       : episodes=${OMNI_EPISODES}, evolve_every=${OMNI_EVOLVE_EVERY}, max_turns=${OMNI_MAX_TURNS}"
 echo "  Omni split      : ${OMNI_MATH_SPLIT}"
 echo "  Omni eval       : episodes=${OMNI_EVAL_EPISODES}, split=test, max_turns=${OMNI_EVAL_MAX_TURNS}"
-echo "  CLWebBench      : episodes=${CLWEBBENCH_EPISODES}, evolve_every=${CLWEBBENCH_EVOLVE_EVERY}, max_turns=${CLWEBBENCH_MAX_TURNS}"
-echo "  CL env/task     : env=${CLWEBBENCH_ENV}, split=${CLWEBBENCH_SPLIT}, task_id=${CLWEBBENCH_TASK_ID:-<none>}, reward=${CLWEBBENCH_REWARD_MODE}"
-echo "  CL eval         : episodes=${CLWEBBENCH_EVAL_EPISODES}, split=test, max_turns=${CLWEBBENCH_EVAL_MAX_TURNS}"
+echo "  SEABench      : episodes=${SEABENCH_EPISODES}, evolve_every=${SEABENCH_EVOLVE_EVERY}, max_turns=${SEABENCH_MAX_TURNS}"
+echo "  CL env/task     : env=${SEABENCH_ENV}, split=${SEABENCH_SPLIT}, task_id=${SEABENCH_TASK_ID:-<none>}, reward=${SEABENCH_REWARD_MODE}"
+echo "  CL eval         : episodes=${SEABENCH_EVAL_EPISODES}, split=test, max_turns=${SEABENCH_EVAL_MAX_TURNS}"
 echo "  Snapshot glob   : ${SNAPSHOT_GLOB}"
 echo "  Skill snapshots : ${SKILLS_SNAPSHOT_ROOT}"
 echo "  Logs            : ${LOG_DIR}"
@@ -362,7 +362,7 @@ echo ""
 
 for benchmark in $BENCHMARKS; do
     case "$benchmark" in
-        omni_math|clwebbench) ;;
+        omni_math|seabench) ;;
         *)
             echo "ERROR: Unsupported benchmark in BENCHMARKS: $benchmark"
             exit 1

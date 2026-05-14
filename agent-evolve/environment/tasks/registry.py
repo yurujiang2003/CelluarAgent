@@ -42,31 +42,21 @@ class TaskEnvironmentRegistry:
 
         When adding a new environment, add **one** import + call here.
         """
-        from .stepgame import register as _register_stepgame
-        _register_stepgame(self)
         from .swebench import register as _register_swebench
         _register_swebench(self)
         from .terminal_bench import register as _register_terminal_bench
         _register_terminal_bench(self)
         from .terminal_bench_2 import register as _register_terminal_bench_2
         _register_terminal_bench_2(self)
-        from .gpqa import register as _register_gpqa
-        _register_gpqa(self)
         try:
-            from .clwebbench import register as _register_clwebbench
-            _register_clwebbench(self)
+            from .seabench import register as _register_seabench
+            _register_seabench(self)
         except ModuleNotFoundError:
-            # CLWebBench is optional and depends on a separate ``cwb``
-            # checkout; skip on machines where it isn't installed (this
-            # also covers macOS case-insensitive FS where the
-            # ``CLWebBench`` directory shadow-collides with imports).
             pass
         from .omni_math import register as _register_omni_math
         _register_omni_math(self)
         from .ifbench import register as _register_ifbench
         _register_ifbench(self)
-        from .ifeval import register as _register_ifeval
-        _register_ifeval(self)
         from .alpaca_eval import register as _register_alpaca_eval
         _register_alpaca_eval(self)
 

@@ -472,7 +472,7 @@ def test_tool_defs_v1_v2_distinct_task_enum():
 
 
 def test_benchmark_adapters_route_to_correct_variants():
-    from textgrad_repro.benchmark_adapters import (
+    from environment.benchmark_adapters import (
         AlpacaEval2Adapter,
         AlpacaEvalAdapter,
         make_adapter,
@@ -494,7 +494,7 @@ def test_benchmark_adapter_paired_keys():
     """
     if not (V1_TEST_FILE.exists() and V2_TEST_FILE.exists()):
         pytest.skip("Splits not prepared.")
-    from textgrad_repro.benchmark_adapters import AlpacaEval2Adapter, AlpacaEvalAdapter
+    from environment.benchmark_adapters import AlpacaEval2Adapter, AlpacaEvalAdapter
 
     a1 = AlpacaEvalAdapter()
     a2 = AlpacaEval2Adapter()

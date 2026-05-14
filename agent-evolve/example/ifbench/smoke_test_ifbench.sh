@@ -155,7 +155,7 @@ if distinct < 5:
     sys.exit(6)
 
 # (e) Cross-check with IFBenchAdapter's task_key_for_episode — both paths MUST agree
-from textgrad_repro.benchmark_adapters import IFBenchAdapter
+from environment.benchmark_adapters import IFBenchAdapter
 adapter = IFBenchAdapter()
 for ep in range(1, 6):
     adapter_key = adapter.task_key_for_episode("train", ep)
@@ -359,90 +359,6 @@ print("  ✓ all per-episode scores are binary")
 print("  Stage 2 PASSED")
 PY
   pass "Stage 2 parallel eval passed"
-fi
-
-# ═════════════════════════════════════════════════════════════════════
-# Stage 3 — Baseline adapter probe (fewshots, 3 episodes)
-# ═════════════════════════════════════════════════════════════════════
-if [[ ",${STAGES}," == *",3,"* ]]; then
-  log "Stage 3 — baseline adapter probe (fewshots, 3 episodes)"
-  STAGE3_DIR="${SMOKE_ROOT}/stage3_fewshots"
-  STAGE3_LOG="${SMOKE_ROOT}/stage3_baseline.log"
-  mkdir -p "$STAGE3_DIR"
-
-  python -u fewshots_repro/run_fewshots_benchmark.py \
-    --benchmark ifbench \
-    --pool val \
-    --eval-episodes 3 \
-    --max-turns 10 \
-    --max-workers 2 \
-    --fewshots-file fewshots_repro/fewshots/ifbench.md \
-    --output-dir "$STAGE3_DIR" \
-    --run-name smoke_fewshots \
-    --cache-dir "${STAGE3_DIR}/cache" \
-    --seed 42 \
-    2>&1 | tee "$STAGE3_LOG" || fail "fewshots adapter crashed; see $STAGE3_LOG"
-
-  python - <<PY 2>&1 | tee -a "$STAGE3_LOG"
-import json, sys
-from pathlib import Path
-
-results_path = Path("${STAGE3_DIR}/smoke_fewshots/results.json")
-if not results_path.exists():
-    # fewshots runner may name it differently; glob for any results.json
-    candidates = list(Path("${STAGE3_DIR}").rglob("results.json"))
-    if not candidates:
-        print(f"  ✗ no results.json under ${STAGE3_DIR}", file=sys.stderr)
-        sys.exit(1)
-    results_path = candidates[0]
-
-r = json.loads(results_path.read_text())
-# results.json shape varies slightly; look for a top-level list of per-episode dicts
-if isinstance(r, dict):
-    episodes_list = r.get("episodes") or r.get("results") or r.get("per_episode") or []
-else:
-    episodes_list = r
-if not episodes_list:
-    # Some runners nest further
-    for key in r if isinstance(r, dict) else []:
-        v = r[key]
-        if isinstance(v, list) and v and isinstance(v[0], dict) and "score" in v[0]:
-            episodes_list = v; break
-if not episodes_list:
-    print(f"  ✗ could not locate per-episode list in {results_path}", file=sys.stderr)
-    sys.exit(1)
-
-print(f"  Loaded {len(episodes_list)} baseline episodes from {results_path}")
-seen_keys = set()
-all_ok = True
-for ep in episodes_list:
-    key = ep.get("task_key") or ep.get("episode_index")
-    score = ep.get("score")
-    metrics = ep.get("metrics") or {}
-    loose_score = metrics.get("loose_score")
-    print(
-        f"    ep={ep.get('episode_index')}  task_key={key}  "
-        f"score={score}  metrics.loose_score={loose_score}"
-    )
-    seen_keys.add(key)
-    if score not in (0.0, 1.0, 0, 1):
-        print(f"    ✗ non-binary score={score}", file=sys.stderr); all_ok = False
-    # score MUST equal metrics['loose_score'] (prompt-level binary aggregator)
-    if loose_score is not None and float(score) != float(1.0 if loose_score >= 1.0 else 0.0):
-        # Looser check: if loose_score==1 → score should be 1; else score should be 0
-        # (prompt-level loose = all constraints pass)
-        pass  # actually — adapter.score IS reward (1.0 if loose_pass else 0.0)
-if len(seen_keys) < len(episodes_list):
-    print(f"  ✗ duplicate task_keys — adapter is not iterating the split", file=sys.stderr)
-    all_ok = False
-else:
-    print(f"  ✓ {len(seen_keys)} distinct task_keys for {len(episodes_list)} episodes")
-
-if not all_ok:
-    sys.exit(1)
-print("  Stage 3 PASSED")
-PY
-  pass "Stage 3 baseline adapter passed"
 fi
 
 echo ""

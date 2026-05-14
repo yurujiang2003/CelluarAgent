@@ -1,4 +1,4 @@
-# Core LLM SDKs (used by agent/llm_provider.py and baseline runners)
+# Core LLM SDKs (used by agent/llm_provider.py)
 openai
 anthropic
 google-genai
@@ -12,24 +12,13 @@ jupyter
 datasets
 huggingface_hub
 socksio
+tenacity
+tqdm
 
 # SWE-Bench harness + math eval
 swebench
 sympy==1.12
 antlr4-python3-runtime==4.11.1
-
-# TextGrad baseline (textgrad_repro/)
-textgrad>=0.1.8
-tenacity        # retry decorator on OpenRouterDirectEngine.generate
-platformdirs    # textgrad_repro/openrouter_engine.py cache path
-
-# GEPA baseline (gepa_repro/) — GEPA library is a sibling git checkout
-# (../gepa). Install it with: `pip install -e ../gepa`.
-# Direct GEPA core requirements (used by optimize_anything path):
-tqdm            # gepa/src/gepa/core/engine.py progress bar
-cloudpickle     # gepa/src/gepa/core/state.py serialization
-
-# EvoPrompt / Reflexion baselines: no extra deps beyond agent core.
 
 # IFBench verifier (environment/tasks/ifbench/ifbench_lib/) — vendored
 # from allenai/IFBench (Apache-2.0). The instruction checkers use these

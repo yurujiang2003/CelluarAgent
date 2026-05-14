@@ -1,7 +1,7 @@
 """Runtime task handler — generic dataclass used by main.py's auto-run loop.
 
 Task-specific resolver functions live inside each task package
-(e.g. ``stepgame/runtime.py``).  The registry dispatches to them.
+(e.g. ``swebench/runtime.py``).  The registry dispatches to them.
 """
 from __future__ import annotations
 

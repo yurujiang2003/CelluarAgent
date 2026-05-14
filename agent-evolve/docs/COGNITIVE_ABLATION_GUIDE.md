@@ -230,9 +230,9 @@ python main.py --eval --task omni_math \
 去掉 World-Model 器官：
 
 ```bash
-python main.py --evolve --task clwebbench:shopping \
+python main.py --evolve --task seabench:shopping \
     --episodes 60 --evolve-every 6 \
-    --experiment clwebbench_no_world_model \
+    --experiment seabench_no_world_model \
     --cognitive-mode swdv_partial \
     --enabled-organs sense,decide,value
 ```
@@ -298,7 +298,7 @@ python main.py --evolve --task swebench:lite:test \
 
 ### 3.7 推荐对比矩阵
 
-针对 Omni-MATH / CLWebBench 等已经接入的 benchmark，建议至少覆盖如下组合，
+针对 Omni-MATH / SEABench 等已经接入的 benchmark，建议至少覆盖如下组合，
 以同时回答“SWDV 整体是否有用”与“哪个器官最关键”：
 
 | 实验名 | --cognitive-mode | --enabled-organs |
@@ -332,7 +332,7 @@ python main.py --evolve --task swebench:lite:test \
 
 ## 5. 注意事项
 
-1. **Omni-MATH / CLWebBench 当前没有 validation hook**，进化默认进入
+1. **Omni-MATH / SEABench 当前没有 validation hook**，进化默认进入
    `probation` 状态，`apply()` 不会被回滚。这与消融实验本身无关，但解读
    skill 演化轨迹时需要意识到这一点（skill 一旦 apply 即生效）。
 2. **partial SWDV 中 learned skill 的 phase 过滤是 hard filter**：被禁用

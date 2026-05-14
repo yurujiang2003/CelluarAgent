@@ -1,72 +1,78 @@
 # Skill Genome: A Self-Evolving Agent Framework
 
-> **Skill is All You Need** — a single-agent architecture where all intelligence is encoded as evolvable markdown skill files.
+> **Skill is All You Need** — a single-agent architecture where all intelligence is encoded as evolvable markdown skill files. No model weight updates, no hand-written heuristics — the agent adapts to arbitrary environments by evolving its skill library through structured self-reflection.
 
-## Repository layout
+## Repository Layout
 
 ```
 .
-├── README.md                 # This file
-├── docs/                     # Architecture & design notes
-│   ├── ARCHITECTURE_v2.md
-│   └── ENVIRONMENT.md        # How to add a new task environment
-└── agent-evolve/             # Runnable core (Python package + entrypoint)
-    ├── main.py
+├── README.md
+├── docs/
+└── agent-evolve/              # Core Python package + entrypoint
+    ├── main.py                # Single entry point (REPL / single task / auto-evolve)
     ├── requirements.txt
-    ├── agent/                # Runtime (loop, tools, skill loader, soul.md)
-    ├── environment/          # Tool runtime + pluggable task environments
-    ├── evolve/               # Evolution engine + logs
-    ├── example/              # Launch scripts (run_stepgame.sh, etc.)
-    ├── monitor/              # Experiment recording & offline analysis
-    └── skills/               # Cognitive + learned skill files
+    ├── agent/                 # Agent runtime (loop, tools, skills, LLM abstraction)
+    ├── environment/           # Tool runtime + pluggable task environments
+    ├── evolve/                # Evolution engine (reflect → propose → test → keep/revert)
+    ├── example/               # Launch scripts per benchmark
+    ├── monitor/               # Experiment recording & offline analysis
+    ├── skills/                # Cognitive + learned skill files
+    └── tests/
 ```
 
 ## Core Idea
 
-This project implements a self-evolving agent that adapts to arbitrary environments without any model weight updates. All learning happens through **skill files** — structured markdown documents that the agent loads on demand and that evolve over time through a Reflect-Propose-Test cycle.
+This project implements a self-evolving agent that adapts to arbitrary environments **without any model weight updates**. All learning happens through **skill files** — structured markdown documents that the agent loads on demand and that evolve through a Reflect-Propose-Test cycle.
 
 The system draws on two foundational concepts:
 
 - **Biological evolution**: Skills are the agent's genome. New skills emerge (differentiation), existing skills improve (mutation), and useless skills are removed (apoptosis). Natural selection is driven by real task outcomes.
 - **SWDV cognitive architecture**: Four cognitive dimensions — **Sense**, **World-model**, **Decide**, **Value** — organize the skill library and provide structured failure attribution that turns random trial-and-error into directed adaptation.
 
-## Architecture (inside `agent-evolve/`)
+## Architecture
 
 ```
-main.py                  # Single entry point (REPL / single task / auto-evolve)
+main.py                       # Single entry point
 │
-├── agent/               # Runtime (no evolution awareness)
-│   ├── skills.py        # SkillLoader — two-layer skill injection
-│   ├── loop.py          # AgentLoop — run / reflect / chat / reload
-│   ├── llm_provider.py  # Multi-provider LLM abstraction (OpenAI/Anthropic/Gemini)
-│   └── soul.md          # Layer 0 — always loaded, cognitive discipline
+├── agent/                    # Runtime (no evolution awareness)
+│   ├── loop.py               # AgentLoop — run / reflect / chat / reload
+│   ├── skills.py             # SkillLoader — two-layer skill injection
+│   ├── llm_provider.py       # Multi-provider LLM (OpenAI / Anthropic / Gemini)
+│   ├── cognitive_config.py   # SWDV cognitive mode configuration
+│   ├── value.py              # Value-based scoring and evaluation
+│   └── soul.md               # Layer 0 — always loaded, cognitive discipline
 │
-├── environment/         # Environment runtime and pluggable task adapters
-│   ├── tool_library.py  # Common (task-agnostic) tool schemas
-│   ├── tools.py         # EnvironmentRuntime — dispatch + permission policy
-│   └── tasks/           # Pluggable task environments
-│       ├── base.py      # TaskEnvironment abstract interface
-│       ├── registry.py  # Central registry (one register() call per task)
-│       ├── runtime.py   # RuntimeTaskHandler dataclass
-│       └── stepgame/    # StepGame package (env, tools, data, runtime)
+├── environment/              # Environment runtime + pluggable task adapters
+│   ├── tools.py              # EnvironmentRuntime — dispatch + permission policy
+│   ├── tool_library.py       # Common (task-agnostic) tool schemas
+│   ├── benchmark_adapters.py # Benchmark adapter layer (pool/episode/cache)
+│   └── tasks/                # Pluggable task environments
+│       ├── base.py           # TaskEnvironment abstract interface
+│       ├── registry.py       # Central registry (one register() call per task)
+│       ├── runtime.py        # RuntimeTaskHandler dataclass
+│       ├── swebench/         # SWE-Bench (software engineering)
+│       ├── terminal_bench/   # Terminal-Bench (terminal operations)
+│       ├── terminal_bench_2/ # Terminal-Bench v2
+│       ├── ifbench/          # IFBench (instruction following)
+│       ├── alpaca_eval/      # AlpacaEval 1.0 & 2.0 (open-ended generation)
+│       └── SEABench/         # SEABench (stateful web-environment actions)
 │
-├── evolve/              # Evolution engine (no runtime awareness)
-│   ├── engine.py        # EvolveEngine class (reflect / propose / test / cycle)
-│   └── logs/            # Reflection logs + evolution changelog
+├── evolve/                   # Evolution engine (no runtime awareness)
+│   ├── engine.py             # EvolveEngine (reflect / propose / test / cycle)
+│   └── logs/                 # Reflection logs + evolution changelog
 │
-├── monitor/             # Experiment recording & offline analysis
+├── monitor/                  # Experiment recording & offline analysis
 │
 └── skills/
-    ├── cognitive/       # Layer 1 — SWDV methodology (4 fixed files, on-demand)
+    ├── cognitive/            # Layer 1 — SWDV methodology (4 fixed files)
     │   ├── sense/
     │   ├── world-model/
     │   ├── decide/
     │   └── value/
-    └── learned/         # Layer 2 — domain skills (evolved, on-demand)
-        └── ...
+    └── learned/              # Layer 2 — domain skills (evolved, on-demand)
 ```
 
-The `agent/`, `evolve/`, and `environment/` packages are fully decoupled. `main.py` is the only place that wires them together. Each task environment is a self-contained package under `environment/tasks/` — see [`docs/ENVIRONMENT.md`](docs/ENVIRONMENT.md) for how to add a new one.
+The `agent/`, `evolve/`, and `environment/` packages are fully decoupled. `main.py` is the only place that wires them together.
 
 ## The Three-Layer Skill Genome
 
@@ -92,29 +98,16 @@ Episode → Reflect → (accumulate K) → Propose → Apply → Test → Keep /
 - **Propose**: One of create / modify / delete on a learned skill, targeted at the weakest SWDV dimension.
 - **Test**: Validated against a held-out set (if available) or enters a probation period.
 
-## Environment & Tooling
+## Supported Benchmarks
 
-The runtime now supports two tool categories:
-
-- **Workspace tools**: `bash`, `read_file`, `write_file`, `edit_file`
-- **Task-environment tools**: `env_reset`, `env_observe`, `env_step`, `env_next`
-
-### Generic task tool contract
-
-The generic interface is designed for reuse across many benchmarks:
-
-- `env_reset(task, split, seed?, shuffle?, limit?)` → initialize session and return first observation
-- `env_observe()` → return current observation from active task
-- `env_step(answer=...)` → apply action and return transition/reward payload
-- `env_next()` → advance cursor and return next observation
-
-### Current adapter: StepGame
-
-`task="stepgame"` is implemented as a self-contained package at `environment/tasks/stepgame/`.
-
-- Observation includes: `story`, `question`, `options`, `k_hop`, `split`, `sample_index`
-- Action payload: `answer` (relation label)
-- Reward: `1.0` if predicted label equals gold label, else `0.0`
+| Benchmark | Task Type | Env Tools | Description |
+|-----------|-----------|-----------|-------------|
+| **SWE-Bench** | Software Engineering | `env_reset` / `env_step` (Docker) | Resolve GitHub issues with code patches |
+| **Terminal-Bench** | Terminal Operations | `env_reset` / `env_step` (Docker) | Complete terminal-based tasks |
+| **Terminal-Bench v2** | Terminal Operations | `env_reset` / `env_step` (Docker) | Extended terminal benchmark |
+| **IFBench** | Instruction Following | `env_reset` / `env_step` | Follow complex multi-constraint instructions |
+| **AlpacaEval** | Open-ended Generation | `env_reset` / `env_step` | Generate high-quality responses (v1 & v2) |
+| **SEABench** | Stateful Web Actions | `env_reset` / `env_step` | Submit JSON state/actions for web environments |
 
 ## Quick Start
 
@@ -123,158 +116,197 @@ cd agent-evolve
 pip install -r requirements.txt
 
 # Set API keys (choose ONE provider; OpenAI is default)
-# Option A: export in your shell (recommended for quick start)
 export LLM_PROVIDER=openai
 export OPENAI_API_KEY="..."
 # export OPENAI_BASE_URL="..."   # optional: OpenAI-compatible endpoint/proxy
+export MODEL_ID="gpt-4o"         # or any model your provider supports
+```
 
-# Option B: put env vars in a local `.env` file (loaded automatically)
-# (create agent-evolve/.env yourself; this repo may not ship .env.example)
+### Run Modes
 
+```bash
 # Interactive agent (no evolution)
 python main.py
 
-# Single task
+# Single episode (no evolution)
 python main.py --task "Explain how binary search works"
 
 # Auto-run with evolution
 python main.py --evolve --episodes 20 --evolve-every 5 --task "..."
 ```
 
-Run all commands from **`agent-evolve/`** so imports and paths resolve correctly.
+## Benchmark Setup & Run Guide
 
-## Full run guide (REPL / single / evolve / StepGame)
+All commands below assume you are in `agent-evolve/`.
 
-### 1) Install
+---
+
+### SWE-Bench
+
+**Prerequisites**: Docker daemon running (x86_64 images; Apple Silicon needs Rosetta via Docker Desktop), Python `swebench` package (included in `requirements.txt`).
 
 ```bash
-cd agent-evolve
-pip install -r requirements.txt
+# 1. Download dataset from HuggingFace → local JSONL + manifest
+python environment/tasks/swebench/scripts/prepare_swebench_dataset.py
+
+# 2. Pull per-instance Docker eval images (takes a while; ~2 GB each)
+python environment/tasks/swebench/scripts/pull_swebench_images.py \
+    --dataset-path environment/tasks/swebench/data/
+
+# 3. (Optional) Prepare offline harness evaluation images
+python environment/tasks/swebench/scripts/pull_swebench_images.py \
+    --dataset-path environment/tasks/swebench/data/ --prepare-eval-images
 ```
 
-### 2) Pick an LLM provider
+**Run**:
+
+```bash
+# Train with evolution
+bash example/swebench/run_swebench_train.sh
+# Parallel training
+bash example/swebench/run_swebench_train_parallel.sh
+# Evaluation
+bash example/swebench/run_swebench_eval.sh
+```
+
+Key env vars: `SWEBENCH_LOCAL_DATASET`, `SWEBENCH_OFFLINE=1` (auto-set when local data exists), `SWEBENCH_SUBSET`, `SWEBENCH_SPLIT`, `SWEBENCH_TIMEOUT`, `SWEBENCH_EVALUATE`.
+
+---
+
+### Terminal-Bench
+
+**Prerequisites**: Docker + docker compose.
+
+```bash
+# 1. Clone upstream repo + build local dataset + task artifacts
+python environment/tasks/terminal_bench/scripts/prepare_tb_dataset.py
+```
+
+This clones the upstream terminal-bench repository, copies task Dockerfiles/compose files to `environment/tasks/terminal_bench/artifacts/tasks/`, and writes `data/train_instances.jsonl` + `manifest.json`. Each episode builds Docker images on-the-fly via `docker compose`.
+
+**Run**:
+
+```bash
+bash example/run_terminal_bench.sh
+```
+
+Key env vars: `TB_SPLIT` (train/test), `TB_TASK_ID` (optional, pin single task), `TB_TIMEOUT`, `TB_BUILD_TIMEOUT`.
+
+---
+
+### Terminal-Bench v2
+
+**Prerequisites**: Docker (images pulled from Docker Hub automatically).
+
+```bash
+# 1. Clone upstream repo + build local dataset
+python environment/tasks/terminal_bench_2/scripts/prepare_tb2_dataset.py
+```
+
+Prebuilt images are pulled from Docker Hub at episode reset time (no local build step).
+
+**Run**:
+
+```bash
+bash example/run_terminal_bench_2.sh
+# Checkpoint-based evaluation
+bash example/run_terminal_bench_2_eval_checkpoints.sh
+```
+
+Key env vars: `TB2_SPLIT` (train/test/full), `TB2_TASK_ID`, `TB2_TIMEOUT`, `TB2_BUILD_TIMEOUT`.
+
+---
+
+### IFBench
+
+**Prerequisites**: None beyond `pip install -r requirements.txt`. Verifier library is vendored in `ifbench/ifbench_lib/`. Upstream data is bundled as `ifbench_upstream.jsonl` for fully offline preparation.
+
+```bash
+# 1. Prepare train/val/test splits (works fully offline from vendored upstream data)
+python environment/tasks/ifbench/scripts/prepare_ifbench_dataset.py
+```
+
+**Run**:
+
+```bash
+# Smoke test (stages 0-2: offline probe, tiny train, parallel eval)
+bash example/ifbench/smoke_test_ifbench.sh
+# Parallel training
+bash example/ifbench/run_ifbench_train_parallel.sh
+# Checkpoint evaluation
+bash example/ifbench/run_ifbench_eval_checkpoints.sh
+```
+
+Key env vars: `IFBENCH_LOCAL_DATASET`, `IFBENCH_SPLIT`, `IFBENCH_OFFLINE=1`.
+
+---
+
+### AlpacaEval (v1 & v2)
+
+**Prerequisites**: HTTPS access to HuggingFace for initial dataset download. Upstream data is cached locally after first download. A **judge LLM** API endpoint is needed for scoring (defaults to the same provider as `OPENAI_API_KEY`).
+
+```bash
+# 1. Download upstream datasets + produce train/val/test splits
+python environment/tasks/alpaca_eval/scripts/prepare_alpaca_eval_dataset.py
+```
+
+**Run** (typically used as OOD evaluation target):
+
+```bash
+bash example/ood/run_alpaca_eval_eval.sh    # AlpacaEval 1.0
+bash example/ood/run_alpaca_eval2_eval.sh   # AlpacaEval 2.0
+```
+
+Key env vars: `ALPACAEVAL_VARIANT` (alpaca_eval / alpaca_eval_2), `ALPACAEVAL_SPLIT`, `ALPACAEVAL_LOCAL_DATASET`, `ALPACAEVAL_JUDGE_MODEL`, `ALPACAEVAL_JUDGE_API_KEY`, `ALPACAEVAL_JUDGE_BASE_URL`.
+
+---
+
+### SEABench
+
+**Prerequisites**: The CLWebBench data (task definitions, catalogs, ontologies) is bundled under `environment/tasks/SEABench/CLWebBench/`. No Docker is required — evaluation is rule-based and runs entirely in-process.
+
+```bash
+# No separate data preparation step needed — data ships with the repository.
+# Optional: regenerate worlds from authoring sources (only after editing task definitions):
+#   cd environment/tasks/SEABench/CLWebBench
+#   python scripts/generate_shopping_world.py
+#   python scripts/generate_corpdesk_v2.py
+```
+
+**Run**:
+
+```bash
+bash example/run_seabench.sh
+# Specify sub-environment:
+SEABENCH_ENV=corpdesk bash example/run_seabench.sh
+# Pin a single task:
+SEABENCH_TASK_ID=shop_iccl1_001 EPISODES=1 bash example/run_seabench.sh
+```
+
+Key env vars: `SEABENCH_ROOT`, `SEABENCH_ENV` (shopping/corpdesk), `SEABENCH_TASK_ID`, `SEABENCH_SEED`, `SEABENCH_SHUFFLE`, `SEABENCH_REWARD_MODE` (binary/fractional).
+
+---
+
+## LLM Provider Configuration
 
 This repo supports multiple providers via a unified interface (`agent/llm_provider.py`).
-Select one with `LLM_PROVIDER` and set its API key.
 
-- OpenAI (default):
+| Provider | Variables |
+|----------|-----------|
+| **OpenAI** (default) | `LLM_PROVIDER=openai`, `OPENAI_API_KEY`, optional `OPENAI_BASE_URL` |
+| **OpenAI-compatible** (e.g. DeepSeek) | `LLM_PROVIDER=openai`, `OPENAI_API_KEY`, `OPENAI_BASE_URL=https://.../v1` |
+| **Anthropic** | `LLM_PROVIDER=anthropic`, `ANTHROPIC_API_KEY` |
+| **Gemini** | `LLM_PROVIDER=gemini`, `GEMINI_API_KEY` or `GOOGLE_API_KEY` |
 
-```bash
-export LLM_PROVIDER=openai
-export OPENAI_API_KEY="..."
-# Optional: OpenAI-compatible endpoint/proxy
-# export OPENAI_BASE_URL="https://your-endpoint/v1"
-```
-
-- OpenAI-compatible providers (e.g. DeepSeek / other gateways):
-  Keep `LLM_PROVIDER=openai`, set `OPENAI_BASE_URL` to the provider's OpenAI-compatible base URL
-  (usually ends with `/v1`), and use that provider's key in `OPENAI_API_KEY`.
-
-```bash
-export LLM_PROVIDER=openai
-export OPENAI_API_KEY="YOUR_PROVIDER_KEY"        # e.g. DeepSeek key
-export OPENAI_BASE_URL="https://.../v1"          # provider's OpenAI-compatible base url
-export MODEL_ID="provider-model-id"              # e.g. a DeepSeek model id
-```
-
-- Anthropic:
-
-```bash
-export LLM_PROVIDER=anthropic
-export ANTHROPIC_API_KEY="..."
-```
-
-- Gemini (`google-genai`):
-
-```bash
-export LLM_PROVIDER=gemini
-export GEMINI_API_KEY="..."   # or GOOGLE_API_KEY
-```
-
-Model selection is shared:
-
-```bash
-export MODEL_ID="gpt-4o"  # or an Anthropic/Gemini model id when using those providers
-```
-
-### 3) Run modes
-
-- REPL (no evolution):
-
-```bash
-python main.py
-```
-
-- Single episode (no evolution):
-
-```bash
-python main.py --task "Solve the given problem."
-```
-
-- Auto-run with evolution:
-
-```bash
-python main.py --evolve --episodes 20 --evolve-every 5 --task "Solve the given problem."
-```
-
-### 4) Run StepGame end-to-end (no extra scripts)
-
-StepGame is a tool-driven environment task (`env_reset/env_observe/env_step`) and is wired into auto-run.
-Just set `--task stepgame` (or `stepgame:<split>`).
-
-- Evolve on StepGame (validation split by default):
-
-```bash
-python main.py --evolve --episodes 20 --evolve-every 5 --task "stepgame"
-```
-
-- Choose split via suffix:
-
-```bash
-python main.py --evolve --episodes 20 --evolve-every 5 --task "stepgame:train"
-python main.py --evolve --episodes 20 --evolve-every 5 --task "stepgame:test"
-```
-
-- Control StepGame sampling (optional):
-
-```bash
-export STEPGAME_SPLIT=validation   # default: validation (used when task is exactly "stepgame")
-export STEPGAME_SEED=0             # default: 0
-export STEPGAME_SHUFFLE=1          # default: 1 (set 0/false/no to disable)
-```
-
-Alternatively, use the convenience wrapper:
-
-```bash
-EPISODES=20 EVOLVE_EVERY=5 bash example/run_stepgame.sh
-```
-
-### 5) Outputs / logs
-
-- Reflections: `agent-evolve/evolve/logs/reflections/episode_*.json`
-- Evolution log: `agent-evolve/evolve/logs/evolution_log.md`
-- Monitor runs (when using `--experiment` or wrapper): `agent-evolve/monitor/raw_logs/`
-
-### Environment Variables
+## Key Environment Variables
 
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `LLM_PROVIDER` | `openai` | LLM backend: `openai` \| `anthropic` \| `gemini` |
 | `MODEL_ID` | `gpt-4o` | Model id for the selected provider |
-| `OPENAI_API_KEY` | — | OpenAI API key (when `LLM_PROVIDER=openai`) |
+| `OPENAI_API_KEY` | — | API key (when `LLM_PROVIDER=openai`) |
 | `OPENAI_BASE_URL` | — | Optional OpenAI-compatible endpoint/proxy |
-| `ANTHROPIC_API_KEY` | — | Anthropic API key (when `LLM_PROVIDER=anthropic`) |
-| `GEMINI_API_KEY` / `GOOGLE_API_KEY` | — | Gemini API key (when `LLM_PROVIDER=gemini`) |
 | `EVOLVE_K` | `5` | Reflection window size for evolution |
-| `STEPGAME_SPLIT` | `validation` | StepGame split when task is `stepgame` |
-| `STEPGAME_SEED` | `0` | StepGame shuffle seed |
-| `STEPGAME_SHUFFLE` | `1` | StepGame shuffle on/off |
-
-## Documentation
-
-- **[`docs/ARCHITECTURE_v2.md`](docs/ARCHITECTURE_v2.md)** — full architecture narrative (v2).
-- **[`docs/ENVIRONMENT.md`](docs/ENVIRONMENT.md)** — how to add a new task environment.
-- **[`agent-evolve/monitor/README.md`](agent-evolve/monitor/README.md)** — experiment monitoring & analysis.
 
 ## Extending to New Task Environments
 
@@ -284,7 +316,11 @@ Adding a new benchmark requires **three steps** — no changes to `agent/`, `evo
 2. Add **one line** in `environment/tasks/registry.py::_auto_register`.
 3. Create `example/run_<name>.sh` (copy from `example/run_example.sh`).
 
-See **[`docs/ENVIRONMENT.md`](docs/ENVIRONMENT.md)** for a full step-by-step guide.
+## Outputs & Logs
+
+- Reflections: `evolve/logs/reflections/episode_*.json`
+- Evolution log: `evolve/logs/evolution_log.md`
+- Monitor runs: `monitor/raw_logs/`
 
 ## Design Principles
 

@@ -1,1 +1,0 @@
-Start by executing env_observe immediately. Proceed with thoughtful calculation, and verify the final expression's structure before entering env_step(answer=...). When viable, aim for exact symbolic answers.

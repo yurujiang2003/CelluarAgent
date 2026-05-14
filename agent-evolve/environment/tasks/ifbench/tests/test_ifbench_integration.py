@@ -795,16 +795,16 @@ def test_register_calls_registry_with_correct_signature():
 
 
 # ---------------------------------------------------------------------------
-# BenchmarkAdapter wiring (textgrad_repro is the canonical adapter)
+# BenchmarkAdapter wiring
 # ---------------------------------------------------------------------------
 
 
 def test_benchmark_adapter_routes_pools_to_correct_splits():
     pytest.importorskip(
-        "textgrad_repro.benchmark_adapters",
-        reason="textgrad_repro must be on sys.path; usually the case in CI.",
+        "environment.benchmark_adapters",
+        reason="environment.benchmark_adapters must be importable.",
     )
-    from textgrad_repro.benchmark_adapters import IFBenchAdapter, make_adapter
+    from environment.benchmark_adapters import IFBenchAdapter, make_adapter
 
     a = make_adapter("ifbench", cl_env="shopping", cl_train_size=50, cl_eval_size=20, seed=42)
     assert isinstance(a, IFBenchAdapter)
@@ -820,8 +820,8 @@ def test_benchmark_adapter_task_keys_use_upstream_dataset_ids():
     """Cache filenames hash on the prompt, but the human-readable
     task_key surfaced in results.json should be the upstream stable
     ID so cross-references against the IFBench paper are easy."""
-    pytest.importorskip("textgrad_repro.benchmark_adapters")
-    from textgrad_repro.benchmark_adapters import make_adapter
+    pytest.importorskip("environment.benchmark_adapters")
+    from environment.benchmark_adapters import make_adapter
 
     a = make_adapter("ifbench", cl_env="shopping", cl_train_size=50, cl_eval_size=20, seed=42)
     train_keys = set()
@@ -834,8 +834,8 @@ def test_benchmark_adapter_task_keys_use_upstream_dataset_ids():
 
 
 def test_benchmark_adapter_unknown_pool_fails_loudly():
-    pytest.importorskip("textgrad_repro.benchmark_adapters")
-    from textgrad_repro.benchmark_adapters import make_adapter
+    pytest.importorskip("environment.benchmark_adapters")
+    from environment.benchmark_adapters import make_adapter
 
     a = make_adapter("ifbench", cl_env="shopping", cl_train_size=50, cl_eval_size=20, seed=42)
     with pytest.raises(ValueError, match="not a supported IFBench split"):
@@ -843,8 +843,8 @@ def test_benchmark_adapter_unknown_pool_fails_loudly():
 
 
 def test_make_adapter_unknown_benchmark_raises():
-    pytest.importorskip("textgrad_repro.benchmark_adapters")
-    from textgrad_repro.benchmark_adapters import make_adapter
+    pytest.importorskip("environment.benchmark_adapters")
+    from environment.benchmark_adapters import make_adapter
 
     with pytest.raises(ValueError, match="Unsupported benchmark"):
         make_adapter("bogus", cl_env="x", cl_train_size=1, cl_eval_size=1, seed=0)
@@ -862,11 +862,11 @@ def test_run_episode_with_stub_agent_uses_evaluator_score(monkeypatch, tmp_path)
     env_reset/observe → score extraction. Catches integration bugs
     that unit tests on individual pieces miss.
     """
-    pytest.importorskip("textgrad_repro.benchmark_adapters")
-    from textgrad_repro import benchmark_adapters as ba
+    pytest.importorskip("environment.benchmark_adapters")
+    from environment import benchmark_adapters as ba
     from environment import EnvironmentRuntime
 
-    # The full registry imports every task package (clwebbench,
+    # The full registry imports every task package (seabench,
     # terminal_bench, ...). On this dev box those imports may fail for
     # reasons unrelated to IFBench (e.g. missing local data). Skip
     # this end-to-end smoke test in that case — the rest of the suite

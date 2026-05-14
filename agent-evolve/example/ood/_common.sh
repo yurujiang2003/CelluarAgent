@@ -84,8 +84,8 @@ ood_kv() {
 # ─── The two-stage runner ────────────────────────────────────────────────────
 #
 # Required env vars (caller's contract):
-#   OOD_BENCHMARK    - "ifeval" | "alpaca_eval" | "alpaca_eval_2"
-#   OOD_TASK_URI     - the --task value, e.g. "ifeval:test"
+#   OOD_BENCHMARK    - "alpaca_eval" | "alpaca_eval_2"
+#   OOD_TASK_URI     - the --task value, e.g. "alpaca_eval:test"
 #   OOD_EPISODES     - episode count (= test set size)
 #   OOD_PARALLEL     - parallel workers (default: 100)
 #   OOD_MAX_TURNS    - max tool turns per episode
