@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Prepare the terminal-bench-2 dataset locally.
 
-Fetches the upstream ``laude-institute/terminal-bench-2`` repo (no
+Fetches the upstream terminal-bench-2 repo (no
 ``registry.json`` — every top-level directory containing ``task.toml`` is a
 task), copies each accepted task dir into this package's ``artifacts/tasks/``,
 and writes JSONL + manifest under ``data/``.
 
-Cross-distribution protocol (CelluarAgent project default):
+Cross-distribution protocol (project default):
     TB-2 is used as the held-out *test pool* — all 88 accepted tasks go
     into ``test_instances.jsonl`` and ``train_instances.jsonl`` is empty.
     TB-1 (sister benchmark, ``terminal_bench/``) is the *train pool*.

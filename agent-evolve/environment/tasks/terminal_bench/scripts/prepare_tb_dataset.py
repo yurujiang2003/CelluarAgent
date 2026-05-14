@@ -13,7 +13,7 @@ Usage (from project root):
 The resulting ``data/train_instances.jsonl`` is picked up automatically by
 ``run_terminal_bench.sh`` via the ``TB_LOCAL_DATASET`` env var.
 
-Cross-distribution protocol (CelluarAgent project default):
+Cross-distribution protocol (project default):
     TB-1 is used as the *train pool* — all 77 tasks go into
     ``train_instances.jsonl`` and ``test_instances.jsonl`` is empty.
     TB-2 (sister benchmark, ``terminal_bench_2/``) is the held-out *test pool*.

@@ -8,6 +8,7 @@ __pycache__/
 .eggs/
 .ipynb_checkpoints/
 *.log
+*.bak
 .DS_Store
 
 # Runtime outputs

@@ -3,7 +3,7 @@
 #
 # Prerequisites:
 #   - Docker (with `docker run`/`docker exec`) installed and running.
-#     TB-2 uses prebuilt Docker Hub images (alexgshaw/<task>:DATE) — no
+#     TB-2 uses prebuilt Docker Hub images (Docker Hub prebuilt images) — no
 #     local docker-compose, no per-task build.
 #   - Prepare the dataset first:
 #       python environment/tasks/terminal_bench_2/scripts/prepare_tb2_dataset.py
@@ -164,7 +164,7 @@ echo "  Split             : ${TB2_SPLIT}"
 echo "  Local dataset     : ${TB2_DATA_DIR}"
 echo "  Exec timeout      : ${TB2_TIMEOUT}s"
 echo "  Build timeout     : ${TB2_BUILD_TIMEOUT}s"
-echo "  Image source      : prebuilt Docker Hub (alexgshaw/<task>:DATE) — pulled on first reset"
+echo "  Image source      : prebuilt Docker Hub (Docker Hub prebuilt images) — pulled on first reset"
 [[ -n "${SKILLS_DIR}" ]] && echo "  Skills dir        : ${SKILLS_DIR}"
 [[ -z "$EVAL" && -n "${SNAPSHOT_SKILLS_DIR}" ]] && echo "  Snapshot to       : ${SNAPSHOT_SKILLS_DIR}"
 echo "══════════════════════════════════════════════════════════"
