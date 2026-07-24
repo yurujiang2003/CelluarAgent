@@ -51,8 +51,17 @@ agent-evolve/smoke_test_ifbench_runs/
 agent-evolve/baseline_runs/
 agent-evolve/baseline_runs_ifbench/
 baseline_logs/
+ablation_logs/
+agent-evolve/ablation_logs/
+agent-evolve/ablation_skills/
 omni_*
+# Local GEPA checkout (sibling source tree; not the gepa_repro package)
 gepa/
+# Baseline optimizer run artefacts (do NOT ignore *_repro source packages)
+agent-evolve/gepa_runs/
+agent-evolve/textgrad_runs/
+agent-evolve/fewshots_runs/
+agent-evolve/evoprompt_runs/
+agent-evolve/reflexion_runs/
 textgrad/
-fewshots_*
-evoprompt_*
+paper/

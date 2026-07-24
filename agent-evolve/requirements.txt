@@ -1,4 +1,4 @@
-# Core LLM SDKs (used by agent/llm_provider.py)
+# Core LLM SDKs (used by agent/llm_provider.py and baseline runners)
 openai
 anthropic
 google-genai
@@ -19,6 +19,15 @@ tqdm
 swebench
 sympy==1.12
 antlr4-python3-runtime==4.11.1
+
+# TextGrad baseline (textgrad_repro/)
+textgrad>=0.1.8
+platformdirs    # textgrad_repro/openrouter_engine.py cache path
+
+# GEPA baseline (gepa_repro/) — local checkout at ../gepa (repo root /gepa).
+# Install with: `pip install -e ../gepa` from agent-evolve/, or rely on
+# sys.path injection of gepa/src in run_gepa_benchmark.py.
+cloudpickle     # gepa/src/gepa/core/state.py serialization
 
 # IFBench verifier (environment/tasks/ifbench/ifbench_lib/) — vendored
 # from allenai/IFBench (Apache-2.0). The instruction checkers use these

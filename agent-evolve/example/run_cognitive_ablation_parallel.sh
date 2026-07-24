@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# run_cognitive_ablation_parallel.sh — Launch cognitive ablations for
-# Omni-MATH and SEABench across 3 models with bounded parallelism.
+# run_cognitive_ablation_parallel.sh — Launch cognitive ablations across
+# supported benchmarks with bounded parallelism.
 #
 # Usage:
 #   bash example/run_cognitive_ablation_parallel.sh
 #   MAX_JOBS=6 bash example/run_cognitive_ablation_parallel.sh
-#   BENCHMARKS="omni_math" ABLATIONS="no_swdv no_world_model" \
+#   BENCHMARKS="ifbench" ABLATIONS="no_swdv no_world_model" \
+#     bash example/run_cognitive_ablation_parallel.sh
+#   BENCHMARKS="swebench ifbench" ABLATIONS="no_swdv" \
 #     bash example/run_cognitive_ablation_parallel.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -36,6 +38,18 @@ SEABENCH_MAX_TURNS="${SEABENCH_MAX_TURNS:-10}"
 SEABENCH_EVAL_EPISODES="${SEABENCH_EVAL_EPISODES:-$SEABENCH_EPISODES}"
 SEABENCH_EVAL_MAX_TURNS="${SEABENCH_EVAL_MAX_TURNS:-$SEABENCH_MAX_TURNS}"
 
+IFBENCH_EPISODES="${IFBENCH_EPISODES:-100}"
+IFBENCH_EVOLVE_EVERY="${IFBENCH_EVOLVE_EVERY:-5}"
+IFBENCH_MAX_TURNS="${IFBENCH_MAX_TURNS:-20}"
+IFBENCH_EVAL_EPISODES="${IFBENCH_EVAL_EPISODES:-$IFBENCH_EPISODES}"
+IFBENCH_EVAL_MAX_TURNS="${IFBENCH_EVAL_MAX_TURNS:-$IFBENCH_MAX_TURNS}"
+
+SWEBENCH_EPISODES="${SWEBENCH_EPISODES:-100}"
+SWEBENCH_EVOLVE_EVERY="${SWEBENCH_EVOLVE_EVERY:-5}"
+SWEBENCH_MAX_TURNS="${SWEBENCH_MAX_TURNS:-100}"
+SWEBENCH_EVAL_EPISODES="${SWEBENCH_EVAL_EPISODES:-$SWEBENCH_EPISODES}"
+SWEBENCH_EVAL_MAX_TURNS="${SWEBENCH_EVAL_MAX_TURNS:-$SWEBENCH_MAX_TURNS}"
+
 export OMNI_MATH_SPLIT="${OMNI_MATH_SPLIT:-train}"
 export OMNI_MATH_SEED="${OMNI_MATH_SEED:-0}"
 export OMNI_MATH_SHUFFLE="${OMNI_MATH_SHUFFLE:-1}"
@@ -54,10 +68,51 @@ export SEABENCH_SEED="${SEABENCH_SEED:-0}"
 export SEABENCH_SHUFFLE="${SEABENCH_SHUFFLE:-1}"
 export SEABENCH_REWARD_MODE="${SEABENCH_REWARD_MODE:-binary}"
 
+export IFBENCH_LOCAL_DATASET="${IFBENCH_LOCAL_DATASET:-environment/tasks/ifbench/dataset}"
+export IFBENCH_SPLIT="${IFBENCH_SPLIT:-train}"
+export IFBENCH_OFFLINE="${IFBENCH_OFFLINE:-1}"
+
+if [[ -z "${SWEBENCH_LOCAL_DATASET:-}" && -f "environment/tasks/swebench/data/train_instances.jsonl" ]]; then
+    export SWEBENCH_LOCAL_DATASET="environment/tasks/swebench/data"
+fi
+export SWEBENCH_OFFLINE="${SWEBENCH_OFFLINE:-1}"
+export SWEBENCH_SPLIT="${SWEBENCH_SPLIT:-train}"
+export SWEBENCH_SUBSET="${SWEBENCH_SUBSET:-lite}"
+export SWEBENCH_TIMEOUT="${SWEBENCH_TIMEOUT:-60}"
+export SWEBENCH_CONTAINER_TIMEOUT="${SWEBENCH_CONTAINER_TIMEOUT:-2h}"
+
+# Load LLM credentials from .env when the shell does not already export them.
+if [[ -f ".env" ]]; then
+    _load_env_var() {
+        local key="$1"
+        python3 -c '
+from pathlib import Path
+import sys
+key = sys.argv[1]
+for line in Path(".env").read_text().splitlines():
+    line = line.strip()
+    if not line or line.startswith("#") or "=" not in line:
+        continue
+    k, v = line.split("=", 1)
+    if k.strip() == key:
+        print(v.strip().strip("\"").strip("'"'"'"))
+        break
+' "$key" 2>/dev/null || true
+    }
+    [[ -z "${OPENAI_API_KEY:-}" ]] && OPENAI_API_KEY="$(_load_env_var OPENAI_API_KEY)"
+    [[ -z "${OPENAI_BASE_URL:-}" ]] && OPENAI_BASE_URL="$(_load_env_var OPENAI_BASE_URL)"
+    [[ -z "${MODEL_ID:-}" ]] && MODEL_ID="$(_load_env_var MODEL_ID)"
+    [[ -z "${ANTHROPIC_API_KEY:-}" ]] && ANTHROPIC_API_KEY="$(_load_env_var ANTHROPIC_API_KEY)"
+    [[ -z "${GEMINI_API_KEY:-}" ]] && GEMINI_API_KEY="$(_load_env_var GEMINI_API_KEY)"
+    [[ -z "${GOOGLE_API_KEY:-}" ]] && GOOGLE_API_KEY="$(_load_env_var GOOGLE_API_KEY)"
+    unset -f _load_env_var
+fi
+
 export LLM_PROVIDER="${LLM_PROVIDER:-openai}"
 export LLM_STREAM="${LLM_STREAM:-1}"
 export OPENAI_BASE_URL="${OPENAI_BASE_URL:-https://openrouter.ai/api/v1}"
 export OPENAI_API_KEY="${OPENAI_API_KEY:-}"
+export MODEL_ID="${MODEL_ID:-}"
 export OPENROUTER_HTTP_REFERER="${OPENROUTER_HTTP_REFERER:-}"
 export OPENROUTER_X_TITLE="${OPENROUTER_X_TITLE:-Cognitive Ablation}"
 export ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-}"
@@ -65,7 +120,7 @@ export GEMINI_API_KEY="${GEMINI_API_KEY:-}"
 export GOOGLE_API_KEY="${GOOGLE_API_KEY:-}"
 
 if [[ -z "${OPENAI_API_KEY:-}" ]]; then
-    echo "ERROR: OPENAI_API_KEY is required."
+    echo "ERROR: OPENAI_API_KEY is required (set env or agent-evolve/.env)."
     exit 1
 fi
 
@@ -106,6 +161,12 @@ task_for() {
                 echo "seabench:${SEABENCH_ENV}"
             fi
             ;;
+        ifbench)
+            echo "ifbench:${IFBENCH_SPLIT}"
+            ;;
+        swebench)
+            echo "swebench"
+            ;;
         *)
             echo "Unsupported benchmark: $1" >&2
             return 1
@@ -117,6 +178,8 @@ episodes_for() {
     case "$1" in
         omni_math) echo "$OMNI_EPISODES" ;;
         seabench) echo "$SEABENCH_EPISODES" ;;
+        ifbench) echo "$IFBENCH_EPISODES" ;;
+        swebench) echo "$SWEBENCH_EPISODES" ;;
         *)
             echo "Unsupported benchmark: $1" >&2
             return 1
@@ -128,6 +191,8 @@ evolve_every_for() {
     case "$1" in
         omni_math) echo "$OMNI_EVOLVE_EVERY" ;;
         seabench) echo "$SEABENCH_EVOLVE_EVERY" ;;
+        ifbench) echo "$IFBENCH_EVOLVE_EVERY" ;;
+        swebench) echo "$SWEBENCH_EVOLVE_EVERY" ;;
         *)
             echo "Unsupported benchmark: $1" >&2
             return 1
@@ -139,6 +204,8 @@ max_turns_for() {
     case "$1" in
         omni_math) echo "$OMNI_MAX_TURNS" ;;
         seabench) echo "$SEABENCH_MAX_TURNS" ;;
+        ifbench) echo "$IFBENCH_MAX_TURNS" ;;
+        swebench) echo "$SWEBENCH_MAX_TURNS" ;;
         *)
             echo "Unsupported benchmark: $1" >&2
             return 1
@@ -150,6 +217,8 @@ eval_episodes_for() {
     case "$1" in
         omni_math) echo "$OMNI_EVAL_EPISODES" ;;
         seabench) echo "$SEABENCH_EVAL_EPISODES" ;;
+        ifbench) echo "$IFBENCH_EVAL_EPISODES" ;;
+        swebench) echo "$SWEBENCH_EVAL_EPISODES" ;;
         *)
             echo "Unsupported benchmark: $1" >&2
             return 1
@@ -161,6 +230,8 @@ eval_max_turns_for() {
     case "$1" in
         omni_math) echo "$OMNI_EVAL_MAX_TURNS" ;;
         seabench) echo "$SEABENCH_EVAL_MAX_TURNS" ;;
+        ifbench) echo "$IFBENCH_EVAL_MAX_TURNS" ;;
+        swebench) echo "$SWEBENCH_EVAL_MAX_TURNS" ;;
         *)
             echo "Unsupported benchmark: $1" >&2
             return 1
@@ -323,6 +394,27 @@ launch_one() {
                     OMNI_MATH_SPLIT=test MODEL_ID="$model" "${eval_cmd[@]}"
                 elif [[ "$benchmark" == "seabench" && -z "${SEABENCH_TASK_ID:-}" ]]; then
                     SEABENCH_SPLIT=test MODEL_ID="$model" "${eval_cmd[@]}"
+                elif [[ "$benchmark" == "ifbench" ]]; then
+                    # Split is encoded in the task URI; rebuild eval cmd with test.
+                    eval_cmd=(
+                        python main.py
+                        --eval
+                        --task "ifbench:test"
+                        --episodes "$eval_episodes"
+                        --max-turns "$eval_max_turns"
+                        --experiment "$eval_run_name"
+                        --skills-dir "$snapshot_path"
+                        --cognitive-mode "$mode"
+                    )
+                    if [[ -n "$organs" ]]; then
+                        eval_cmd+=(--enabled-organs "$organs")
+                    fi
+                    if [[ "$EVAL_PARALLEL_EPISODES" -gt 1 ]]; then
+                        eval_cmd+=(--parallel-episodes "$EVAL_PARALLEL_EPISODES")
+                    fi
+                    MODEL_ID="$model" "${eval_cmd[@]}"
+                elif [[ "$benchmark" == "swebench" ]]; then
+                    SWEBENCH_SPLIT=test MODEL_ID="$model" "${eval_cmd[@]}"
                 else
                     MODEL_ID="$model" "${eval_cmd[@]}"
                 fi
@@ -351,9 +443,13 @@ echo "  Eval parallel   : ${EVAL_PARALLEL_EPISODES}"
 echo "  Omni-MATH       : episodes=${OMNI_EPISODES}, evolve_every=${OMNI_EVOLVE_EVERY}, max_turns=${OMNI_MAX_TURNS}"
 echo "  Omni split      : ${OMNI_MATH_SPLIT}"
 echo "  Omni eval       : episodes=${OMNI_EVAL_EPISODES}, split=test, max_turns=${OMNI_EVAL_MAX_TURNS}"
-echo "  SEABench      : episodes=${SEABENCH_EPISODES}, evolve_every=${SEABENCH_EVOLVE_EVERY}, max_turns=${SEABENCH_MAX_TURNS}"
+echo "  SEABench        : episodes=${SEABENCH_EPISODES}, evolve_every=${SEABENCH_EVOLVE_EVERY}, max_turns=${SEABENCH_MAX_TURNS}"
 echo "  CL env/task     : env=${SEABENCH_ENV}, split=${SEABENCH_SPLIT}, task_id=${SEABENCH_TASK_ID:-<none>}, reward=${SEABENCH_REWARD_MODE}"
 echo "  CL eval         : episodes=${SEABENCH_EVAL_EPISODES}, split=test, max_turns=${SEABENCH_EVAL_MAX_TURNS}"
+echo "  IFBench         : episodes=${IFBENCH_EPISODES}, evolve_every=${IFBENCH_EVOLVE_EVERY}, max_turns=${IFBENCH_MAX_TURNS}"
+echo "  IFBench split   : ${IFBENCH_SPLIT} (eval uses test)"
+echo "  SWE-Bench       : episodes=${SWEBENCH_EPISODES}, evolve_every=${SWEBENCH_EVOLVE_EVERY}, max_turns=${SWEBENCH_MAX_TURNS}"
+echo "  SWE-Bench split : ${SWEBENCH_SPLIT} (eval uses test), offline=${SWEBENCH_OFFLINE}"
 echo "  Snapshot glob   : ${SNAPSHOT_GLOB}"
 echo "  Skill snapshots : ${SKILLS_SNAPSHOT_ROOT}"
 echo "  Logs            : ${LOG_DIR}"
@@ -362,7 +458,7 @@ echo ""
 
 for benchmark in $BENCHMARKS; do
     case "$benchmark" in
-        omni_math|seabench) ;;
+        omni_math|seabench|ifbench|swebench) ;;
         *)
             echo "ERROR: Unsupported benchmark in BENCHMARKS: $benchmark"
             exit 1
