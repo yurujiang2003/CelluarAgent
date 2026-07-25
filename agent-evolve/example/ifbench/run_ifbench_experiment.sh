@@ -73,6 +73,8 @@ PARALLEL="${PARALLEL:-}"                 # train episode workers/cycle (default:
 EVAL_PARALLEL="${EVAL_PARALLEL:-20}"     # eval episode workers (MUST be >=2 so eval_summary.json is written)
 VAL_EPISODES="${VAL_EPISODES:-}"         # cap #val tasks per checkpoint (default: full val set) — for smoke runs
 TEST_EPISODES="${TEST_EPISODES:-}"       # cap #test tasks per checkpoint (default: full test set) — for smoke runs
+TEST_FINAL="${TEST_FINAL:-1}"            # also test the FINAL checkpoint (for final-vs-val / R4); 0 = test val-best only
+FORCE_RETRAIN="${FORCE_RETRAIN:-}"       # set to re-train even if snapshots already exist
 MAX_JOBS="${MAX_JOBS:-3}"                # concurrent combos
 DRY_RUN="${DRY_RUN:-}"
 
@@ -160,29 +162,36 @@ run_combo() {
     if [[ -n "$DRY_RUN" ]]; then
         echo "[DRY] combo exp=$exp model=$model mode=${mode:-swdv(full)} organs=${organs:-<all>} K=$k par=$par"
         echo "[DRY]   skills-dir (isolated): $run_skills  (seeded from $SEED_SKILLS)"
-        echo "[DRY]   train: python main.py --evolve --task ifbench:train --episodes $EPISODES --evolve-every $k --max-turns $MAX_TURNS --parallel-episodes $par --experiment $exp --skills-dir $run_skills ${cflags[*]}"
-        echo "[DRY]   eval : per-snapshot on val($VAL_COUNT) & test($TEST_COUNT) with ${cflags[*]:-<full-swdv>}"
+        echo "[DRY]   train: python main.py --evolve --task ifbench:train --episodes $EPISODES --evolve-every $k --max-turns $MAX_TURNS --parallel-episodes $par --experiment $exp --skills-dir $run_skills ${cflags[*]}  (skipped if snapshots complete)"
+        echo "[DRY]   eval : VAL on every checkpoint → select val-best → TEST val-best${TEST_FINAL:+ (+final)}; dirs nested under monitor/raw_logs/$exp/evals/"
         return 0
     fi
 
     throttle
     (
-        # Seed an isolated skills working dir for this combo (no cross-combo
-        # contamination; evolution mutates only this copy).
-        rm -rf "$run_skills"; mkdir -p "$(dirname "$run_skills")"
-        cp -r "$SEED_SKILLS" "$run_skills"
-
-        echo "===== TRAIN ${exp} ====="
-        MODEL_ID="$model" IFBENCH_SPLIT=train \
-            python main.py --evolve --task "ifbench:train" \
-            --episodes "$EPISODES" --evolve-every "$k" --max-turns "$MAX_TURNS" \
-            --parallel-episodes "$par" --experiment "$exp" \
-            --skills-dir "$run_skills" "${cflags[@]}"
-
         local snap_root="monitor/raw_logs/${exp}/skill_files"
-        if [[ ! -d "$snap_root" ]]; then
-            echo "ERROR: no snapshots under $snap_root"; exit 1
+
+        # ── Resume-aware training: skip if this combo's snapshots are already
+        # complete (e.g. re-running the same GROUP after a kill). Fresh combos
+        # train in an isolated skills dir; completed ones jump straight to eval.
+        local expected have
+        expected=$(( EPISODES / k + 1 ))
+        have=0
+        [[ -d "$snap_root" ]] && have=$(find "$snap_root" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l | tr -d ' ')
+        if [[ -z "${FORCE_RETRAIN:-}" && "$have" -ge "$expected" ]]; then
+            echo "===== RESUME ${exp}: ${have} snapshots present (>= ${expected}) — SKIP training ====="
+        else
+            rm -rf "$run_skills"; mkdir -p "$(dirname "$run_skills")"
+            cp -r "$SEED_SKILLS" "$run_skills"
+            echo "===== TRAIN ${exp} ====="
+            MODEL_ID="$model" IFBENCH_SPLIT=train \
+                python main.py --evolve --task "ifbench:train" \
+                --episodes "$EPISODES" --evolve-every "$k" --max-turns "$MAX_TURNS" \
+                --parallel-episodes "$par" --experiment "$exp" \
+                --skills-dir "$run_skills" "${cflags[@]}"
         fi
+
+        if [[ ! -d "$snap_root" ]]; then echo "ERROR: no snapshots under $snap_root"; exit 1; fi
         mapfile -t snaps < <(python3 - "$snap_root" <<'PY'
 import sys; from pathlib import Path
 root=Path(sys.argv[1])
@@ -190,41 +199,82 @@ for p in sorted(x for x in root.iterdir() if x.is_dir()):
     if any(p.rglob("SKILL.md")): print(p)
 PY
 )
-        for split in val test; do
-            local ep
-            if [[ "$split" == "val" ]]; then ep="${VAL_EPISODES:-$VAL_COUNT}"; else ep="${TEST_EPISODES:-$TEST_COUNT}"; fi
-            for snap in "${snaps[@]}"; do
-                local sname eval_exp
-                sname="$(basename "$snap")"
-                eval_exp="${exp}__eval_${split}__${sname}"
-                echo "===== EVAL ${split} ${sname} ====="
-                MODEL_ID="$model" IFBENCH_SPLIT="$split" \
-                    python main.py --eval --task "ifbench:${split}" \
-                    --episodes "$ep" --max-turns "$MAX_TURNS" \
-                    --parallel-episodes "$EVAL_PARALLEL" \
-                    --experiment "$eval_exp" --skills-dir "$snap" "${cflags[@]}"
-            done
+
+        # ── VAL on EVERY checkpoint (nested under <exp>/evals/, resume-safe) ──
+        local vep sname eval_exp
+        vep="${VAL_EPISODES:-$VAL_COUNT}"
+        for snap in "${snaps[@]}"; do
+            sname="$(basename "$snap")"
+            eval_exp="${exp}/evals/val__${sname}"
+            if [[ -f "monitor/raw_logs/${eval_exp}/eval_summary.json" ]]; then
+                echo "----- skip VAL ${sname} (already done) -----"; continue
+            fi
+            echo "===== EVAL val ${sname} ====="
+            MODEL_ID="$model" IFBENCH_SPLIT=val \
+                python main.py --eval --task "ifbench:val" \
+                --episodes "$vep" --max-turns "$MAX_TURNS" \
+                --parallel-episodes "$EVAL_PARALLEL" \
+                --experiment "$eval_exp" --skills-dir "$snap" "${cflags[@]}"
         done
 
-        # Aggregate: val-best snapshot → its test score (paper protocol),
-        # plus the final snapshot's test score (for final-vs-val analysis).
+        # ── Select the val-best checkpoint (+ final), then TEST only those.
+        # Paper protocol: report test of the val-selected checkpoint. We also
+        # test the FINAL checkpoint (TEST_FINAL=1, default) for the final-vs-val
+        # reliability analysis (3RcQ R4); set TEST_FINAL=0 to test best only. ──
+        local best_snap final_snap
+        read -r best_snap final_snap < <(python3 - "$exp" <<'PY'
+import json, sys
+from pathlib import Path
+exp = sys.argv[1]
+vd = Path("monitor/raw_logs") / exp / "evals"
+val = {}
+for d in vd.glob("val__*"):
+    f = d / "eval_summary.json"
+    if f.exists():
+        val[d.name[len("val__"):]] = (json.loads(f.read_text()).get("avg_score") or -1.0)
+if not val:
+    print(""); sys.exit()
+best = max(val, key=lambda s: val[s])
+final = sorted(val)[-1]   # snapshot names are seq-prefixed → last = final
+print(best, final)
+PY
+)
+        local tep; tep="${TEST_EPISODES:-$TEST_COUNT}"
+        local -a to_test=()
+        [[ -n "$best_snap" ]] && to_test+=("$best_snap")
+        if [[ "${TEST_FINAL:-1}" != "0" && -n "$final_snap" && "$final_snap" != "$best_snap" ]]; then
+            to_test+=("$final_snap")
+        fi
+        for sname in "${to_test[@]}"; do
+            eval_exp="${exp}/evals/test__${sname}"
+            if [[ -f "monitor/raw_logs/${eval_exp}/eval_summary.json" ]]; then
+                echo "----- skip TEST ${sname} (already done) -----"; continue
+            fi
+            echo "===== EVAL test ${sname} (val-selected) ====="
+            MODEL_ID="$model" IFBENCH_SPLIT=test \
+                python main.py --eval --task "ifbench:test" \
+                --episodes "$tep" --max-turns "$MAX_TURNS" \
+                --parallel-episodes "$EVAL_PARALLEL" \
+                --experiment "$eval_exp" --skills-dir "$snap_root/$sname" "${cflags[@]}"
+        done
+
+        # ── Aggregate from nested <exp>/evals/ (val=all, test=selected) ──
         python3 - "$exp" "$model" "$ablation" "$k" "$seed" "$PARTS_DIR" <<'PY'
 import json, sys
 from pathlib import Path
 exp, model, ablation, k, seed, parts_dir = sys.argv[1:7]
-base = Path("monitor/raw_logs")
+ev = Path("monitor/raw_logs") / exp / "evals"
 
-def load(split):
+def load(prefix):
     out = {}
-    for d in base.glob(f"{exp}__eval_{split}__*"):
+    for d in ev.glob(f"{prefix}__*"):
         f = d / "eval_summary.json"
         if not f.exists():
             continue
         data = json.loads(f.read_text())
-        snap = d.name.split(f"__eval_{split}__", 1)[1]
-        out[snap] = {"avg": data.get("avg_score"),
-                     "resolved": data.get("resolved"),
-                     "episodes": data.get("episodes")}
+        out[d.name[len(prefix) + 2:]] = {"avg": data.get("avg_score"),
+                                         "resolved": data.get("resolved"),
+                                         "episodes": data.get("episodes")}
     return out
 
 val, test = load("val"), load("test")
@@ -236,10 +286,9 @@ if val:
     row["test_avg_at_val_best"] = (test.get(best) or {}).get("avg")
     row["test_resolved_at_val_best"] = (test.get(best) or {}).get("resolved")
     row["test_episodes"] = (test.get(best) or {}).get("episodes")
-if test:
-    final = sorted(test)[-1]  # snapshot dirs are seq-prefixed → last = final
+    final = sorted(val)[-1]
     row["final_snapshot"] = final
-    row["test_avg_at_final"] = test[final]["avg"]
+    row["test_avg_at_final"] = (test.get(final) or {}).get("avg")
 Path(parts_dir).mkdir(parents=True, exist_ok=True)
 (Path(parts_dir) / f"{exp}.json").write_text(json.dumps(row, ensure_ascii=False, indent=2))
 print(f"  [agg] {exp}: val_best={row.get('val_best_snapshot')} "
@@ -251,14 +300,15 @@ PY
 }
 
 echo "══════════════════════════════════════════════════════════"
-echo "  IFBench unified experiment (val-select → test)"
+echo "  IFBench unified experiment — VAL(all ckpts) → select → TEST(best${TEST_FINAL:++final})"
 echo "  Group      : ${GROUP}"
 echo "  Models     : ${MODELS}"
 echo "  Ablations  : ${ABLATIONS}"
 echo "  K values   : ${KS}     Seeds: ${SEEDS}"
 echo "  Episodes   : ${EPISODES}   Max turns: ${MAX_TURNS}"
-echo "  Eval sizes : val=${VAL_COUNT}  test=${TEST_COUNT}"
+echo "  Eval sizes : val=${VAL_COUNT}  test=${TEST_COUNT}   Test final too: ${TEST_FINAL}"
 echo "  MAX_JOBS   : ${MAX_JOBS}   EVAL_PARALLEL: ${EVAL_PARALLEL}"
+echo "  Eval dirs  : nested under monitor/raw_logs/<combo>/evals/"
 echo "  Logs       : ${LOG_DIR}"
 echo "══════════════════════════════════════════════════════════"
 
