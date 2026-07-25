@@ -306,6 +306,22 @@ class EvolveEngine:
 
         cfg = self.cognitive_config
 
+        # Safety: the SWDV cognitive scaffold is FIXED. The propose prompt
+        # forbids editing cognitive skills, but a misbehaving proposal can
+        # still target one by name (e.g. "value"), which ``_resolve_skill_path``
+        # would happily map to ``skills/cognitive/value/SKILL.md``. Refuse any
+        # modify/delete that resolves to a non-learned skill so the scaffold
+        # stays frozen — a core invariant of the framework.
+        if action in ("modify", "delete"):
+            registered = self.loader.skills.get(name)
+            if registered is not None and registered.get("layer") != "learned":
+                print(
+                    f"  Refusing to {action} non-learned skill {name!r} "
+                    f"(layer={registered.get('layer')}); cognitive scaffold is frozen."
+                )
+                self._log(proposal, f"skipped_non_learned_{action}")
+                return None
+
         if action in ("create", "modify"):
             if cfg.mode == MODE_NO_SWDV:
                 content = _strip_phase_from_frontmatter(content)

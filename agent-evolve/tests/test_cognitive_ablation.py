@@ -431,6 +431,33 @@ def test_evolve_apply_strips_phase_under_no_swdv():
     print("  PASS test_evolve_apply_strips_phase_under_no_swdv")
 
 
+def test_evolve_apply_refuses_cognitive_modify_and_delete():
+    """The FIXED SWDV cognitive scaffold must never be edited by evolution.
+
+    Regression guard: a proposal that names a cognitive skill (e.g. "value")
+    must be refused by ``apply`` so ``skills/cognitive/...`` stays frozen.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / "skills"
+        _write_skill(root, "cognitive", "value", phase="value", description="frozen")
+        (root / "learned").mkdir(parents=True, exist_ok=True)
+        loader = SkillLoader(skills_dir=root, cognitive_config=CognitiveConfig.default())
+        engine = EvolveEngine(
+            skill_loader=loader,
+            reflection_dir=Path(tmp) / "reflections",
+            evolution_log=Path(tmp) / "evolution_log.md",
+            k=1,
+            cognitive_config=CognitiveConfig.default(),
+        )
+        frozen = (root / "cognitive" / "value" / "SKILL.md").read_text()
+        assert engine.apply({"action": "modify", "skill_name": "value",
+                             "content": "---\nname: value\n---\nHACKED\n"}) is None
+        assert engine.apply({"action": "delete", "skill_name": "value"}) is None
+        assert (root / "cognitive" / "value" / "SKILL.md").exists()
+        assert (root / "cognitive" / "value" / "SKILL.md").read_text() == frozen
+    print("  PASS test_evolve_apply_refuses_cognitive_modify_and_delete")
+
+
 def test_evolve_apply_coerces_phase_under_partial_swdv():
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
@@ -702,6 +729,7 @@ ALL_TESTS = [
     test_strip_phase_helper_removes_phase_line,
     test_coerce_phase_helper_clamps_to_allowed_set,
     test_evolve_apply_strips_phase_under_no_swdv,
+    test_evolve_apply_refuses_cognitive_modify_and_delete,
     test_evolve_apply_coerces_phase_under_partial_swdv,
     test_agent_default_system_prompt_includes_full_soul,
     test_agent_no_swdv_prompt_drops_soul_and_swdv_language,
