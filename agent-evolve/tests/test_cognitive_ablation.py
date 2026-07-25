@@ -91,6 +91,22 @@ def _make_skills_dir(tmp: Path) -> Path:
     return root
 
 
+def _make_skills_dir_with_cognitive(tmp: Path) -> Path:
+    """Fixture that mirrors the real repo: 4 cognitive skills + learned ones.
+
+    Uses the hyphenated ``world-model`` folder/phase exactly as shipped so
+    the organ-normalisation path is exercised.
+    """
+    root = tmp / "skills"
+    _write_skill(root, "learned", "sense-skill", phase="sense")
+    _write_skill(root, "learned", "value-skill", phase="value")
+    _write_skill(root, "cognitive", "sense", phase="sense")
+    _write_skill(root, "cognitive", "world-model", phase="world-model")
+    _write_skill(root, "cognitive", "decide", phase="decide")
+    _write_skill(root, "cognitive", "value", phase="value")
+    return root
+
+
 # ---------------------------------------------------------------------------
 # CognitiveConfig basics
 # ---------------------------------------------------------------------------
@@ -193,6 +209,49 @@ def test_loader_no_swdv_keeps_untagged_skills_and_strips_phase_filter():
             "decide-skill", "value-skill", "untagged-skill",
         }
     print("  PASS test_loader_no_swdv_keeps_untagged_skills_and_strips_phase_filter")
+
+
+def test_loader_default_shows_all_cognitive_skills():
+    """Default full-SWDV keeps every cognitive skill visible (unchanged)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        skills_dir = _make_skills_dir_with_cognitive(Path(tmp))
+        loader = SkillLoader(skills_dir=skills_dir, cognitive_config=CognitiveConfig.default())
+        visible = set(loader.visible_skills().keys())
+        assert {"sense", "world-model", "decide", "value"} <= visible
+        assert {"sense-skill", "value-skill"} <= visible
+    print("  PASS test_loader_default_shows_all_cognitive_skills")
+
+
+def test_loader_partial_hides_disabled_cognitive_skill():
+    """Component leave-out must hide the *dropped* organ's cognitive skill.
+
+    Regression guard for the bug where a ``no_value`` run still exposed
+    ``skills/cognitive/value`` to ``load_skill``.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        skills_dir = _make_skills_dir_with_cognitive(Path(tmp))
+        cfg = CognitiveConfig.swdv_partial(["sense", "world_model", "decide"])  # no_value
+        loader = SkillLoader(skills_dir=skills_dir, cognitive_config=cfg)
+        visible = set(loader.visible_skills().keys())
+        # Dropped organ hidden on BOTH the cognitive and learned surfaces.
+        assert "value" not in visible          # cognitive value skill hidden
+        assert "value-skill" not in visible     # learned value skill hidden
+        # Enabled organs' cognitive skills stay (incl. hyphenated world-model).
+        assert {"sense", "world-model", "decide"} <= visible
+        # And the disabled cognitive skill is unreachable via load_skill.
+        assert loader.get_content("value").startswith("Error: Unknown skill")
+    print("  PASS test_loader_partial_hides_disabled_cognitive_skill")
+
+
+def test_loader_no_swdv_hides_all_cognitive_skills():
+    """no_swdv drops every cognitive skill but keeps learned ones."""
+    with tempfile.TemporaryDirectory() as tmp:
+        skills_dir = _make_skills_dir_with_cognitive(Path(tmp))
+        loader = SkillLoader(skills_dir=skills_dir, cognitive_config=CognitiveConfig.no_swdv())
+        visible = set(loader.visible_skills().keys())
+        assert not ({"sense", "world-model", "decide", "value"} & visible)
+        assert {"sense-skill", "value-skill"} <= visible
+    print("  PASS test_loader_no_swdv_hides_all_cognitive_skills")
 
 
 # ---------------------------------------------------------------------------
@@ -628,6 +687,9 @@ ALL_TESTS = [
     test_loader_default_shows_every_learned_skill,
     test_loader_partial_organs_hides_disabled_phases,
     test_loader_no_swdv_keeps_untagged_skills_and_strips_phase_filter,
+    test_loader_default_shows_all_cognitive_skills,
+    test_loader_partial_hides_disabled_cognitive_skill,
+    test_loader_no_swdv_hides_all_cognitive_skills,
     test_default_reflection_prompts_match_legacy_constants,
     test_partial_reflection_prompts_only_mention_enabled_organs,
     test_no_swdv_reflection_prompts_use_generic_schema,

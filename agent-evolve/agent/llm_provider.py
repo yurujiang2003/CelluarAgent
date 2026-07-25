@@ -14,6 +14,12 @@ import time
 from dataclasses import dataclass
 from typing import Any, Literal
 
+# Submodule import (not ``from agent import token_meter``) so this stays safe
+# during the partial initialisation of the ``agent`` package — ``agent/__init__``
+# imports ``loop`` → ``llm_provider`` before ``token_meter`` is bound as an
+# attribute of the package.
+import agent.token_meter as token_meter
+
 logger = logging.getLogger(__name__)
 
 # Transient-failure retry defaults. In practice a multi-hour evolve loop with
@@ -232,6 +238,11 @@ class OpenAIProvider(BaseLLMProvider):
                         arguments_json=tc.function.arguments,
                     )
                 )
+
+        # Opt-in measured-token metering (no-op unless TOKEN_METER_LOG set).
+        # ``max_tokens`` doubles as a phase proxy (8000=agent loop,
+        # 2000=reflection, 4000=evolution) for post-hoc bucketing.
+        token_meter.record(resp, model=params.model, max_tokens=params.max_tokens)
 
         return ChatCompletionResponse(
             message=AssistantMessage(content=msg.content or "", tool_calls=tool_calls),

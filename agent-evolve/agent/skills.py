@@ -17,9 +17,21 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from agent.cognitive_config import CognitiveConfig, SWDV_ORGANS
+from agent.cognitive_config import CognitiveConfig, MODE_PARTIAL_SWDV, SWDV_ORGANS
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _normalize_organ(value: str | None) -> str:
+    """Map a phase/skill label to a canonical SWDV organ id.
+
+    Handles the ``world-model`` (hyphen) vs ``world_model`` (underscore)
+    mismatch between the cognitive skill folder/phase tag and the
+    canonical organ ids in :data:`SWDV_ORGANS`.
+    """
+    if not value:
+        return ""
+    return str(value).strip().lower().replace("-", "_")
 
 
 class SkillLoader:
@@ -121,12 +133,27 @@ class SkillLoader:
         out: list[tuple[str, dict]] = []
         for name, skill in self.skills.items():
             layer = skill.get("layer")
-            if layer == "cognitive" and not cfg.use_cognitive_skills:
-                continue
             phase = skill.get("meta", {}).get("phase", "")
-            # Only filter learned skills by phase — cognitive skills, when
-            # they exist, are implicitly tied to their layer.
-            if layer != "cognitive" and not cfg.allowed_skill_phase(phase):
+            if layer == "cognitive":
+                if not cfg.use_cognitive_skills:
+                    continue
+                # Partial-SWDV (component leave-out): hide the cognitive
+                # skill file of a *disabled* organ so the ablation removes
+                # that organ from every surface (soul paragraph, cognitive
+                # skill, reflection schema, evolve phase enum). Without this
+                # a ``no_value`` run would still expose ``skills/cognitive/
+                # value`` to ``load_skill``, leaking the dropped organ.
+                # Default / full-SWDV never reaches here (short-circuited
+                # above); no_swdv already drops cognitive skills via
+                # ``use_cognitive_skills=False``.
+                if cfg.mode == MODE_PARTIAL_SWDV:
+                    organ = _normalize_organ(phase) or _normalize_organ(name)
+                    if organ in SWDV_ORGANS and organ not in cfg.enabled_organs:
+                        continue
+                out.append((name, skill))
+                continue
+            # Learned skills: filter by phase tag when the config gates it.
+            if not cfg.allowed_skill_phase(phase):
                 continue
             out.append((name, skill))
         return out
