@@ -7,8 +7,8 @@ SEABENCH_ROOT="${AGENT_EVOLVE_ROOT}/environment/tasks/SEABench/CLWebBench"
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 
 PHASE="${PHASE:-train-eval}"
-VARIANTS="${VARIANTS:-swdv,no_sense,no_world_model,no_decide,no_value,no_swdv}"
-MODEL_KEY="${MODEL_KEY:-openrouter/qwen/qwen3-30b-a3b-instruct-2507}"
+VARIANTS="${VARIANTS:-no_sense,no_world_model,no_decide,no_value,no_swdv}"
+MODELS="${MODELS:-openrouter/deepseek/deepseek-v3.2,openrouter/z-ai/glm-5.1}"
 EPISODES="${EPISODES:-100}"
 EVOLVE_EVERY="${EVOLVE_EVERY:-5}"
 TRAIN_START="${TRAIN_START:-1}"
@@ -35,21 +35,26 @@ Usage:
   bash run_corpdesk_swdv_ablation.sh [variant ...]
 
 Variants:
-  swdv no_sense no_world_model no_decide no_value no_swdv
+  no_sense no_world_model no_decide no_value no_swdv
 
-The default runs all six variants through training and snapshot evaluation.
+The default runs five ablations for both configured models through training
+and snapshot evaluation (10 isolated runs total).
 Configuration is via environment variables, for example:
 
   PHASE=train MAX_PARALLEL=4 OPENROUTER_API_KEY=... \
     bash run_corpdesk_swdv_ablation.sh no_sense no_value
 
-  PHASE=eval RUN_ID=20260727-120000 OPENROUTER_API_KEY=... \
+  PHASE=eval RUN_ID=20260727-120000 MODELS=openrouter/deepseek/deepseek-v3.2 \
     bash run_corpdesk_swdv_ablation.sh no_sense
 
 Important variables:
-  PHASE=train|eval|train-eval  MODEL_KEY=...  RUN_ID=...
+  PHASE=train|eval|train-eval  MODELS=model-a,model-b  RUN_ID=...
   EPISODES=100 EVOLVE_EVERY=5 MAX_PARALLEL=1 BASE_PORT=5001
   TRAIN_START=1 TRAIN_END=100 EVAL_START=101 EVAL_END=132
+
+Defaults:
+  variants: no_sense no_world_model no_decide no_value no_swdv
+  models  : deepseek/deepseek-v3.2 (reasoning disabled), z-ai/glm-5.1
 EOF
 }
 
@@ -73,6 +78,12 @@ if [[ "$#" -gt 0 ]]; then
   VARIANTS="$*"
 fi
 VARIANTS="${VARIANTS//,/ }"
+MODELS="${MODELS//,/ }"
+
+# Backward-compatible single-model override.
+if [[ -n "${MODEL_KEY:-}" ]]; then
+  MODELS="${MODEL_KEY}"
+fi
 
 case "${PHASE}" in
   train|eval|train-eval) ;;
@@ -81,7 +92,7 @@ esac
 
 valid_variant() {
   case "$1" in
-    swdv|no_sense|no_world_model|no_decide|no_value|no_swdv) return 0 ;;
+    no_sense|no_world_model|no_decide|no_value|no_swdv) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -93,15 +104,25 @@ for variant in ${VARIANTS}; do
   fi
 done
 
-if [[ "${MODEL_KEY}" == openrouter/* && -z "${OPENROUTER_API_KEY:-}" ]]; then
+needs_openrouter=0
+for model_key in ${MODELS}; do
+  if [[ "${model_key}" == openrouter/* || "${model_key}" == */* ]]; then
+    needs_openrouter=1
+  fi
+done
+if [[ "${needs_openrouter}" == "1" && -z "${OPENROUTER_API_KEY:-}" ]]; then
   if [[ ! -t 0 ]]; then
-    echo "OPENROUTER_API_KEY is required for ${MODEL_KEY}." >&2
+    echo "OPENROUTER_API_KEY is required for the configured models." >&2
     exit 2
   fi
   read -r -s -p "OpenRouter API key: " OPENROUTER_API_KEY
   echo
   export OPENROUTER_API_KEY
 fi
+
+# CelluarAgent's OpenRouter adapter maps this to reasoning.enabled=false.
+# Keep GLM unchanged; the requested no-thinking override applies to DeepSeek.
+export LLM_REASONING_DISABLED_MODELS="${LLM_REASONING_DISABLED_MODELS:-deepseek/deepseek-v3.2}"
 
 export CELLUAR_AGENT_ROOT="${AGENT_EVOLVE_ROOT}"
 export PYTHONPATH="${SEABENCH_ROOT}:${AGENT_EVOLVE_ROOT}${PYTHONPATH:+:${PYTHONPATH}}"
@@ -128,25 +149,30 @@ wait_for_server() {
 }
 
 model_tag() {
-  printf '%s' "${MODEL_KEY#openrouter/}" | tr '/_:' '---' | tr '[:upper:]' '[:lower:]'
+  local model_key="$1"
+  printf '%s' "${model_key#openrouter/}" | tr '/_:' '---' | tr '[:upper:]' '[:lower:]'
 }
 
 experiment_name() {
   local variant="$1"
-  printf 'seabench-corpdesk-%s-%s-%s' "${variant//_/-}" "$(model_tag)" "${RUN_ID}"
+  local model_key="$2"
+  printf 'seabench-corpdesk-%s-%s-%s' "${variant//_/-}" "$(model_tag "${model_key}")" "${RUN_ID}"
 }
 
 run_variant() (
   set -Eeuo pipefail
   local variant="$1"
-  local port="$2"
+  local model_key="$2"
+  local port="$3"
   local experiment
   local run_dir
   local server_pid=""
   local headless_arg="--headless"
+  local job_tag
 
-  experiment="$(experiment_name "${variant}")"
+  experiment="$(experiment_name "${variant}" "${model_key}")"
   run_dir="${MONITOR_ROOT}/${experiment}"
+  job_tag="${variant}.$(model_tag "${model_key}")"
   [[ "${HEADLESS}" == "0" ]] && headless_arg="--no-headless"
 
   cleanup() {
@@ -158,11 +184,11 @@ run_variant() (
   trap cleanup EXIT INT TERM
 
   "${PYTHON_BIN}" -m cwb.server.cli --port "${port}" \
-    >"${LOG_ROOT}/${variant}.server.log" 2>&1 &
+    >"${LOG_ROOT}/${job_tag}.server.log" 2>&1 &
   server_pid=$!
   sleep 1
   if ! kill -0 "${server_pid}" 2>/dev/null; then
-    echo "${variant}: server failed to bind port ${port}; see ${LOG_ROOT}/${variant}.server.log" >&2
+    echo "${job_tag}: server failed to bind port ${port}; see ${LOG_ROOT}/${job_tag}.server.log" >&2
     return 1
   fi
   wait_for_server "http://127.0.0.1:${port}/"
@@ -170,7 +196,7 @@ run_variant() (
   if [[ "${PHASE}" == "train" || "${PHASE}" == "train-eval" ]]; then
     "${PYTHON_BIN}" -m cwb.agentlab.run_corpdesk_ablation_evolve \
       --server-url "http://127.0.0.1:${port}" \
-      --model-key "${MODEL_KEY}" \
+      --model-key "${model_key}" \
       --ablation "${variant}" \
       --start-index "${TRAIN_START}" \
       --end-index "${TRAIN_END}" \
@@ -178,20 +204,20 @@ run_variant() (
       --experiment "${experiment}" \
       --celluar-agent-root "${AGENT_EVOLVE_ROOT}" \
       --monitor-root "${MONITOR_ROOT}" \
-      --exp-root "${AGENTLAB_ROOT}/${variant}/train" \
+      --exp-root "${AGENTLAB_ROOT}/$(model_tag "${model_key}")/${variant}/train" \
       --max-steps "${MAX_STEPS}" \
       --max-tool-turns "${MAX_TOOL_TURNS}" \
       --avg-step-timeout "${AVG_STEP_TIMEOUT}" \
       --task-retries "${TASK_RETRIES}" \
       "${headless_arg}" \
-      >"${LOG_ROOT}/${variant}.train.log" 2>&1
+      >"${LOG_ROOT}/${job_tag}.train.log" 2>&1
 
     train_count=$((TRAIN_END - TRAIN_START + 1))
     expected_snapshots=$((1 + train_count / EVOLVE_EVERY))
     inventory_count=$(find "${run_dir}/skill_snapshots" -maxdepth 1 -type f -name '*.json' | wc -l | tr -d ' ')
     skill_dir_count=$(find "${run_dir}/skill_files" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')
     if [[ "${inventory_count}" -ne "${expected_snapshots}" || "${skill_dir_count}" -ne "${expected_snapshots}" ]]; then
-      echo "${variant}: expected ${expected_snapshots} snapshots, got inventory=${inventory_count}, skill_files=${skill_dir_count}" >&2
+      echo "${job_tag}: expected ${expected_snapshots} snapshots, got inventory=${inventory_count}, skill_files=${skill_dir_count}" >&2
       return 1
     fi
   fi
@@ -204,7 +230,7 @@ run_variant() (
     eval_root="${run_dir}/snapshot_tests/corpdesk-${EVAL_START}-${EVAL_END}"
     "${PYTHON_BIN}" -m cwb.agentlab.run_corpdesk_snapshot_sweep \
       --server-url "http://127.0.0.1:${port}" \
-      --model-key "${MODEL_KEY}" \
+      --model-key "${model_key}" \
       --ablation "${variant}" \
       --skill-files-root "${run_dir}/skill_files" \
       --start-index "${EVAL_START}" \
@@ -215,32 +241,35 @@ run_variant() (
       --max-tool-turns "${MAX_TOOL_TURNS}" \
       --avg-step-timeout "${AVG_STEP_TIMEOUT}" \
       "${headless_arg}" \
-      >"${LOG_ROOT}/${variant}.eval.log" 2>&1
+      >"${LOG_ROOT}/${job_tag}.eval.log" 2>&1
     "${PYTHON_BIN}" "${SCRIPT_DIR}/summarize_corpdesk_snapshots.py" "${eval_root}" \
-      >"${LOG_ROOT}/${variant}.summary.log" 2>&1
+      >"${LOG_ROOT}/${job_tag}.summary.log" 2>&1
   fi
 
-  echo "${variant}: complete -> ${run_dir}"
+  echo "${job_tag}: complete -> ${run_dir}"
 )
 
 echo "Run ID       : ${RUN_ID}"
 echo "Phase        : ${PHASE}"
 echo "Variants     : ${VARIANTS}"
-echo "Model        : ${MODEL_KEY}"
+echo "Models       : ${MODELS}"
+echo "DeepSeek CoT : disabled"
 echo "Parallelism  : ${MAX_PARALLEL}"
 echo "Logs         : ${LOG_ROOT}"
 echo "Monitor root : ${MONITOR_ROOT}"
 
 pids=()
 index=0
-for variant in ${VARIANTS}; do
-  while [[ "$(jobs -pr | wc -l | tr -d ' ')" -ge "${MAX_PARALLEL}" ]]; do
-    sleep 2
+for model_key in ${MODELS}; do
+  for variant in ${VARIANTS}; do
+    while [[ "$(jobs -pr | wc -l | tr -d ' ')" -ge "${MAX_PARALLEL}" ]]; do
+      sleep 2
+    done
+    port=$((BASE_PORT + index))
+    run_variant "${variant}" "${model_key}" "${port}" &
+    pids+=("$!")
+    index=$((index + 1))
   done
-  port=$((BASE_PORT + index))
-  run_variant "${variant}" "${port}" &
-  pids+=("$!")
-  index=$((index + 1))
 done
 
 status=0

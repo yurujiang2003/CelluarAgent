@@ -21,14 +21,17 @@ MAX_PARALLEL=4 \
   bash agent-evolve/example/seabench/run_corpdesk_swdv_ablation.sh
 ```
 
-The default command runs training followed by snapshot evaluation for:
+The default command runs training followed by snapshot evaluation for both
+`deepseek/deepseek-v3.2` and `z-ai/glm-5.1`. Each model runs:
 
-- `swdv` (full system control)
 - `no_sense`
 - `no_world_model`
 - `no_decide`
 - `no_value`
 - `no_swdv` (complete SWDV-layer ablation)
+
+That is 10 isolated runs total. DeepSeek V3.2 is sent
+`reasoning.enabled=false`; GLM-5.1 keeps its provider default.
 
 The API key is read from `OPENROUTER_API_KEY`. If it is absent in an
 interactive terminal, the script prompts without echoing it. The key is never
@@ -47,7 +50,8 @@ PHASE=train MAX_PARALLEL=2 \
 Run a small smoke test:
 
 ```bash
-PHASE=train EPISODES=5 EVOLVE_EVERY=5 MODEL_KEY=openrouter/qwen/qwen3-8b \
+PHASE=train EPISODES=5 EVOLVE_EVERY=5 \
+  MODEL_KEY=openrouter/deepseek/deepseek-v3.2 \
   bash agent-evolve/example/seabench/run_corpdesk_swdv_ablation.sh no_swdv
 ```
 
@@ -63,7 +67,8 @@ Useful environment variables:
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `PHASE` | `train-eval` | `train`, `eval`, or both |
-| `MODEL_KEY` | Qwen3-30B via OpenRouter | AgentLab model key |
+| `MODELS` | DeepSeek V3.2 and GLM-5.1 via OpenRouter | Comma-separated model matrix |
+| `MODEL_KEY` | unset | Optional backward-compatible single-model override |
 | `EPISODES` | `100` | Number of ordered CorpDesk training tasks |
 | `EVOLVE_EVERY` | `5` | Evolution and snapshot interval |
 | `TRAIN_START` | `1` | First 1-based CorpDesk training index |

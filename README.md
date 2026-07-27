@@ -304,14 +304,16 @@ run the real CorpDesk web UI. From the repository root:
 # One-time AgentLab, BrowserGym, and Playwright setup
 bash agent-evolve/example/seabench/run_corpdesk_swdv_ablation.sh setup
 
-# Full control + four leave-one-out ablations + complete no-SWDV ablation
+# Four leave-one-out ablations + complete no-SWDV, for DeepSeek and GLM
 export OPENROUTER_API_KEY="..."
 MAX_PARALLEL=4 \
   bash agent-evolve/example/seabench/run_corpdesk_swdv_ablation.sh
 ```
 
-The launcher trains on CorpDesk 1-100, evolves and snapshots every five
-episodes, evaluates every snapshot on 101-132, and writes validation/test
+The launcher runs both `deepseek/deepseek-v3.2` (without thinking) and
+`z-ai/glm-5.1`. For each model it trains the four leave-one-out SWDV
+ablations plus complete no-SWDV on CorpDesk 1-100, evolves and snapshots every
+five episodes, evaluates every snapshot on 101-132, and writes validation/test
 summaries using 101-112 as validation and 113-132 as test. See
 `agent-evolve/environment/tasks/SEABench/README.md` for variants, resume
 commands, output layout, and all configuration variables.
