@@ -23,6 +23,7 @@ AVG_STEP_TIMEOUT="${AVG_STEP_TIMEOUT:-180}"
 TASK_RETRIES="${TASK_RETRIES:-3}"
 RUN_ID="${RUN_ID:-$(date +%Y%m%d-%H%M%S)}"
 HEADLESS="${HEADLESS:-1}"
+RESUME="${RESUME:-0}"
 
 LOG_ROOT="${LOG_ROOT:-${AGENT_EVOLVE_ROOT}/ablation_logs/seabench/${RUN_ID}}"
 MONITOR_ROOT="${MONITOR_ROOT:-${AGENT_EVOLVE_ROOT}/monitor}"
@@ -51,6 +52,7 @@ Important variables:
   PHASE=train|eval|train-eval  MODELS=model-a,model-b  RUN_ID=...
   EPISODES=100 EVOLVE_EVERY=5 MAX_PARALLEL=1 BASE_PORT=5001
   TRAIN_START=1 TRAIN_END=100 EVAL_START=101 EVAL_END=132
+  RESUME=1 reuses the same RUN_ID and skips completed episodes/cycles
 
 Defaults:
   variants: no_sense no_world_model no_decide no_value no_swdv
@@ -168,12 +170,14 @@ run_variant() (
   local run_dir
   local server_pid=""
   local headless_arg="--headless"
+  local resume_args=()
   local job_tag
 
   experiment="$(experiment_name "${variant}" "${model_key}")"
   run_dir="${MONITOR_ROOT}/${experiment}"
   job_tag="${variant}.$(model_tag "${model_key}")"
   [[ "${HEADLESS}" == "0" ]] && headless_arg="--no-headless"
+  [[ "${RESUME}" == "1" ]] && resume_args=(--resume)
 
   cleanup() {
     if [[ -n "${server_pid}" ]] && kill -0 "${server_pid}" 2>/dev/null; then
@@ -209,6 +213,7 @@ run_variant() (
       --max-tool-turns "${MAX_TOOL_TURNS}" \
       --avg-step-timeout "${AVG_STEP_TIMEOUT}" \
       --task-retries "${TASK_RETRIES}" \
+      "${resume_args[@]}" \
       "${headless_arg}" \
       >"${LOG_ROOT}/${job_tag}.train.log" 2>&1
 

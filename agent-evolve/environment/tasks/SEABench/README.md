@@ -62,6 +62,15 @@ PHASE=eval RUN_ID=20260727-120000 \
   bash agent-evolve/example/seabench/run_corpdesk_swdv_ablation.sh no_sense
 ```
 
+Resume interrupted training in place. Reuse the same `RUN_ID`; recorded
+episodes and evolution cycles are skipped, while missing cycle boundaries are
+recovered before later tasks continue:
+
+```bash
+PHASE=train RESUME=1 RUN_ID=20260727-120000 \
+  bash agent-evolve/example/seabench/run_corpdesk_swdv_ablation.sh no_sense
+```
+
 Useful environment variables:
 
 | Variable | Default | Meaning |
@@ -76,6 +85,7 @@ Useful environment variables:
 | `MAX_PARALLEL` | `1` | Concurrent variants and independent servers |
 | `BASE_PORT` | `5001` | First server port; one port is used per variant |
 | `RUN_ID` | timestamp | Stable identifier shared by train and eval |
+| `RESUME` | `0` | Set to `1` to continue an interrupted training run in place |
 | `PYTHON_BIN` | `python3` | Python executable or environment interpreter |
 
 ## Outputs

@@ -66,6 +66,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--avg-step-timeout", type=int, default=180)
     parser.add_argument("--headless", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--experiment", default=None)
+    parser.add_argument(
+        "--resume",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Continue an existing experiment, skipping recorded episodes and cycles.",
+    )
     parser.add_argument("--celluar-agent-root", default=None)
     parser.add_argument("--skills-dir", default=None)
     parser.add_argument(
@@ -116,6 +122,27 @@ def _copy_initial_skills(source: Path, dest: Path) -> None:
             "Use a new --experiment or remove the directory explicitly."
         )
     shutil.copytree(source, dest)
+
+
+def _recorded_episode_ids(run_dir: Path) -> set[int]:
+    episode_ids: set[int] = set()
+    for path in (run_dir / "episodes").glob("episode_*.json"):
+        try:
+            episode_ids.add(int(path.stem.rsplit("_", 1)[1]))
+        except (IndexError, ValueError):
+            continue
+    return episode_ids
+
+
+def _recorded_evolution_episodes(run_dir: Path) -> set[int]:
+    after_episodes: set[int] = set()
+    for path in (run_dir / "evolve_cycles").glob("cycle_*.json"):
+        data = _read_json(path)
+        try:
+            after_episodes.add(int(data["after_episode"]))
+        except (KeyError, TypeError, ValueError):
+            continue
+    return after_episodes
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -339,7 +366,17 @@ def main() -> int:
     skills_work_dir = run_dir / "skills_work"
 
     source_skills = Path(args.skills_dir).expanduser().resolve() if args.skills_dir else root / "skills"
-    _copy_initial_skills(source_skills, skills_work_dir)
+    if args.resume:
+        if not run_dir.exists() or not skills_work_dir.exists():
+            raise FileNotFoundError(
+                f"Cannot resume missing experiment or skills directory: {run_dir}"
+            )
+    else:
+        _copy_initial_skills(source_skills, skills_work_dir)
+
+    recorded_episodes = _recorded_episode_ids(run_dir)
+    evolved_after = _recorded_evolution_episodes(run_dir)
+    initial_cycle_id = len(list((run_dir / "evolve_cycles").glob("cycle_*.json")))
 
     recorder = ExperimentRecorder(
         experiment_name=experiment,
@@ -360,6 +397,12 @@ def main() -> int:
             "cognitive_config": cognitive_config.to_dict(),
         },
         save_messages=False,
+        initial_cycle_id=initial_cycle_id,
+        resume=args.resume,
+        resume_info={
+            "recorded_episodes": sorted(recorded_episodes),
+            "recorded_evolution_episodes": sorted(evolved_after),
+        },
     )
     loader = SkillLoader(skills_dir=skills_work_dir, cognitive_config=cognitive_config)
     reflection_agent = AgentLoop(
@@ -377,8 +420,9 @@ def main() -> int:
         cognitive_config=cognitive_config,
     )
 
-    recorder.snapshot_skills("initial", loader.skills, seq=0)
-    recorder.snapshot_skill_files(skills_work_dir, "initial", seq=0)
+    if not args.resume:
+        recorder.snapshot_skills("initial", loader.skills, seq=0)
+        recorder.snapshot_skill_files(skills_work_dir, "initial", seq=0)
 
     task_ids = slice_task_ids(
         select_pack_task_ids("corpdesk_v1_", env="corpdesk"),
@@ -388,9 +432,32 @@ def main() -> int:
     LOGGER.info("Starting %d train tasks with evolution every %d.", len(task_ids), args.evolve_every)
     LOGGER.info("Skills work dir: %s", skills_work_dir)
     LOGGER.info("Monitor dir: %s", run_dir)
+    if args.resume:
+        LOGGER.info(
+            "Resuming with %d recorded episodes and %d evolution cycles.",
+            len(recorded_episodes),
+            initial_cycle_id,
+        )
 
     for offset, task_id in enumerate(task_ids, start=1):
         global_ep = args.start_index + offset - 1
+        cycle_boundary = offset % args.evolve_every == 0
+        if global_ep in recorded_episodes:
+            LOGGER.info("Skipping recorded episode %d: %s", global_ep, task_id)
+            if cycle_boundary and global_ep not in evolved_after:
+                LOGGER.info("Recovering missing evolution cycle after episode %d.", global_ep)
+                result = engine.cycle()
+                loader.reload()
+                reflection_agent.reload()
+                recorder.record_evolve_cycle(global_ep, result, 0.0)
+                recorder.snapshot_skills(f"after_cycle_{global_ep:03d}", loader.skills, seq=global_ep)
+                recorder.snapshot_skill_files(
+                    skills_work_dir,
+                    f"after_cycle_{global_ep:03d}",
+                    seq=global_ep,
+                )
+                evolved_after.add(global_ep)
+            continue
         LOGGER.info("Episode %d/%d: %s", offset, len(task_ids), task_id)
         exp_dir = run_one_task(
             args,
@@ -409,7 +476,7 @@ def main() -> int:
         )
         recorder.record_episode(global_ep, trace.to_dict(), reflection, outcome)
 
-        if offset % args.evolve_every == 0:
+        if cycle_boundary:
             LOGGER.info("Evolution cycle after episode %d.", global_ep)
             result = engine.cycle()
             loader.reload()
@@ -417,6 +484,7 @@ def main() -> int:
             recorder.record_evolve_cycle(global_ep, result, 0.0)
             recorder.snapshot_skills(f"after_cycle_{global_ep:03d}", loader.skills, seq=global_ep)
             recorder.snapshot_skill_files(skills_work_dir, f"after_cycle_{global_ep:03d}", seq=global_ep)
+            evolved_after.add(global_ep)
 
     recorder.finalize()
     print(f"Monitor logs: {run_dir}")

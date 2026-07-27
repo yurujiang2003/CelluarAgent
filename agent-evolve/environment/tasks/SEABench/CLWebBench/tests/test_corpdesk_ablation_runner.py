@@ -4,7 +4,12 @@ from pathlib import Path
 
 import pytest
 
-from cwb.agentlab.run_corpdesk_ablation_evolve import ABLATIONS, resolve_ablation
+from cwb.agentlab.run_corpdesk_ablation_evolve import (
+    ABLATIONS,
+    _recorded_episode_ids,
+    _recorded_evolution_episodes,
+    resolve_ablation,
+)
 
 
 AGENT_EVOLVE_ROOT = Path(__file__).resolve().parents[5]
@@ -48,3 +53,22 @@ def test_public_ablation_matrix_is_complete() -> None:
         "no_value",
         "no_swdv",
     )
+
+
+def test_resume_discovers_recorded_episodes(tmp_path: Path) -> None:
+    episodes = tmp_path / "episodes"
+    episodes.mkdir()
+    (episodes / "episode_001.json").write_text("{}")
+    (episodes / "episode_005.json").write_text("{}")
+    (episodes / "README.txt").write_text("ignored")
+
+    assert _recorded_episode_ids(tmp_path) == {1, 5}
+
+
+def test_resume_discovers_evolution_boundaries(tmp_path: Path) -> None:
+    cycles = tmp_path / "evolve_cycles"
+    cycles.mkdir()
+    (cycles / "cycle_001.json").write_text('{"after_episode": 5}')
+    (cycles / "cycle_002.json").write_text('{"after_episode": 10}')
+
+    assert _recorded_evolution_episodes(tmp_path) == {5, 10}
