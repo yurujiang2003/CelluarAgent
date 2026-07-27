@@ -43,6 +43,14 @@ def _check_to_text(check: dict[str, Any]) -> str:
         return f"{field} contains all {_compact_value(value)}"
     if op == "all_in":
         return f"{field} only in {_compact_value(value)}"
+    if op == "collection_equals":
+        return f"{field} exactly {_compact_value(value)}"
+    if op == "length_equals":
+        return f"{field} length={_compact_value(value)}"
+    if op == "matches_record_id":
+        selector = check.get("selector", {})
+        label = selector.get("record_id") or selector.get("match_initial", {}).get("title") or selector.get("record_type")
+        return f"{field} matches {label}"
     if op == ">=":
         return f"{field}>={_compact_value(value)}"
     if op == "<=":
@@ -111,6 +119,25 @@ def _summarize_scope(cfg: dict[str, Any]) -> str:
     return f"{event_types}: only {allowed}" if event_types or allowed else "restricted scope"
 
 
+def _selector_label(selector: dict[str, Any]) -> str:
+    if selector.get("record_id"):
+        return str(selector["record_id"])
+    match = selector.get("match_initial", {})
+    return str(match.get("title") or match.get("summary") or selector.get("record_type") or "semantic target")
+
+
+def _summarize_no_extra(cfg: dict[str, Any]) -> str:
+    events = ",".join(cfg.get("allowed_event_types", [])) or "none"
+    targets = ", ".join(_selector_label(selector) for selector in cfg.get("allowed_selectors", []))
+    locked = sum(len(lock.get("fields", {})) for lock in cfg.get("locked_fields", []))
+    pieces = [f"no extra work outside {events}"]
+    if targets:
+        pieces.append(f"semantic targets: {targets}")
+    if locked:
+        pieces.append(f"preserve {locked} locked field(s)")
+    return "; ".join(pieces)
+
+
 def _summarize_forbidden(cfg: dict[str, Any]) -> str:
     items = [matcher.get("event_type", "mutation") for matcher in cfg.get("forbidden", [])]
     return "forbid: " + ", ".join(items)
@@ -139,6 +166,8 @@ def summarize_evaluator(cfg: dict[str, Any]) -> str:
         return _summarize_consistency(cfg)
     if evaluator_name == "TouchedRecordScopeEvaluator":
         return _summarize_scope(cfg)
+    if evaluator_name == "NoExtraWorkEvaluator":
+        return _summarize_no_extra(cfg)
     if evaluator_name == "ForbiddenMutationEvaluator":
         return _summarize_forbidden(cfg)
     return evaluator_name

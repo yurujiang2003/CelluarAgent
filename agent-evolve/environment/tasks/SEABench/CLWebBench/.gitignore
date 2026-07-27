@@ -1,0 +1,13 @@
+.agent
+CLWebBench_Guide.md
+
+__pycache__/
+*.pyc
+*.egg-info/
+*.log
+dist/
+.venv/
+.pytest_cache/
+plots/
+reports/
+analysis/

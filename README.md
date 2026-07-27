@@ -297,6 +297,25 @@ SEABENCH_TASK_ID=shop_iccl1_001 EPISODES=1 bash example/run_seabench.sh
 
 Key env vars: `SEABENCH_ROOT`, `SEABENCH_ENV` (shopping/corpdesk), `SEABENCH_TASK_ID`, `SEABENCH_SEED`, `SEABENCH_SHUFFLE`, `SEABENCH_REWARD_MODE` (binary/fractional).
 
+**BrowserGym + AgentLab SWDV ablations** use the same vendored benchmark and
+run the real CorpDesk web UI. From the repository root:
+
+```bash
+# One-time AgentLab, BrowserGym, and Playwright setup
+bash agent-evolve/example/seabench/run_corpdesk_swdv_ablation.sh setup
+
+# Full control + four leave-one-out ablations + complete no-SWDV ablation
+export OPENROUTER_API_KEY="..."
+MAX_PARALLEL=4 \
+  bash agent-evolve/example/seabench/run_corpdesk_swdv_ablation.sh
+```
+
+The launcher trains on CorpDesk 1-100, evolves and snapshots every five
+episodes, evaluates every snapshot on 101-132, and writes validation/test
+summaries using 101-112 as validation and 113-132 as test. See
+`agent-evolve/environment/tasks/SEABench/README.md` for variants, resume
+commands, output layout, and all configuration variables.
+
 ---
 
 ## LLM Provider Configuration
@@ -337,4 +356,3 @@ Adding a new benchmark requires **three steps** — no changes to `agent/`, `evo
 - Reflections: `evolve/logs/reflections/episode_*.json`
 - Evolution log: `evolve/logs/evolution_log.md`
 - Monitor runs: `monitor/raw_logs/`
-

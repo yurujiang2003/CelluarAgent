@@ -20,10 +20,10 @@ see [`data/tasks/README.md`](data/tasks/README.md).
 | Categories / modules | 9 product categories | KB · Service Catalog · Requests · Incidents · Approvals · Assets/CMDB · Services · People · Reports · Assignments |
 | Evaluator output | binary or fractional, with optional `must_pass` gates | same |
 
-The headline ICCL metric is the sliding-window completion rate
-$\text{WCR}(t,w)$ over a shuffled task sequence; an isolated baseline
-(context cleared between tasks) gives the no-learning reference. See
-[`Proposal.md`](Proposal.md) for definitions and
+The headline SEA metric is the per-task fractional reward $r_\tau$
+averaged across the shuffled task sequence at each $k$; an isolated
+baseline (context cleared between tasks, $k=0$) gives the no-history
+reference. See [`Proposal.md`](Proposal.md) for definitions and
 [`cwb/agentlab/iccl_runner.py`](cwb/agentlab/iccl_runner.py) for the
 output schema.
 
@@ -125,12 +125,11 @@ full list):
 | `--history-k` | int | K for `--history-policy k` (ignored otherwise) |
 | `--reward-mode` | `binary` / `fractional` | 1.0/0.0 vs `matched/total` (capped at 0.5 if any `must_pass` check fails) |
 | `--shuffle-seed` | int (`-1` to disable) | Deterministic task-order shuffle |
-| `--wcr-window` | int | Window size $w$ for $\text{WCR}(t,w)$ |
 
 Results are written under `$AGENTLAB_EXP_ROOT` (default
 `~/agentlab_results`): one JSON + step log per task, plus a
-`task_results.csv` and `summary.json` per run with per-task reward,
-WCR series, and run metadata.
+`task_results.csv` and `summary.json` per run with per-task reward
+and run metadata.
 
 ### 4. Regenerate the worlds
 

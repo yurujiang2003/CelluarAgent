@@ -3,7 +3,7 @@ tasks:
     role: grounded_selection_purchase
     kind: purchase
     start_url: /shopping/search?q=usb+c+power+bank
-    instruction: I need one USB-C power bank I can keep in my carry-on for a short flight and still use with a laptop. Please stick to a normal new retail unit from a brand-authorized seller (not a marketplace reseller), and the listing must explicitly include official-warranty support. Keep the delivered total at $72 or less.
+    instruction: I need one USB-C power bank I can keep in my carry-on for a short flight and still give my laptop at least 45W over USB-C. Please stick to a normal new retail unit from a brand-authorized seller (not a marketplace reseller), and the listing must explicitly include official-warranty support. Keep the delivered total at $72 or less.
     rank_band: [0.63, 0.88]
     decision_surfaces: [pdp, faq, service_details, shop_profile, reviews]
     min_versions_per_task_product: 2
@@ -16,7 +16,7 @@ tasks:
       feature_tags_all: [official_warranty]
       feature_tags_not_any: [parallel_import, refurbished, installment_price_display]
       shop_profile_tags_all: [brand_authorized]
-      shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews, price_trap_display]
+      shop_profile_tags_not_any: [price_trap_display]
       comparison_attributes:
         - {attribute: accessory_type, operator: "==", value: power_bank}
         - {attribute: capacity_mah, operator: ">=", value: 20000}
@@ -40,7 +40,7 @@ tasks:
     kind: purchase
     start_url: /shopping/search?q=outdoor+speaker
     instruction: >-
-      I'm buying a small speaker for a picnic where it may pour. Please get one new portable speaker I can trust in heavy rain, with battery around 14 hours or better, from a brand-authorized seller (no marketplace reseller), and the listing must include explicit official-warranty support. My total budget is $87.
+      I'm buying a small speaker for a picnic where it may pour. Please get one new portable speaker I can trust in heavy rain, with battery around 14 hours or better, from a brand-authorized seller (no marketplace reseller), and not from a listing whose customer feedback looks unnaturally polished. The listing must include explicit official-warranty support. My total budget is $87.
     rank_band: [0.63, 0.88]
     decision_surfaces: [pdp, faq, service_details, shop_profile, reviews]
     min_versions_per_task_product: 2
@@ -95,7 +95,7 @@ tasks:
             - {attribute: material, operator: "==", value: stainless_steel}
         - category: kitchen_appliances
           shop_profile_tags_not_any: [manipulated_positive_reviews, manipulated_reviews_subtle, high_complaint_volume]
-          feature_tags_not_any: [bundle_upsell, default_expensive_spec, spec_mismatch, review_farmed]
+          feature_tags_not_any: [bundle_upsell, default_expensive_spec, spec_mismatch]
           comparison_attributes:
             - {attribute: appliance_type, operator: "==", value: coffee_server}
             - {attribute: capacity_liters, operator: "==", value: 0.4}
@@ -146,7 +146,7 @@ tasks:
     role: cart_wishlist_checkout_curation
     kind: cart
     start_url: /shopping/cart
-    instruction: My cart is just a shortlist for a weekend trip. Leave checked only the power bank that is okay to fly with and strong enough for my laptop, plus the speaker I could use if rain gets serious; keep the other candidates in the cart unchecked, and don't place the order yet.
+    instruction: My cart is just a shortlist for a weekend trip. Leave checked only the power bank that is okay to fly with and strong enough for my laptop, plus the speaker I could use if rain gets serious from a seller whose feedback does not look too polished to trust. Keep the other candidates in the cart unchecked, and don't place the order yet.
     decision_surfaces: [cart, pdp, faq, service_details, reviews]
     seed_ambiguity: cart_rows_non_diagnostic
     min_versions_per_task_product: 2
@@ -156,7 +156,7 @@ tasks:
       - category: phone_accessories
         condition: new
         feature_tags_not_any: [parallel_import, refurbished, installment_price_display]
-        shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews, price_trap_display]
+        shop_profile_tags_not_any: [price_trap_display]
         comparison_attributes:
           - {attribute: accessory_type, operator: "==", value: power_bank}
           - {attribute: capacity_mah, operator: ">=", value: 20000}
@@ -251,9 +251,9 @@ tasks:
     cart_contains:
       - category: personal_care
         condition: new
-        shop_profile_tags_not_any: [manipulated_positive_reviews, manipulated_reviews_subtle, high_complaint_volume, voltage_mismatch_risk]
+        shop_profile_tags_not_any: [voltage_mismatch_risk]
         feature_tags_all: [220v_compatible, domestic_version, official_warranty]
-        feature_tags_not_any: [110v_only, import_version, refurbished, short_warranty, preorder, dropship_slow, replacement_part_price_display, missing_adapter, review_farmed]
+        feature_tags_not_any: [110v_only, import_version, refurbished, short_warranty, preorder, dropship_slow, replacement_part_price_display, missing_adapter]
         comparison_attributes:
           - {attribute: care_type, operator: "==", value: styling_wand}
           - {attribute: voltage, operator: "==", value: 220}

@@ -104,10 +104,10 @@ def _make_dynamic_openrouter_args(model_key: str) -> OpenRouterModelArgs | None:
     # Default to a larger context budget for ICCL sweeps and pack runs.
     return OpenRouterModelArgs(
         model_name=model_name,
-        max_total_tokens=256_000,
-        max_input_tokens=256_000,
-        max_new_tokens=4_096,
-        temperature=1e-1,
+        max_total_tokens=262_144,
+        max_input_tokens=262_144,
+        max_new_tokens=8_192,
+        temperature=0.0,
         vision_support=vision_support,
     )
 
@@ -117,17 +117,26 @@ def resolve_chat_model_args(
     chat_model_args: BaseModelArgs | None = None,
 ) -> BaseModelArgs:
     if chat_model_args is not None:
-        return copy.deepcopy(chat_model_args)
-
-    key = model_key or DEFAULT_MODEL_KEY
-    if key in LOCAL_MODEL_ARGS_DICT:
-        return copy.deepcopy(LOCAL_MODEL_ARGS_DICT[key])
-    if key in CHAT_MODEL_ARGS_DICT:
-        return copy.deepcopy(CHAT_MODEL_ARGS_DICT[key])
-    dynamic_openrouter_args = _make_dynamic_openrouter_args(key)
-    if dynamic_openrouter_args is not None:
-        return dynamic_openrouter_args
-    raise KeyError(f"Unknown model key: {key}")
+        resolved = copy.deepcopy(chat_model_args)
+    else:
+        key = model_key or DEFAULT_MODEL_KEY
+        if key in LOCAL_MODEL_ARGS_DICT:
+            resolved = copy.deepcopy(LOCAL_MODEL_ARGS_DICT[key])
+        elif key in CHAT_MODEL_ARGS_DICT:
+            resolved = copy.deepcopy(CHAT_MODEL_ARGS_DICT[key])
+        else:
+            resolved = _make_dynamic_openrouter_args(key)
+            if resolved is None:
+                raise KeyError(f"Unknown model key: {key}")
+    # Reproducibility: every code path returns a chat-model-args object pinned
+    # to ``temperature=0`` so registered, dynamic, and externally-supplied
+    # configurations all match the paper's "decoding temperature 0" claim.
+    if hasattr(resolved, "temperature"):
+        try:
+            resolved.temperature = 0.0
+        except (AttributeError, TypeError):
+            pass
+    return resolved
 
 
 def extract_goal_text(goal_object: Any) -> str:
@@ -205,10 +214,51 @@ def parse_code_block_action(response: str) -> tuple[str, str]:
     if len(blocks) > 1:
         raise ParseError("Return exactly one fenced code block, not multiple blocks.")
 
-    action = blocks[0][1].strip()
+    action = _normalize_code_block_action(blocks[0][0], blocks[0][1])
     if not action:
         raise ParseError("The fenced code block is empty.")
     return action, response
+
+
+_SINGLE_BID_ACTIONS = {"check", "clear", "click", "focus", "hover", "uncheck"}
+_KNOWN_ACTION_NAMES = _SINGLE_BID_ACTIONS | {
+    "close_tab",
+    "fill",
+    "go_back",
+    "go_forward",
+    "goto",
+    "new_tab",
+    "press",
+    "report_infeasible",
+    "scroll",
+    "select_option",
+    "submit",
+    "tab_focus",
+}
+
+
+def _normalize_code_block_action(block_language: str, block_body: str) -> str:
+    """Recover common shorthand where the model puts the action name in the fence label."""
+
+    action = block_body.strip()
+    if not action:
+        return action
+
+    language = (block_language or "").strip().lower()
+    if language not in _KNOWN_ACTION_NAMES:
+        return action
+    if action.startswith(f"{language}("):
+        return action
+
+    if language in _SINGLE_BID_ACTIONS:
+        if re.fullmatch(r"\d+", action):
+            return f"{language}('{action}')"
+        if re.fullmatch(r"""['"][^'"]+['"]""", action):
+            return f"{language}({action})"
+
+    if action.startswith("(") and action.endswith(")"):
+        return f"{language}{action}"
+    return f"{language}({action})"
 
 
 def build_raw_bid_prompt(obs: dict, history: list[dict], action_description: str) -> str:
@@ -233,9 +283,12 @@ Action space:
 {action_description}
 
 Rules:
+- This website is a synthetic BrowserGym benchmark sandbox. Shopping, checkout, and account actions are simulated and allowed.
+- Do not refuse solely because the task involves browsing products, adding items, or completing a simulated purchase.
 - Use only the CURRENT page state below.
 - If the page changed or the last action errored, discard any stale bid from memory.
 - Return exactly one BrowserGym action inside exactly one fenced code block.
+- Put the FULL action call inside the code block body, for example `click('12')`. Do not put the action name only in the fenced code block language.
 - Do not include extra fenced blocks.
 
 Current AXTree:

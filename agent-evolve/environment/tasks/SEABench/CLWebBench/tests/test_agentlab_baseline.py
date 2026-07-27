@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import os
+from types import SimpleNamespace
+
 import bgym
 import pytest
 
@@ -13,8 +16,18 @@ from cwb.agentlab.agents.minimal_agent import (
     resolve_chat_model_args,
     resolve_candidate_bid,
 )
+from cwb.agentlab.agents.ovoskill_agent import (
+    CWBOvOSkillAgentArgs,
+    _model_id_from_key,
+    _resolve_cognitive_config,
+    configure_openrouter_environment,
+    parse_ovoskill_text_action,
+)
 from cwb.agentlab.benchmark import make_single_task_smoke_benchmark
-from cwb.agentlab.run_task_pack import select_pack_task_ids, shuffled_task_ids
+from cwb.agentlab.benchmark import make_cwb_benchmark
+from cwb.agentlab.run_corpdesk_no_sense_skill_sweep import discover_skill_snapshots
+from cwb.agentlab.run_corpdesk_no_sense_evolve import _last_recorded_action
+from cwb.agentlab.run_task_pack import select_pack_task_ids, shuffled_task_ids, slice_task_ids
 from tests.task_audit import RAW_TASKS
 
 
@@ -111,26 +124,11 @@ def test_custom_agent_args_work_with_make_study():
     ensure_agentlab_available()
     from agentlab.experiments.study import make_study
 
-    benchmark = bgym.Benchmark(
-        name="cwb_unit",
-        high_level_action_set_args=bgym.HighLevelActionSetArgs(
-            subsets=("bid", "nav", "tab", "infeas", "submit"),
-            multiaction=False,
-            strict=False,
-            retry_with_force=False,
-            demo_mode="off",
-        ),
-        is_multi_tab=False,
-        supports_parallel_seeds=True,
-        env_args_list=[
-            bgym.EnvArgs(
-                task_name="cwb.shop_iccl1_001",
-                task_seed=0,
-                max_steps=2,
-                headless=True,
-            )
-        ],
-        backends=[],
+    benchmark = make_cwb_benchmark(
+        server_url="http://127.0.0.1:5000",
+        task_ids=["cwb.shop_iccl1_001"],
+        max_steps=2,
+        headless=True,
     )
 
     agent_args = CWBRawBidSmokeAgentArgs(model_key=TEST_MODEL_KEY)
@@ -143,13 +141,55 @@ def test_custom_agent_args_work_with_make_study():
 
 def test_grounded_agent_args_use_same_platform_contract():
     agent_args = CWBMinimalGroundedAgentArgs(model_key=TEST_MODEL_KEY)
-    assert agent_args.action_set_args == bgym.HighLevelActionSetArgs(
-        subsets=("bid", "nav", "tab", "infeas", "submit"),
-        multiaction=False,
-        strict=False,
-        retry_with_force=False,
-        demo_mode="off",
+    assert agent_args.action_set_args.subsets == ("bid", "nav", "tab", "infeas", "custom")
+    assert agent_args.action_set_args.multiaction is False
+    assert agent_args.action_set_args.strict is False
+    assert agent_args.action_set_args.retry_with_force is False
+    assert agent_args.action_set_args.demo_mode == "off"
+
+
+def test_ovoskill_agent_args_use_same_platform_contract():
+    agent_args = CWBOvOSkillAgentArgs(
+        model_key="openrouter/openai/gpt-5-mini",
+        skills_dir="/tmp/evolved-skills",
     )
+    assert agent_args.action_set_args.subsets == ("bid", "nav", "tab", "infeas", "custom")
+    assert agent_args.action_set_args.multiaction is False
+    assert agent_args.action_set_args.strict is False
+    assert agent_args.action_set_args.retry_with_force is False
+    assert agent_args.action_set_args.demo_mode == "off"
+    assert agent_args.agent_name == "CWBOvOSkillAgentArgs-openai_gpt-5-mini"
+    assert agent_args.skills_dir == "/tmp/evolved-skills"
+
+
+def test_ovoskill_supports_swdv_leave_one_out_configs():
+    no_value = _resolve_cognitive_config(
+        "swdv_partial",
+        "sense,world_model,decide",
+    )
+    assert no_value.mode == "swdv_partial"
+    assert no_value.enabled_organs == ("sense", "world_model", "decide")
+    assert no_value.use_soul is True
+    assert no_value.use_cognitive_skills is True
+    assert no_value.is_organ_enabled("value") is False
+
+    no_swdv = _resolve_cognitive_config("no_swdv", "")
+    assert no_swdv.mode == "no_swdv"
+    assert no_swdv.enabled_organs == ()
+    assert no_swdv.use_soul is False
+    assert no_swdv.use_cognitive_skills is False
+
+
+def test_ovoskill_openrouter_env_mapping(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+    configure_openrouter_environment("openrouter/qwen/qwen3-8b")
+
+    assert os.environ["OPENAI_API_KEY"] == "sk-or-test"
+    assert os.environ["OPENAI_BASE_URL"] == "https://openrouter.ai/api/v1"
+    assert os.environ["MODEL_ID"] == "qwen/qwen3-8b"
+    assert _model_id_from_key("deepseek/deepseek-chat") == "deepseek/deepseek-chat"
 
 
 def test_unknown_openrouter_key_is_supported_dynamically():
@@ -198,3 +238,69 @@ def test_shuffled_task_ids_is_reproducible():
     task_ids = ["shop_iccl1_001", "shop_iccl1_002", "shop_iccl1_003"]
     assert shuffled_task_ids(task_ids, 7) == shuffled_task_ids(task_ids, 7)
     assert shuffled_task_ids(task_ids, None) == task_ids
+
+
+def test_slice_task_ids_uses_one_based_inclusive_bounds():
+    task_ids = [f"corpdesk_v1_{index:03d}" for index in range(1, 133)]
+
+    train = slice_task_ids(task_ids, 1, 100)
+    test = slice_task_ids(task_ids, 101, 132)
+
+    assert len(train) == 100
+    assert train[0] == "corpdesk_v1_001"
+    assert train[-1] == "corpdesk_v1_100"
+    assert len(test) == 32
+    assert test[0] == "corpdesk_v1_101"
+    assert test[-1] == "corpdesk_v1_132"
+
+
+def test_discover_skill_snapshots_skips_initial_by_default(tmp_path):
+    initial = tmp_path / "0000_initial"
+    after_cycle = tmp_path / "0005_after_cycle_005"
+    empty = tmp_path / "0010_after_cycle_010"
+    (initial / "cognitive" / "sense").mkdir(parents=True)
+    (after_cycle / "learned").mkdir(parents=True)
+    empty.mkdir()
+    (initial / "cognitive" / "sense" / "SKILL.md").write_text("---\nname: sense\n---\nbody\n")
+    (after_cycle / "learned" / "corpdesk.md").write_text("---\nname: corpdesk\n---\nbody\n")
+
+    snapshots = discover_skill_snapshots(tmp_path, include_initial=False)
+
+    assert snapshots == [after_cycle]
+    assert discover_skill_snapshots(tmp_path, include_initial=True) == [initial, after_cycle]
+
+
+def test_ovoskill_text_action_recovers_qwen_pseudo_tool_call():
+    action, think = parse_ovoskill_text_action(
+        ' "arguments": {"bid": "62", "think": "inspect request"}}'
+    )
+    assert action == "click('62')"
+    assert think == "inspect request"
+
+
+def test_ovoskill_text_action_prefers_explicit_wrapper_action():
+    action, think = parse_ovoskill_text_action(
+        """ "arguments": {"action": "fill('12', 'hello')", "think": "type"}}"""
+    )
+    assert action == "fill('12', 'hello')"
+    assert think == "type"
+
+
+def test_ovoskill_text_action_rejects_internal_skill_method():
+    with pytest.raises(ValueError):
+        parse_ovoskill_text_action(
+            ' "arguments": {"action": "generate_hypotheses", "input": "task"}}'
+        )
+
+
+def test_ovoskill_text_action_accepts_plain_action_label():
+    action, _ = parse_ovoskill_text_action("Reasoning here.\naction:\nclick('62')")
+    assert action == "click('62')"
+
+
+def test_last_recorded_action_skips_terminal_none():
+    steps = [
+        SimpleNamespace(action='report_infeasible("adapter failure")'),
+        SimpleNamespace(action=None),
+    ]
+    assert _last_recorded_action(steps) == 'report_infeasible("adapter failure")'

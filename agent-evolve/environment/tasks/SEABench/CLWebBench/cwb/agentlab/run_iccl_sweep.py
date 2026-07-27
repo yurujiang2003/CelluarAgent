@@ -180,20 +180,23 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--history-k-values", default="10")
     parser.add_argument("--history-axtree-max-lines", type=int, default=80)
     parser.add_argument("--reward-mode", choices=("binary", "fractional"), default="binary")
-    parser.add_argument("--wcr-window", type=int, default=5)
     parser.add_argument(
         "--memory-strategy",
-        choices=("raw_history", "rolling_summary", "rag"),
+        choices=("raw_history", "rolling_summary", "rag", "difficulty_gated_rag"),
         default="raw_history",
         help="Memory backend used by the agent. raw_history honors --history-policies / "
-        "--history-k-values; the other two ignore those and use --memory-options.",
+        "--history-k-values; the other strategies use --memory-options. "
+        "Note: injected_overlap is task-parallel-safe and runs via "
+        "cwb.agentlab.run_intervention_validate, not this sweep CLI.",
     )
     parser.add_argument(
         "--memory-options",
         default="{}",
         help="JSON dict of strategy hyperparameters. "
         "rolling_summary: {buffer_size, summary_max_tokens, summary_temperature}. "
-        "rag: {embedding_model, top_k}.",
+        "rag: {embedding_model, top_k}. "
+        "difficulty_gated_rag: {embedding_model, top_k, gate_max_tokens, "
+        "gate_temperature, gate_retries, default_decision}.",
     )
     parser.add_argument(
         "--exp-root",
@@ -258,7 +261,6 @@ def main() -> int:
                 "history_k": history_k,
                 "history_axtree_max_lines": args.history_axtree_max_lines,
                 "reward_mode": args.reward_mode,
-                "wcr_window": args.wcr_window,
                 "task_ids_override": task_ids,
                 "run_name": config_run_name,
                 "run_dir": config_run_dir,
@@ -289,6 +291,7 @@ def main() -> int:
                         "traceback": traceback.format_exc(),
                     }
                     failures.append(failure)
+                    Path(kwargs["run_dir"]).mkdir(parents=True, exist_ok=True)
                     (Path(kwargs["run_dir"]) / "run_error.json").write_text(
                         json.dumps(failure, indent=2, ensure_ascii=False),
                         encoding="utf-8",
@@ -306,6 +309,7 @@ def main() -> int:
                     "traceback": traceback.format_exc(),
                 }
                 failures.append(failure)
+                Path(kwargs["run_dir"]).mkdir(parents=True, exist_ok=True)
                 (Path(kwargs["run_dir"]) / "run_error.json").write_text(
                     json.dumps(failure, indent=2, ensure_ascii=False),
                     encoding="utf-8",
@@ -327,11 +331,15 @@ def main() -> int:
                     "order": row["order"],
                     "task_id": row["task_id"],
                     "reward": row["reward"],
-                    "wcr": row["wcr"],
                     "matched_points": row.get("matched_points"),
                     "total_points": row.get("total_points"),
                     "actual_retained_tasks": row["actual_retained_tasks"],
                     "max_prompt_input_tokens_seen": row["max_prompt_input_tokens_seen"],
+                    "input_tokens": row.get("input_tokens", 0),
+                    "output_tokens": row.get("output_tokens", 0),
+                    "total_tokens": row.get("total_tokens", 0),
+                    "cost": row.get("cost", 0.0),
+                    "n_api_calls": row.get("n_api_calls", 0),
                 }
             )
 
@@ -345,10 +353,13 @@ def main() -> int:
                 "history_axtree_max_lines",
                 "reward_mode",
                 "avg_reward",
-                "final_wcr",
-                "wcr_auc",
                 "n_tasks",
                 "max_prompt_input_tokens_seen",
+                "input_tokens",
+                "output_tokens",
+                "total_tokens",
+                "cost",
+                "n_api_calls",
                 "run_dir",
             ],
         )
@@ -367,11 +378,15 @@ def main() -> int:
                 "order",
                 "task_id",
                 "reward",
-                "wcr",
                 "matched_points",
                 "total_points",
                 "actual_retained_tasks",
                 "max_prompt_input_tokens_seen",
+                "input_tokens",
+                "output_tokens",
+                "total_tokens",
+                "cost",
+                "n_api_calls",
             ],
         )
         writer.writeheader()

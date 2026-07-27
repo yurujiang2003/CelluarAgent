@@ -1,5 +1,7 @@
 """CWBTask — bridges CWB evaluation with BrowserGym's AbstractBrowserTask."""
 
+import os
+import time
 from typing import Tuple
 
 import numpy as np
@@ -12,6 +14,30 @@ from cwb.evaluation.shopping import EvalResult
 from cwb.server.api import internal_api_headers
 from cwb.tasks.registry import TaskRegistry
 from cwb.tasks.schema import TaskConfig
+
+
+SERVER_API_TIMEOUT_SECONDS = float(os.environ.get("CWB_SERVER_API_TIMEOUT_SECONDS", "30"))
+SERVER_API_MAX_ATTEMPTS = int(os.environ.get("CWB_SERVER_API_MAX_ATTEMPTS", "4"))
+SERVER_API_RETRY_BACKOFF_SECONDS = float(
+    os.environ.get("CWB_SERVER_API_RETRY_BACKOFF_SECONDS", "1.5")
+)
+BROWSER_TIMEOUT_MS = int(os.environ.get("CWB_BROWSER_TIMEOUT_MS", "15000"))
+
+
+def _server_request_with_retries(request_fn, url: str, **kwargs):
+    """Tolerate short local server stalls during heavily parallel sweeps."""
+    kwargs.setdefault("timeout", SERVER_API_TIMEOUT_SECONDS)
+    max_attempts = max(1, SERVER_API_MAX_ATTEMPTS)
+    last_error = None
+    for attempt in range(1, max_attempts + 1):
+        try:
+            return request_fn(url, **kwargs)
+        except (requests.ConnectionError, requests.Timeout) as exc:
+            last_error = exc
+            if attempt == max_attempts:
+                break
+            time.sleep(SERVER_API_RETRY_BACKOFF_SECONDS * attempt)
+    raise last_error
 
 
 class CWBTask:
@@ -37,7 +63,7 @@ class CWBTask:
         # Match BrowserGym task defaults so BrowserEnv can safely query them.
         self.viewport = {"width": 1280, "height": 720}
         self.slow_mo = 1000  # ms
-        self.timeout = 5000  # ms
+        self.timeout = BROWSER_TIMEOUT_MS
         self.locale = None
         self.timezone_id = None
 
@@ -52,7 +78,11 @@ class CWBTask:
     def setup(self, page: playwright.sync_api.Page) -> Tuple[str, dict]:
         """Reset server state and navigate to the task's start URL."""
         headers = internal_api_headers()
-        requests.post(f"{self._server_url}/api/reset?full=true", headers=headers, timeout=5)
+        _server_request_with_retries(
+            requests.post,
+            f"{self._server_url}/api/reset?full=true",
+            headers=headers,
+        )
         seeded_shopping_state = False
         shopping_seed_keys = (
             "seed_cart",
@@ -69,22 +99,22 @@ class CWBTask:
                 if key in self.task_config.setup_config
             }
             if payload:
-                resp = requests.post(
+                resp = _server_request_with_retries(
+                    requests.post,
                     f"{self._server_url}/api/shopping/seed_state",
                     json=payload,
                     headers=headers,
-                    timeout=5,
                 )
                 resp.raise_for_status()
                 seeded_shopping_state = True
 
         seed_orders = self.task_config.setup_config.get("seed_orders", [])
         if self.task_config.env == "shopping" and seed_orders and not seeded_shopping_state:
-            requests.post(
+            _server_request_with_retries(
+                requests.post,
                 f"{self._server_url}/api/shopping/seed_orders",
                 json={"orders": seed_orders},
                 headers=headers,
-                timeout=5,
             )
         corpdesk_seed_keys = (
             "virtual_now",
@@ -103,11 +133,11 @@ class CWBTask:
                 if key in self.task_config.setup_config
             }
             if payload:
-                requests.post(
+                _server_request_with_retries(
+                    requests.post,
                     f"{self._server_url}/api/corpdesk/seed_state",
                     json=payload,
                     headers=headers,
-                    timeout=5,
                 )
         start_url = self._server_url + self.task_config.start_url
         page.goto(start_url)
@@ -124,10 +154,10 @@ class CWBTask:
             (reward, done, message, info) tuple.
         """
         env_name = self.task_config.env
-        resp = requests.get(
+        resp = _server_request_with_retries(
+            requests.get,
             f"{self._server_url}/api/{env_name}/state",
             headers=internal_api_headers(),
-            timeout=5,
         )
         server_state = resp.json()
 

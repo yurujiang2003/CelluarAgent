@@ -3,20 +3,19 @@
 set -euo pipefail
 
 SERVER_URL="${SERVER_URL:-http://127.0.0.1:5001}"
-SERVER_URLS="${SERVER_URLS:-http://127.0.0.1:5000,http://127.0.0.1:5001,http://127.0.0.1:5002}"
-MODEL_KEY="${MODEL_KEY:-qwen/qwen3.5-35b-a3b}"
+SERVER_URLS="${SERVER_URLS:-http://127.0.0.1:5021,http://127.0.0.1:5022,http://127.0.0.1:5023,http://127.0.0.1:5024,http://127.0.0.1:5025,http://127.0.0.1:5026,http://127.0.0.1:5027}"
+MODEL_KEY="${MODEL_KEY:-deepseek/deepseek-v4-flash}"
 MAX_STEPS="${MAX_STEPS:-60}"
 HEADLESS="${HEADLESS:-true}"
 PARALLEL="${PARALLEL:-true}"
-SHUFFLE_SEED="${SHUFFLE_SEED:-14}"
+SHUFFLE_SEED="${SHUFFLE_SEED:-11}"
 PACK_PREFIX="${PACK_PREFIX:-shop_iccl1_}"
 TASK_START_ID="${TASK_START_ID:-1}"
 TASK_END_ID="${TASK_END_ID:-137}"
 HISTORY_POLICIES="${HISTORY_POLICIES:-iso,k}"
-HISTORY_K_VALUES="${HISTORY_K_VALUES:-5,10}"
-HISTORY_AXTREE_MAX_LINES="${HISTORY_AXTREE_MAX_LINES:-10}"
+HISTORY_K_VALUES="${HISTORY_K_VALUES:-3,6,9,12,15,18}"
+HISTORY_AXTREE_MAX_LINES="${HISTORY_AXTREE_MAX_LINES:-5}"
 REWARD_MODE="${REWARD_MODE:-fractional}"
-WCR_WINDOW="${WCR_WINDOW:-5}"
 # Memory backend selection. All three strategies share the same sweep
 # axis: HISTORY_POLICIES / HISTORY_K_VALUES define (iso, k=N1, k=N2, ...).
 # How `k` is interpreted per strategy (default; override via MEMORY_OPTIONS):
@@ -31,6 +30,8 @@ WCR_WINDOW="${WCR_WINDOW:-5}"
 #   MEMORY_STRATEGY=rag             HISTORY_POLICIES=k HISTORY_K_VALUES=15,30 \
 #       MEMORY_OPTIONS='{"embedding_model":"BAAI/bge-small-en-v1.5"}'
 #   MEMORY_STRATEGY=rag MEMORY_OPTIONS='{"top_k":3}'  # override unified k
+# (injected_overlap intervention runs use scripts/run_shop_intervention.sh
+# instead — task-parallel ISO-validate-style runner.)
 MEMORY_STRATEGY="${MEMORY_STRATEGY:-raw_history}"
 if [[ -z "${MEMORY_OPTIONS:-}" ]]; then
   MEMORY_OPTIONS='{}'
@@ -96,7 +97,6 @@ ARGS=(
   --history-k-values "${HISTORY_K_VALUES}"
   --history-axtree-max-lines "${HISTORY_AXTREE_MAX_LINES}"
   --reward-mode "${REWARD_MODE}"
-  --wcr-window "${WCR_WINDOW}"
   --memory-strategy "${MEMORY_STRATEGY}"
   --memory-options "${MEMORY_OPTIONS}"
   --run-name "${RUN_NAME}"

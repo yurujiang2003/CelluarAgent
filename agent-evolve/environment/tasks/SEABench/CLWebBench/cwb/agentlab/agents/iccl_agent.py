@@ -6,12 +6,14 @@ import copy
 import json
 import logging
 import re
+import time
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
 _ICCL_LOGGER = logging.getLogger(__name__)
 
 import bgym
+import openai
 from browsergym.experiments.agent import Agent, AgentInfo
 from browsergym.experiments.utils import count_tokens
 from browsergym.utils.obs import flatten_axtree_to_str
@@ -36,9 +38,12 @@ from agentlab.llm.llm_utils import (
     parse_html_tags_raise,
     retry,
 )
+from agentlab.llm import tracking as llm_tracking
 from agentlab.llm.tracking import cost_tracker_decorator
 
 from cwb.agentlab.agents.memory import (
+    DifficultyGatedRAGMemory,
+    InjectedOverlapMemory,
     MemoryRendering,
     MemoryStrategy,
     RAGMemory,
@@ -133,12 +138,29 @@ def compact_contextual_observation(
     return processed
 
 
-# Qwen3.5-A3B is a thinking model, but Qwen's docs state it does not support
-# Qwen3's /think or /no_think controls. OpenRouter also routes requests by
-# requested feature support, so forcing a function-specific tool_choice can
-# eliminate all available endpoints. Keep Qwen on the text ReAct protocol.
-_TEXT_REACT_MODEL_PREFIXES = frozenset({"qwen/"})
-_TOOL_CALLING_MODEL_PREFIXES = frozenset({"deepseek/", "meta-llama/", "microsoft/"})
+# Historical note: an earlier version forced Qwen to text-react because we
+# observed that named/required tool_choice could eliminate available
+# OpenRouter endpoints. Re-tested on 2026-05-04: `tool_choice=auto`,
+# `required`, and named-function ALL route fine for Qwen3-30B via OpenRouter.
+# Switching Qwen to tool_calling because text-react causes ~97% parse-fail
+# rate (Qwen often emits natural-language descriptions rather than the
+# requested `<action>name(args)</action>` syntax).
+_TEXT_REACT_MODEL_PREFIXES = frozenset()
+# Tool-calling: DeepSeek (deepseek/<sku> OpenRouter and deepseek-v4-<flavor>
+# native), Qwen on OpenRouter, Llama, and Phi. `_tool_choice_request`
+# applies model-specific tool_choice tuning where needed.
+_TOOL_CALLING_MODEL_PREFIXES = frozenset(
+    {
+        "deepseek/",      # OpenRouter-routed DeepSeek (named-function tool_choice)
+        "deepseek-v4-",   # native api.deepseek.com (auto-only)
+        "meta-llama/",
+        "microsoft/",
+        "qwen/",          # OpenRouter Qwen (verified named/required/auto all work)
+        "z-ai/",          # GLM: named-function avoids "click 42" (no quotes) failure mode
+        "google/",        # Gemini via OpenRouter (OpenAI-compatible)
+        "openai/",        # GPT family (canonical OpenAI tool calling)
+    }
+)
 
 
 def _model_uses_text_react(model_name: str) -> bool:
@@ -149,6 +171,15 @@ def _model_uses_tool_calling(model_name: str) -> bool:
     if _model_uses_text_react(model_name):
         return False
     return any(model_name.lower().startswith(p) for p in _TOOL_CALLING_MODEL_PREFIXES)
+
+
+def _is_deepseek_native(model_name: str) -> bool:
+    """True for native api.deepseek.com model names like `deepseek-v4-flash`.
+
+    Distinct from `deepseek/<sku>` which routes through OpenRouter.
+    """
+    name = model_name.lower()
+    return name.startswith("deepseek-") and not name.startswith("deepseek/")
 
 
 def _action_protocol_label(use_tool_calling: bool) -> str:
@@ -196,6 +227,123 @@ def _first_valid_action_candidate(text: str, action_set: bgym.HighLevelActionSet
     return None
 
 
+def _token_usage_from_response(resp, chat_model) -> dict:
+    usage_obj = getattr(resp, "usage", None)
+    if not usage_obj:
+        return {}
+    input_tokens = (
+        getattr(usage_obj, "input_tokens", None)
+        or getattr(usage_obj, "prompt_tokens", None)
+        or 0
+    )
+    output_tokens = (
+        getattr(usage_obj, "output_tokens", None)
+        or getattr(usage_obj, "completion_tokens", None)
+        or 0
+    )
+    cost = getattr(usage_obj, "cost", None)
+    if cost is None:
+        cost = (
+            input_tokens * float(getattr(chat_model, "input_cost", 0.0) or 0.0)
+            + output_tokens * float(getattr(chat_model, "output_cost", 0.0) or 0.0)
+        )
+    return {
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+        "total_tokens": input_tokens + output_tokens,
+        "cost": cost,
+        "n_api_calls": 1,
+    }
+
+
+def _add_usage_to_active_tracker(usage: dict) -> None:
+    tracker = getattr(llm_tracking.TRACKER, "instance", None)
+    if isinstance(tracker, llm_tracking.LLMTracker):
+        tracker(
+            int(usage.get("input_tokens") or 0),
+            int(usage.get("output_tokens") or 0),
+            float(usage.get("cost") or 0.0),
+        )
+
+
+def _extract_retry_wait_time(error_message: str, min_retry_wait_time: float) -> float:
+    match = re.search(r"try again in (\d+(\.\d+)?)s", error_message)
+    if match:
+        return max(min_retry_wait_time, float(match.group(1)))
+    return min_retry_wait_time
+
+
+def _is_unrecoverable_api_error(exc: openai.OpenAIError) -> bool:
+    """Return True for hard errors that retrying with the same key cannot fix.
+
+    402 Insufficient credits, 401 Unauthorized, 403 ToS / model-blocked: no
+    amount of waiting will resolve these — the caller needs to swap the key
+    or the model.
+
+    Also a small set of 400 invalid_request_error variants that signal a
+    request-format bug rather than a transient state (e.g. DeepSeek native's
+    "reasoning_content must be passed back" — retrying the same malformed
+    request is guaranteed to fail with the same error). Failing fast here
+    prevents stacked retry loops (this function + agentlab's outer retry())
+    from burning ~30+ minutes per task of pointless 60s sleeps before the
+    sweep finally errors out.
+    """
+    status = getattr(exc, "status_code", None)
+    if status in (401, 402, 403):
+        return True
+    msg = str(exc).lower()
+    return any(
+        marker in msg
+        for marker in (
+            "insufficient credits",
+            "insufficient_quota",
+            "quota_exceeded",
+            "invalid_api_key",
+            # DeepSeek thinking-mode contract violations — fix the request,
+            # don't retry. Caught by the message replay path in
+            # `_call_with_tool_use` which now preserves reasoning_content.
+            "reasoning_content in the thinking mode",
+            "must be passed back to the api",
+        )
+    )
+
+
+def _tool_api_call_with_retries(chat_model, request_kwargs: dict[str, Any]):
+    max_server_retry = max(1, int(getattr(chat_model, "max_retry", 1) or 1))
+    min_retry_wait_time = float(getattr(chat_model, "min_retry_wait_time", 60) or 60)
+    last_error: openai.OpenAIError | None = None
+
+    for attempt in range(max_server_retry):
+        try:
+            return chat_model.client.chat.completions.create(**request_kwargs)
+        except openai.OpenAIError as exc:
+            last_error = exc
+            if _is_unrecoverable_api_error(exc):
+                _ICCL_LOGGER.error(
+                    "Tool-call API request failed for %s with unrecoverable error: %s. Aborting retries.",
+                    getattr(chat_model, "model_name", "<unknown-model>"),
+                    exc,
+                )
+                raise
+            if attempt + 1 >= max_server_retry:
+                raise
+            error_message = str(exc)
+            wait_time = _extract_retry_wait_time(error_message, min_retry_wait_time)
+            _ICCL_LOGGER.warning(
+                "Tool-call API request failed for %s: %s. Retrying %d/%d after %.1fs.",
+                getattr(chat_model, "model_name", "<unknown-model>"),
+                error_message,
+                attempt + 1,
+                max_server_retry,
+                wait_time,
+            )
+            time.sleep(wait_time)
+
+    if last_error is not None:
+        raise last_error
+    raise RuntimeError("Tool-call API retry loop exited without a response or captured error.")
+
+
 def _extract_message_reasoning(msg) -> str:
     """Pull free-form reasoning text out of an assistant message.
 
@@ -224,6 +372,122 @@ def _extract_message_reasoning(msg) -> str:
     return ""
 
 
+def _tool_choice_request(model_name: str) -> str | dict[str, Any]:
+    """Return the tool_choice payload best aligned with provider docs.
+
+    Three regimes:
+      * DeepSeek native (api.deepseek.com): only `"auto"` is accepted —
+        `"required"` and the named-function form both raise
+        `deepseek-reasoner does not support this tool_choice`. Empirically
+        verified against deepseek-v4-flash on 2026-05-02.
+      * DeepSeek on OpenRouter: documented function-specific object form
+        works on the OpenRouter routes that survive provider filtering.
+      * Other tool-calling families (meta-llama, microsoft): "required"
+        is the most portable form and keeps the model from emitting plain
+        text instead of a tool call.
+    """
+    name = model_name.lower()
+    if _is_deepseek_native(name):
+        return "auto"
+    # Named-function tool_choice for these — empirically the most reliable form
+    # for forcing a structured action call:
+    #   * deepseek/   — already documented; required+auto sometimes return text
+    #   * z-ai/ (GLM) — auto/required give bare "click 42" (no quotes); named gives "click('42')"
+    #   * google/, openai/ — OpenAI-compatible spec; named avoids any free-text leak
+    if (
+        name.startswith("deepseek/")
+        or name.startswith("z-ai/")
+        or name.startswith("google/")
+        or name.startswith("openai/")
+    ):
+        return {
+            "type": "function",
+            "function": {"name": "browser_action"},
+        }
+    # Fallback for meta-llama/microsoft/qwen — "required" is the most portable
+    return "required"
+
+
+def _provider_preferences_for_tool_use(model_name: str) -> dict[str, Any] | None:
+    """Constrain OpenRouter routing for DeepSeek tool-calling requests.
+
+    DeepSeek's official docs state `deepseek-reasoner` does not support
+    function calling. OpenRouter's routing docs expose `require_parameters`
+    and provider filtering in the request `provider` object.
+
+    Empirically, the unstable failures are coming specifically from the
+    `deepseek` provider route returning `deepseek-reasoner`. Keeping tool
+    calling while excluding that provider and requiring parameter
+    compatibility preserves successful OpenRouter-hosted routes without
+    falling back to text ReAct.
+
+    Skipped entirely for DeepSeek-native (api.deepseek.com) since provider
+    routing is OpenRouter-specific and api.deepseek.com would 400 on it.
+    """
+    if _is_deepseek_native(model_name):
+        return None
+    if model_name.lower().startswith("deepseek/"):
+        return {
+            "require_parameters": True,
+            "ignore": ["deepseek"],
+        }
+    return None
+
+
+def _thinking_payload(model_name: str) -> dict[str, Any] | None:
+    """Disable thinking mode for DeepSeek native.
+
+    Per https://api-docs.deepseek.com/zh-cn/guides/thinking_mode, deepseek-v4-*
+    defaults to thinking mode (`默认思考开关为 enabled`), which bills the chain-of-
+    thought as `reasoning_content` output tokens (~20-30% completion overhead in
+    our smoke). For agent runs we don't consume `reasoning_content`, so it's
+    pure waste; non-thinking is also faster wall-clock.
+
+    For OpenRouter-routed DeepSeek the toggle is provider-side and not
+    addressable here — skip.
+    """
+    if _is_deepseek_native(model_name):
+        return {"thinking": {"type": "disabled"}}
+    return None
+
+
+# Models routed via OpenRouter where reasoning is ON by default but the
+# response puts the chain-of-thought in `message.reasoning` and only the
+# final answer (or nothing, if budget is consumed) in `message.content`.
+# Our text-ReAct parser reads `content`, so reasoning bleeds the budget
+# without producing parseable output. Disable via `reasoning.enabled=false`.
+_OPENROUTER_DISABLE_REASONING_PREFIXES = (
+    "z-ai/",        # GLM family — defaults to reasoning ON
+    "deepseek/",    # OpenRouter-routed DeepSeek — for w/o-thinking runs
+)
+
+
+def _openrouter_reasoning_payload(model_name: str) -> dict[str, Any] | None:
+    """Disable OpenRouter-side reasoning for models that default it ON.
+    Returns ``{"reasoning": {"enabled": false}}`` payload or None."""
+    if _is_deepseek_native(model_name):
+        return None  # native DeepSeek uses its own thinking knob
+    for pref in _OPENROUTER_DISABLE_REASONING_PREFIXES:
+        if model_name.startswith(pref):
+            return {"reasoning": {"enabled": False}}
+    return None
+
+
+def _build_extra_body(model_name: str) -> dict[str, Any] | None:
+    """Combine provider and thinking knobs into a single extra_body payload."""
+    body: dict[str, Any] = {}
+    pp = _provider_preferences_for_tool_use(model_name)
+    if pp is not None:
+        body["provider"] = pp
+    th = _thinking_payload(model_name)
+    if th is not None:
+        body.update(th)
+    rp = _openrouter_reasoning_payload(model_name)
+    if rp is not None:
+        body.update(rp)
+    return body or None
+
+
 def _call_with_tool_use(
     *,
     chat_model,
@@ -234,18 +498,15 @@ def _call_with_tool_use(
 ) -> tuple[dict, dict]:
     """Call the model via tool-calling API. Returns (answer_dict, usage_dict).
 
-    Uses ``tool_choice="required"`` rather than the function-name form
-    ``{"type": "function", "function": {"name": ...}}``. The named-function
-    variant is officially supported by ``api.deepseek.com`` but is reported
-    as flaky on third-party hosts (incl. several OpenRouter DeepSeek
-    routes), and OpenRouter's provider-routing filter narrows endpoints
-    based on declared tool-use support — ``"required"`` is the most
-    portable form and is equivalent here because we ship a single tool.
-    See https://api-docs.deepseek.com/guides/function_calling and
-    https://openrouter.ai/docs/guides/routing/provider-selection.
+    For DeepSeek-on-OpenRouter, align with the documented function-specific
+    `tool_choice` object and request provider-side parameter compatibility.
+    For the other families already working here, keep the existing
+    `tool_choice="required"` behavior.
     """
     client = chat_model.client
     oai_messages: list[dict] = list(messages.to_openai())
+    tool_choice = _tool_choice_request(model_name)
+    extra_body = _build_extra_body(model_name)
 
     last_exc: ParseError | None = None
     usage: dict = {}
@@ -253,22 +514,30 @@ def _call_with_tool_use(
 
     for attempt in range(max_retry + 1):
         try:
-            resp = client.chat.completions.create(
-                model=model_name,
-                messages=oai_messages,
-                tools=[_BROWSER_ACTION_TOOL],
-                tool_choice="required",
-            )
-            if resp.usage:
-                usage = {
-                    "input_tokens": resp.usage.prompt_tokens,
-                    "output_tokens": resp.usage.completion_tokens,
-                }
+            request_kwargs: dict[str, Any] = {
+                "model": model_name,
+                "messages": oai_messages,
+                "tools": [_BROWSER_ACTION_TOOL],
+                "tool_choice": tool_choice,
+                "temperature": chat_model.temperature,
+                "max_tokens": chat_model.max_tokens,
+            }
+            if extra_body is not None:
+                request_kwargs["extra_body"] = extra_body
+
+            resp = _tool_api_call_with_retries(chat_model, request_kwargs)
+            resp_usage = _token_usage_from_response(resp, chat_model)
+            if resp_usage:
+                _add_usage_to_active_tracker(resp_usage)
+                for key in ("input_tokens", "output_tokens", "total_tokens", "cost", "n_api_calls"):
+                    usage[key] = usage.get(key, 0) + resp_usage.get(key, 0)
             msg = resp.choices[0].message
             prev_msg = msg
 
             if not msg.tool_calls:
                 raise ParseError("Model returned no tool call.")
+            if len(msg.tool_calls) != 1:
+                raise ParseError(f"Model returned {len(msg.tool_calls)} tool calls; expected exactly one.")
 
             raw_args = msg.tool_calls[0].function.arguments
             # Strip any residual <think>...</think> blocks that leaked into arguments.
@@ -308,7 +577,7 @@ def _call_with_tool_use(
             # its tool_calls, and the follow-up must use role="tool" with tool_call_id.
             if prev_msg and prev_msg.tool_calls:
                 tc = prev_msg.tool_calls[0]
-                oai_messages.append({
+                replay_msg = {
                     "role": "assistant",
                     "content": prev_msg.content,
                     "tool_calls": [{
@@ -316,7 +585,17 @@ def _call_with_tool_use(
                         "type": tc.type,
                         "function": {"name": tc.function.name, "arguments": tc.function.arguments},
                     }],
-                })
+                }
+                # DeepSeek native (api.deepseek.com) thinking-mode REQUIRES the
+                # assistant's `reasoning_content` to be passed back when we
+                # continue the conversation, otherwise it 400s with
+                # "The `reasoning_content` in the thinking mode must be passed
+                # back to the API.". Other providers ignore the field, so this
+                # is harmless cross-model.
+                reasoning_content = getattr(prev_msg, "reasoning_content", None)
+                if reasoning_content:
+                    replay_msg["reasoning_content"] = reasoning_content
+                oai_messages.append(replay_msg)
                 oai_messages.append({
                     "role": "tool",
                     "tool_call_id": tc.id,
@@ -333,7 +612,15 @@ def _call_with_tool_use(
             # openai.APIStatusError and similar exceptions cannot be pickled across the
             # multiprocessing boundary (their __init__ requires 'response' and 'body').
             # Convert to ParseError so the task terminates gracefully instead of
-            # crashing the subprocess.
+            # crashing the subprocess. EXCEPT for unrecoverable auth/billing/ToS
+            # errors — those should bubble up immediately so AgentLab marks the
+            # config failed (without retrying inside this loop AND inside the
+            # outer agentlab `retry()` wrapper, each adding ~4 minutes of pointless
+            # 60s sleeps before the sweep finally errors out).
+            if isinstance(exc, openai.OpenAIError) and _is_unrecoverable_api_error(exc):
+                raise RuntimeError(
+                    f"Unrecoverable API error during tool call: {type(exc).__name__}: {exc}"
+                ) from None
             raise ParseError(f"API error during tool call ({type(exc).__name__}): {exc}") from None
 
     raise last_exc or ParseError("Tool-call retries exhausted.")
@@ -387,18 +674,49 @@ def _render_current_task_trace(step: TaskTranscriptStep) -> str:
     )
 
 
+def _is_compact_history() -> bool:
+    """Compact prior rendering: ONLY (instruction + ordered action list) per
+    prior task, no URL/title/axtree/reasoning. Toggled by ICCL_COMPACT_HISTORY=1
+    env var. Used for fewshot-style runs that pass examples as a single
+    block of references rather than full agent trajectories."""
+    import os
+    return os.environ.get("ICCL_COMPACT_HISTORY", "").lower() in ("1", "true", "yes")
+
+
 def _render_history_step(step: TaskTranscriptStep) -> str:
-    return (
-        f"Step {step.step}:\n"
-        f"URL: {step.url}\n"
-        f"Title: {step.title}\n"
-        f"AXTree snippet:\n{step.history_axtree_txt or 'None'}\n"
-        f"<think>\n{step.reasoning}\n</think>\n"
-        f"<action>\n{step.action}\n</action>"
-    )
+    import os as _os
+    if _is_compact_history():
+        return f"  {step.step}. {step.action}"
+    drop_ax = _os.environ.get("ICCL_HISTORY_DROP_AXTREE", "").lower() in ("1", "true", "yes")
+    drop_re = _os.environ.get("ICCL_HISTORY_DROP_REASONING", "").lower() in ("1", "true", "yes")
+    parts = [
+        f"Step {step.step}:",
+        f"URL: {step.url}",
+        f"Title: {step.title}",
+    ]
+    ax_txt = (step.history_axtree_txt or "").strip()
+    if not drop_ax and ax_txt:
+        parts.append(f"AXTree snippet:\n{ax_txt}")
+    if not drop_re:
+        parts.append(f"<think>\n{step.reasoning}\n</think>")
+    parts.append(f"<action>\n{step.action}\n</action>")
+    return "\n".join(parts)
 
 
 def render_task_transcript(record: TaskTranscriptRecord, display_index: int) -> str:
+    if _is_compact_history():
+        lines = [
+            f"## Example [{display_index}]",
+            f"Instruction: {record.instruction or 'None'}",
+            "Action sequence:",
+        ]
+        if not record.steps:
+            lines.append("  (none)")
+        else:
+            for step in record.steps:
+                lines.append(_render_history_step(step))
+        lines.append("---")
+        return "\n".join(lines)
     lines = [
         f"## Previous Task [{display_index}]",
         "",
@@ -455,6 +773,21 @@ Call the `browser_action` tool exactly once per turn. Put your step-by-step reas
 """
 
 
+def _iccl_system_prompt_prepend() -> str:
+    """Read prepend block from ICCL_SYSTEM_PROMPT_PREPEND_FILE env var path,
+    if set. Used to inject OvOSkills-style learned skill libraries (or any
+    static reference text) into the system prompt head, shared across all
+    steps of every task. Returns empty string when env var is unset/missing."""
+    import os
+    p = os.environ.get("ICCL_SYSTEM_PROMPT_PREPEND_FILE", "").strip()
+    if not p or not os.path.isfile(p):
+        return ""
+    try:
+        return open(p, encoding="utf-8").read().strip()
+    except Exception:
+        return ""
+
+
 def build_system_prompt(action_description: str, *, use_tool_calling: bool = False) -> str:
     body = _SYSTEM_PROMPT_BODY.format(action_description=action_description)
     footer = (
@@ -462,6 +795,9 @@ def build_system_prompt(action_description: str, *, use_tool_calling: bool = Fal
         if use_tool_calling
         else _SYSTEM_PROMPT_TEXT_REACT_FOOTER
     )
+    prepend = _iccl_system_prompt_prepend()
+    if prepend:
+        return prepend + "\n\n" + body + footer
     return body + footer
 
 
@@ -594,20 +930,25 @@ class CWBContextualGroundedAgentArgs(AgentArgs):
     chat_model_args: BaseModelArgs | None = None
     max_retry: int = 3
     action_set_args: bgym.HighLevelActionSetArgs | None = None
-    # Memory strategy + its (raw-history) hyperparameters. The two new
-    # baselines (rolling_summary, rag) read their own knobs from
+    # Memory strategy + its (raw-history) hyperparameters. Non-raw
+    # baselines (rolling_summary, rag, difficulty_gated_rag) read their knobs from
     # `memory_options`. Keeping `history_policy` / `history_k` at the top
     # level preserves CLI / sweep-script backward compatibility.
-    memory_strategy: str = "raw_history"   # raw_history | rolling_summary | rag
+    memory_strategy: str = "raw_history"
     memory_options: dict = field(default_factory=dict)
     history_policy: str = "k"
     history_k: int = DEFAULT_HISTORY_K
     history_axtree_max_lines: int = DEFAULT_HISTORY_AXTREE_MAX_LINES
     current_task_trace_window: int = DEFAULT_CURRENT_TASK_TRACE_WINDOW
     prompt_token_margin: int = DEFAULT_PROMPT_TOKEN_MARGIN
+    # Decoding temperature for the agent's chat model. Default 0 (paper main
+    # results); raised for temperature ablation studies.
+    temperature: float = 0.0
 
     def __post_init__(self):
-        self.chat_model_args = resolve_chat_model_args(self.model_key, self.chat_model_args)
+        self.chat_model_args = resolve_chat_model_args(
+            self.model_key, self.chat_model_args, temperature=self.temperature
+        )
         if self.action_set_args is None:
             self.action_set_args = copy.deepcopy(DEFAULT_ACTION_SET_ARGS)
         if self.agent_name is None:
@@ -664,9 +1005,11 @@ def _build_memory_strategy(
 
       * For non-iso conditions, the strategy's main hyperparameter defaults
          to `history_k`:
-            raw_history.history_k = history_k
-            rolling_summary.buffer_size = history_k        (= "keep last k summaries")
-            rag.top_k                  = history_k        (= "retrieve top-k of all priors")
+            raw_history.history_k       = history_k
+            rolling_summary.buffer_size = history_k  (= "keep last k summaries")
+            rag.top_k                   = history_k  (= "retrieve top-k of all priors")
+            difficulty_gated_rag.top_k  = history_k  (= hard tasks retrieve top-k priors)
+            injected_overlap.top_k      = history_k  (= inject k overlap-ranked priors)
          `memory_options` overrides win, so users can decouple if needed
          (e.g. RAG with a small top_k=3 regardless of swept k).
     """
@@ -694,9 +1037,36 @@ def _build_memory_strategy(
             top_k=int(memory_options.get("top_k", history_k)),
             strict=bool(memory_options.get("strict", True)),
         )
+    if name == "difficulty_gated_rag":
+        return DifficultyGatedRAGMemory(
+            chat=chat,
+            model_name=model_name,
+            embedding_model=memory_options.get("embedding_model", "BAAI/bge-small-en-v1.5"),
+            top_k=int(memory_options.get("top_k", history_k)),
+            strict=bool(memory_options.get("strict", True)),
+            gate_max_tokens=int(memory_options.get("gate_max_tokens", 8)),
+            gate_temperature=float(memory_options.get("gate_temperature", 0.0)),
+            gate_retries=int(memory_options.get("gate_retries", 1)),
+            default_decision=str(memory_options.get("default_decision", "hard")).lower(),
+        )
+    if name == "injected_overlap":
+        corpus_path = memory_options.get("corpus_path")
+        if not corpus_path:
+            raise ValueError(
+                "memory_strategy='injected_overlap' requires "
+                "memory_options.corpus_path (build it with "
+                "scripts/build_intervention_corpus.py first)."
+            )
+        return InjectedOverlapMemory(
+            corpus_path=str(corpus_path),
+            selection=str(memory_options.get("selection", "max_overlap")),
+            top_k=int(memory_options.get("top_k", history_k)),
+            seed=int(memory_options.get("seed", 0)),
+        )
     raise ValueError(
         f"Unknown memory_strategy={memory_strategy!r}. "
-        "Choose one of: raw_history, rolling_summary, rag."
+        "Choose one of: raw_history, rolling_summary, rag, "
+        "difficulty_gated_rag, injected_overlap."
     )
 
 

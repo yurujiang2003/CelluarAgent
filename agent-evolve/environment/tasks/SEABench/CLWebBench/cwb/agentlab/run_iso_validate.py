@@ -78,15 +78,6 @@ def _filter_task_ids_by_range(task_ids: list[str], start_id: int | None, end_id:
     return filtered
 
 
-def _compute_wcr(rewards: list[float], window_size: int) -> list[float]:
-    if window_size <= 0:
-        raise ValueError("--wcr-window must be positive.")
-    values: list[float] = []
-    for index in range(len(rewards)):
-        start = max(0, index - window_size + 1)
-        window = rewards[start : index + 1]
-        values.append(sum(window) / len(window))
-    return values
 
 
 def _make_unique_sweep_root(exp_root: Path, run_name: str) -> Path:
@@ -147,7 +138,6 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--history-axtree-max-lines", type=int, default=10)
     parser.add_argument("--reward-mode", choices=("binary", "fractional"), default="fractional")
-    parser.add_argument("--wcr-window", type=int, default=5)
     parser.add_argument(
         "--exp-root",
         default=os.environ.get("AGENTLAB_EXP_ROOT", str(Path.home() / "agentlab_results")),
@@ -205,7 +195,6 @@ def main() -> int:
                 "history_k": 0,
                 "history_axtree_max_lines": args.history_axtree_max_lines,
                 "reward_mode": args.reward_mode,
-                "wcr_window": args.wcr_window,
                 "task_ids_override": shard_task_ids,
                 "run_name": shard_run_name,
                 "run_dir": shard_run_dir,
@@ -260,6 +249,11 @@ def main() -> int:
                     "total_points": row.get("total_points"),
                     "actual_retained_tasks": row["actual_retained_tasks"],
                     "max_prompt_input_tokens_seen": row["max_prompt_input_tokens_seen"],
+                    "input_tokens": row.get("input_tokens", 0),
+                    "output_tokens": row.get("output_tokens", 0),
+                    "total_tokens": row.get("total_tokens", 0),
+                    "cost": row.get("cost", 0.0),
+                    "n_api_calls": row.get("n_api_calls", 0),
                     "server_url": summary.get("server_url"),
                     "run_dir": summary.get("run_dir"),
                 }
@@ -267,9 +261,8 @@ def main() -> int:
 
     curve_rows.sort(key=lambda row: int(row["order"]))
     rewards = [float(row["reward"]) for row in curve_rows]
-    wcr_series = _compute_wcr(rewards, window_size=args.wcr_window) if rewards else []
-    for row, wcr in zip(curve_rows, wcr_series, strict=True):
-        row["wcr"] = wcr
+    input_tokens = int(sum(float(row.get("input_tokens") or 0) for row in curve_rows))
+    output_tokens = int(sum(float(row.get("output_tokens") or 0) for row in curve_rows))
 
     summary = {
         "mode": "iso_parallel_validate",
@@ -286,8 +279,11 @@ def main() -> int:
         "n_tasks": len(task_ids),
         "n_finished_tasks": len(curve_rows),
         "avg_reward": (sum(rewards) / len(rewards)) if rewards else 0.0,
-        "final_wcr": wcr_series[-1] if wcr_series else 0.0,
-        "wcr_auc": (sum(wcr_series) / len(wcr_series)) if wcr_series else 0.0,
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+        "total_tokens": int(sum(float(row.get("total_tokens") or 0) for row in curve_rows) or (input_tokens + output_tokens)),
+        "cost": sum(float(row.get("cost") or 0.0) for row in curve_rows),
+        "n_api_calls": int(sum(float(row.get("n_api_calls") or 0) for row in curve_rows)),
         "run_dir": str(sweep_root),
     }
 
@@ -305,8 +301,11 @@ def main() -> int:
             "n_tasks",
             "n_finished_tasks",
             "avg_reward",
-            "final_wcr",
-            "wcr_auc",
+            "input_tokens",
+            "output_tokens",
+            "total_tokens",
+            "cost",
+            "n_api_calls",
             "run_dir",
         ]
         with (sweep_root / "iso_parallel_summary.csv").open("w", newline="", encoding="utf-8") as handle:
@@ -331,11 +330,15 @@ def main() -> int:
             "order",
             "task_id",
             "reward",
-            "wcr",
             "matched_points",
             "total_points",
             "actual_retained_tasks",
             "max_prompt_input_tokens_seen",
+            "input_tokens",
+            "output_tokens",
+            "total_tokens",
+            "cost",
+            "n_api_calls",
             "server_url",
             "run_dir",
         ]

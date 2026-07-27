@@ -5,11 +5,11 @@ from cwb.agentlab.agents.minimal_agent import (
     CWBMinimalGroundedAgentArgs,
 )
 from cwb.agentlab.agents.iccl_agent import CWBContextualGroundedAgentArgs
-from cwb.agentlab.agents.rag_agent import CWBRAGAgentArgs
+from cwb.agentlab.agents.ovoskill_agent import CWBOvOSkillAgentArgs
 
 __all__ = [
     "CWBRawBidSmokeAgentArgs",
     "CWBMinimalGroundedAgentArgs",
     "CWBContextualGroundedAgentArgs",
-    "CWBRAGAgentArgs",
+    "CWBOvOSkillAgentArgs",
 ]

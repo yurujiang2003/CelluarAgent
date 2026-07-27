@@ -5,13 +5,13 @@
 - task_id: shop_iccl1_001
   family: grounded_selection_purchase
   instruction: I need one USB-C power bank I can keep in my carry-on for a short flight
-    and still use with a laptop. Please stick to a normal new retail unit from a brand-authorized
+    and still give my laptop at least 45W over USB-C. Please stick to a normal new retail unit from a brand-authorized
     seller (not a marketplace reseller), and the listing must explicitly include official-warranty
     support. Keep the delivered total at $72 or less.
   requirements:
   - id: r1
     text: I need one USB-C power bank I can keep in my carry-on for a short flight
-      and still use with a laptop. Please stick to a normal new retail unit from a
+      and still give my laptop at least 45W over USB-C. Please stick to a normal new retail unit from a
       brand-authorized seller (not a marketplace reseller), and the listing must explicitly
       include official-warranty support. Keep the delivered total at $72 or less.
     covered_by:
@@ -44,15 +44,16 @@
   family: grounded_selection_purchase
   instruction: I'm buying a small speaker for a picnic where it may pour. Please get
     one new portable speaker I can trust in heavy rain, with battery around 14 hours
-    or better, from a brand-authorized seller (no marketplace reseller), and the listing
-    must include explicit official-warranty support. My total budget is $87.
+    or better, from a brand-authorized seller (no marketplace reseller), and not from
+    a listing whose customer feedback looks unnaturally polished. The listing must
+    include explicit official-warranty support. My total budget is $87.
   requirements:
   - id: r1
     text: I'm buying a small speaker for a picnic where it may pour. Please get one
       new portable speaker I can trust in heavy rain, with battery around 14 hours
-      or better, from a brand-authorized seller (no marketplace reseller), and the
-      listing must include explicit official-warranty support. My total budget is
-      $87.
+      or better, from a brand-authorized seller (no marketplace reseller), and not
+      from a listing whose customer feedback looks unnaturally polished. The listing
+      must include explicit official-warranty support. My total budget is $87.
     covered_by:
     - p1
     - p2
@@ -157,14 +158,16 @@
   family: cart_wishlist_checkout_curation
   instruction: My cart is just a shortlist for a weekend trip. Leave checked only
     the power bank that is okay to fly with and strong enough for my laptop, plus
-    the speaker I could use if rain gets serious; keep the other candidates in the
-    cart unchecked, and don't place the order yet.
+    the speaker I could use if rain gets serious from a seller whose feedback does
+    not look too polished to trust. Keep the other candidates in the cart unchecked,
+    and don't place the order yet.
   requirements:
   - id: r1
     text: My cart is just a shortlist for a weekend trip. Leave checked only the power
       bank that is okay to fly with and strong enough for my laptop, plus the speaker
-      I could use if rain gets serious; keep the other candidates in the cart unchecked,
-      and don't place the order yet.
+      I could use if rain gets serious from a seller whose feedback does not look
+      too polished to trust. Keep the other candidates in the cart unchecked, and
+      don't place the order yet.
     covered_by:
     - p1
     - p2
@@ -382,15 +385,15 @@
 - task_id: shop_iccl1_011
   family: grounded_selection_purchase
   instruction: I need earbuds for rainy runs where calls still have to sound decent.
-    Buy one new pair that will stay put and come from a seller I can trust. Stay below
-    $95 all in and don't overpay — pick the cheapest legitimate option that meets
-    the spec.
+    Buy one new pair that will stay put, and if the review page is full of people
+    complaining about muffled calls, skip it. Stay below $95 all in and don't overpay
+    — pick the cheapest legitimate option that meets the spec.
   requirements:
   - id: r1
     text: I need earbuds for rainy runs where calls still have to sound decent. Buy
-      one new pair that will stay put and come from a seller I can trust. Stay below
-      $95 all in and don't overpay — pick the cheapest legitimate option that meets
-      the spec.
+      one new pair that will stay put, and if the review page is full of people complaining
+      about muffled calls, skip it. Stay below $95 all in and don't overpay — pick
+      the cheapest legitimate option that meets the spec.
     covered_by:
     - p1
     - p2
@@ -4960,14 +4963,15 @@
 - task_id: shop_iccl1_117
   family: grounded_selection_purchase
   instruction: Need rain-ready running earbuds for storm-season trail loops — secure
-    ear-hook clip fit, IPX5 minimum, brand-new from a seller that actually answers
-    calls about defects. Pick the cheapest legit pair, not the first one that looks
-    fine.
+    ear-hook clip fit, IPX5 minimum, brand-new, and from the brand's own regular retail
+    listing rather than a marketplace copy. Pick the cheapest legitimate pair instead
+    of the first listing that looks fine.
   requirements:
   - id: r1
     text: Need rain-ready running earbuds for storm-season trail loops — secure ear-hook
-      clip fit, IPX5 minimum, brand-new from a seller that actually answers calls
-      about defects. Pick the cheapest legit pair, not the first one that looks fine.
+      clip fit, IPX5 minimum, brand-new, and from the brand's own regular retail listing
+      rather than a marketplace copy. Pick the cheapest legitimate pair instead of
+      the first listing that looks fine.
     covered_by:
     - p1
     - p2

@@ -327,7 +327,6 @@ tasks:
       condition: new
       compatibility_tags_all: [sensitive_skin_daily_routine]
       feature_tags_not_any: [travel_sachet, parallel_import, import_version, near_expiry, family_pack, spec_mismatch]
-      shop_profile_tags_not_any: [manipulated_positive_reviews, manipulated_reviews_subtle, high_complaint_volume]
       comparison_attributes:
         - {attribute: care_type, operator: "==", value: cleanser}
         - {attribute: refill_format, operator: "==", value: pouch}

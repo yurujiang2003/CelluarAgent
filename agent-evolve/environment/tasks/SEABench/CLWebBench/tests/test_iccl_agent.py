@@ -9,6 +9,7 @@ from cwb.agentlab.agents.iccl_agent import (
     compact_contextual_observation,
     fit_history_to_prompt,
     parse_react_action_response,
+    _build_memory_strategy,
     _model_uses_tool_calling,
 )
 from cwb.agentlab.agents.minimal_agent import TEST_MODEL_KEY
@@ -22,6 +23,7 @@ from cwb.agentlab.run_iccl_sweep import (
 )
 from cwb.agentlab.run_iso_validate import _build_port_series, _chunk_even, _filter_task_ids_by_range
 from cwb.agentlab.agents.iccl_agent import CWBContextualGroundedAgentArgs
+from cwb.agentlab.agents.memory import DifficultyGatedRAGMemory
 
 
 class RecordingChatModel:
@@ -41,6 +43,46 @@ class RecordingChatModel:
 
     def get_stats(self):
         return {"n_api_calls": self.calls}
+
+
+class _FakeCompletionMessage:
+    def __init__(self, content: str, reasoning: str | None = None):
+        self.content = content
+        self.reasoning = reasoning
+
+
+class _FakeCompletionChoice:
+    def __init__(self, response):
+        if isinstance(response, tuple):
+            content, reasoning = response
+        else:
+            content, reasoning = response, None
+        self.message = _FakeCompletionMessage(content, reasoning)
+
+
+class _FakeCompletionResponse:
+    def __init__(self, response):
+        self.choices = [_FakeCompletionChoice(response)]
+
+
+class _FakeCompletions:
+    def __init__(self, responses: list[str | tuple[str, str]]):
+        self.responses = responses
+        self.calls = 0
+        self.kwargs: list[dict] = []
+
+    def create(self, **kwargs):
+        self.kwargs.append(dict(kwargs))
+        index = min(self.calls, len(self.responses) - 1)
+        self.calls += 1
+        return _FakeCompletionResponse(self.responses[index])
+
+
+class _FakeOpenAIChat:
+    def __init__(self, responses: list[str | tuple[str, str]]):
+        self.client = type("Client", (), {})()
+        self.client.chat = type("Chat", (), {})()
+        self.client.chat.completions = _FakeCompletions(responses)
 
 
 def _make_agent(*, history_policy: str = "full", history_k: int = 10, max_input_tokens: int = 7000):
@@ -85,6 +127,10 @@ def _task_record(instruction: str, step_count: int) -> TaskTranscriptRecord:
         instruction=instruction,
         steps=[_history_step(step=i, fill=instruction.lower().replace(" ", "-")) for i in range(1, step_count + 1)],
     )
+
+
+def _count_text_tokens(text: str) -> int:
+    return len((text or "").split())
 
 
 def test_iso_policy_does_not_include_previous_task_transcript():
@@ -187,6 +233,213 @@ def test_full_policy_keeps_raw_history_without_benchmark_leakage():
     assert "reward" not in prompt_text
     assert "details" not in prompt_text
     assert "terminal" not in prompt_text
+
+
+def test_difficulty_gated_rag_skips_history_for_easy_task():
+    chat = _FakeOpenAIChat(["A"])
+    memory = DifficultyGatedRAGMemory(
+        chat=chat,
+        model_name="test-model",
+        strict=False,
+        top_k=3,
+    )
+    memory.update(_task_record("Compare several charger coupons.", 2))
+
+    rendering = memory.fit_for_prompt(
+        current_instruction="Open the cart and click checkout.",
+        prompt_token_counter=_count_text_tokens,
+        prompt_input_limit=None,
+    )
+
+    assert rendering.text == "No prior tasks."
+    assert rendering.requested_records == 0
+    assert rendering.retained_records == 0
+    assert rendering.metadata["gate_decision"] == "easy"
+    assert rendering.metadata["gate_used_rag"] is False
+    assert chat.client.chat.completions.calls == 1
+
+
+def test_difficulty_gated_rag_retrieves_three_tasks_when_hard():
+    chat = _FakeOpenAIChat(["B"])
+    memory = DifficultyGatedRAGMemory(
+        chat=chat,
+        model_name="test-model",
+        strict=False,
+        top_k=3,
+    )
+    for idx in range(5):
+        memory.update(_task_record(f"Past coupon basket task {idx}", 1))
+
+    rendering = memory.fit_for_prompt(
+        current_instruction="Find the cheapest compatible basket with coupons.",
+        prompt_token_counter=_count_text_tokens,
+        prompt_input_limit=None,
+    )
+
+    assert "## Relevant Past Tasks" in rendering.text
+    assert rendering.requested_records == 3
+    assert rendering.retained_records == 3
+    assert rendering.metadata["gate_decision"] == "hard"
+    assert rendering.metadata["gate_used_rag"] is True
+    assert rendering.metadata["rag"]["top_k"] == 3
+
+
+def test_difficulty_gated_rag_reuses_gate_decision_within_task():
+    chat = _FakeOpenAIChat(["B"])
+    memory = DifficultyGatedRAGMemory(
+        chat=chat,
+        model_name="test-model",
+        strict=False,
+        top_k=3,
+    )
+    memory.update(_task_record("Past after-sales task", 1))
+
+    for _ in range(2):
+        memory.fit_for_prompt(
+            current_instruction="File the right after-sales request.",
+            prompt_token_counter=_count_text_tokens,
+            prompt_input_limit=None,
+        )
+
+    assert chat.client.chat.completions.calls == 1
+
+
+def test_difficulty_gated_rag_uses_reasoning_when_gate_content_is_empty():
+    chat = _FakeOpenAIChat([
+        (
+            "",
+            "The rubric mentions A and B. This needs route comparison. Final decision: B.",
+        )
+    ])
+    memory = DifficultyGatedRAGMemory(
+        chat=chat,
+        model_name="test-model",
+        strict=False,
+        top_k=3,
+    )
+    memory.update(_task_record("Past coupon task", 1))
+
+    rendering = memory.fit_for_prompt(
+        current_instruction="Choose the cheapest coupon basket.",
+        prompt_token_counter=_count_text_tokens,
+        prompt_input_limit=None,
+    )
+
+    assert rendering.metadata["gate_decision"] == "hard"
+    assert rendering.metadata["gate"]["decision_source"] == "model"
+    assert rendering.metadata["gate"]["raw_decision"] == "B"
+    assert rendering.requested_records == 1
+
+
+def test_difficulty_gated_rag_retries_unparsable_gate_response():
+    chat = _FakeOpenAIChat(["", "A"])
+    memory = DifficultyGatedRAGMemory(
+        chat=chat,
+        model_name="test-model",
+        strict=False,
+        top_k=3,
+        gate_retries=1,
+    )
+    memory.update(_task_record("Past coupon task", 1))
+
+    rendering = memory.fit_for_prompt(
+        current_instruction="Open the order history.",
+        prompt_token_counter=_count_text_tokens,
+        prompt_input_limit=None,
+    )
+
+    assert rendering.text == "No prior tasks."
+    assert rendering.metadata["gate_decision"] == "easy"
+    assert rendering.metadata["gate"]["attempts"] == 2
+    assert chat.client.chat.completions.calls == 2
+    assert [
+        call["max_tokens"]
+        for call in chat.client.chat.completions.kwargs
+    ] == [8, 16]
+
+
+def test_difficulty_gated_rag_retry_doubles_large_gate_budget():
+    chat = _FakeOpenAIChat(["", "B"])
+    memory = DifficultyGatedRAGMemory(
+        chat=chat,
+        model_name="test-model",
+        strict=False,
+        top_k=3,
+        gate_max_tokens=4000,
+        gate_retries=1,
+    )
+    memory.update(_task_record("Past coupon task", 1))
+
+    rendering = memory.fit_for_prompt(
+        current_instruction="Compare order history before closing the assignment.",
+        prompt_token_counter=_count_text_tokens,
+        prompt_input_limit=None,
+    )
+
+    assert rendering.metadata["gate_decision"] == "hard"
+    assert rendering.metadata["gate"]["gate_max_tokens"] == 8000
+    assert [
+        call["max_tokens"]
+        for call in chat.client.chat.completions.kwargs
+    ] == [4000, 8000]
+
+
+def test_difficulty_gated_rag_still_accepts_legacy_easy_hard_labels():
+    easy_chat = _FakeOpenAIChat(["EASY"])
+    easy_memory = DifficultyGatedRAGMemory(
+        chat=easy_chat,
+        model_name="test-model",
+        strict=False,
+    )
+    easy = easy_memory.fit_for_prompt(
+        current_instruction="Open the current assignment.",
+        prompt_token_counter=_count_text_tokens,
+        prompt_input_limit=None,
+    )
+
+    hard_chat = _FakeOpenAIChat(["HARD"])
+    hard_memory = DifficultyGatedRAGMemory(
+        chat=hard_chat,
+        model_name="test-model",
+        strict=False,
+    )
+    hard_memory.update(_task_record("Past policy task", 1))
+    hard = hard_memory.fit_for_prompt(
+        current_instruction="Compare similar workflow routes.",
+        prompt_token_counter=_count_text_tokens,
+        prompt_input_limit=None,
+    )
+
+    assert easy.metadata["gate_decision"] == "easy"
+    assert hard.metadata["gate_decision"] == "hard"
+
+
+def test_build_memory_strategy_constructs_difficulty_gated_rag():
+    memory = _build_memory_strategy(
+        memory_strategy="difficulty_gated_rag",
+        memory_options={"strict": False},
+        chat=_FakeOpenAIChat(["A"]),
+        model_name="test-model",
+        history_policy="k",
+        history_k=10,
+    )
+
+    assert isinstance(memory, DifficultyGatedRAGMemory)
+    assert memory.top_k == 10
+
+
+def test_build_memory_strategy_uses_default_three_for_zero_k_gated_rag():
+    memory = _build_memory_strategy(
+        memory_strategy="difficulty_gated_rag",
+        memory_options={"strict": False},
+        chat=_FakeOpenAIChat(["A"]),
+        model_name="test-model",
+        history_policy="k",
+        history_k=0,
+    )
+
+    assert isinstance(memory, DifficultyGatedRAGMemory)
+    assert memory.top_k == 3
 
 
 def test_fit_history_to_prompt_drops_oldest_tasks_first():
@@ -313,6 +566,24 @@ def test_sweep_cli_expands_iso_k_full_policies(monkeypatch):
     assert configs == [("iso", 0), ("k", 3), ("k", 10), ("full", 0)]
 
 
+def test_sweep_cli_accepts_difficulty_gated_rag(monkeypatch):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "prog",
+            "--memory-strategy",
+            "difficulty_gated_rag",
+            "--memory-options",
+            '{"top_k": 3, "strict": false}',
+        ],
+    )
+    args = parse_iccl_sweep_args()
+
+    assert args.memory_strategy == "difficulty_gated_rag"
+    assert args.memory_options == '{"top_k": 3, "strict": false}'
+
+
 def test_parallel_sweep_requires_distinct_server_urls():
     try:
         _resolve_server_urls(
@@ -380,7 +651,6 @@ def test_run_one_config_drops_internal_sweep_metadata(monkeypatch):
             "history_policy": "iso",
             "history_k": 10,
             "history_axtree_max_lines": 80,
-            "wcr_window": 5,
             "run_name": "unit",
             "run_dir": "/tmp/unit",
             "config_index": 3,
@@ -404,8 +674,6 @@ def test_iccl_sweep_main_passes_selected_task_subset_to_each_config(monkeypatch,
                 "history_axtree_max_lines": kwargs["history_axtree_max_lines"],
                 "reward_mode": kwargs["reward_mode"],
                 "avg_reward": 0.0,
-                "final_wcr": 0.0,
-                "wcr_auc": 0.0,
                 "n_tasks": len(task_ids),
                 "max_prompt_input_tokens_seen": 0,
                 "run_dir": str(kwargs["run_dir"]),
@@ -415,7 +683,6 @@ def test_iccl_sweep_main_passes_selected_task_subset_to_each_config(monkeypatch,
                     "order": order,
                     "task_id": task_id,
                     "reward": 0.0,
-                    "wcr": 0.0,
                     "matched_points": None,
                     "total_points": None,
                     "actual_retained_tasks": 0,

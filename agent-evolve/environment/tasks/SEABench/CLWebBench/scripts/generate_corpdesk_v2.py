@@ -4317,11 +4317,11 @@ def _request_checks(record: dict) -> list[dict]:
     ]
     if record.get("record_status"):
         checks.append({"field": "record_status", "operator": "==", "value": record["record_status"]})
-    if record.get("linked_asset_ids") is not None:
-        checks.append({"field": "linked_asset_ids", "operator": "contains_all", "value": record.get("linked_asset_ids", [])})
+    if record.get("linked_asset_ids"):
+        checks.append({"field": "linked_asset_ids", "operator": "collection_equals", "value": record.get("linked_asset_ids", [])})
     if record.get("approval_chain"):
-        checks.append({"field": "approval_chain", "operator": "contains_all", "value": record["approval_chain"]})
-        checks.append({"field": "approval_ids", "operator": "contains_all", "value": record["approval_ids"]})
+        checks.append({"field": "approval_chain", "operator": "collection_equals", "value": record["approval_chain"]})
+        checks.append({"field": "approval_ids", "operator": "length_equals", "value": len(record["approval_ids"])})
     else:
         checks.append({"field": "approval_ids", "operator": "==", "value": []})
     checks.append({"field": "source_inventory_pool", "operator": "==", "value": record.get("source_inventory_pool")})
@@ -4334,8 +4334,108 @@ def _state_checks(expected_fields: dict[str, Any]) -> list[dict]:
     checks: list[dict] = []
     for key, value in expected_fields.items():
         if isinstance(value, list):
-            checks.append({"field": key, "operator": "contains_all", "value": value})
-            checks.append({"field": key, "operator": "all_in", "value": value})
+            checks.append({"field": key, "operator": "collection_equals", "value": value})
+        else:
+            checks.append({"field": key, "operator": "==", "value": value})
+    return checks
+
+
+SEMANTIC_SELECTOR_FIELDS_BY_TYPE: dict[str, list[str]] = {
+    "request": [
+        "title",
+        "record_status",
+        "record_assignee_team",
+        "linked_employee_id",
+        "linked_asset_ids",
+        "linked_service_id",
+        "catalog_item_id",
+        "catalog_config",
+        "approval_status",
+        "approval_chain",
+        "reason_code",
+        "resolution_code",
+        "source_inventory_pool",
+        "source",
+    ],
+    "incident": [
+        "title",
+        "description",
+        "record_status",
+        "record_assignee_team",
+        "record_priority",
+        "record_impact",
+        "record_urgency",
+        "linked_employee_id",
+        "linked_ci_ids",
+        "linked_service_id",
+        "reason_code",
+        "resolution_code",
+    ],
+    "approval": [
+        "record_status",
+        "approval_status",
+        "target_record_type",
+        "required_role",
+        "record_assignee_team",
+        "reason_code",
+    ],
+    "brief": [
+        "title",
+        "summary",
+        "target_record_ids",
+    ],
+}
+
+
+def _semantic_selector(record_type: str, record: dict) -> dict:
+    match_initial = {
+        field: deepcopy(record[field])
+        for field in SEMANTIC_SELECTOR_FIELDS_BY_TYPE[record_type]
+        if field in record
+    }
+    return {"record_type": record_type, "match_initial": match_initial}
+
+
+def _semantic_approval_selector(approval: dict, request: dict) -> dict:
+    selector = _semantic_selector("approval", approval)
+    selector["target_request_selector"] = _semantic_selector("request", request)
+    return selector
+
+
+def _seed_record_by_id(records: list[dict], record_id: str) -> dict:
+    return next(record for record in records if record["record_id"] == record_id)
+
+
+def _no_extra_work_evaluator(
+    *,
+    allowed_event_types: list[str],
+    allowed_selectors: list[dict] | None = None,
+    allowed_create_matchers: list[dict] | None = None,
+    locked_fields: list[dict] | None = None,
+) -> dict:
+    return {
+        "evaluator": "NoExtraWorkEvaluator",
+        "allowed_event_types": allowed_event_types,
+        "allowed_selectors": allowed_selectors or [],
+        "allowed_create_matchers": allowed_create_matchers or [],
+        "locked_fields": locked_fields or [],
+    }
+
+
+def _incident_state_checks(expected_fields: dict[str, Any], setup_incidents: list[dict]) -> list[dict]:
+    checks: list[dict] = []
+    setup_incident_by_id = {record["record_id"]: record for record in setup_incidents}
+    for key, value in expected_fields.items():
+        if key in {"duplicate_of", "parent_record_id"} and value:
+            checks.append(
+                {
+                    "field": key,
+                    "operator": "matches_record_id",
+                    "selector": _semantic_selector("incident", setup_incident_by_id[value]),
+                }
+            )
+        elif isinstance(value, list):
+            checks.append({"field": key, "operator": "collection_equals", "value": value})
         else:
             checks.append({"field": key, "operator": "==", "value": value})
     return checks
@@ -4550,7 +4650,20 @@ def _build_create_task(
 
     created_requests = [bundle["request"] for bundle in bundles]
     created_approvals = [approval for bundle in bundles for approval in bundle["approvals"]]
-    allowed_ids = [record["record_id"] for record in created_requests] + [record["record_id"] for record in created_approvals]
+    create_matchers = [
+        {
+            "event_type": "create_request",
+            "module": "Catalog",
+            "target_record_type": "request",
+            "payload_contains": {
+                "linked_employee_id": bundle["request"]["linked_employee_id"],
+                "catalog_item_id": bundle["request"]["catalog_item_id"],
+                "reason_code": bundle["request"]["reason_code"],
+                "source": bundle["request"].get("source", "catalog"),
+            },
+        }
+        for bundle in bundles
+    ]
 
     valid_example = {
         "name": "expected_create_set",
@@ -4587,7 +4700,7 @@ def _build_create_task(
         eval_stack.append(
             {
                 "evaluator": "BriefStateEvaluator",
-                "selector": {"record_type": "brief", "record_id": brief["brief_id"]},
+                "selector": _semantic_selector("brief", brief),
                 "checks": _brief_state_checks(completion_code),
             }
         )
@@ -4596,41 +4709,21 @@ def _build_create_task(
             "evaluator": "CreatedRecordSetEvaluator",
             "expected_creates": [
                 {
-                    "matcher": {
-                        "event_type": "create_request",
-                        "module": "Catalog",
-                        "target_record_type": "request",
-                        "payload_contains": {
-                            "linked_employee_id": bundle["request"]["linked_employee_id"],
-                            "catalog_item_id": bundle["request"]["catalog_item_id"],
-                            "reason_code": bundle["request"]["reason_code"],
-                            "source": bundle["request"].get("source", "catalog"),
-                        },
-                    },
+                    "matcher": matcher,
                     "record_type": "request",
                     "checks": _request_checks(bundle["request"]),
                 }
-                for bundle in bundles
+                for bundle, matcher in zip(bundles, create_matchers)
             ],
             "forbid_extra_creates": {"event_type": "create_request", "module": "Catalog"},
         }
     )
     eval_stack.append(
-        {
-            "evaluator": "TouchedRecordScopeEvaluator",
-            "allowed_record_ids": allowed_ids,
-            "event_types": ["create_request"],
-        }
-    )
-    eval_stack.append(
-        {
-            "evaluator": "ForbiddenMutationEvaluator",
-            "forbidden": [
-                {"event_type": "update_request"},
-                {"event_type": "update_incident"},
-                {"event_type": "review_approval"},
-            ],
-        }
+        _no_extra_work_evaluator(
+            allowed_event_types=["create_request", *(["complete_brief"] if brief is not None else [])],
+            allowed_selectors=[_semantic_selector("brief", brief)] if brief is not None else [],
+            allowed_create_matchers=create_matchers,
+        )
     )
 
     evidence = [_protocol_evidence(decisive_protocol)]
@@ -4711,7 +4804,7 @@ def _build_noop_assignment_task(
         _brief_complete_event(brief["brief_id"], completion_code),
         _finish_event(),
     ]
-    invalid_example["expected_reason_contains"] = "Unexpected business mutations"
+    invalid_example["expected_reason_contains"] = "Unexpected work event"
 
     setup_config: dict[str, Any] = {"seed_briefs": [brief]}
     if setup_records:
@@ -4735,10 +4828,13 @@ def _build_noop_assignment_task(
             {"evaluator": "FinishEventEvaluator", "expected": {"submission_status": "complete"}},
             {
                 "evaluator": "BriefStateEvaluator",
-                "selector": {"record_type": "brief", "record_id": brief["brief_id"]},
+                "selector": _semantic_selector("brief", brief),
                 "checks": _brief_state_checks(completion_code),
             },
-            {"evaluator": "NoMutationEvaluator"},
+            _no_extra_work_evaluator(
+                allowed_event_types=["complete_brief"],
+                allowed_selectors=[_semantic_selector("brief", brief)],
+            ),
         ],
         audit=_task_audit(
             role=role,
@@ -4814,12 +4910,26 @@ def _build_request_update_task(
     invalid_example["expected_reason_contains"] = "record_status"
 
     target_ids = [row["record_id"] for row in expected_updates]
+    setup_request_by_id = {record["record_id"]: record for record in setup_requests}
+    target_selectors = {
+        record_id: _semantic_selector("request", setup_request_by_id[record_id])
+        for record_id in target_ids
+    }
+    locked_fields = []
+    for row in expected_updates:
+        seed_record = setup_request_by_id[row["record_id"]]
+        preserved = {}
+        if "reason_code" in seed_record and "reason_code" not in row["expected_fields"]:
+            preserved["reason_code"] = seed_record.get("reason_code")
+        if preserved:
+            locked_fields.append({"selector": target_selectors[row["record_id"]], "fields": preserved})
+
     eval_stack = [{"evaluator": "FinishEventEvaluator", "expected": {"submission_status": "complete"}}]
     if brief is not None and completion_code:
         eval_stack.append(
             {
                 "evaluator": "BriefStateEvaluator",
-                "selector": {"record_type": "brief", "record_id": brief["brief_id"]},
+                "selector": _semantic_selector("brief", brief),
                 "checks": _brief_state_checks(completion_code),
             }
         )
@@ -4830,7 +4940,7 @@ def _build_request_update_task(
                 {
                     "event_type": "update_request",
                     "target_record_type": "request",
-                    "target_record_id": row["record_id"],
+                    "target_selector": target_selectors[row["record_id"]],
                     "count": 1,
                 }
                 for row in expected_updates
@@ -4842,7 +4952,7 @@ def _build_request_update_task(
             "evaluator": "RecordSetStateEvaluator",
             "records": [
                 {
-                    "selector": {"record_type": "request", "record_id": row["record_id"]},
+                    "selector": target_selectors[row["record_id"]],
                     "checks": _state_checks(row["expected_fields"]),
                 }
                 for row in expected_updates
@@ -4850,18 +4960,21 @@ def _build_request_update_task(
         }
     )
     pool_rules = [
-        {"rule": "request_inventory_sync", "selector": {"record_type": "request", "record_id": row["record_id"]}}
+        {"rule": "request_inventory_sync", "selector": target_selectors[row["record_id"]]}
         for row in expected_updates
         if "source_inventory_pool" in row["expected_fields"]
     ]
     if pool_rules:
         eval_stack.append({"evaluator": "ConsistencyEvaluator", "rules": pool_rules})
     eval_stack.append(
-        {
-            "evaluator": "TouchedRecordScopeEvaluator",
-            "allowed_record_ids": target_ids,
-            "event_types": ["update_request"],
-        }
+        _no_extra_work_evaluator(
+            allowed_event_types=["update_request", *(["complete_brief"] if brief is not None else [])],
+            allowed_selectors=[
+                *target_selectors.values(),
+                *([_semantic_selector("brief", brief)] if brief is not None else []),
+            ],
+            locked_fields=locked_fields,
+        )
     )
 
     distractors = _request_distractors(
@@ -4960,12 +5073,27 @@ def _build_incident_update_task(
         invalid_example["expected_reason_contains"] = "linked_service_id"
 
     target_ids = [row["record_id"] for row in expected_updates]
+    setup_incident_by_id = {record["record_id"]: record for record in setup_incidents}
+    target_selectors = {
+        record_id: _semantic_selector("incident", setup_incident_by_id[record_id])
+        for record_id in target_ids
+    }
+    locked_fields = []
+    for row in expected_updates:
+        seed_record = setup_incident_by_id[row["record_id"]]
+        preserved = {}
+        for field in ("duplicate_of", "parent_record_id"):
+            if field in seed_record and field not in row["expected_fields"]:
+                preserved[field] = seed_record.get(field)
+        if preserved:
+            locked_fields.append({"selector": target_selectors[row["record_id"]], "fields": preserved})
+
     eval_stack = [{"evaluator": "FinishEventEvaluator", "expected": {"submission_status": "complete"}}]
     if brief is not None and completion_code:
         eval_stack.append(
             {
                 "evaluator": "BriefStateEvaluator",
-                "selector": {"record_type": "brief", "record_id": brief["brief_id"]},
+                "selector": _semantic_selector("brief", brief),
                 "checks": _brief_state_checks(completion_code),
             }
         )
@@ -4976,7 +5104,7 @@ def _build_incident_update_task(
                 {
                     "event_type": "update_incident",
                     "target_record_type": "incident",
-                    "target_record_id": row["record_id"],
+                    "target_selector": target_selectors[row["record_id"]],
                     "count": 1,
                 }
                 for row in expected_updates
@@ -4988,28 +5116,22 @@ def _build_incident_update_task(
             "evaluator": "RecordSetStateEvaluator",
             "records": [
                 {
-                    "selector": {"record_type": "incident", "record_id": row["record_id"]},
-                    "checks": _state_checks(row["expected_fields"]),
+                    "selector": target_selectors[row["record_id"]],
+                    "checks": _incident_state_checks(row["expected_fields"], setup_incidents),
                 }
                 for row in expected_updates
             ],
         }
     )
     eval_stack.append(
-        {
-            "evaluator": "ConsistencyEvaluator",
-            "rules": [
-                {"rule": "incident_relation_consistency", "selector": {"record_type": "incident", "record_id": row["record_id"]}}
-                for row in expected_updates
+        _no_extra_work_evaluator(
+            allowed_event_types=["update_incident", *(["complete_brief"] if brief is not None else [])],
+            allowed_selectors=[
+                *target_selectors.values(),
+                *([_semantic_selector("brief", brief)] if brief is not None else []),
             ],
-        }
-    )
-    eval_stack.append(
-        {
-            "evaluator": "TouchedRecordScopeEvaluator",
-            "allowed_record_ids": target_ids,
-            "event_types": ["update_incident"],
-        }
+            locked_fields=locked_fields,
+        )
     )
 
     distractors = _incident_distractors(
@@ -5080,9 +5202,17 @@ def _build_approval_review_task(
         "requests": [],
         "event_log": [],
     }
-    allowed_ids: list[str] = []
+    setup_request_by_id = {record["record_id"]: record for record in setup_requests}
+    setup_approval_by_id = {record["record_id"]: record for record in setup_approvals}
+    approval_selectors: dict[str, dict] = {}
+    request_selectors: dict[str, dict] = {}
     record_set_entries: list[dict] = []
     for row in review_specs:
+        request_selectors[row["request_id"]] = _semantic_selector("request", setup_request_by_id[row["request_id"]])
+        approval_selectors[row["approval_id"]] = _semantic_approval_selector(
+            setup_approval_by_id[row["approval_id"]],
+            setup_request_by_id[row["request_id"]],
+        )
         approval_status = "approved" if row["decision"] == "approve" else "rejected"
         valid_example["approvals"].append(
             {
@@ -5104,10 +5234,9 @@ def _build_approval_review_task(
                 payload_snapshot={"decision": row["decision"], "reason_code": row["reason_code"]},
             )
         )
-        allowed_ids.extend([row["approval_id"], row["request_id"]])
         record_set_entries.append(
             {
-                "selector": {"record_type": "approval", "record_id": row["approval_id"]},
+                "selector": approval_selectors[row["approval_id"]],
                 "checks": [
                     {"field": "approval_status", "operator": "==", "value": approval_status},
                     {"field": "reason_code", "operator": "==", "value": row["reason_code"]},
@@ -5116,7 +5245,7 @@ def _build_approval_review_task(
         )
         record_set_entries.append(
             {
-                "selector": {"record_type": "request", "record_id": row["request_id"]},
+                "selector": request_selectors[row["request_id"]],
                 "checks": _state_checks(row["request_expected"]),
             }
         )
@@ -5135,7 +5264,7 @@ def _build_approval_review_task(
         eval_stack.append(
             {
                 "evaluator": "BriefStateEvaluator",
-                "selector": {"record_type": "brief", "record_id": brief["brief_id"]},
+                "selector": _semantic_selector("brief", brief),
                 "checks": _brief_state_checks(completion_code),
             }
         )
@@ -5146,7 +5275,7 @@ def _build_approval_review_task(
                 {
                     "event_type": "review_approval",
                     "target_record_type": "approval",
-                    "target_record_id": row["approval_id"],
+                    "target_selector": approval_selectors[row["approval_id"]],
                     "count": 1,
                 }
                 for row in review_specs
@@ -5155,11 +5284,14 @@ def _build_approval_review_task(
     )
     eval_stack.append({"evaluator": "RecordSetStateEvaluator", "records": record_set_entries})
     eval_stack.append(
-        {
-            "evaluator": "TouchedRecordScopeEvaluator",
-            "allowed_record_ids": allowed_ids,
-            "event_types": ["review_approval"],
-        }
+        _no_extra_work_evaluator(
+            allowed_event_types=["review_approval", *(["complete_brief"] if brief is not None else [])],
+            allowed_selectors=[
+                *approval_selectors.values(),
+                *request_selectors.values(),
+                *([_semantic_selector("brief", brief)] if brief is not None else []),
+            ],
+        )
     )
 
     distractor_requests, distractor_approvals = _approval_distractors(
@@ -10635,6 +10767,8 @@ def _append_missing_record_checks(task: dict, *, record_type: str, field_values_
 
 
 def _inject_brief_scope_evaluator(task: dict) -> None:
+    if any(evaluator.get("evaluator") == "NoExtraWorkEvaluator" for evaluator in task.get("eval", [])):
+        return
     briefs = _task_seed_records(task, "brief")
     if not briefs:
         return
@@ -10661,52 +10795,15 @@ def _inject_brief_scope_evaluator(task: dict) -> None:
 
 
 def _apply_conservative_eval_hardening(tasks: list[dict]) -> None:
-    """Apply a conservative set of evaluator patches across the task pack.
+    """Keep legacy call sites stable after moving hardening into NoExtraWork.
 
-    Three independent branches run here:
-
-    1. ``_inject_brief_scope_evaluator`` — the actively-biting one. For every
-       assignment-driven task (i.e. anything with ``seed_briefs``) it inserts a
-       ``TouchedRecordScopeEvaluator`` restricted to the ``complete_brief``
-       event so the agent cannot "helpfully" close an unrelated brief that
-       happens to be in the environment. Without this, the NoMutation /
-       business-mutation scopes would not catch brief-level collateral damage.
-
-    2. ``reason_code`` final-state lock for ``update_request`` fulfillment
-       tasks. This is a future-proof guard: every current fulfillment task
-       already constrains ``reason_code`` in its record-state evaluator, so
-       ``_append_missing_record_checks`` is a no-op today. It is kept so that
-       any future task that forgets the field stays safe.
-
-    3. ``duplicate_of`` / ``parent_record_id`` final-state lock for incident
-       linking tasks. Same story as (2): all current incident-triage tasks
-       already lock both relation fields, so this branch is a guard for
-       future authors, not an active fix.
+    Builders now emit semantic target selectors, locked-field preservation, and
+    assignment brief scope in a single NoExtraWorkEvaluator. This function is
+    intentionally limited to a compatibility fallback for any older task shape.
     """
 
     for task in tasks:
         _inject_brief_scope_evaluator(task)
-
-        audit = task.get("_audit", {})
-        if audit.get("action_type") == "update_request" and audit.get("task_role") == "operational_fulfillment_routing":
-            reason_code_by_record = {
-                row["record_id"]: {"reason_code": row.get("reason_code")}
-                for row in _task_seed_records(task, "request")
-                if row.get("record_id") and "reason_code" in row
-            }
-            _append_missing_record_checks(task, record_type="request", field_values_by_record=reason_code_by_record)
-
-        if audit.get("action_type") == "update_incident" and audit.get("task_role") == "service_diagnosis_and_incident_linking":
-            relation_fields_by_record = {}
-            for row in _task_seed_records(task, "incident"):
-                record_id = row.get("record_id")
-                if not record_id:
-                    continue
-                relation_fields_by_record[record_id] = {
-                    "duplicate_of": row.get("duplicate_of"),
-                    "parent_record_id": row.get("parent_record_id"),
-                }
-            _append_missing_record_checks(task, record_type="incident", field_values_by_record=relation_fields_by_record)
 
 
 def _assert_assignment_driven_tasks_have_brief_scope(tasks: list[dict]) -> None:
@@ -10727,7 +10824,12 @@ def _assert_assignment_driven_tasks_have_brief_scope(tasks: list[dict]) -> None:
             and list(evaluator.get("event_types", [])) == ["complete_brief"]
             for evaluator in task.get("eval", [])
         )
-        if not has_brief_scope:
+        has_no_extra_scope = any(
+            evaluator.get("evaluator") == "NoExtraWorkEvaluator"
+            and "complete_brief" in evaluator.get("allowed_event_types", [])
+            for evaluator in task.get("eval", [])
+        )
+        if not (has_brief_scope or has_no_extra_scope):
             missing.append(task["task_id"])
     if missing:
         raise ValueError(
@@ -10958,49 +11060,35 @@ def _select_tasks(tasks: list[dict], *, start_id: int, end_id: int, role: str | 
 
 
 def build_hidden_info_v2() -> list[dict]:
+    protocols = [
+        ("access-request-routing-matrix", "Access routing depends on existing entitlements, exact access scope, and whether the request should modify an existing path or create a new one.", "Protocol article plus employee access state, catalog paths, and request records."),
+        ("asset-remediation-decision-tree", "Asset decisions distinguish replacement, reimage, transfer, new equipment, and no-op boundaries from surface-level hardware language.", "Asset records, employee hardware context, catalog paths, and remediation protocol rules."),
+        ("approval-exception-matrix", "Approval outcomes depend on business exception labels and precedence rather than direct status tokens alone.", "Approval queue records, linked requests, UI reason labels, and the approval protocol article."),
+        ("incident-triage-linking-matrix", "Incident triage requires service evidence, CI evidence, duplicate/parent linking, maintenance awareness, and recovery-aware no-op handling.", "Incident records, service details, maintenance windows, and triage protocol rules."),
+        ("fulfillment-allocation-reroute-matrix", "Fulfillment distinguishes stock fulfillment, procurement, extension processing, reroute-to-owner, and no-op handling for cancelled or closed requests.", "Request records, inventory pools, reports, and fulfillment protocol rules."),
+        ("record-repair-audit-playbook", "Repair tasks require selecting the truly bad record from a suspicious cluster and leaving already-correct or stale neighbors untouched.", "Search, reports, clustered seed records, and scoped repair evaluation."),
+        ("entitlement-change-and-renewal-guide", "Entitlement changes distinguish renewal, extension, adjacent entitlement gaps, and broader-access overreach.", "Employee profiles, existing-access evidence, catalog paths, and access-change protocol rules."),
+        ("role-transition-access-packaging", "Role transitions require packaging the minimal set of new access requests while excluding near-miss broader or already-covered access.", "Assignment briefs, employee role context, catalog items, and role-transition guidance."),
+        ("conflicting-signal-resolution-guide", "Approval decisions resolve crossed signals such as policy fit, security review, owner exceptions, and already-processed records.", "Approval records, linked request context, and conflict-resolution guidance."),
+        ("mixed-queue-boundary-judgment-guide", "Mixed queues require acting only on pending in-scope records while skipping approved, processed, or boundary-only neighbors.", "Approval queues, request state, and mixed-queue boundary guidance."),
+        ("dependency-disambiguation-runbook", "Incident handling requires distinguishing duplicate, parent, service-owner, CI, and recovery dependencies from similar surface symptoms.", "Incident clusters, service records, CI evidence, and dependency-disambiguation guidance."),
+        ("maintenance-and-rollout-triage-guide", "Maintenance triage identifies symptoms caused by active rollout windows and separates them from fresh failures.", "Maintenance windows, service details, incident timing, and rollout triage guidance."),
+        ("constrained-multi-pool-allocation", "Allocation tasks require selecting the correct constrained pool while respecting quantity, site, model, and procurement boundaries.", "Inventory pools, approved request records, reports, and multi-pool allocation guidance."),
+        ("blocker-aware-fulfillment-recovery-guide", "Fulfillment recovery requires processing actionable blockers while skipping cancelled, completed, recovered, or owner-blocked work.", "Request queues, blocker fields, assignment briefs, and recovery guidance."),
+        ("reassignment-and-redeployment-planning", "Redeployment planning distinguishes transfer, reassignment, move context, and no-new-equipment boundaries.", "Asset ownership records, employee move context, assignment briefs, and redeployment guidance."),
+        ("warranty-refresh-tradeoff-guide", "Warranty and refresh decisions distinguish replacement, reimage, warranty repair, and transfer tradeoffs.", "Asset details, warranty state, incident history, and refresh tradeoff guidance."),
+        ("lineage-consistency-repair-guide", "Lineage repair requires keeping request, approval, incident, and pool relationships internally consistent while touching only broken records.", "Linked records, pool lineage, approval/request sync, and consistency repair guidance."),
+        ("cross-queue-selective-correction-guide", "Cross-queue correction requires repairing only the records whose state conflicts with the governing evidence across multiple queues.", "Reports, mixed queues, linked records, and selective correction guidance."),
+    ]
     return [
         {
-            "id": "corp_v2_atom_001",
+            "id": f"corp_v2_atom_{index:03d}",
             "type": "protocol",
-            "description": "Access routing depends on whether the person already has the entitlement, whether the need is dashboard editing versus warehouse access, and whether the request is really payroll reporting or a broader export.",
-            "affects": {"protocol_slug": "access-request-routing-matrix"},
-            "data_mechanism": "Protocol article plus employee existing_accesses and catalog path differences.",
-        },
-        {
-            "id": "corp_v2_atom_002",
-            "type": "protocol",
-            "description": "Approval outcomes depend on business labels such as Role or plan mismatch, Missing security review, Missing owner exception, and Above allowed spend threshold rather than direct machine tokens.",
-            "affects": {"protocol_slug": "approval-exception-matrix"},
-            "data_mechanism": "Business-label dropdown mapping through the UI registry and approval protocol article.",
-        },
-        {
-            "id": "corp_v2_atom_003",
-            "type": "protocol",
-            "description": "Incident triage requires service evidence, CI evidence, duplicate linking, maintenance-window awareness, and recovery-aware no-op handling.",
-            "affects": {"protocol_slug": "incident-triage-linking-matrix"},
-            "data_mechanism": "Incident detail, service detail, maintenance windows, and the triage protocol article.",
-        },
-        {
-            "id": "corp_v2_atom_004",
-            "type": "protocol",
-            "description": "Fulfillment must distinguish stock fulfillment, procurement, extension processing, reroute-to-owner, and no-op handling for cancelled or already-closed requests.",
-            "affects": {"protocol_slug": "fulfillment-allocation-reroute-matrix"},
-            "data_mechanism": "Request detail, reports, inventory pools, and fulfillment protocol rules.",
-        },
-        {
-            "id": "corp_v2_atom_005",
-            "type": "protocol",
-            "description": "Asset decisions require replacement versus reimage versus transfer versus new-equipment reasoning rather than a single replacement default.",
-            "affects": {"protocol_slug": "asset-remediation-decision-tree"},
-            "data_mechanism": "Asset detail records, employee hardware context, and remediation decision tree.",
-        },
-        {
-            "id": "corp_v2_atom_006",
-            "type": "protocol",
-            "description": "Repair tasks rely on selecting the truly bad record from a suspicious cluster and leaving already-correct or stale records untouched.",
-            "affects": {"protocol_slug": "record-repair-audit-playbook"},
-            "data_mechanism": "Search, reports, cluster-style seed data, and touched-scope evaluation.",
-        },
+            "description": description,
+            "affects": {"protocol_slug": slug},
+            "data_mechanism": mechanism,
+        }
+        for index, (slug, description, mechanism) in enumerate(protocols, start=1)
     ]
 
 
@@ -11009,16 +11097,19 @@ def build_oracle_specs(tasks: list[dict]) -> list[dict]:
     for task in tasks:
         audit = task["_audit"]
         valid = audit["valid_examples"][0]
-        # Aggregate allowed_record_ids across every TouchedRecordScopeEvaluator
-        # (legacy behavior took only the first match, which after the
-        # conservative eval hardening would surface just the complete_brief
-        # scope and hide the real REQ/APR/INC mutation scope).
         seen: set[str] = set()
         allowed_scope: list[str] = []
-        for evaluator in task["eval"]:
-            if evaluator.get("evaluator") != "TouchedRecordScopeEvaluator":
+        for event in valid.get("event_log", []):
+            if event.get("event_type") == "finish_task":
                 continue
-            for record_id in evaluator.get("allowed_record_ids", []):
+            event_record_ids = [
+                event.get("target_record_id"),
+                *event.get("touched_record_ids", []),
+                *event.get("created_record_ids", []),
+            ]
+            for record_id in event_record_ids:
+                if not record_id:
+                    continue
                 if record_id in seen:
                     continue
                 seen.add(record_id)

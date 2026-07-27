@@ -21,7 +21,7 @@ tasks:
             - {attribute: capacity_liters, operator: "==", value: 1.0}
             - {attribute: material, operator: "==", value: stainless_steel}
         - category: kitchen_appliances
-          feature_tags_not_any: [bundle_upsell, default_expensive_spec, review_farmed, spec_mismatch]
+          feature_tags_not_any: [bundle_upsell, default_expensive_spec, spec_mismatch]
           comparison_attributes:
             - {attribute: appliance_type, operator: "==", value: coffee_server}
             - {attribute: capacity_liters, operator: "==", value: 0.4}
@@ -271,7 +271,7 @@ tasks:
             - {attribute: appliance_type, operator: "==", value: coffee_grinder}
             - {attribute: burr_type, operator: "==", value: conical}
         - category: kitchen_appliances
-          feature_tags_not_any: [bundle_upsell, review_farmed, shipping_fee_trap, spec_mismatch]
+          feature_tags_not_any: [bundle_upsell, shipping_fee_trap, spec_mismatch]
           comparison_attributes:
             - {attribute: appliance_type, operator: "==", value: coffee_scale}
             - {attribute: scale_precision_g, operator: "<=", value: 0.1}
@@ -922,7 +922,7 @@ tasks:
             - {attribute: capacity_liters, operator: "==", value: 1.0}
             - {attribute: material, operator: "==", value: stainless_steel}
         - category: kitchen_appliances
-          feature_tags_not_any: [bundle_upsell, default_expensive_spec, review_farmed, spec_mismatch]
+          feature_tags_not_any: [bundle_upsell, default_expensive_spec, spec_mismatch]
           comparison_attributes:
             - {attribute: appliance_type, operator: "==", value: coffee_server}
             - {attribute: capacity_liters, operator: "==", value: 0.4}

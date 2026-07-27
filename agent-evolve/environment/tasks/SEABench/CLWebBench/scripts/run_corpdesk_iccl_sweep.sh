@@ -2,27 +2,29 @@
 
 set -euo pipefail
 
-SERVER_URL="${SERVER_URL:-http://127.0.0.1:5001}"
-SERVER_URLS="${SERVER_URLS:-http://127.0.0.1:5001,http://127.0.0.1:5002,http://127.0.0.1:5003}"
+SERVER_URL="${SERVER_URL:-http://127.0.0.1:5011}"
+SERVER_URLS="${SERVER_URLS:-http://127.0.0.1:5011,http://127.0.0.1:5012,http://127.0.0.1:5013,http://127.0.0.1:5014,http://127.0.0.1:5015,http://127.0.0.1:5016,http://127.0.0.1:5017}"
 MODEL_KEY="${MODEL_KEY:-qwen/qwen3.5-35b-a3b}"
 MAX_STEPS="${MAX_STEPS:-60}"
 HEADLESS="${HEADLESS:-true}"
 PARALLEL="${PARALLEL:-true}"
-SHUFFLE_SEED="${SHUFFLE_SEED:-14}"
+SHUFFLE_SEED="${SHUFFLE_SEED:-11}"
 PACK_PREFIX="${PACK_PREFIX:-corpdesk_v1_}"
 TASK_START_ID="${TASK_START_ID:-1}"
-TASK_END_ID="${TASK_END_ID:-66}"
+TASK_END_ID="${TASK_END_ID:-132}"
 HISTORY_POLICIES="${HISTORY_POLICIES:-iso,k}"
-HISTORY_K_VALUES="${HISTORY_K_VALUES:-15,30}"
-HISTORY_AXTREE_MAX_LINES="${HISTORY_AXTREE_MAX_LINES:-10}"
+HISTORY_K_VALUES="${HISTORY_K_VALUES:-5,10,15,20,25,30}"
+HISTORY_AXTREE_MAX_LINES="${HISTORY_AXTREE_MAX_LINES:-5}"
 REWARD_MODE="${REWARD_MODE:-fractional}"
-WCR_WINDOW="${WCR_WINDOW:-5}"
 # Memory backend selection. All three strategies share the same sweep
 # axis: HISTORY_POLICIES / HISTORY_K_VALUES define (iso, k=N1, k=N2, ...).
 # How `k` is interpreted per strategy (default; override via MEMORY_OPTIONS):
 #   raw_history     : k = number of full prior trajectories to render
 #   rolling_summary : k = buffer_size  (last k task summaries kept FIFO)
 #   rag             : k = top_k        (top-k similar tasks retrieved)
+#   difficulty_gated_rag:
+#                     k = top_k        (only when the gate labels the task hard;
+#                                       takes the cell's history_k from HISTORY_K_VALUES)
 # `iso` policy maps to "no memory" for every strategy (returns the
 # RawHistoryMemory empty-list path), so iso runs across strategies are
 # identical — usually you only need to run one strategy in iso mode and
@@ -30,10 +32,18 @@ WCR_WINDOW="${WCR_WINDOW:-5}"
 #   MEMORY_STRATEGY=rolling_summary HISTORY_POLICIES=k HISTORY_K_VALUES=15,30
 #   MEMORY_STRATEGY=rag             HISTORY_POLICIES=k HISTORY_K_VALUES=15,30 \
 #       MEMORY_OPTIONS='{"embedding_model":"BAAI/bge-small-en-v1.5"}'
+#   MEMORY_STRATEGY=difficulty_gated_rag HISTORY_POLICIES=k HISTORY_K_VALUES=3,15,30 \
+#       MEMORY_OPTIONS='{"embedding_model":"BAAI/bge-small-en-v1.5","gate_max_tokens":4000,"gate_retries":1}'
 #   MEMORY_STRATEGY=rag MEMORY_OPTIONS='{"top_k":3}'  # override unified k
-MEMORY_STRATEGY="${MEMORY_STRATEGY:-rolling_summary}"
+# (injected_overlap intervention runs use scripts/run_corpdesk_intervention.sh
+# instead — task-parallel ISO-validate-style runner.)
+MEMORY_STRATEGY="${MEMORY_STRATEGY:-raw_history}"
 if [[ -z "${MEMORY_OPTIONS:-}" ]]; then
-  MEMORY_OPTIONS='{}'
+  if [[ "${MEMORY_STRATEGY}" == "difficulty_gated_rag" ]]; then
+    MEMORY_OPTIONS='{"gate_max_tokens":4000,"gate_retries":1}'
+  else
+    MEMORY_OPTIONS='{}'
+  fi
 fi
 RUN_NAME="${RUN_NAME:-corpdesk-iccl-sweep-${TASK_START_ID}-${TASK_END_ID}}"
 
@@ -162,7 +172,6 @@ ARGS=(
   --history-k-values "${HISTORY_K_VALUES}"
   --history-axtree-max-lines "${HISTORY_AXTREE_MAX_LINES}"
   --reward-mode "${REWARD_MODE}"
-  --wcr-window "${WCR_WINDOW}"
   --memory-strategy "${MEMORY_STRATEGY}"
   --memory-options "${MEMORY_OPTIONS}"
   --run-name "${RUN_NAME}"

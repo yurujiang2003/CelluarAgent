@@ -14,7 +14,6 @@ from cwb.agentlab.agents.iccl_agent import (
     CWBContextualGroundedAgentArgs,
     history_policy_label,
 )
-from cwb.agentlab.agents.rag_agent import CWBRAGAgentArgs
 from cwb.agentlab.run_task_pack import select_pack_task_ids, shuffled_task_ids
 from cwb.agentlab.run_smoke import _check_server, _require_openrouter_if_needed
 from cwb.browsergym import register_all
@@ -38,13 +37,79 @@ def _write_json(path: Path, payload: Any) -> None:
     path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
-def _compute_wcr(rewards: list[float], window_size: int) -> list[float]:
-    values: list[float] = []
-    for index in range(len(rewards)):
-        start = max(0, index - window_size + 1)
-        window = rewards[start : index + 1]
-        values.append(sum(window) / len(window))
-    return values
+def _numeric_stat(stats: dict, key: str, default: float = 0.0) -> float:
+    value = stats.get(key, default)
+    if value is None:
+        return default
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _normalize_step_token_stats(stats: dict) -> None:
+    input_tokens = _numeric_stat(stats, "input_tokens")
+    output_tokens = _numeric_stat(stats, "output_tokens")
+    if "total_tokens" not in stats:
+        stats["total_tokens"] = int(input_tokens + output_tokens)
+    if "n_api_calls" not in stats:
+        stats["n_api_calls"] = int(_numeric_stat(stats, "n_retry", 0) + 1) if (input_tokens or output_tokens) else 0
+
+
+def _sum_step_stats(step_logs: list[dict], key: str) -> float:
+    return sum(
+        _numeric_stat(log.get("agent_stats", {}), key)
+        for log in step_logs
+    )
+
+
+def _token_totals_from_steps(step_logs: list[dict]) -> dict[str, float | int]:
+    input_tokens = int(_sum_step_stats(step_logs, "input_tokens"))
+    output_tokens = int(_sum_step_stats(step_logs, "output_tokens"))
+    return {
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+        "total_tokens": int(_sum_step_stats(step_logs, "total_tokens") or (input_tokens + output_tokens)),
+        "cost": _sum_step_stats(step_logs, "cost"),
+        "n_api_calls": int(_sum_step_stats(step_logs, "n_api_calls")),
+    }
+
+
+def _token_totals_from_metadata(metadata: dict | None) -> dict[str, float | int]:
+    metadata = metadata or {}
+    input_tokens = int(_numeric_stat(metadata, "input_tokens"))
+    output_tokens = int(_numeric_stat(metadata, "output_tokens"))
+    return {
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+        "total_tokens": int(_numeric_stat(metadata, "total_tokens") or (input_tokens + output_tokens)),
+        "cost": _numeric_stat(metadata, "cost"),
+        "n_api_calls": int(_numeric_stat(metadata, "n_api_calls")),
+    }
+
+
+def _combine_token_totals(*totals: dict[str, float | int]) -> dict[str, float | int]:
+    input_tokens = int(sum(_numeric_stat(total, "input_tokens") for total in totals))
+    output_tokens = int(sum(_numeric_stat(total, "output_tokens") for total in totals))
+    return {
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+        "total_tokens": int(sum(_numeric_stat(total, "total_tokens") for total in totals) or (input_tokens + output_tokens)),
+        "cost": sum(_numeric_stat(total, "cost") for total in totals),
+        "n_api_calls": int(sum(_numeric_stat(total, "n_api_calls") for total in totals)),
+    }
+
+
+def _token_totals_from_results(results: list[dict]) -> dict[str, float | int]:
+    input_tokens = int(sum(_numeric_stat(row, "input_tokens") for row in results))
+    output_tokens = int(sum(_numeric_stat(row, "output_tokens") for row in results))
+    return {
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+        "total_tokens": int(sum(_numeric_stat(row, "total_tokens") for row in results) or (input_tokens + output_tokens)),
+        "cost": sum(_numeric_stat(row, "cost") for row in results),
+        "n_api_calls": int(sum(_numeric_stat(row, "n_api_calls") for row in results)),
+    }
 
 
 def run_contextual_pack(
@@ -61,8 +126,6 @@ def run_contextual_pack(
     history_k: int,
     history_axtree_max_lines: int,
     reward_mode: str,
-    wcr_window: int,
-    agent_kind: str = "contextual",
     task_ids_override: list[str] | None = None,
     run_name: str | None = None,
     run_dir: str | Path | None = None,
@@ -92,21 +155,6 @@ def run_contextual_pack(
         run_dir = Path(run_dir)
         run_dir.mkdir(parents=True, exist_ok=True)
 
-<<<<<<< HEAD
-    if agent_kind == "contextual":
-        agent_args = CWBContextualGroundedAgentArgs(
-            model_key=model_key,
-            history_policy=history_policy,
-            history_k=history_k,
-            history_axtree_max_lines=history_axtree_max_lines,
-        )
-    elif agent_kind == "rag":
-        agent_args = CWBRAGAgentArgs(
-            model_key=model_key,
-        )
-    else:
-        raise ValueError(f"Unsupported agent_kind={agent_kind!r}")
-=======
     agent_args = CWBContextualGroundedAgentArgs(
         model_key=model_key,
         history_policy=history_policy,
@@ -115,7 +163,6 @@ def run_contextual_pack(
         memory_strategy=memory_strategy,
         memory_options=dict(memory_options or {}),
     )
->>>>>>> 194d5df9f93a439feaf492b65ad191eea6ff4f52
     agent_args.prepare()
     agent = agent_args.make_agent()
 
@@ -156,6 +203,7 @@ def run_contextual_pack(
                 while not (terminated or truncated):
                     action, agent_info = agent.get_action(obs.copy())
                     agent_stats = dict(getattr(agent_info, "stats", {}) or {})
+                    _normalize_step_token_stats(agent_stats)
                     extra_info = dict(getattr(agent_info, "extra_info", {}) or {})
                     # Pull the memory rendering's per-step metadata (e.g.
                     # RAG's retrieved task list with cosine scores) out of
@@ -185,17 +233,12 @@ def run_contextual_pack(
                     step_log["truncated"] = truncated
                     step_logs.append(step_log)
 
-                if hasattr(agent, "set_last_task_outcome"):
-                    agent.set_last_task_outcome(
-                        success=bool(task_info.get("correct", reward > 0))
-                    )
                 history_record = agent.complete_task()
                 memory_update_metadata = getattr(
                     agent.memory, "last_update_metadata", None
                 )
 
                 rewards.append(float(reward))
-                wcr_series = _compute_wcr(rewards, window_size=wcr_window)
                 max_prompt_input_tokens_seen = max(
                     (
                         log.get("agent_stats", {}).get("prompt_input_tokens", 0)
@@ -222,8 +265,10 @@ def run_contextual_pack(
                     ),
                     default=0,
                 )
-                task_history_records_after_task = len(getattr(agent, "task_history", []))
-                memory_notes_after_task = len(getattr(agent, "memory_notes", []))
+                token_totals = _combine_token_totals(
+                    _token_totals_from_steps(step_logs),
+                    _token_totals_from_metadata(memory_update_metadata),
+                )
                 task_result = {
                     "order": order,
                     "task_id": task_id,
@@ -238,19 +283,18 @@ def run_contextual_pack(
                     "history_k": history_k,
                     "history_label": history_label,
                     "history_axtree_max_lines": history_axtree_max_lines,
-                    "agent_kind": agent_kind,
                     "reward_mode": reward_mode,
-                    "task_history_records_after_task": task_history_records_after_task,
-                    "memory_notes_after_task": memory_notes_after_task,
+                    "task_history_records_after_task": len(agent.task_history),
                     "actual_retained_tasks": actual_retained_tasks,
                     "min_retained_history_tasks": min_retained_history_tasks,
                     "max_dropped_history_tasks": max_dropped_history_tasks,
                     "max_prompt_input_tokens_seen": max_prompt_input_tokens_seen,
+                    **token_totals,
                     "matched_points": task_info.get("matched_points"),
                     "total_points": task_info.get("total_points"),
-                    "wcr": wcr_series[-1],
                 }
                 results.append(task_result)
+                task_dir.mkdir(parents=True, exist_ok=True)
                 _write_json(
                     task_dir / "task_result.json",
                     {
@@ -265,8 +309,8 @@ def run_contextual_pack(
     finally:
         agent_args.close()
 
-    wcr_series = _compute_wcr(rewards, window_size=wcr_window)
     avg_reward = sum(rewards) / len(rewards) if rewards else 0.0
+    run_token_totals = _token_totals_from_results(results)
     summary = {
         "server_url": server_url,
         "env": env_name,
@@ -278,14 +322,10 @@ def run_contextual_pack(
         "history_k": history_k,
         "history_label": history_label,
         "history_axtree_max_lines": history_axtree_max_lines,
-        "agent_kind": agent_kind,
         "reward_mode": reward_mode,
         "shuffle_seed": shuffle_seed,
         "task_order": task_ids,
-        "wcr_window": wcr_window,
         "avg_reward": avg_reward,
-        "final_wcr": wcr_series[-1] if wcr_series else 0.0,
-        "wcr_auc": sum(wcr_series) / len(wcr_series) if wcr_series else 0.0,
         "n_tasks": len(task_ids),
         "run_dir": str(run_dir),
         "max_model_input_tokens": getattr(agent.chat_model_args, "max_input_tokens", None),
@@ -293,6 +333,7 @@ def run_contextual_pack(
             (row.get("max_prompt_input_tokens_seen", 0) for row in results),
             default=0,
         ),
+        **run_token_totals,
     }
 
     with (run_dir / "task_results.csv").open("w", newline="", encoding="utf-8") as handle:
@@ -312,17 +353,19 @@ def run_contextual_pack(
                 "history_k",
                 "history_label",
                 "history_axtree_max_lines",
-                "agent_kind",
                 "reward_mode",
                 "task_history_records_after_task",
-                "memory_notes_after_task",
                 "actual_retained_tasks",
                 "min_retained_history_tasks",
                 "max_dropped_history_tasks",
                 "max_prompt_input_tokens_seen",
+                "input_tokens",
+                "output_tokens",
+                "total_tokens",
+                "cost",
+                "n_api_calls",
                 "matched_points",
                 "total_points",
-                "wcr",
             ],
         )
         writer.writeheader()

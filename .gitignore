@@ -13,10 +13,12 @@ __pycache__/
 
 # Runtime outputs
 agent-evolve/monitor/raw_logs/
+agent-evolve/monitor/seabench-*/
 agent-evolve/evolve/logs/
 agent-evolve/skills/
 agent-evolve/logs/
 logs/
+agent-evolve/environment/tasks/SEABench/CLWebBench/.agentlab_results/
 
 # SWE-Bench artifacts
 agent-evolve/environment/tasks/swebench/artifacts/

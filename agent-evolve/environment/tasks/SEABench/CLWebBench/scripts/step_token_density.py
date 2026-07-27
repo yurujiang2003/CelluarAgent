@@ -65,7 +65,11 @@ DIFF_COLOR = {"hard": "tab:blue", "mid": "tab:gray", "easy": "tab:red"}
 
 
 def _atoms_exact(atoms: list) -> set[tuple[str, str]]:
-    return {(a[0], a[1]) for a in atoms if isinstance(a, list) and len(a) >= 2}
+    return {
+        (a[0], a[1])
+        for a in atoms
+        if isinstance(a, list) and len(a) >= 2 and (len(a) < 3 or a[2] == "semantic")
+    }
 
 
 def collect(search_root: Path, atoms_map: dict, run_dirs: list[str]) -> pd.DataFrame:

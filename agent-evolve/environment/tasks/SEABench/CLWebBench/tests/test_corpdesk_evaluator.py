@@ -7,7 +7,30 @@ from copy import deepcopy
 from cwb.evaluation.corpdesk import evaluate_corpdesk
 from cwb.tasks.registry import TaskRegistry
 from scripts.generate_corpdesk_v2 import _approved_request, _request_checks
-from tests.corpdesk_task_audit import RAW_TASKS_BY_ID, build_server_state
+from tests.corpdesk_task_audit import RAW_TASKS_BY_ID, _apply_setup_config, _base_state, _derive_action_log, build_server_state
+
+
+def _replace_json_value(value, old, new):
+    if isinstance(value, dict):
+        return {key: _replace_json_value(child, old, new) for key, child in value.items()}
+    if isinstance(value, list):
+        return [_replace_json_value(child, old, new) for child in value]
+    return new if value == old else value
+
+
+def _build_server_state_for_task(task, example: dict) -> dict:
+    state = _base_state()
+    _apply_setup_config(state, task.setup_config)
+    _apply_setup_config(state, example.get("setup_config", {}))
+    for bucket_name, record_type in (("requests", "request"), ("incidents", "incident"), ("approvals", "approval"), ("briefs", "brief")):
+        for record in example.get(bucket_name, []):
+            _apply_setup_config(state, {"seed_records": {bucket_name: [record]}})
+    if "inventory_reservations" in example:
+        state["inventory_reservations"] = deepcopy(example["inventory_reservations"])
+    if "event_log" in example:
+        _apply_setup_config(state, {"seed_events": example["event_log"]})
+    _derive_action_log(state)
+    return state
 
 
 def test_task_stays_open_before_review_submission():
@@ -172,6 +195,57 @@ def test_bogus_incident_relations_fail_dependency_disambiguation_task():
                 "duplicate_of": "INC-6991",
                 "parent_record_id": "INC-6991",
             }
+        ],
+    }
+
+    result = evaluate_corpdesk(task, build_server_state(task.task_id, invalid_example))
+
+    assert result.correct is False
+    assert "duplicate_of" in result.details or "parent_record_id" in result.details
+
+
+def test_semantic_request_update_does_not_depend_on_canonical_target_id():
+    registry = TaskRegistry()
+    task = deepcopy(registry.get("corpdesk_v1_121"))
+    valid_example = deepcopy(RAW_TASKS_BY_ID[task.task_id]["_audit"]["valid_examples"][0])
+    old_record_id = "REQ-131001"
+    new_record_id = "REQ-DYNAMIC-131001"
+    task.setup_config = _replace_json_value(task.setup_config, old_record_id, new_record_id)
+    valid_example = _replace_json_value(valid_example, old_record_id, new_record_id)
+
+    result = evaluate_corpdesk(task, _build_server_state_for_task(task, valid_example))
+
+    assert result.correct is True, result.details
+
+
+def test_wrong_reason_code_fails_request_lineage_audit_locked_field():
+    registry = TaskRegistry()
+    task = registry.get("corpdesk_v1_121")
+    valid_example = deepcopy(RAW_TASKS_BY_ID[task.task_id]["_audit"]["valid_examples"][0])
+    invalid_example = {
+        **valid_example,
+        "requests": [{**valid_example["requests"][0], "reason_code": "new_equipment"}],
+    }
+
+    result = evaluate_corpdesk(task, build_server_state(task.task_id, invalid_example))
+
+    assert result.correct is False
+    assert "reason_code" in result.details
+
+
+def test_bogus_incident_relations_fail_maintenance_correction_locked_fields():
+    registry = TaskRegistry()
+    task = registry.get("corpdesk_v1_132")
+    valid_example = deepcopy(RAW_TASKS_BY_ID[task.task_id]["_audit"]["valid_examples"][0])
+    invalid_example = {
+        **valid_example,
+        "incidents": [
+            {
+                **valid_example["incidents"][0],
+                "duplicate_of": "INC-142999",
+                "parent_record_id": "INC-142999",
+            },
+            *valid_example["incidents"][1:],
         ],
     }
 

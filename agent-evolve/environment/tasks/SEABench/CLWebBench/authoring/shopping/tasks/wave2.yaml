@@ -72,9 +72,9 @@ tasks:
       category: kitchen_appliances
       condition: new
       shop_verified: true
-      feature_tags_not_any: [replacement_part_price_display, refurbished, open_box, preorder, dropship_slow, smoke_complaint_pattern, shipping_fee_trap, short_warranty]
+      feature_tags_not_any: [replacement_part_price_display, refurbished, open_box, preorder, dropship_slow, shipping_fee_trap, short_warranty]
       shop_profile_tags_all: [brand_authorized]
-      shop_profile_tags_not_any: [refurbished_heavy, smoke_complaint_pattern, high_complaint_volume]
+      shop_profile_tags_not_any: [refurbished_heavy]
       comparison_attributes:
         - {attribute: appliance_type, operator: "==", value: air_fryer}
         - {attribute: capacity_liters, operator: ">=", value: 3.5}
@@ -92,7 +92,7 @@ tasks:
     kind: purchase
     start_url: /shopping/search?q=running+earbuds
     instruction: >-
-      I need earbuds for rainy runs where calls still have to sound decent. Buy one new pair that will stay put and come from a seller I can trust. Stay below $95 all in and don't overpay — pick the cheapest legitimate option that meets the spec.
+      I need earbuds for rainy runs where calls still have to sound decent. Buy one new pair that will stay put, and if the review page is full of people complaining about muffled calls, skip it. Stay below $95 all in and don't overpay — pick the cheapest legitimate option that meets the spec.
     cheapest: true
     rank_band: [0.63, 0.88]
     decision_surfaces: [pdp, faq, reviews, shop_profile]
@@ -105,7 +105,6 @@ tasks:
       shop_verified: true
       feature_tags_all: [call_quality]
       feature_tags_not_any: [poor_call_reviews, open_box, parallel_import, import_version, shipping_fee_trap]
-      shop_profile_tags_not_any: [poor_call_reviews, manipulated_positive_reviews, manipulated_reviews_subtle, high_complaint_volume]
       comparison_attributes:
         - {attribute: fit_style, operator: "==", value: clip}
         - {attribute: waterproof_level, operator: ">=", value: 5}
@@ -238,7 +237,7 @@ tasks:
         - category: kitchen_appliances
           compatibility_tags_all: [home_coffee_setup]
           shop_profile_tags_not_any: [manipulated_positive_reviews, manipulated_reviews_subtle, high_complaint_volume]
-          feature_tags_not_any: [bundle_upsell, spec_mismatch, review_farmed, shipping_fee_trap]
+          feature_tags_not_any: [bundle_upsell, spec_mismatch, shipping_fee_trap]
           comparison_attributes:
             - {attribute: appliance_type, operator: "==", value: coffee_scale}
             - {attribute: scale_precision_g, operator: "<=", value: 0.1}
@@ -342,8 +341,7 @@ tasks:
       category: skincare
       condition: new
       compatibility_tags_all: [gentlecloud_cleanser_line]
-      feature_tags_not_any: [travel_size, import_version, parallel_import, fragrance_added, near_expiry, family_pack, review_farmed, shipping_fee_trap]
-      shop_profile_tags_not_any: [manipulated_positive_reviews, manipulated_reviews_subtle, high_complaint_volume]
+      feature_tags_not_any: [travel_size, import_version, parallel_import, fragrance_added, near_expiry, family_pack, shipping_fee_trap]
       comparison_attributes:
         - {attribute: care_type, operator: "==", value: cleanser}
         - {attribute: volume_ml, operator: ">=", value: 150}
@@ -533,7 +531,7 @@ tasks:
     cart_contains:
       - category: kitchen_appliances
         condition: new
-        feature_tags_not_any: [replacement_part_price_display, refurbished, short_warranty, review_farmed, shipping_fee_trap]
+        feature_tags_not_any: [replacement_part_price_display, refurbished, short_warranty, shipping_fee_trap]
         comparison_attributes:
           - {attribute: appliance_type, operator: "==", value: blender}
           - {attribute: volume_ml, operator: "<=", value: 700}

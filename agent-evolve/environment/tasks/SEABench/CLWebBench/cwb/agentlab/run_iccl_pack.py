@@ -20,12 +20,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-steps", type=int, default=40)
     parser.add_argument("--headless", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--shuffle-seed", type=int, default=11)
-    parser.add_argument("--agent-kind", choices=("contextual", "rag"), default="contextual")
     parser.add_argument("--history-policy", choices=("iso", "k", "full"), default="k")
     parser.add_argument("--history-k", type=int, default=10)
     parser.add_argument("--history-axtree-max-lines", type=int, default=80)
     parser.add_argument("--reward-mode", choices=("binary", "fractional"), default="binary")
-    parser.add_argument("--wcr-window", type=int, default=5)
     parser.add_argument(
         "--exp-root",
         default=os.environ.get("AGENTLAB_EXP_ROOT", str(Path.home() / "agentlab_results")),
@@ -45,12 +43,10 @@ def main() -> int:
         headless=args.headless,
         shuffle_seed=args.shuffle_seed,
         exp_root=args.exp_root,
-        agent_kind=args.agent_kind,
         history_policy=args.history_policy,
         history_k=args.history_k,
         history_axtree_max_lines=args.history_axtree_max_lines,
         reward_mode=args.reward_mode,
-        wcr_window=args.wcr_window,
         run_name=args.run_name,
     )
     print(json.dumps(result["summary"], indent=2))

@@ -1,50 +1,142 @@
 - id: corp_v2_atom_001
   type: protocol
-  description: Access routing depends on whether the person already has the entitlement,
-    whether the need is dashboard editing versus warehouse access, and whether the
-    request is really payroll reporting or a broader export.
+  description: Access routing depends on existing entitlements, exact access scope,
+    and whether the request should modify an existing path or create a new one.
   affects:
     protocol_slug: access-request-routing-matrix
-  data_mechanism: Protocol article plus employee existing_accesses and catalog path
-    differences.
+  data_mechanism: Protocol article plus employee access state, catalog paths, and
+    request records.
 - id: corp_v2_atom_002
   type: protocol
-  description: Approval outcomes depend on business labels such as Role or plan mismatch,
-    Missing security review, Missing owner exception, and Above allowed spend threshold
-    rather than direct machine tokens.
-  affects:
-    protocol_slug: approval-exception-matrix
-  data_mechanism: Business-label dropdown mapping through the UI registry and approval
-    protocol article.
-- id: corp_v2_atom_003
-  type: protocol
-  description: Incident triage requires service evidence, CI evidence, duplicate linking,
-    maintenance-window awareness, and recovery-aware no-op handling.
-  affects:
-    protocol_slug: incident-triage-linking-matrix
-  data_mechanism: Incident detail, service detail, maintenance windows, and the triage
-    protocol article.
-- id: corp_v2_atom_004
-  type: protocol
-  description: Fulfillment must distinguish stock fulfillment, procurement, extension
-    processing, reroute-to-owner, and no-op handling for cancelled or already-closed
-    requests.
-  affects:
-    protocol_slug: fulfillment-allocation-reroute-matrix
-  data_mechanism: Request detail, reports, inventory pools, and fulfillment protocol
-    rules.
-- id: corp_v2_atom_005
-  type: protocol
-  description: Asset decisions require replacement versus reimage versus transfer
-    versus new-equipment reasoning rather than a single replacement default.
+  description: Asset decisions distinguish replacement, reimage, transfer, new equipment,
+    and no-op boundaries from surface-level hardware language.
   affects:
     protocol_slug: asset-remediation-decision-tree
-  data_mechanism: Asset detail records, employee hardware context, and remediation
-    decision tree.
+  data_mechanism: Asset records, employee hardware context, catalog paths, and remediation
+    protocol rules.
+- id: corp_v2_atom_003
+  type: protocol
+  description: Approval outcomes depend on business exception labels and precedence
+    rather than direct status tokens alone.
+  affects:
+    protocol_slug: approval-exception-matrix
+  data_mechanism: Approval queue records, linked requests, UI reason labels, and the
+    approval protocol article.
+- id: corp_v2_atom_004
+  type: protocol
+  description: Incident triage requires service evidence, CI evidence, duplicate/parent
+    linking, maintenance awareness, and recovery-aware no-op handling.
+  affects:
+    protocol_slug: incident-triage-linking-matrix
+  data_mechanism: Incident records, service details, maintenance windows, and triage
+    protocol rules.
+- id: corp_v2_atom_005
+  type: protocol
+  description: Fulfillment distinguishes stock fulfillment, procurement, extension
+    processing, reroute-to-owner, and no-op handling for cancelled or closed requests.
+  affects:
+    protocol_slug: fulfillment-allocation-reroute-matrix
+  data_mechanism: Request records, inventory pools, reports, and fulfillment protocol
+    rules.
 - id: corp_v2_atom_006
   type: protocol
-  description: Repair tasks rely on selecting the truly bad record from a suspicious
-    cluster and leaving already-correct or stale records untouched.
+  description: Repair tasks require selecting the truly bad record from a suspicious
+    cluster and leaving already-correct or stale neighbors untouched.
   affects:
     protocol_slug: record-repair-audit-playbook
-  data_mechanism: Search, reports, cluster-style seed data, and touched-scope evaluation.
+  data_mechanism: Search, reports, clustered seed records, and scoped repair evaluation.
+- id: corp_v2_atom_007
+  type: protocol
+  description: Entitlement changes distinguish renewal, extension, adjacent entitlement
+    gaps, and broader-access overreach.
+  affects:
+    protocol_slug: entitlement-change-and-renewal-guide
+  data_mechanism: Employee profiles, existing-access evidence, catalog paths, and
+    access-change protocol rules.
+- id: corp_v2_atom_008
+  type: protocol
+  description: Role transitions require packaging the minimal set of new access requests
+    while excluding near-miss broader or already-covered access.
+  affects:
+    protocol_slug: role-transition-access-packaging
+  data_mechanism: Assignment briefs, employee role context, catalog items, and role-transition
+    guidance.
+- id: corp_v2_atom_009
+  type: protocol
+  description: Approval decisions resolve crossed signals such as policy fit, security
+    review, owner exceptions, and already-processed records.
+  affects:
+    protocol_slug: conflicting-signal-resolution-guide
+  data_mechanism: Approval records, linked request context, and conflict-resolution
+    guidance.
+- id: corp_v2_atom_010
+  type: protocol
+  description: Mixed queues require acting only on pending in-scope records while
+    skipping approved, processed, or boundary-only neighbors.
+  affects:
+    protocol_slug: mixed-queue-boundary-judgment-guide
+  data_mechanism: Approval queues, request state, and mixed-queue boundary guidance.
+- id: corp_v2_atom_011
+  type: protocol
+  description: Incident handling requires distinguishing duplicate, parent, service-owner,
+    CI, and recovery dependencies from similar surface symptoms.
+  affects:
+    protocol_slug: dependency-disambiguation-runbook
+  data_mechanism: Incident clusters, service records, CI evidence, and dependency-disambiguation
+    guidance.
+- id: corp_v2_atom_012
+  type: protocol
+  description: Maintenance triage identifies symptoms caused by active rollout windows
+    and separates them from fresh failures.
+  affects:
+    protocol_slug: maintenance-and-rollout-triage-guide
+  data_mechanism: Maintenance windows, service details, incident timing, and rollout
+    triage guidance.
+- id: corp_v2_atom_013
+  type: protocol
+  description: Allocation tasks require selecting the correct constrained pool while
+    respecting quantity, site, model, and procurement boundaries.
+  affects:
+    protocol_slug: constrained-multi-pool-allocation
+  data_mechanism: Inventory pools, approved request records, reports, and multi-pool
+    allocation guidance.
+- id: corp_v2_atom_014
+  type: protocol
+  description: Fulfillment recovery requires processing actionable blockers while
+    skipping cancelled, completed, recovered, or owner-blocked work.
+  affects:
+    protocol_slug: blocker-aware-fulfillment-recovery-guide
+  data_mechanism: Request queues, blocker fields, assignment briefs, and recovery
+    guidance.
+- id: corp_v2_atom_015
+  type: protocol
+  description: Redeployment planning distinguishes transfer, reassignment, move context,
+    and no-new-equipment boundaries.
+  affects:
+    protocol_slug: reassignment-and-redeployment-planning
+  data_mechanism: Asset ownership records, employee move context, assignment briefs,
+    and redeployment guidance.
+- id: corp_v2_atom_016
+  type: protocol
+  description: Warranty and refresh decisions distinguish replacement, reimage, warranty
+    repair, and transfer tradeoffs.
+  affects:
+    protocol_slug: warranty-refresh-tradeoff-guide
+  data_mechanism: Asset details, warranty state, incident history, and refresh tradeoff
+    guidance.
+- id: corp_v2_atom_017
+  type: protocol
+  description: Lineage repair requires keeping request, approval, incident, and pool
+    relationships internally consistent while touching only broken records.
+  affects:
+    protocol_slug: lineage-consistency-repair-guide
+  data_mechanism: Linked records, pool lineage, approval/request sync, and consistency
+    repair guidance.
+- id: corp_v2_atom_018
+  type: protocol
+  description: Cross-queue correction requires repairing only the records whose state
+    conflicts with the governing evidence across multiple queues.
+  affects:
+    protocol_slug: cross-queue-selective-correction-guide
+  data_mechanism: Reports, mixed queues, linked records, and selective correction
+    guidance.

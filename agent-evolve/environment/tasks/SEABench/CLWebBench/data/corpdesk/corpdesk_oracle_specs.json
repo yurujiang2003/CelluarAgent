@@ -287,9 +287,9 @@
     "decisive_protocol": "asset-remediation-decision-tree",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-16000",
       "REQ-16000",
-      "REQ-16001"
+      "REQ-16001",
+      "BRF-16000"
     ],
     "expected_event_types": [
       "create_request",
@@ -411,9 +411,9 @@
     "decisive_protocol": "access-request-routing-matrix",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-17000",
       "REQ-17000",
-      "REQ-17001"
+      "REQ-17001",
+      "BRF-17000"
     ],
     "expected_event_types": [
       "create_request",
@@ -529,9 +529,9 @@
     "decisive_protocol": "access-request-routing-matrix",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-18000",
       "REQ-18000",
-      "REQ-18001"
+      "REQ-18001",
+      "BRF-18000"
     ],
     "expected_event_types": [
       "create_request",
@@ -646,8 +646,8 @@
     "decisive_protocol": "asset-remediation-decision-tree",
     "target_record_count": 1,
     "allowed_mutation_scope": [
-      "BRF-19000",
-      "REQ-19000"
+      "REQ-19000",
+      "BRF-19000"
     ],
     "expected_event_types": [
       "create_request",
@@ -1727,9 +1727,9 @@
     "decisive_protocol": "incident-triage-linking-matrix",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-39000",
       "INC-39001",
-      "INC-39003"
+      "INC-39003",
+      "BRF-39000"
     ],
     "expected_event_types": [
       "update_incident",
@@ -2210,9 +2210,9 @@
     "decisive_protocol": "fulfillment-allocation-reroute-matrix",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-49000",
       "REQ-49001",
-      "REQ-49002"
+      "REQ-49002",
+      "BRF-49000"
     ],
     "expected_event_types": [
       "update_request",
@@ -2608,10 +2608,10 @@
     "decisive_protocol": "asset-remediation-decision-tree",
     "target_record_count": 3,
     "allowed_mutation_scope": [
-      "BRF-56000",
       "REQ-56000",
       "REQ-56001",
-      "REQ-56002"
+      "REQ-56002",
+      "BRF-56000"
     ],
     "expected_event_types": [
       "create_request",
@@ -2754,9 +2754,9 @@
     "decisive_protocol": "asset-remediation-decision-tree",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-57000",
       "REQ-57000",
-      "REQ-57001"
+      "REQ-57001",
+      "BRF-57000"
     ],
     "expected_event_types": [
       "create_request",
@@ -2876,10 +2876,10 @@
     "decisive_protocol": "asset-remediation-decision-tree",
     "target_record_count": 3,
     "allowed_mutation_scope": [
-      "BRF-58000",
       "REQ-58000",
       "REQ-58001",
-      "REQ-58002"
+      "REQ-58002",
+      "BRF-58000"
     ],
     "expected_event_types": [
       "create_request",
@@ -3024,9 +3024,9 @@
     "decisive_protocol": "asset-remediation-decision-tree",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-59000",
       "REQ-59000",
-      "REQ-59001"
+      "REQ-59001",
+      "BRF-59000"
     ],
     "expected_event_types": [
       "create_request",
@@ -3956,9 +3956,9 @@
     "decisive_protocol": "role-transition-access-packaging",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-77000",
       "REQ-77000",
-      "REQ-77001"
+      "REQ-77001",
+      "BRF-77000"
     ],
     "expected_event_types": [
       "create_request",
@@ -4070,9 +4070,9 @@
     "decisive_protocol": "role-transition-access-packaging",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-78000",
       "REQ-78000",
-      "REQ-78001"
+      "REQ-78001",
+      "BRF-78000"
     ],
     "expected_event_types": [
       "create_request",
@@ -4183,10 +4183,10 @@
     "decisive_protocol": "role-transition-access-packaging",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-79000",
       "REQ-79000",
       "REQ-79001",
-      "APR-79011"
+      "APR-79011",
+      "BRF-79000"
     ],
     "expected_event_types": [
       "create_request",
@@ -4319,9 +4319,9 @@
     "decisive_protocol": "role-transition-access-packaging",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-80000",
       "REQ-80000",
-      "REQ-80001"
+      "REQ-80001",
+      "BRF-80000"
     ],
     "expected_event_types": [
       "create_request",
@@ -4437,9 +4437,9 @@
     "decisive_protocol": "role-transition-access-packaging",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-81000",
       "REQ-81000",
-      "REQ-81001"
+      "REQ-81001",
+      "BRF-81000"
     ],
     "expected_event_types": [
       "create_request",
@@ -4554,10 +4554,10 @@
     "decisive_protocol": "role-transition-access-packaging",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-82000",
       "REQ-82000",
       "REQ-82001",
-      "APR-82011"
+      "APR-82011",
+      "BRF-82000"
     ],
     "expected_event_types": [
       "create_request",
@@ -4902,11 +4902,11 @@
     "decisive_protocol": "mixed-queue-boundary-judgment-guide",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-89000",
       "APR-89011",
       "REQ-89001",
       "APR-89021",
-      "REQ-89002"
+      "REQ-89002",
+      "BRF-89000"
     ],
     "expected_event_types": [
       "review_approval",
@@ -4985,11 +4985,11 @@
     "decisive_protocol": "mixed-queue-boundary-judgment-guide",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-90000",
       "APR-90011",
       "REQ-90001",
       "APR-90021",
-      "REQ-90002"
+      "REQ-90002",
+      "BRF-90000"
     ],
     "expected_event_types": [
       "review_approval",
@@ -5063,11 +5063,11 @@
     "decisive_protocol": "mixed-queue-boundary-judgment-guide",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-91000",
       "APR-91011",
       "REQ-91001",
       "APR-91021",
-      "REQ-91002"
+      "REQ-91002",
+      "BRF-91000"
     ],
     "expected_event_types": [
       "review_approval",
@@ -5191,11 +5191,11 @@
     "decisive_protocol": "mixed-queue-boundary-judgment-guide",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-93000",
       "APR-93011",
       "REQ-93001",
       "APR-93021",
-      "REQ-93002"
+      "REQ-93002",
+      "BRF-93000"
     ],
     "expected_event_types": [
       "review_approval",
@@ -5494,9 +5494,9 @@
     "decisive_protocol": "dependency-disambiguation-runbook",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-100000",
       "INC-100001",
-      "INC-100002"
+      "INC-100002",
+      "BRF-100000"
     ],
     "expected_event_types": [
       "update_incident",
@@ -5747,10 +5747,10 @@
     "decisive_protocol": "maintenance-and-rollout-triage-guide",
     "target_record_count": 3,
     "allowed_mutation_scope": [
-      "BRF-106000",
       "INC-106001",
       "INC-106002",
-      "INC-106003"
+      "INC-106003",
+      "BRF-106000"
     ],
     "expected_event_types": [
       "update_incident",
@@ -5840,10 +5840,10 @@
     "decisive_protocol": "constrained-multi-pool-allocation",
     "target_record_count": 3,
     "allowed_mutation_scope": [
-      "BRF-107000",
       "REQ-107001",
       "REQ-107002",
-      "REQ-107003"
+      "REQ-107003",
+      "BRF-107000"
     ],
     "expected_event_types": [
       "update_request",
@@ -5987,10 +5987,10 @@
     "decisive_protocol": "constrained-multi-pool-allocation",
     "target_record_count": 3,
     "allowed_mutation_scope": [
-      "BRF-109000",
       "REQ-109001",
       "REQ-109002",
-      "REQ-109003"
+      "REQ-109003",
+      "BRF-109000"
     ],
     "expected_event_types": [
       "update_request",
@@ -6190,10 +6190,10 @@
     "decisive_protocol": "constrained-multi-pool-allocation",
     "target_record_count": 3,
     "allowed_mutation_scope": [
-      "BRF-112000",
       "REQ-112001",
       "REQ-112002",
-      "REQ-112003"
+      "REQ-112003",
+      "BRF-112000"
     ],
     "expected_event_types": [
       "update_request",
@@ -6270,9 +6270,9 @@
     "decisive_protocol": "blocker-aware-fulfillment-recovery-guide",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-113000",
       "REQ-113001",
-      "REQ-113002"
+      "REQ-113002",
+      "BRF-113000"
     ],
     "expected_event_types": [
       "update_request",
@@ -6376,9 +6376,9 @@
     "decisive_protocol": "blocker-aware-fulfillment-recovery-guide",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-115000",
       "REQ-115001",
-      "REQ-115002"
+      "REQ-115002",
+      "BRF-115000"
     ],
     "expected_event_types": [
       "update_request",
@@ -6482,9 +6482,9 @@
     "decisive_protocol": "blocker-aware-fulfillment-recovery-guide",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-117000",
       "REQ-117001",
-      "REQ-117002"
+      "REQ-117002",
+      "BRF-117000"
     ],
     "expected_event_types": [
       "update_request",
@@ -6588,9 +6588,9 @@
     "decisive_protocol": "reassignment-and-redeployment-planning",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-119000",
       "REQ-119000",
-      "REQ-119001"
+      "REQ-119001",
+      "BRF-119000"
     ],
     "expected_event_types": [
       "create_request",
@@ -6706,9 +6706,9 @@
     "decisive_protocol": "reassignment-and-redeployment-planning",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-120000",
       "REQ-120000",
-      "REQ-120001"
+      "REQ-120001",
+      "BRF-120000"
     ],
     "expected_event_types": [
       "create_request",
@@ -6986,10 +6986,10 @@
     "decisive_protocol": "reassignment-and-redeployment-planning",
     "target_record_count": 3,
     "allowed_mutation_scope": [
-      "BRF-123000",
       "REQ-123000",
       "REQ-123001",
-      "REQ-123002"
+      "REQ-123002",
+      "BRF-123000"
     ],
     "expected_event_types": [
       "create_request",
@@ -7788,11 +7788,11 @@
     "decisive_protocol": "cross-queue-selective-correction-guide",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-138000",
       "APR-138011",
       "REQ-138001",
       "APR-138021",
-      "REQ-138002"
+      "REQ-138002",
+      "BRF-138000"
     ],
     "expected_event_types": [
       "review_approval",
@@ -7961,11 +7961,11 @@
     "decisive_protocol": "cross-queue-selective-correction-guide",
     "target_record_count": 2,
     "allowed_mutation_scope": [
-      "BRF-141000",
       "APR-141011",
       "REQ-141001",
       "APR-141021",
-      "REQ-141002"
+      "REQ-141002",
+      "BRF-141000"
     ],
     "expected_event_types": [
       "review_approval",

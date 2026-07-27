@@ -28,12 +28,58 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
+from agentlab.llm import tracking as llm_tracking
+
 from .base import MemoryRendering, MemoryStrategy, PromptTokenCounter
 
 # Strips <think>...</think> blocks emitted by thinking-mode models (Qwen3.5,
 # DeepSeek-R1 family) when their reasoning leaks into `content` instead of
 # the dedicated `reasoning_content` channel.
 _THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", flags=re.DOTALL)
+
+
+def _token_usage_from_response(resp, chat) -> dict:
+    usage_obj = getattr(resp, "usage", None)
+    if not usage_obj:
+        return {}
+    input_tokens = (
+        getattr(usage_obj, "input_tokens", None)
+        or getattr(usage_obj, "prompt_tokens", None)
+        or 0
+    )
+    output_tokens = (
+        getattr(usage_obj, "output_tokens", None)
+        or getattr(usage_obj, "completion_tokens", None)
+        or 0
+    )
+    cost = getattr(usage_obj, "cost", None)
+    if cost is None:
+        cost = (
+            input_tokens * float(getattr(chat, "input_cost", 0.0) or 0.0)
+            + output_tokens * float(getattr(chat, "output_cost", 0.0) or 0.0)
+        )
+    return {
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+        "total_tokens": input_tokens + output_tokens,
+        "cost": cost,
+        "n_api_calls": 1,
+    }
+
+
+def _add_usage_to_active_tracker(usage: dict) -> None:
+    tracker = getattr(llm_tracking.TRACKER, "instance", None)
+    if isinstance(tracker, llm_tracking.LLMTracker):
+        tracker(
+            int(usage.get("input_tokens") or 0),
+            int(usage.get("output_tokens") or 0),
+            float(usage.get("cost") or 0.0),
+        )
+
+
+def _add_usage(total: dict, usage: dict) -> None:
+    for key in ("input_tokens", "output_tokens", "total_tokens", "cost", "n_api_calls"):
+        total[key] = total.get(key, 0) + usage.get(key, 0)
 
 
 def _extract_summary_text(raw: str | None) -> str:
@@ -124,6 +170,7 @@ class RollingSummaryMemory:
         # and writes it into the just-finished task's task_result.json.
         # Keeps the LLM-generated summaries inspectable post-hoc.
         self.last_update_metadata: dict | None = None
+        self._last_summary_usage: dict = {}
         # Validate the chat-model API surface at construction time so an
         # unsuitable wrapper fails loud here, not silently mid-run.
         client = getattr(self.chat, "client", None)
@@ -188,6 +235,7 @@ class RollingSummaryMemory:
             "n_failures_total": self._n_failures,
             "summarizer_model": self.model_name,
             "summary_max_tokens": self.summary_max_tokens,
+            **self._last_summary_usage,
         }
 
     def fit_for_prompt(
@@ -250,6 +298,7 @@ class RollingSummaryMemory:
         user_prompt = _build_summary_user_prompt(record)
         budget = self.summary_max_tokens
         last_finish = None
+        self._last_summary_usage = {}
         for attempt in range(self.summary_max_retries + 1):
             resp = client.chat.completions.create(
                 model=self.model_name,
@@ -260,6 +309,10 @@ class RollingSummaryMemory:
                 temperature=self.summary_temperature,
                 max_tokens=budget,
             )
+            usage = _token_usage_from_response(resp, self.chat)
+            if usage:
+                _add_usage_to_active_tracker(usage)
+                _add_usage(self._last_summary_usage, usage)
             content = resp.choices[0].message.content
             last_finish = resp.choices[0].finish_reason
             if content and _extract_summary_text(content):

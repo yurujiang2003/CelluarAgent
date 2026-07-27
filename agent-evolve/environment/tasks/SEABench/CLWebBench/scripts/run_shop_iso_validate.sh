@@ -15,7 +15,6 @@ HEADLESS="${HEADLESS:-true}"
 SHUFFLE_SEED="${SHUFFLE_SEED:--1}"
 HISTORY_AXTREE_MAX_LINES="${HISTORY_AXTREE_MAX_LINES:-10}"
 REWARD_MODE="${REWARD_MODE:-fractional}"
-WCR_WINDOW="${WCR_WINDOW:-5}"
 RUN_NAME="${RUN_NAME:-shop-iso-validate-${TASK_START_ID}-${TASK_END_ID}}"
 
 HEADLESS_NORMALIZED="$(printf '%s' "${HEADLESS}" | tr '[:upper:]' '[:lower:]')"
@@ -46,5 +45,4 @@ python -m cwb.agentlab.run_iso_validate \
   --shuffle-seed "${SHUFFLE_SEED}" \
   --history-axtree-max-lines "${HISTORY_AXTREE_MAX_LINES}" \
   --reward-mode "${REWARD_MODE}" \
-  --wcr-window "${WCR_WINDOW}" \
   --run-name "${RUN_NAME}"

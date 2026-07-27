@@ -113,15 +113,6 @@ def evaluate_corpdesk(
         if not outcome.passed and not first_failure:
             first_failure = outcome.message
             all_passed = False
-            if reward_mode != "fractional":
-                return _result(
-                    reward_mode=reward_mode,
-                    matched_points=matched_points,
-                    total_points=total_points,
-                    correct=False,
-                    terminal=True,
-                    details=outcome.message,
-                )
 
     return _result(
         reward_mode=reward_mode,
@@ -144,18 +135,6 @@ def canonicalize_corpdesk_check(check: dict) -> tuple[str, str]:
 
 
 def _preview_total_points(cfg: dict) -> int:
-    evaluator_name = cfg.get("evaluator")
-    if evaluator_name in {"RecordStateEvaluator", "BriefStateEvaluator"}:
-        return max(1, len(cfg.get("checks", [])))
-    if evaluator_name in {"RelatedRecordEvaluator", "RecordSetStateEvaluator"}:
-        return max(1, sum(len(record.get("checks", [])) for record in cfg.get("records", [])))
-    if evaluator_name == "CreatedRecordSetEvaluator":
-        total = 0
-        for record in cfg.get("expected_creates", []):
-            total += 1 + len(record.get("checks", []))
-        if cfg.get("forbid_extra_creates"):
-            total += 1
-        return max(1, total)
     return 1
 
 
@@ -186,6 +165,9 @@ def _evaluate_finish_event(context: _EvaluationContext, cfg: dict) -> _Evaluator
 def _evaluate_mutation_events(context: _EvaluationContext, cfg: dict) -> _EvaluatorOutcome:
     required = cfg.get("required", [])
     for matcher in required:
+        matcher, selector_error = _resolve_event_matcher(context, matcher)
+        if selector_error:
+            return _EvaluatorOutcome(0, 1, False, selector_error)
         matched = _match_events(context.events_before_finish, matcher)
         if "count" in matcher and len(matched) != matcher["count"]:
             return _EvaluatorOutcome(0, 1, False, _count_mismatch_message("mutation", matcher, len(matched), matcher["count"]))
@@ -201,25 +183,19 @@ def _evaluate_mutation_events(context: _EvaluationContext, cfg: dict) -> _Evalua
 def _evaluate_record_state(context: _EvaluationContext, cfg: dict) -> _EvaluatorOutcome:
     record, label = _resolve_selector(context, cfg.get("selector", {}))
     checks = cfg.get("checks", [])
-    total_points = max(1, len(checks))
     if record is None:
-        return _EvaluatorOutcome(0, total_points, False, f"Target record not found for selector: {label}")
+        return _EvaluatorOutcome(0, 1, False, f"Target record not found for selector: {label}")
 
-    matched_points = 0
     first_failure = ""
     for check in checks:
-        passed, message = _run_record_check(record, check)
-        if passed:
-            matched_points += 1
-        elif not first_failure:
+        passed, message = _run_record_check(context, record, check)
+        if not passed and not first_failure:
             first_failure = f"{label}: {message}"
-    return _EvaluatorOutcome(matched_points, total_points, matched_points == total_points, first_failure)
+    passed = first_failure == ""
+    return _EvaluatorOutcome(1 if passed else 0, 1, passed, first_failure)
 
 
 def _evaluate_related_records(context: _EvaluationContext, cfg: dict) -> _EvaluatorOutcome:
-    total_points = sum(len(record.get("checks", [])) for record in cfg.get("records", []))
-    total_points = max(1, total_points)
-    matched_points = 0
     first_failure = ""
     for relation in cfg.get("records", []):
         record, label = _resolve_selector(context, relation.get("selector", {}))
@@ -229,12 +205,11 @@ def _evaluate_related_records(context: _EvaluationContext, cfg: dict) -> _Evalua
                 first_failure = f"Related record not found for selector: {label}"
             continue
         for check in checks:
-            passed, message = _run_record_check(record, check)
-            if passed:
-                matched_points += 1
-            elif not first_failure:
+            passed, message = _run_record_check(context, record, check)
+            if not passed and not first_failure:
                 first_failure = f"{label}: {message}"
-    return _EvaluatorOutcome(matched_points, total_points, matched_points == total_points, first_failure)
+    passed = first_failure == ""
+    return _EvaluatorOutcome(1 if passed else 0, 1, passed, first_failure)
 
 
 def _evaluate_record_set_state(context: _EvaluationContext, cfg: dict) -> _EvaluatorOutcome:
@@ -242,15 +217,12 @@ def _evaluate_record_set_state(context: _EvaluationContext, cfg: dict) -> _Evalu
 
 
 def _evaluate_created_record_set(context: _EvaluationContext, cfg: dict) -> _EvaluatorOutcome:
-    total_points = 0
-    matched_points = 0
     first_failure = ""
     matched_event_ids: set[str] = set()
 
     for expected in cfg.get("expected_creates", []):
         matcher = deepcopy_json(expected.get("matcher", {}))
         checks = expected.get("checks", [])
-        total_points += 1 + len(checks)
         matched_events = _match_events(context.events_before_finish, matcher)
         if len(matched_events) != 1:
             if not first_failure:
@@ -276,26 +248,20 @@ def _evaluate_created_record_set(context: _EvaluationContext, cfg: dict) -> _Eva
                 first_failure = f"{record_type}:{record_id}: {payload_consistency_error}"
             continue
 
-        matched_points += 1
         for check in checks:
-            passed, message = _run_record_check(record, check)
-            if passed:
-                matched_points += 1
-            elif not first_failure:
+            passed, message = _run_record_check(context, record, check)
+            if not passed and not first_failure:
                 first_failure = f"{record_type}:{record_id}: {message}"
 
     if cfg.get("forbid_extra_creates"):
-        total_points += 1
         matcher = cfg["forbid_extra_creates"] if isinstance(cfg["forbid_extra_creates"], dict) else {"event_type": "create_request"}
         all_create_events = _match_events(context.events_before_finish, matcher)
         extras = [event for event in all_create_events if event.get("event_id", "") not in matched_event_ids]
-        if not extras:
-            matched_points += 1
-        elif not first_failure:
+        if extras and not first_failure:
             first_failure = f"Unexpected extra create events matched: {_matcher_label(matcher)}"
 
-    total_points = max(1, total_points)
-    return _EvaluatorOutcome(matched_points, total_points, matched_points == total_points, first_failure)
+    passed = first_failure == ""
+    return _EvaluatorOutcome(1 if passed else 0, 1, passed, first_failure)
 
 
 def _validate_created_record_payload_consistency(record: dict, payload_contains: dict) -> str:
@@ -341,6 +307,11 @@ def _evaluate_forbidden_mutations(context: _EvaluationContext, cfg: dict) -> _Ev
 
 def _evaluate_touched_record_scope(context: _EvaluationContext, cfg: dict) -> _EvaluatorOutcome:
     allowed_ids = set(cfg.get("allowed_record_ids", []))
+    for selector in cfg.get("allowed_selectors", []):
+        records, label = _resolve_selector_many(context, selector)
+        if not records:
+            return _EvaluatorOutcome(0, 1, False, f"Allowed scope selector matched no records: {label}")
+        allowed_ids.update(record.get("record_id") or record.get("brief_id") for record in records)
     event_types = set(cfg.get("event_types", BUSINESS_MUTATION_EVENT_TYPES))
     for event in context.events_before_finish:
         if event.get("event_type") not in event_types:
@@ -352,6 +323,53 @@ def _evaluate_touched_record_scope(context: _EvaluationContext, cfg: dict) -> _E
         extras = [record_id for record_id in touched_ids if record_id not in allowed_ids]
         if extras:
             return _EvaluatorOutcome(0, 1, False, f"Unexpected touched records: {extras}")
+    return _EvaluatorOutcome(1, 1, True, "")
+
+
+def _evaluate_no_extra_work(context: _EvaluationContext, cfg: dict) -> _EvaluatorOutcome:
+    allowed_target_ids = set(cfg.get("allowed_record_ids", []))
+    for selector in cfg.get("allowed_selectors", []):
+        records, label = _resolve_selector_many(context, selector)
+        if not records:
+            return _EvaluatorOutcome(0, 1, False, f"No-extra selector matched no records: {label}")
+        allowed_target_ids.update(record.get("record_id") or record.get("brief_id") for record in records)
+
+    create_matchers = [deepcopy_json(matcher) for matcher in cfg.get("allowed_create_matchers", [])]
+    create_event_ids: set[str] = set()
+    for matcher in create_matchers:
+        matched = _match_events(context.events_before_finish, matcher)
+        if len(matched) != 1:
+            return _EvaluatorOutcome(0, 1, False, _count_mismatch_message("allowed create", matcher, len(matched), 1))
+        create_event_ids.add(matched[0].get("event_id", ""))
+
+    allowed_event_types = set(cfg.get("allowed_event_types", []))
+    relevant_event_types = set(cfg.get("event_types", [*BUSINESS_MUTATION_EVENT_TYPES, "complete_brief"]))
+
+    for event in context.events_before_finish:
+        event_type = event.get("event_type")
+        if event_type not in relevant_event_types:
+            continue
+        if event_type == "create_request" and event.get("event_id", "") in create_event_ids:
+            continue
+        if event_type not in allowed_event_types:
+            return _EvaluatorOutcome(0, 1, False, f"Unexpected work event: {event_type}")
+        target_record_id = event.get("target_record_id")
+        if target_record_id and target_record_id not in allowed_target_ids:
+            return _EvaluatorOutcome(0, 1, False, f"Unexpected mutation target: {target_record_id}")
+        touched_ids = [record_id for record_id in event.get("touched_record_ids", []) if record_id]
+        extras = [record_id for record_id in touched_ids if record_id not in allowed_target_ids]
+        if extras:
+            return _EvaluatorOutcome(0, 1, False, f"Unexpected touched records: {extras}")
+
+    for lock in cfg.get("locked_fields", []):
+        record, label = _resolve_selector(context, lock.get("selector", {}))
+        if record is None:
+            return _EvaluatorOutcome(0, 1, False, f"Locked-field target not found: {label}")
+        for field, expected in lock.get("fields", {}).items():
+            actual = _get_field_value(record, field)
+            if actual != expected:
+                return _EvaluatorOutcome(0, 1, False, f"{label}: locked field {field} changed: expected {expected}, got {actual}")
+
     return _EvaluatorOutcome(1, 1, True, "")
 
 
@@ -377,14 +395,39 @@ _EVALUATOR_REGISTRY = {
     "ConsistencyEvaluator": _evaluate_consistency,
     "ForbiddenMutationEvaluator": _evaluate_forbidden_mutations,
     "TouchedRecordScopeEvaluator": _evaluate_touched_record_scope,
+    "NoExtraWorkEvaluator": _evaluate_no_extra_work,
     "NoMutationEvaluator": _evaluate_no_mutation,
     "BriefStateEvaluator": _evaluate_brief_state,
 }
 
 
+def _resolve_event_matcher(context: _EvaluationContext, matcher: dict) -> tuple[dict, str]:
+    resolved = deepcopy_json(matcher)
+    selector = resolved.pop("target_selector", None)
+    if selector is None:
+        return resolved, ""
+
+    records, label = _resolve_selector_many(context, selector)
+    record_ids = [record.get("record_id") or record.get("brief_id") for record in records]
+    record_ids = [record_id for record_id in record_ids if record_id]
+    if not record_ids:
+        return resolved, f"Mutation target selector matched no records: {label}"
+    if resolved.get("target_record_id") is not None:
+        return resolved, "Mutation matcher cannot combine target_record_id with target_selector"
+    resolved["target_record_id_in"] = record_ids
+    return resolved, ""
+
+
 def _resolve_selector(context: _EvaluationContext, selector: dict) -> tuple[dict | None, str]:
+    records, label = _resolve_selector_many(context, selector)
+    if len(records) != 1:
+        return None, f"{label} matched {len(records)} records"
+    return records[0], label
+
+
+def _resolve_selector_many(context: _EvaluationContext, selector: dict) -> tuple[list[dict], str]:
     if not selector:
-        return None, "<empty selector>"
+        return [], "<empty selector>"
 
     if selector.get("record_type") == "inventory_pool":
         pool_id = selector.get("pool_id")
@@ -392,19 +435,62 @@ def _resolve_selector(context: _EvaluationContext, selector: dict) -> tuple[dict
             (row for row in context.state.get("inventory", []) if row.get("pool_id") == pool_id),
             None,
         )
-        return record, f"inventory_pool:{pool_id}"
+        return ([record] if record is not None else []), f"inventory_pool:{pool_id}"
 
     if "record_type" in selector and "record_id" in selector:
         record_type = selector["record_type"]
         record_id = selector["record_id"]
-        return _find_record(context.state, record_type, record_id), f"{record_type}:{record_id}"
+        record = _find_record(context.state, record_type, record_id)
+        return ([record] if record is not None else []), f"{record_type}:{record_id}"
+
+    if "record_type" in selector and "match_initial" in selector:
+        record_type = selector["record_type"]
+        candidates = _task_setup_records(context.task, record_type)
+        related_selector = selector.get("target_request_selector")
+        related_ids: set[str] | None = None
+        if related_selector is not None:
+            related_records, related_label = _resolve_selector_many(context, related_selector)
+            if not related_records:
+                return [], f"{record_type}:related({related_label})"
+            related_ids = {record.get("record_id") for record in related_records}
+        matches = []
+        for candidate in candidates:
+            if related_ids is not None and candidate.get("target_record_id") not in related_ids:
+                continue
+            if _record_matches_fields(candidate, selector.get("match_initial", {})):
+                matches.append(candidate)
+        records = [
+            record
+            for record in (_find_record(context.state, record_type, candidate.get("record_id") or candidate.get("brief_id")) for candidate in matches)
+            if record is not None
+        ]
+        return records, f"{record_type}:match_initial:{json.dumps(selector.get('match_initial', {}), sort_keys=True)}"
+
+    if selector.get("from_brief_targets"):
+        record_type = selector.get("record_type")
+        brief_id = selector.get("brief_id")
+        briefs = _task_setup_records(context.task, "brief")
+        if brief_id:
+            briefs = [brief for brief in briefs if (brief.get("brief_id") or brief.get("record_id")) == brief_id]
+        target_ids: list[str] = []
+        for brief in briefs:
+            target_ids.extend(brief.get("target_record_ids", []))
+        records = []
+        for target_id in target_ids:
+            inferred_type = record_type or _infer_record_type(target_id)
+            if inferred_type is None:
+                continue
+            record = _find_record(context.state, inferred_type, target_id)
+            if record is not None:
+                records.append(record)
+        return records, f"brief_targets:{brief_id or '*'}"
 
     if "from_event" in selector:
         matcher = {key: value for key, value in selector.items() if key not in {"from_event", "occurrence", "record_type"}}
         matcher["event_type"] = selector["from_event"]
         matched = _match_events(context.events_before_finish, matcher)
         if not matched:
-            return None, f"event:{selector['from_event']}"
+            return [], f"event:{selector['from_event']}"
         occurrence = selector.get("occurrence", -1)
         event = matched[occurrence]
         record_type = selector.get("record_type") or event.get("target_record_type")
@@ -412,10 +498,47 @@ def _resolve_selector(context: _EvaluationContext, selector: dict) -> tuple[dict
         if record_id is None:
             record_id = _pick_created_record_id(event, record_type)
         if record_type is None or record_id is None:
-            return None, f"event:{selector['from_event']}"
-        return _find_record(context.state, record_type, record_id), f"{record_type}:{record_id}"
+            return [], f"event:{selector['from_event']}"
+        record = _find_record(context.state, record_type, record_id)
+        return ([record] if record is not None else []), f"{record_type}:{record_id}"
 
-    return None, json.dumps(selector, sort_keys=True)
+    return [], json.dumps(selector, sort_keys=True)
+
+
+def _task_setup_records(task: TaskConfig, record_type: str) -> list[dict]:
+    setup = task.setup_config or {}
+    if record_type == "brief":
+        return list(setup.get("seed_briefs", [])) + list(setup.get("seed_records", {}).get("briefs", []))
+    bucket_name = {
+        "request": "requests",
+        "incident": "incidents",
+        "approval": "approvals",
+    }.get(record_type)
+    if bucket_name is None:
+        return []
+    records = list(setup.get("seed_records", {}).get(bucket_name, []))
+    if record_type == "approval":
+        records.extend(setup.get("seed_approvals", []))
+    return records
+
+
+def _record_matches_fields(record: dict, fields: dict) -> bool:
+    for field, expected in fields.items():
+        if _get_field_value(record, field) != expected:
+            return False
+    return True
+
+
+def _infer_record_type(record_id: str) -> str | None:
+    if str(record_id).startswith("REQ-"):
+        return "request"
+    if str(record_id).startswith("INC-"):
+        return "incident"
+    if str(record_id).startswith("APR-"):
+        return "approval"
+    if str(record_id).startswith("BRF-"):
+        return "brief"
+    return None
 
 
 def _pick_created_record_id(event: dict, record_type: str | None) -> str | None:
@@ -505,7 +628,7 @@ def _event_matches(event: dict, matcher: dict) -> bool:
     return True
 
 
-def _run_record_check(record: dict, check: dict) -> tuple[bool, str]:
+def _run_record_check(context: _EvaluationContext, record: dict, check: dict) -> tuple[bool, str]:
     field = check["field"]
     op = check["operator"]
     expected = check.get("value")
@@ -536,6 +659,24 @@ def _run_record_check(record: dict, check: dict) -> tuple[bool, str]:
         unexpected = [value for value in actual if value not in expected]
         if unexpected:
             return False, f"{field} contains forbidden values: {unexpected}"
+        return True, ""
+    if op == "collection_equals":
+        if actual is None:
+            return False, f"{field} missing expected collection"
+        if sorted(actual) != sorted(expected):
+            return False, f"{field} collection mismatch: expected {expected}, got {actual}"
+        return True, ""
+    if op == "length_equals":
+        if actual is None or len(actual) != expected:
+            return False, f"{field} length mismatch: expected {expected}, got {0 if actual is None else len(actual)}"
+        return True, ""
+    if op == "matches_record_id":
+        expected_record, label = _resolve_selector(context, check.get("selector", {}))
+        if expected_record is None:
+            return False, f"{field} expected target selector not found: {label}"
+        expected_record_id = expected_record.get("record_id") or expected_record.get("brief_id")
+        if actual != expected_record_id:
+            return False, f"{field} mismatch: expected record matching {label}, got {actual}"
         return True, ""
     if op == ">=":
         if actual is None or actual < expected:

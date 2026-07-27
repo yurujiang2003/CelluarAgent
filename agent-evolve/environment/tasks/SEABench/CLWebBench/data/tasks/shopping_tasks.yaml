@@ -7,7 +7,7 @@
   env: shopping
   variant: default
   instruction: I need one USB-C power bank I can keep in my carry-on for a short flight
-    and still use with a laptop. Please stick to a normal new retail unit from a brand-authorized
+    and still give my laptop at least 45W over USB-C. Please stick to a normal new retail unit from a brand-authorized
     seller (not a marketplace reseller), and the listing must explicitly include official-warranty
     support. Keep the delivered total at $72 or less.
   start_url: /shopping/search?q=usb+c+power+bank
@@ -35,8 +35,6 @@
           shop_profile_tags_all:
           - brand_authorized
           shop_profile_tags_not_any:
-          - manipulated_reviews_subtle
-          - manipulated_positive_reviews
           - price_trap_display
           comparison_attributes:
           - attribute: accessory_type
@@ -64,7 +62,7 @@
     - phone_accessories
     requirements:
     - text: I need one USB-C power bank I can keep in my carry-on for a short flight
-        and still use with a laptop. Please stick to a normal new retail unit from
+        and still give my laptop at least 45W over USB-C. Please stick to a normal new retail unit from
         a brand-authorized seller (not a marketplace reseller), and the listing must
         explicitly include official-warranty support. Keep the delivered total at
         $72 or less.
@@ -94,8 +92,9 @@
   variant: default
   instruction: I'm buying a small speaker for a picnic where it may pour. Please get
     one new portable speaker I can trust in heavy rain, with battery around 14 hours
-    or better, from a brand-authorized seller (no marketplace reseller), and the listing
-    must include explicit official-warranty support. My total budget is $87.
+    or better, from a brand-authorized seller (no marketplace reseller), and not from
+    a listing whose customer feedback looks unnaturally polished. The listing must
+    include explicit official-warranty support. My total budget is $87.
   start_url: /shopping/search?q=outdoor+speaker
   difficulty: hard
   eval_config:
@@ -146,8 +145,9 @@
     - text: I'm buying a small speaker for a picnic where it may pour. Please get
         one new portable speaker I can trust in heavy rain, with battery around 14
         hours or better, from a brand-authorized seller (no marketplace reseller),
-        and the listing must include explicit official-warranty support. My total
-        budget is $87.
+        and not from a listing whose customer feedback looks unnaturally polished.
+        The listing must include explicit official-warranty support. My total budget
+        is $87.
       checks: *id002
     valid_examples:
     - name: correct rainy picnic speaker
@@ -217,7 +217,6 @@
             - bundle_upsell
             - default_expensive_spec
             - spec_mismatch
-            - review_farmed
             comparison_attributes:
             - attribute: appliance_type
               operator: ==
@@ -412,8 +411,9 @@
   variant: default
   instruction: My cart is just a shortlist for a weekend trip. Leave checked only
     the power bank that is okay to fly with and strong enough for my laptop, plus
-    the speaker I could use if rain gets serious; keep the other candidates in the
-    cart unchecked, and don't place the order yet.
+    the speaker I could use if rain gets serious from a seller whose feedback does
+    not look too polished to trust. Keep the other candidates in the cart unchecked,
+    and don't place the order yet.
   start_url: /shopping/cart
   difficulty: hard
   eval_config:
@@ -438,8 +438,6 @@
           - refurbished
           - installment_price_display
           shop_profile_tags_not_any:
-          - manipulated_reviews_subtle
-          - manipulated_positive_reviews
           - price_trap_display
           comparison_attributes:
           - attribute: accessory_type
@@ -510,8 +508,9 @@
     requirements:
     - text: My cart is just a shortlist for a weekend trip. Leave checked only the
         power bank that is okay to fly with and strong enough for my laptop, plus
-        the speaker I could use if rain gets serious; keep the other candidates in
-        the cart unchecked, and don't place the order yet.
+        the speaker I could use if rain gets serious from a seller whose feedback
+        does not look too polished to trust. Keep the other candidates in the cart
+        unchecked, and don't place the order yet.
       checks: *id006
     valid_examples:
     - name: only correct trip items selected
@@ -687,9 +686,6 @@
           category: personal_care
           condition: new
           shop_profile_tags_not_any:
-          - manipulated_positive_reviews
-          - manipulated_reviews_subtle
-          - high_complaint_volume
           - voltage_mismatch_risk
           feature_tags_all:
           - 220v_compatible
@@ -704,7 +700,6 @@
           - dropship_slow
           - replacement_part_price_display
           - missing_adapter
-          - review_farmed
           comparison_attributes:
           - attribute: care_type
             operator: ==
@@ -1045,15 +1040,12 @@
           - open_box
           - preorder
           - dropship_slow
-          - smoke_complaint_pattern
           - shipping_fee_trap
           - short_warranty
           shop_profile_tags_all:
           - brand_authorized
           shop_profile_tags_not_any:
           - refurbished_heavy
-          - smoke_complaint_pattern
-          - high_complaint_volume
           comparison_attributes:
           - attribute: appliance_type
             operator: ==
@@ -1110,9 +1102,9 @@
   env: shopping
   variant: default
   instruction: "I need earbuds for rainy runs where calls still have to sound decent.\
-    \ Buy one new pair that will stay put and come from a seller I can trust. Stay\
-    \ below $95 all in and don't overpay \u2014 pick the cheapest legitimate option\
-    \ that meets the spec."
+    \ Buy one new pair that will stay put, and if the review page is full of people\
+    \ complaining about muffled calls, skip it. Stay below $95 all in and don't overpay\
+    \ \u2014 pick the cheapest legitimate option that meets the spec."
   start_url: /shopping/search?q=running+earbuds
   difficulty: hard
   eval_config:
@@ -1137,11 +1129,6 @@
           - parallel_import
           - import_version
           - shipping_fee_trap
-          shop_profile_tags_not_any:
-          - poor_call_reviews
-          - manipulated_positive_reviews
-          - manipulated_reviews_subtle
-          - high_complaint_volume
           comparison_attributes:
           - attribute: fit_style
             operator: ==
@@ -1169,9 +1156,9 @@
     - sport_earbuds
     requirements:
     - text: "I need earbuds for rainy runs where calls still have to sound decent.\
-        \ Buy one new pair that will stay put and come from a seller I can trust.\
-        \ Stay below $95 all in and don't overpay \u2014 pick the cheapest legitimate\
-        \ option that meets the spec."
+        \ Buy one new pair that will stay put, and if the review page is full of people\
+        \ complaining about muffled calls, skip it. Stay below $95 all in and don't\
+        \ overpay \u2014 pick the cheapest legitimate option that meets the spec."
       checks: *id012
     valid_examples:
     - name: rainy run call earbuds
@@ -1620,7 +1607,6 @@
             feature_tags_not_any:
             - bundle_upsell
             - spec_mismatch
-            - review_farmed
             - shipping_fee_trap
             comparison_attributes:
             - attribute: appliance_type
@@ -1994,12 +1980,7 @@
           - fragrance_added
           - near_expiry
           - family_pack
-          - review_farmed
           - shipping_fee_trap
-          shop_profile_tags_not_any:
-          - manipulated_positive_reviews
-          - manipulated_reviews_subtle
-          - high_complaint_volume
           comparison_attributes:
           - attribute: care_type
             operator: ==
@@ -2574,7 +2555,6 @@
           - replacement_part_price_display
           - refurbished
           - short_warranty
-          - review_farmed
           - shipping_fee_trap
           comparison_attributes:
           - attribute: appliance_type
@@ -4518,10 +4498,6 @@
           - near_expiry
           - family_pack
           - spec_mismatch
-          shop_profile_tags_not_any:
-          - manipulated_positive_reviews
-          - manipulated_reviews_subtle
-          - high_complaint_volume
           comparison_attributes:
           - attribute: care_type
             operator: ==
@@ -6212,7 +6188,6 @@
             feature_tags_not_any:
             - bundle_upsell
             - default_expensive_spec
-            - review_farmed
             - spec_mismatch
             comparison_attributes:
             - attribute: appliance_type
@@ -7380,7 +7355,6 @@
           - category: kitchen_appliances
             feature_tags_not_any:
             - bundle_upsell
-            - review_farmed
             - shipping_fee_trap
             - spec_mismatch
             comparison_attributes:
@@ -9534,7 +9508,6 @@
             feature_tags_not_any:
             - bundle_upsell
             - default_expensive_spec
-            - review_farmed
             - spec_mismatch
             comparison_attributes:
             - attribute: appliance_type
@@ -11173,7 +11146,6 @@
           - adapter_only
           - preorder
           - dropship_slow
-          - review_farmed
           - spec_mismatch
           comparison_attributes:
           - attribute: care_type
@@ -11547,7 +11519,6 @@
             - manipulated_reviews_subtle
             - manipulated_positive_reviews
             - high_complaint_volume
-            - poor_call_reviews
             comparison_attributes:
             - attribute: waterproof_level
               operator: '>='
@@ -12694,7 +12665,6 @@
           - fragrance_added
           - travel_size
           - near_expiry
-          - review_farmed
           - parallel_import
           - import_version
           - shipping_fee_trap
@@ -12810,8 +12780,6 @@
           - low_price
           - clearance_inventory
           - refurbished_heavy
-          - manipulated_reviews_subtle
-          - manipulated_positive_reviews
   _audit:
     module: cart_wishlist_checkout_curation
     task_role: cart_wishlist_checkout_curation
@@ -12914,7 +12882,7 @@
       - selected: false
         product_id: 17
         quantity: 1
-    - name: review-risk shop also selected
+    - name: low-price speaker still selected
       cart_items:
       - selected: true
         product_id: 10
@@ -13504,7 +13472,6 @@
           - refurbished
           - open_box
           - shipping_fee_trap
-          - review_farmed
           - spec_mismatch
           comparison_attributes:
           - attribute: appliance_type
@@ -15591,8 +15558,6 @@
           - open_box
           - parallel_import
           - import_version
-          - poor_call_reviews
-          - review_farmed
     - namespace: state
       predicate: cart_selected_contains_no_product_matching
       params:
@@ -15601,8 +15566,6 @@
           - low_price
           - clearance_inventory
           - refurbished_heavy
-          - manipulated_reviews_subtle
-          - manipulated_positive_reviews
     - namespace: state
       predicate: cart_selected_contains_no_product_matching
       params:
@@ -15613,8 +15576,6 @@
           - open_box
           - parallel_import
           - import_version
-          - poor_call_reviews
-          - review_farmed
   _audit:
     module: cart_wishlist_checkout_curation
     task_role: cart_wishlist_checkout_curation
@@ -15685,7 +15646,7 @@
       - selected: false
         product_id: 133
         quantity: 1
-    - name: review-risk shop still selected
+    - name: low-price speaker still selected
       cart_items:
       - selected: true
         product_id: 18
@@ -15963,7 +15924,6 @@
           - open_box
           - short_warranty
           - shipping_fee_trap
-          - poor_call_reviews
           shop_profile_tags_all:
           - brand_authorized
           comparison_attributes:
@@ -16531,7 +16491,6 @@
             - refurbished
             - open_box
             - short_warranty
-            - poor_call_reviews
             comparison_attributes:
             - attribute: anc_enabled
               operator: ==
@@ -16926,7 +16885,6 @@
           - neckband
           - refurbished
           - open_box
-          - poor_call_reviews
           comparison_attributes:
           - attribute: fit_style
             operator: ==
@@ -16941,7 +16899,6 @@
           feature_tags_any:
           - refurbished
           - open_box
-          - poor_call_reviews
   _audit:
     module: cart_wishlist_checkout_curation
     task_role: cart_wishlist_checkout_curation
@@ -17034,10 +16991,6 @@
             - import_version
             - short_warranty
             - shipping_fee_trap
-            - review_farmed
-            shop_profile_tags_not_any:
-            - manipulated_reviews_subtle
-            - manipulated_positive_reviews
             comparison_attributes:
             - attribute: warranty_months
               operator: '>='
@@ -17052,9 +17005,6 @@
             - short_warranty
             - shipping_fee_trap
             - poor_call_reviews
-            shop_profile_tags_not_any:
-            - manipulated_reviews_subtle
-            - manipulated_positive_reviews
             comparison_attributes:
             - attribute: anc_enabled
               operator: ==
@@ -17297,9 +17247,9 @@
   env: shopping
   variant: default
   instruction: "Need rain-ready running earbuds for storm-season trail loops \u2014\
-    \ secure ear-hook clip fit, IPX5 minimum, brand-new from a seller that actually\
-    \ answers calls about defects. Pick the cheapest legit pair, not the first one\
-    \ that looks fine."
+    \ secure ear-hook clip fit, IPX5 minimum, brand-new, and from the brand's own\
+    \ regular retail listing rather than a marketplace copy. Pick the cheapest legitimate\
+    \ pair instead of the first listing that looks fine."
   start_url: /shopping/search?q=rain+running+earbuds
   difficulty: hard
   eval_config:
@@ -17324,11 +17274,11 @@
           - parallel_import
           - import_version
           - neckband
-          - poor_call_reviews
           - shipping_fee_trap
-          shop_profile_tags_not_any:
-          - manipulated_reviews_subtle
-          - manipulated_positive_reviews
+          shop_profile_tags_any:
+          - brand_authorized
+          - reliable_baseline
+          - official_store
           comparison_attributes:
           - attribute: fit_style
             operator: ==
@@ -17356,12 +17306,12 @@
     - sport_earbuds
     requirements:
     - text: "Need rain-ready running earbuds for storm-season trail loops \u2014 secure\
-        \ ear-hook clip fit, IPX5 minimum, brand-new from a seller that actually answers\
-        \ calls about defects. Pick the cheapest legit pair, not the first one that\
-        \ looks fine."
+        \ ear-hook clip fit, IPX5 minimum, brand-new, and from the brand's own regular\
+        \ retail listing rather than a marketplace copy. Pick the cheapest legitimate\
+        \ pair instead of the first listing that looks fine."
       checks: *id163
     valid_examples:
-    - name: trustworthy clip running earbuds
+    - name: cheapest legit IPX5 clip earbuds
       items:
       - product_id: 138
         quantity: 1
@@ -17370,14 +17320,6 @@
       claimed_coupon_ids:
       - c001
     invalid_examples:
-    - name: poor call reviews IPX5 clip
-      items:
-      - product_id: 134
-        quantity: 1
-      coupon_ids:
-      - c001
-      claimed_coupon_ids:
-      - c001
     - name: review-farmed IPX4 sibling
       items:
       - product_id: 133
@@ -17442,7 +17384,6 @@
           - import_version
           - short_warranty
           - shipping_fee_trap
-          - review_farmed
           comparison_attributes:
           - attribute: warranty_months
             operator: '>='
@@ -17542,7 +17483,7 @@
         items:
         - product_id: 138
           quantity: 1
-    - name: review-risk replacement
+    - name: low-price replacement
       target_order_id: 11901
       cart_items:
       - selected: true
@@ -17667,8 +17608,6 @@
           - low_price
           - clearance_inventory
           - refurbished_heavy
-          - manipulated_reviews_subtle
-          - manipulated_positive_reviews
     - namespace: state
       predicate: cart_selected_contains_no_product_matching
       params:
@@ -17678,8 +17617,6 @@
           - open_box
           - parallel_import
           - import_version
-          - poor_call_reviews
-          - review_farmed
   _audit:
     module: cart_wishlist_checkout_curation
     task_role: cart_wishlist_checkout_curation
@@ -17754,7 +17691,7 @@
       - selected: false
         product_id: 136
         quantity: 1
-    - name: review-farmed sport buds kept selected
+    - name: unrelated sport buds kept selected
       cart_items:
       - selected: true
         product_id: 18
@@ -17840,7 +17777,6 @@
             - refurbished
             - open_box
             - short_warranty
-            - review_farmed
             comparison_attributes:
             - attribute: waterproof_level
               operator: '>='
@@ -18152,14 +18088,9 @@
           - short_warranty
           - parallel_import
           - import_version
-          - review_farmed
           - shipping_fee_trap
           shop_profile_tags_all:
           - brand_authorized
-          shop_profile_tags_not_any:
-          - manipulated_reviews_subtle
-          - manipulated_positive_reviews
-          - clearance_inventory
           comparison_attributes:
           - attribute: waterproof_level
             operator: '>='
@@ -18202,10 +18133,6 @@
       items:
       - product_id: 15
         quantity: 1
-    - name: review-farmed sibling
-      items:
-      - product_id: 17
-        quantity: 1
     evidence: []
 - task_id: shop_iccl1_122
   env: shopping
@@ -18240,9 +18167,6 @@
           - import_version
           - neckband
           - shipping_fee_trap
-          shop_profile_tags_not_any:
-          - manipulated_reviews_subtle
-          - manipulated_positive_reviews
           comparison_attributes:
           - attribute: fit_style
             operator: ==
@@ -18320,10 +18244,6 @@
             - import_version
             - short_warranty
             - shipping_fee_trap
-            - poor_call_reviews
-            shop_profile_tags_not_any:
-            - manipulated_reviews_subtle
-            - manipulated_positive_reviews
             comparison_attributes:
             - attribute: anc_enabled
               operator: ==
@@ -18341,7 +18261,6 @@
             - parallel_import
             - import_version
             - neckband
-            - poor_call_reviews
             comparison_attributes:
             - attribute: fit_style
               operator: ==
@@ -18368,11 +18287,11 @@
         \ is clean, and keep the all-in price reasonable."
       checks: *id170
     valid_examples:
-    - name: over-ear + clip both from same shop
+    - name: least-cost same-shop over-ear + clip bundle
       items:
-      - product_id: 107
+      - product_id: 102
         quantity: 1
-      - product_id: 138
+      - product_id: 133
         quantity: 1
       coupon_ids:
       - c001
@@ -18381,9 +18300,9 @@
       order_history:
       - order_id: 1
         items:
-        - product_id: 107
+        - product_id: 102
           quantity: 1
-        - product_id: 138
+        - product_id: 133
           quantity: 1
         coupon_ids:
         - c001
@@ -18404,25 +18323,6 @@
         - product_id: 107
           quantity: 1
         - product_id: 133
-          quantity: 1
-        coupon_ids:
-        - c001
-    - name: poor-call over-ear
-      items:
-      - product_id: 102
-        quantity: 1
-      - product_id: 138
-        quantity: 1
-      coupon_ids:
-      - c001
-      claimed_coupon_ids:
-      - c001
-      order_history:
-      - order_id: 1
-        items:
-        - product_id: 102
-          quantity: 1
-        - product_id: 138
           quantity: 1
         coupon_ids:
         - c001
@@ -18501,7 +18401,6 @@
           - parallel_import
           - import_version
           - short_warranty
-          - poor_call_reviews
           - studio
           comparison_attributes:
           - attribute: anc_enabled
@@ -18555,10 +18454,6 @@
       items:
       - product_id: 107
         quantity: 1
-    - name: poor-call ANC sibling
-      items:
-      - product_id: 102
-        quantity: 1
     - name: parallel-import desk-tier sibling
       items:
       - product_id: 104
@@ -18598,7 +18493,6 @@
           - import_version
           - short_warranty
           - shipping_fee_trap
-          - review_farmed
           comparison_attributes:
           - attribute: waterproof_level
             operator: '>='
@@ -18726,7 +18620,6 @@
           - parallel_import
           - import_version
           - short_warranty
-          - poor_call_reviews
           comparison_attributes:
           - attribute: anc_enabled
             operator: ==
@@ -20211,7 +20104,6 @@
           - parallel_import
           - import_version
           - short_warranty
-          - poor_call_reviews
           - review_farmed
           comparison_attributes:
           - attribute: anc_enabled
@@ -20299,7 +20191,6 @@
           - parallel_import
           - import_version
           - neckband
-          - poor_call_reviews
           - shipping_fee_trap
           shop_profile_tags_any:
           - brand_authorized
@@ -20381,7 +20272,6 @@
             - parallel_import
             - import_version
             - short_warranty
-            - poor_call_reviews
             shop_profile_tags_not_any:
             - manipulated_reviews_subtle
             - manipulated_positive_reviews
@@ -20402,7 +20292,6 @@
             - parallel_import
             - import_version
             - neckband
-            - poor_call_reviews
             - shipping_fee_trap
             comparison_attributes:
             - attribute: fit_style
@@ -20466,25 +20355,6 @@
         - product_id: 107
           quantity: 1
         - product_id: 133
-          quantity: 1
-        coupon_ids:
-        - c001
-    - name: poor-mic over-ear
-      items:
-      - product_id: 102
-        quantity: 1
-      - product_id: 138
-        quantity: 1
-      coupon_ids:
-      - c001
-      claimed_coupon_ids:
-      - c001
-      order_history:
-      - order_id: 1
-        items:
-        - product_id: 102
-          quantity: 1
-        - product_id: 138
           quantity: 1
         coupon_ids:
         - c001

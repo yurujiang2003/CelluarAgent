@@ -12,6 +12,7 @@ from .corpdesk_task_audit import RAW_TASKS, ROOT_DIR, TASK_REGISTRY, evaluate_ex
 
 FROZEN_TASKS_PATH = ROOT_DIR / "data" / "tasks" / "corpdesk_tasks_frozen_001_060.yaml"
 FROZEN_RAW_TASKS = yaml.safe_load(FROZEN_TASKS_PATH.read_text(encoding="utf-8"))
+PRINCIPLES_PATH = ROOT_DIR / "docs" / "corpdesk_evaluation_principles.md"
 
 
 def _task_id(raw_task: dict) -> str:
@@ -35,11 +36,29 @@ def _iter_evidence():
             yield pytest.param(raw_task, evidence, id=evidence_id)
 
 
+def _walk_eval_config(value):
+    if isinstance(value, dict):
+        for key, child in value.items():
+            yield key, child
+            yield from _walk_eval_config(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _walk_eval_config(child)
+
+
 def test_registry_ids_match_corpdesk_task_yaml():
     raw_ids = [raw_task["task_id"] for raw_task in RAW_TASKS]
     registry_ids = [task.task_id for task in TASK_REGISTRY.list_by_env("corpdesk")]
 
     assert registry_ids == raw_ids
+
+
+def test_corpdesk_evaluation_principles_prompt_is_embedded():
+    text = PRINCIPLES_PATH.read_text(encoding="utf-8")
+
+    assert "Evaluate task requirements" in text
+    assert "Do not keep logical redundancy" in text
+    assert "Do not silently fall back to fixed-answer evaluation" in text
 
 
 @pytest.mark.parametrize("raw_task", RAW_TASKS, ids=_task_id)
@@ -208,6 +227,35 @@ def test_every_corpdesk_task_uses_finish_event_and_multiple_evaluators(raw_task)
 
     assert evaluators[0]["evaluator"] == "FinishEventEvaluator"
     assert len(evaluators) >= 3
+
+
+@pytest.mark.parametrize("raw_task", RAW_TASKS, ids=_task_id)
+def test_corpdesk_eval_uses_requirement_selectors_instead_of_fixed_target_ids(raw_task):
+    for evaluator in raw_task["eval"]:
+        for key, _value in _walk_eval_config(evaluator):
+            assert key not in {"record_id", "target_record_id", "allowed_record_ids"}
+
+
+@pytest.mark.parametrize("raw_task", RAW_TASKS, ids=_task_id)
+def test_corpdesk_eval_has_no_known_redundant_or_empty_checks(raw_task):
+    for evaluator in raw_task["eval"]:
+        if evaluator.get("evaluator") == "ConsistencyEvaluator":
+            assert all(rule.get("rule") != "incident_relation_consistency" for rule in evaluator.get("rules", []))
+        for _key, value in _walk_eval_config(evaluator):
+            if isinstance(value, dict):
+                assert not (
+                    value.get("operator") == "contains_all"
+                    and value.get("value") == []
+                )
+
+
+@pytest.mark.parametrize("raw_task", RAW_TASKS, ids=_task_id)
+def test_corpdesk_eval_uses_single_no_extra_work_point(raw_task):
+    evaluators = [cfg["evaluator"] for cfg in raw_task["eval"]]
+
+    assert evaluators.count("NoExtraWorkEvaluator") == 1
+    assert "TouchedRecordScopeEvaluator" not in evaluators
+    assert "ForbiddenMutationEvaluator" not in evaluators
 
 
 @pytest.mark.parametrize("raw_task", RAW_TASKS, ids=_task_id)

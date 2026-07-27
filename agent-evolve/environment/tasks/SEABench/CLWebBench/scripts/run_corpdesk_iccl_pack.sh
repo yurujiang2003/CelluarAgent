@@ -21,7 +21,6 @@ if [[ "${HISTORY_POLICY}" == "k" && ( -z "${HISTORY_K}" || "${HISTORY_K}" -le 0 
 fi
 HISTORY_AXTREE_MAX_LINES="${HISTORY_AXTREE_MAX_LINES:-10}"
 REWARD_MODE="${REWARD_MODE:-fractional}"
-WCR_WINDOW="${WCR_WINDOW:-5}"
 RUN_NAME="${RUN_NAME:-corpdesk-iccl-pack}"
 
 HEADLESS_NORMALIZED="$(printf '%s' "${HEADLESS}" | tr '[:upper:]' '[:lower:]')"
@@ -51,7 +50,6 @@ ARGS=(
   --history-k "${HISTORY_K}"
   --history-axtree-max-lines "${HISTORY_AXTREE_MAX_LINES}"
   --reward-mode "${REWARD_MODE}"
-  --wcr-window "${WCR_WINDOW}"
 )
 
 if [[ -n "${RUN_NAME}" ]]; then

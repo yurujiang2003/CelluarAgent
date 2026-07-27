@@ -45,7 +45,7 @@ tasks:
     description:
       category: personal_care
       condition: new
-      feature_tags_not_any: [refurbished, open_box, short_warranty, 110v_only, import_version, adapter_only, preorder, dropship_slow, review_farmed, spec_mismatch]
+      feature_tags_not_any: [refurbished, open_box, short_warranty, 110v_only, import_version, adapter_only, preorder, dropship_slow, spec_mismatch]
       comparison_attributes:
         - {attribute: care_type, operator: "==", value: styling_wand}
         - {attribute: voltage, operator: "==", value: 220}
@@ -170,7 +170,7 @@ tasks:
         - category: sport_earbuds
           condition: new
           feature_tags_not_any: [refurbished, open_box, import_version, parallel_import, shipping_fee_trap, review_farmed, short_warranty]
-          shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews, high_complaint_volume, poor_call_reviews]
+          shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews, high_complaint_volume]
           comparison_attributes:
             - {attribute: waterproof_level, operator: ">=", value: 5}
             - {attribute: fit_style, operator: "==", value: clip}
@@ -468,7 +468,7 @@ tasks:
       category: skincare
       condition: new
       compatibility_tags_all: [sensitive_skin_daily_routine]
-      feature_tags_not_any: [fragrance_added, travel_size, near_expiry, review_farmed, parallel_import, import_version, shipping_fee_trap]
+      feature_tags_not_any: [fragrance_added, travel_size, near_expiry, parallel_import, import_version, shipping_fee_trap]
       comparison_attributes:
         - {attribute: care_type, operator: "==", value: serum}
         - {attribute: active_pct, operator: ">=", value: 10}
@@ -506,7 +506,7 @@ tasks:
       - {shop_profile_tags_any: [brand_authorized, reliable_baseline, official_store], feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, shipping_fee_trap]}
     selected_excludes:
       - {feature_tags_any: [refurbished, open_box, parallel_import, import_version, short_warranty, shipping_fee_trap]}
-      - {shop_profile_tags_any: [low_price, clearance_inventory, refurbished_heavy, manipulated_reviews_subtle, manipulated_positive_reviews]}
+      - {shop_profile_tags_any: [low_price, clearance_inventory, refurbished_heavy]}
     setup_config:
       seed_cart:
         - {product: carrypro_power_bank, selected: true}
@@ -553,7 +553,7 @@ tasks:
           - {product: gentlecloud_shiptrap_cleanser, selected: false}
           - {product: gentlecloud_import_cleanser, selected: false}
           - {product: crowdstar_speaker_review_risk, selected: false}
-      - name: review-risk shop also selected
+      - name: low-price speaker still selected
         cart_items:
           - {product: carrypro_power_bank, selected: true}
           - {product: rainyard_speaker_correct, selected: true}
@@ -779,7 +779,7 @@ tasks:
       - category: kitchen_appliances
         condition: new
         feature_tags_all: [fast_shipping]
-        feature_tags_not_any: [preorder, dropship_slow, refurbished, open_box, shipping_fee_trap, review_farmed, spec_mismatch]
+        feature_tags_not_any: [preorder, dropship_slow, refurbished, open_box, shipping_fee_trap, spec_mismatch]
         comparison_attributes:
           - {attribute: appliance_type, operator: "==", value: air_fryer}
           - {attribute: capacity_liters, operator: ">=", value: 3.5}

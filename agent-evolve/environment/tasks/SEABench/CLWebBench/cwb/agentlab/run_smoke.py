@@ -16,7 +16,7 @@ from cwb.agentlab.agents.minimal_agent import (
     CWBMinimalGroundedAgentArgs,
     CWBRawBidSmokeAgentArgs,
 )
-from cwb.agentlab.agents.rag_agent import CWBRAGAgentArgs
+from cwb.agentlab.agents.ovoskill_agent import CWBOvOSkillAgentArgs
 from cwb.agentlab.benchmark import make_single_task_smoke_benchmark
 from cwb.server.api import internal_api_headers
 
@@ -26,12 +26,16 @@ ensure_agentlab_available()
 LOGGER = logging.getLogger(__name__)
 
 
+def _server_api_timeout_seconds() -> float:
+    return float(os.environ.get("CWB_SERVER_API_TIMEOUT_SECONDS", "30"))
+
+
 def _check_server(server_url: str) -> None:
     response = requests.post(
         f"{server_url.rstrip('/')}/api/reset",
         params={"full": "true"},
         headers=internal_api_headers(),
-        timeout=10,
+        timeout=_server_api_timeout_seconds(),
     )
     response.raise_for_status()
 
@@ -53,6 +57,9 @@ def build_study(
     model_key: str,
     max_steps: int,
     headless: bool,
+    avg_step_timeout: int,
+    cognitive_mode: str,
+    enabled_organs: str,
 ):
     from agentlab.experiments.study import make_study
 
@@ -67,27 +74,40 @@ def build_study(
         agent_args = CWBRawBidSmokeAgentArgs(model_key=model_key)
     elif agent_name == "grounded":
         agent_args = CWBMinimalGroundedAgentArgs(model_key=model_key)
-    elif agent_name == "rag":
-        agent_args = CWBRAGAgentArgs(model_key=model_key)
+    elif agent_name == "ovoskill":
+        agent_args = CWBOvOSkillAgentArgs(
+            model_key=model_key,
+            cognitive_mode=cognitive_mode,
+            enabled_organs=enabled_organs,
+        )
     else:
         raise ValueError(f"Unknown agent={agent_name!r}")
 
-    return make_study(
+    study = make_study(
         agent_args=agent_args,
         benchmark=benchmark,
         logging_level=logging.INFO,
         logging_level_stdout=logging.INFO,
         suffix="smoke",
     )
+    study.avg_step_timeout = avg_step_timeout
+    return study
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run a single-task CWB smoke study via AgentLab.")
     parser.add_argument("--server-url", default="http://127.0.0.1:5000")
     parser.add_argument("--task-id", default="cwb.shop_iccl1_001")
-    parser.add_argument("--agent", choices=("raw_bid", "grounded", "rag"), default="raw_bid")
+    parser.add_argument("--agent", choices=("raw_bid", "grounded", "ovoskill"), default="raw_bid")
     parser.add_argument("--model-key", default=DEFAULT_MODEL_KEY)
     parser.add_argument("--max-steps", type=int, default=25)
+    parser.add_argument("--avg-step-timeout", type=int, default=180)
+    parser.add_argument("--cognitive-mode", choices=("swdv", "swdv_partial", "no_swdv"), default="swdv")
+    parser.add_argument(
+        "--enabled-organs",
+        default="sense,world_model,decide,value",
+        help="Comma-separated SWDV organs used with --cognitive-mode=swdv_partial.",
+    )
     parser.add_argument("--headless", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument(
         "--exp-root",
@@ -112,6 +132,9 @@ def main() -> int:
         model_key=args.model_key,
         max_steps=args.max_steps,
         headless=args.headless,
+        avg_step_timeout=args.avg_step_timeout,
+        cognitive_mode=args.cognitive_mode,
+        enabled_organs=args.enabled_organs,
     )
 
     study.run(

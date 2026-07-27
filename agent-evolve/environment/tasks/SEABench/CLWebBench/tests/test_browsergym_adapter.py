@@ -3,6 +3,7 @@
 import pytest
 
 from cwb.browsergym import _make_task_class
+from cwb.browsergym.task import BROWSER_TIMEOUT_MS
 from cwb.server.api import internal_api_headers
 from tests.corpdesk_task_audit import (
     RAW_TASKS_BY_ID as CORPDESK_RAW_TASKS_BY_ID,
@@ -26,7 +27,7 @@ def test_cwb_task_exposes_browsergym_default_task_properties():
     assert task.allowed_url_origins == ("http://127.0.0.1:5000",)
     assert task.viewport == {"width": 1280, "height": 720}
     assert task.slow_mo == 1000
-    assert task.timeout == 5000
+    assert task.timeout == BROWSER_TIMEOUT_MS
     assert task.locale is None
     assert task.timezone_id is None
     assert task.reward_mode == "binary"

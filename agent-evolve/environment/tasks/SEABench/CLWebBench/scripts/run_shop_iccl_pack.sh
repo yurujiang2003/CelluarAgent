@@ -12,7 +12,6 @@ HISTORY_POLICY="${HISTORY_POLICY:-iso}"
 HISTORY_K="${HISTORY_K:-10}"
 HISTORY_AXTREE_MAX_LINES="${HISTORY_AXTREE_MAX_LINES:-10}"
 REWARD_MODE="${REWARD_MODE:-fractional}"
-WCR_WINDOW="${WCR_WINDOW:-5}"
 RUN_NAME="${RUN_NAME:-shop-iccl-iso}"
 
 HEADLESS_NORMALIZED="$(printf '%s' "${HEADLESS}" | tr '[:upper:]' '[:lower:]')"
@@ -42,7 +41,6 @@ ARGS=(
   --history-k "${HISTORY_K}"
   --history-axtree-max-lines "${HISTORY_AXTREE_MAX_LINES}"
   --reward-mode "${REWARD_MODE}"
-  --wcr-window "${WCR_WINDOW}"
 )
 
 if [[ -n "${RUN_NAME}" ]]; then

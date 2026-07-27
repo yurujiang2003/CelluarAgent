@@ -1,16 +1,19 @@
-"""Extract per-task atom annotations from the shopping and corpdesk task YAMLs.
+"""Extract per-task knowledge atom annotations from task YAMLs.
 
-An ``atom`` is a ``(kind, key)`` tuple derived from the structured fields of
-each task's evaluation checks. We do NOT use the coarse ``_audit.task_role``
-or ``_audit.module`` fields as the primary atom signal — those identify task
-families, not the specific knowledge a task actually requires.
+An atom is a ``(kind, key)`` tuple representing transferable task knowledge,
+not an incidental canonical answer. The extraction rule is deliberately
+requirement-based in both environments:
 
-For shopping the atoms come from each ``eval_config.checks[*].params.description``
-plus the top-level predicate name. For corpdesk we walk the evaluator stack
-(``RecordStateEvaluator`` / ``CreatedRecordSetEvaluator`` / ``RelatedRecordEvaluator``
-/ ``RecordSetStateEvaluator``) and pull the field/operator/value triples; we
-also fold in ``_audit.decisive_protocol`` (every corpdesk task has one) as a
-``("protocol", slug)`` atom so that protocol-level overlap is captured.
+* Shopping atoms come from each evaluator description and predicate name,
+  because those descriptions encode the product/shop constraints the task
+  asks the agent to satisfy.
+* CorpDesk atoms come from ``_audit.target_knowledge`` plus requirement-level
+  operation/preserve constraints. They do not come from final state evaluator
+  fields such as ``record_status`` or literal target ids, because those are
+  outcome checks rather than reusable knowledge.
+
+The output shape remains ``[kind, key, flavor]`` for compatibility. Downstream
+coverage/relevance code should use only atoms whose ``flavor`` is ``semantic``.
 
 Outputs ``analysis/task_atoms.json`` (mapping task_id -> {env, atoms}) and
 ``analysis/task_atoms_summary.csv`` (one row per task with size summary).
@@ -32,10 +35,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 # ---------------------------------------------------------------------------
-# atom_flavor classification (per the Round 2 grouping rules in
-# analysis/atom_kind_groups.yaml). "entity_anchor" atoms are literal
-# entity IDs (APR-XXXX, AST-XXXX, INC-XXXXX, POOL-XXXXX, ...) that don't
-# transfer cross-task as semantic knowledge.
+# Atom flavor classification. "semantic" atoms are transferable task
+# requirements. "entity_anchor" atoms are literal ids that should not be used
+# for cross-task coverage/relevance or overlap-ranked intervention selection.
 # ---------------------------------------------------------------------------
 
 # Per-kind entity-ID regex. A (kind, key) tuple is entity_anchor IFF the key
@@ -57,6 +59,15 @@ def classify_flavor(kind: str, key: str) -> str:
     if pat is not None and pat.match(str(key)):
         return "entity_anchor"
     return "semantic"
+
+
+def _normalize_key(value: object) -> str:
+    """Normalize free-text requirement phrases into stable atom keys."""
+
+    text = str(value or "").strip().lower()
+    text = re.sub(r"[^a-z0-9]+", "_", text)
+    text = re.sub(r"_+", "_", text).strip("_")
+    return text or "empty"
 
 
 # ---------------------------------------------------------------------------
@@ -165,120 +176,43 @@ def _shopping_atoms_for_task(task: dict) -> list[tuple[str, str]]:
 # ---------------------------------------------------------------------------
 
 
-_CORPDESK_FIELD_RULES: dict[str, str] = {
-    # field name -> atom_kind (atom key formed from the value)
-    "approval_status": "approval",
-    "approval_chain": "approval",
-    "approval_ids": "approval",
-    "record_priority": "priority",
-    "record_assignee_team": "routing",
-    "record_status": "record_status",
-    "record_impact": "record_impact",
-    "record_urgency": "record_urgency",
-    "linked_service_id": "service_link",
-    "linked_asset_ids": "asset_link",
-    "linked_ci_ids": "ci_link",
-    "duplicate_of": "incident_duplicate",
-    "parent_record_id": "incident_parent",
-    "source_inventory_pool": "inventory",
-    "reason_code": "reason_code",
-    "resolution_code": "resolution_code",
-    "lead_time_days": "lead_time",
-    "status": "brief_status",
-    "completion_code": "brief_completion",
-}
+def _corpdesk_preserve_atoms(task: dict) -> list[tuple[str, str]]:
+    """Extract explicit preserve constraints from requirement-level evaluators.
 
+    These are not final outcomes; they express task requirements such as
+    preserving ``reason_code`` or leaving incident relation fields null.
+    """
 
-def _corpdesk_atoms_for_check(check: dict) -> list[tuple[str, str]]:
     atoms: list[tuple[str, str]] = []
-    field = check.get("field") or ""
-    operator = check.get("operator")
-    value = check.get("value")
-
-    if field.startswith("catalog_config."):
-        sub = field.split(".", 1)[1]
-        if isinstance(value, (str, int, float, bool)):
-            atoms.append(("catalog_cfg", f"{sub}={value}"))
-        else:
-            atoms.append(("catalog_cfg", sub))
-        return atoms
-
-    kind = _CORPDESK_FIELD_RULES.get(field)
-    if kind is None:
-        # Unrecognized field: still emit a generic atom so we can audit later.
-        if field:
-            atoms.append(("field", field))
-        return atoms
-
-    # For list-valued operators emit one atom per element.
-    if isinstance(value, list):
-        if not value:
-            atoms.append((kind, "empty"))
-        else:
-            for item in value:
-                atoms.append((kind, str(item)))
-    elif value is None:
-        atoms.append((kind, "null"))
-    else:
-        atoms.append((kind, str(value)))
-    return atoms
-
-
-def _corpdesk_atoms_from_evaluator(cfg: dict) -> list[tuple[str, str]]:
-    atoms: list[tuple[str, str]] = []
-    name = cfg.get("evaluator", "")
-    if name in {"RecordStateEvaluator", "BriefStateEvaluator"}:
-        for check in cfg.get("checks") or []:
-            atoms.extend(_corpdesk_atoms_for_check(check))
-    elif name in {"RelatedRecordEvaluator", "RecordSetStateEvaluator"}:
-        for record in cfg.get("records") or []:
-            for check in record.get("checks") or []:
-                atoms.extend(_corpdesk_atoms_for_check(check))
-    elif name == "CreatedRecordSetEvaluator":
-        for expected in cfg.get("expected_creates") or []:
-            matcher = expected.get("matcher") or {}
-            ev_type = matcher.get("event_type")
-            if isinstance(ev_type, str) and ev_type.startswith("create_"):
-                atoms.append(("create", ev_type[len("create_"):]))
-            elif isinstance(ev_type, str):
-                atoms.append(("event", ev_type))
-            for check in expected.get("checks") or []:
-                atoms.extend(_corpdesk_atoms_for_check(check))
-    elif name == "ConsistencyEvaluator":
-        for rule_cfg in cfg.get("rules") or []:
-            rule = rule_cfg.get("rule")
-            if rule:
-                atoms.append(("consistency", rule))
-    elif name == "ForbiddenMutationEvaluator":
-        for matcher in cfg.get("forbidden") or []:
-            ev_type = matcher.get("event_type")
-            if ev_type:
-                atoms.append(("forbid", ev_type))
-    elif name == "TouchedRecordScopeEvaluator":
-        # The allowed_record_ids are very task-specific (e.g. REQ-11000) and
-        # don't generalize across tasks, so we don't emit them as atoms.
-        pass
-    elif name == "NoMutationEvaluator":
-        atoms.append(("mutation", "none"))
-    elif name == "FinishEventEvaluator":
-        # Every task expects a finish event; not informative as an atom.
-        pass
-    elif name == "MutationEventEvaluator":
-        for matcher in cfg.get("required") or []:
-            ev_type = matcher.get("event_type")
-            if ev_type:
-                atoms.append(("mutation_event", ev_type))
+    for cfg in task.get("eval") or []:
+        if cfg.get("evaluator") != "NoExtraWorkEvaluator":
+            continue
+        for lock in cfg.get("locked_fields") or []:
+            for field in sorted((lock.get("fields") or {}).keys()):
+                atoms.append(("preserve_field", str(field)))
     return atoms
 
 
 def _corpdesk_atoms_for_task(task: dict) -> list[tuple[str, str]]:
     atoms: list[tuple[str, str]] = []
-    for cfg in task.get("eval") or []:
-        atoms.extend(_corpdesk_atoms_from_evaluator(cfg))
     audit = task.get("_audit") or {}
+
     protocol = audit.get("decisive_protocol")
     if isinstance(protocol, str) and protocol:
         atoms.append(("protocol", protocol))
+
+    for item in audit.get("target_knowledge") or []:
+        if not isinstance(item, str) or not item.strip():
+            continue
+        if protocol and item == protocol:
+            continue
+        atoms.append(("requirement", _normalize_key(item)))
+
+    action_type = audit.get("action_type")
+    if isinstance(action_type, str) and action_type:
+        atoms.append(("operation", action_type))
+
+    atoms.extend(_corpdesk_preserve_atoms(task))
     return atoms
 
 
@@ -301,6 +235,10 @@ def _dedupe(atoms: list[tuple[str, str]]) -> list[tuple[str, str]]:
 def _attach_flavor(atoms: list[tuple[str, str]]) -> list[list[str]]:
     """Convert (kind, key) tuples to [kind, key, flavor] 3-lists."""
     return [[k, v, classify_flavor(k, v)] for (k, v) in atoms]
+
+
+def _is_transferable_atom(atom: list | tuple) -> bool:
+    return len(atom) < 3 or atom[2] == "semantic"
 
 
 def extract_all_task_atoms(
@@ -335,7 +273,7 @@ def write_summary_csv(atoms_map: dict[str, dict], path: Path) -> None:
         writer.writerow(
             [
                 "env", "task_id", "n_atoms", "n_semantic_atoms", "n_entity_anchor_atoms",
-                "n_distinct_kinds", "atom_kinds",
+                "n_transferable_atoms", "n_distinct_kinds", "atom_kinds",
             ]
         )
         for task_id, info in sorted(atoms_map.items()):
@@ -343,6 +281,7 @@ def write_summary_csv(atoms_map: dict[str, dict], path: Path) -> None:
             kinds = sorted({a[0] for a in atoms})
             n_sem = sum(1 for a in atoms if (len(a) >= 3 and a[2] == "semantic"))
             n_ent = sum(1 for a in atoms if (len(a) >= 3 and a[2] == "entity_anchor"))
+            n_transferable = sum(1 for a in atoms if _is_transferable_atom(a))
             writer.writerow(
                 [
                     info["env"],
@@ -350,6 +289,7 @@ def write_summary_csv(atoms_map: dict[str, dict], path: Path) -> None:
                     len(atoms),
                     n_sem,
                     n_ent,
+                    n_transferable,
                     len(kinds),
                     ";".join(kinds),
                 ]
@@ -396,12 +336,15 @@ def main() -> int:
     n_atoms_total: Counter[str] = Counter()
     n_sem_total: Counter[str] = Counter()
     n_ent_total: Counter[str] = Counter()
+    n_transferable_total: Counter[str] = Counter()
     distinct_atoms: dict[str, set[tuple[str, str]]] = {}
     for info in atoms_map.values():
         by_env[info["env"]] += 1
         n_atoms_total[info["env"]] += len(info["atoms"])
         for a in info["atoms"]:
             distinct_atoms.setdefault(info["env"], set()).add((a[0], a[1]))
+            if _is_transferable_atom(a):
+                n_transferable_total[info["env"]] += 1
             if len(a) >= 3:
                 if a[2] == "semantic":
                     n_sem_total[info["env"]] += 1
@@ -415,7 +358,8 @@ def main() -> int:
         print(
             f"  {env}: {by_env[env]} tasks, "
             f"{n_atoms_total[env]} atom occurrences "
-            f"(semantic={n_sem_total[env]}, entity_anchor={n_ent_total[env]}, "
+            f"(transferable={n_transferable_total[env]}, semantic={n_sem_total[env]}, "
+            f"entity_anchor={n_ent_total[env]}, "
             f"avg {avg:.1f}/task), "
             f"{len(distinct_atoms[env])} distinct atoms"
         )

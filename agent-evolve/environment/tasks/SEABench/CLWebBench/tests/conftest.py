@@ -1,9 +1,14 @@
 """Shared pytest fixtures."""
 
+import os
+from pathlib import Path
+
 import pytest
 
 from cwb.server.app import create_app
 from cwb.server.api import internal_api_headers
+
+os.environ.setdefault("AGENTLAB_EXP_ROOT", str(Path("/private/tmp") / "cwb_agentlab_results"))
 
 
 class _InternalApiClient:

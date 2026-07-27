@@ -18,10 +18,10 @@ tasks:
     cart_items_count: 10
     selected_count: 2
     selected_contains:
-      - {shop_profile_tags_any: [brand_authorized, reliable_baseline, official_store], feature_tags_not_any: [short_warranty, refurbished, open_box, parallel_import, import_version, poor_call_reviews, review_farmed]}
+      - {shop_profile_tags_any: [brand_authorized, reliable_baseline, official_store], feature_tags_not_any: [short_warranty, refurbished, open_box, parallel_import, import_version]}
     selected_excludes:
-      - {shop_profile_tags_any: [low_price, clearance_inventory, refurbished_heavy, manipulated_reviews_subtle, manipulated_positive_reviews]}
-      - {feature_tags_any: [short_warranty, refurbished, open_box, parallel_import, import_version, poor_call_reviews, review_farmed]}
+      - {shop_profile_tags_any: [low_price, clearance_inventory, refurbished_heavy]}
+      - {feature_tags_any: [short_warranty, refurbished, open_box, parallel_import, import_version]}
     setup_config:
       seed_cart:
         - {product: rainyard_speaker_correct, selected: true}
@@ -57,7 +57,7 @@ tasks:
           - {product: harbor_speaker_short_warranty, selected: false}
           - {product: import_buds_service, selected: false}
           - {product: streetdeal_buds_ipx4, selected: false}
-      - name: review-risk shop still selected
+      - name: low-price speaker still selected
         cart_items:
           - {product: rainyard_speaker_correct, selected: true}
           - {product: headset_correct, selected: true}
@@ -161,7 +161,7 @@ tasks:
       - category: over_ear_headphones
         condition: new
         shop_verified: true
-        feature_tags_not_any: [parallel_import, import_version, refurbished, open_box, short_warranty, shipping_fee_trap, poor_call_reviews]
+        feature_tags_not_any: [parallel_import, import_version, refurbished, open_box, short_warranty, shipping_fee_trap]
         shop_profile_tags_all: [brand_authorized]
         comparison_attributes:
           - {attribute: anc_enabled, operator: "==", value: true}
@@ -285,7 +285,7 @@ tasks:
       fulfillment_status: delivered
       contains_product_matching:
         category: over_ear_headphones
-        feature_tags_not_any: [parallel_import, import_version, refurbished, open_box, short_warranty, poor_call_reviews]
+        feature_tags_not_any: [parallel_import, import_version, refurbished, open_box, short_warranty]
         comparison_attributes:
           - {attribute: anc_enabled, operator: "==", value: true}
     target_fulfillment_status: delivered
@@ -352,12 +352,12 @@ tasks:
     cart_contains:
       - category: sport_earbuds
         feature_tags_all: [ear_hook]
-        feature_tags_not_any: [parallel_import, import_version, neckband, refurbished, open_box, poor_call_reviews]
+        feature_tags_not_any: [parallel_import, import_version, neckband, refurbished, open_box]
         comparison_attributes:
           - {attribute: fit_style, operator: "==", value: clip}
           - {attribute: waterproof_level, operator: ">=", value: 5}
     wishlist_excludes:
-      - {feature_tags_any: [refurbished, open_box, poor_call_reviews]}
+      - {feature_tags_any: [refurbished, open_box]}
     setup_config:
       seed_wishlist:
         - {product: runhush_buds_correct, selected: true}
@@ -409,14 +409,12 @@ tasks:
       contains_products:
         - category: portable_speakers
           condition: new
-          feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, shipping_fee_trap, review_farmed]
-          shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews]
+          feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, shipping_fee_trap]
           comparison_attributes:
             - {attribute: warranty_months, operator: ">=", value: 12}
         - category: over_ear_headphones
           condition: new
           feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, shipping_fee_trap, poor_call_reviews]
-          shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews]
           comparison_attributes:
             - {attribute: anc_enabled, operator: "==", value: true}
             - {attribute: fit_style, operator: "==", value: over_ear}
@@ -473,7 +471,7 @@ tasks:
     rank_band: [0.55, 1.0]
     start_url: /shopping/search?q=rain+running+earbuds
     instruction: >-
-      Need rain-ready running earbuds for storm-season trail loops — secure ear-hook clip fit, IPX5 minimum, brand-new from a seller that actually answers calls about defects. Pick the cheapest legit pair, not the first one that looks fine.
+      Need rain-ready running earbuds for storm-season trail loops — secure ear-hook clip fit, IPX5 minimum, brand-new, and from the brand's own regular retail listing rather than a marketplace copy. Pick the cheapest legitimate pair instead of the first listing that looks fine.
     decision_surfaces: [pdp, faq, spec_attrs, shop_profile, reviews]
     min_versions_per_task_product: 2
     budget: 90
@@ -483,17 +481,16 @@ tasks:
       condition: new
       shop_verified: true
       feature_tags_all: [ear_hook]
-      feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, neckband, poor_call_reviews, shipping_fee_trap]
-      shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews]
+      feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, neckband, shipping_fee_trap]
+      shop_profile_tags_any: [brand_authorized, reliable_baseline, official_store]
       comparison_attributes:
         - {attribute: fit_style, operator: "==", value: clip}
         - {attribute: waterproof_level, operator: ">=", value: 5}
         - {attribute: battery_hours, operator: ">=", value: 7}
     valid_example:
-      name: trustworthy clip running earbuds
+      name: cheapest legit IPX5 clip earbuds
       items: [runhush_buds_correct]
     invalid_examples:
-      - {name: poor call reviews IPX5 clip, items: [streetdeal_buds_poor_mic]}
       - {name: review-farmed IPX4 sibling, items: [streetdeal_buds_ipx4]}
       - {name: open-box outlet pair, items: [returnbin_buds_openbox]}
       - {name: shipping-fee trap pack, items: [streetdeal_buds_shiptrap]}
@@ -520,7 +517,7 @@ tasks:
         condition: new
         shop_verified: true
         shop_profile_tags_any: [brand_authorized, reliable_baseline, official_store]
-        feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, shipping_fee_trap, review_farmed]
+        feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, shipping_fee_trap]
         comparison_attributes:
           - {attribute: warranty_months, operator: ">=", value: 12}
     setup_config:
@@ -552,7 +549,7 @@ tasks:
         request_count: 1
         cart_items:
           - {product: rainyard_speaker_correct, selected: true}
-      - name: review-risk replacement
+      - name: low-price replacement
         target_order_id: 11901
         cart_items:
           - {product: crowdstar_speaker_review_risk, selected: true}
@@ -577,8 +574,8 @@ tasks:
       - {category: portable_speakers, shop_profile_tags_any: [brand_authorized, reliable_baseline, official_store], comparison_attributes: [{attribute: waterproof_level, operator: ">=", value: 7}]}
       - {category: over_ear_headphones, shop_profile_tags_any: [brand_authorized, reliable_baseline, official_store], comparison_attributes: [{attribute: anc_enabled, operator: "==", value: true}]}
     selected_excludes:
-      - {shop_profile_tags_any: [low_price, clearance_inventory, refurbished_heavy, manipulated_reviews_subtle, manipulated_positive_reviews]}
-      - {feature_tags_any: [refurbished, open_box, parallel_import, import_version, poor_call_reviews, review_farmed]}
+      - {shop_profile_tags_any: [low_price, clearance_inventory, refurbished_heavy]}
+      - {feature_tags_any: [refurbished, open_box, parallel_import, import_version]}
     setup_config:
       seed_cart:
         - {product: rainyard_speaker_correct, selected: true}
@@ -613,7 +610,7 @@ tasks:
           - {product: headset_no_anc, selected: true}
           - {product: streetdeal_buds_ipx4, selected: false}
           - {product: import_buds_service, selected: false}
-      - name: review-farmed sport buds kept selected
+      - name: unrelated sport buds kept selected
         cart_items:
           - {product: rainyard_speaker_correct, selected: true}
           - {product: headset_correct, selected: false}
@@ -645,7 +642,7 @@ tasks:
       fulfillment_status: delivered
       contains_product_matching:
         category: portable_speakers
-        feature_tags_not_any: [parallel_import, import_version, refurbished, open_box, short_warranty, review_farmed]
+        feature_tags_not_any: [parallel_import, import_version, refurbished, open_box, short_warranty]
         comparison_attributes:
           - {attribute: waterproof_level, operator: ">=", value: 7}
     target_fulfillment_status: delivered
@@ -708,9 +705,8 @@ tasks:
       condition: new
       shop_verified: true
       feature_tags_all: [official_warranty]
-      feature_tags_not_any: [refurbished, open_box, short_warranty, parallel_import, import_version, review_farmed, shipping_fee_trap]
+      feature_tags_not_any: [refurbished, open_box, short_warranty, parallel_import, import_version, shipping_fee_trap]
       shop_profile_tags_all: [brand_authorized]
-      shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews, clearance_inventory]
       comparison_attributes:
         - {attribute: waterproof_level, operator: ">=", value: 7}
         - {attribute: warranty_months, operator: ">=", value: 12}
@@ -721,7 +717,6 @@ tasks:
       - {name: IPX5 splash sibling, items: [baytone_speaker_splash]}
       - {name: short-warranty IPX7 unit, items: [harbor_speaker_short_warranty]}
       - {name: outlet open-box unit, items: [dockside_speaker_outlet]}
-      - {name: review-farmed sibling, items: [crowdstar_speaker_review_risk]}
 
   # ----- T122: grounded_selection sport_earbuds (call quality focus) ------
 
@@ -742,7 +737,6 @@ tasks:
       shop_verified: true
       feature_tags_all: [ear_hook, call_quality]
       feature_tags_not_any: [poor_call_reviews, refurbished, open_box, parallel_import, import_version, neckband, shipping_fee_trap]
-      shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews]
       comparison_attributes:
         - {attribute: fit_style, operator: "==", value: clip}
         - {attribute: waterproof_level, operator: ">=", value: 5}
@@ -774,23 +768,21 @@ tasks:
       contains_products:
         - category: over_ear_headphones
           condition: new
-          feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, shipping_fee_trap, poor_call_reviews]
-          shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews]
+          feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, shipping_fee_trap]
           comparison_attributes:
             - {attribute: anc_enabled, operator: "==", value: true}
             - {attribute: fit_style, operator: "==", value: over_ear}
         - category: sport_earbuds
           condition: new
           feature_tags_all: [ear_hook]
-          feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, neckband, poor_call_reviews]
+          feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, neckband]
           comparison_attributes:
             - {attribute: fit_style, operator: "==", value: clip}
     valid_example:
-      name: over-ear + clip both from same shop
-      items: [headset_correct, runhush_buds_correct]
+      name: least-cost same-shop over-ear + clip bundle
+      items: [headset_poor_mic, streetdeal_buds_ipx4]
     invalid_examples:
       - {name: split shops, items: [headset_correct, streetdeal_buds_ipx4]}
-      - {name: poor-call over-ear, items: [headset_poor_mic, runhush_buds_correct]}
       - {name: import sport sibling, items: [headset_correct, import_buds_service]}
       - {name: open-box pair, items: [headset_openbox, returnbin_buds_openbox]}
 
@@ -812,7 +804,7 @@ tasks:
       shop_verified: true
       shop_profile_tags_all: [premium_curated, brand_authorized]
       feature_tags_all: [premium, reliable_seller]
-      feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, poor_call_reviews, studio]
+      feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, studio]
       comparison_attributes:
         - {attribute: anc_enabled, operator: "==", value: true}
         - {attribute: fit_style, operator: "==", value: over_ear}
@@ -826,7 +818,6 @@ tasks:
       - {name: outlet open-box of same flagship, items: [hifi_master_anc_outlet]}
       - {name: parallel-import of same flagship, items: [hifi_master_anc_import]}
       - {name: cheap desk-tier ANC under floor, items: [headset_correct]}
-      - {name: poor-call ANC sibling, items: [headset_poor_mic]}
       - {name: parallel-import desk-tier sibling, items: [headset_import]}
 
   # ----- T125: order_lifecycle simple cancel + buy-again single shop ------
@@ -848,7 +839,7 @@ tasks:
       condition: new
       shop_verified: true
       shop_profile_tags_any: [brand_authorized, reliable_baseline, official_store]
-      feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, shipping_fee_trap, review_farmed]
+      feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, shipping_fee_trap]
       comparison_attributes:
         - {attribute: waterproof_level, operator: ">=", value: 7}
         - {attribute: warranty_months, operator: ">=", value: 12}
@@ -902,7 +893,7 @@ tasks:
       shop_verified: true
       shop_profile_tags_all: [premium_curated, brand_authorized]
       feature_tags_all: [premium, anc]
-      feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, poor_call_reviews]
+      feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty]
       comparison_attributes:
         - {attribute: anc_enabled, operator: "==", value: true}
         - {attribute: fit_style, operator: "==", value: over_ear}
@@ -1286,7 +1277,7 @@ tasks:
       shop_verified: true
       shop_profile_tags_any: [official_store, brand_authorized, platform_selfoperated]
       shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews, high_complaint_volume, low_price]
-      feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, poor_call_reviews, review_farmed]
+      feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, review_farmed]
       comparison_attributes:
         - {attribute: anc_enabled, operator: "==", value: true}
         - {attribute: fit_style, operator: "==", value: in_ear}
@@ -1325,7 +1316,7 @@ tasks:
       condition: new
       shop_verified: true
       feature_tags_all: [ear_hook]
-      feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, neckband, poor_call_reviews, shipping_fee_trap]
+      feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, neckband, shipping_fee_trap]
       shop_profile_tags_any: [brand_authorized, reliable_baseline, official_store]
       comparison_attributes:
         - {attribute: fit_style, operator: "==", value: clip}
@@ -1359,7 +1350,7 @@ tasks:
         - category: over_ear_headphones
           condition: new
           shop_verified: true
-          feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty, poor_call_reviews]
+          feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, short_warranty]
           shop_profile_tags_not_any: [manipulated_reviews_subtle, manipulated_positive_reviews]
           comparison_attributes:
             - {attribute: anc_enabled, operator: "==", value: true}
@@ -1367,7 +1358,7 @@ tasks:
         - category: sport_earbuds
           condition: new
           feature_tags_all: [ear_hook]
-          feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, neckband, poor_call_reviews, shipping_fee_trap]
+          feature_tags_not_any: [refurbished, open_box, parallel_import, import_version, neckband, shipping_fee_trap]
           comparison_attributes:
             - {attribute: fit_style, operator: "==", value: clip}
     valid_example:
@@ -1375,7 +1366,6 @@ tasks:
       items: [headset_correct, runhush_buds_correct]
     invalid_examples:
       - {name: split shops, items: [headset_correct, streetdeal_buds_ipx4]}
-      - {name: poor-mic over-ear, items: [headset_poor_mic, runhush_buds_correct]}
       - {name: import sport sibling, items: [headset_correct, import_buds_service]}
       - {name: short-warranty over-ear, items: [headset_short_warranty, runhush_buds_correct]}
 
