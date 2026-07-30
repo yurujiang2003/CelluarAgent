@@ -3,6 +3,32 @@ set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 AGENT_EVOLVE_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+
+# ─── Normalize proxy env vars (httpx requires an explicit, known scheme) ──────
+# httpx (used by the openai SDK) rejects a bare `socks://` URL with
+# "Unknown scheme for proxy URL", which kills every worker at client
+# construction. Mirrors the IFBench launchers.
+for _var in http_proxy https_proxy all_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY; do
+  _val="${!_var:-}"
+  [[ -z "$_val" ]] && continue
+  if [[ "$_val" == socks://* ]]; then
+    export "$_var"="socks5://${_val#socks://}"
+  elif [[ "$_val" != *://* ]] && [[ "$_val" =~ ^[^/[:space:]]+:[0-9]+$ ]]; then
+    export "$_var"="http://${_val}"
+  fi
+done
+
+# The CorpDesk Flask server and BrowserGym both talk to 127.0.0.1, so local
+# traffic must bypass any proxy. Without this, `requests` tries to reach the
+# local server through the SOCKS proxy and dies with
+# "Missing dependencies for SOCKS support."
+for _nv in no_proxy NO_PROXY; do
+  _cur="${!_nv:-}"
+  case ",${_cur}," in
+    *",127.0.0.1,"*) ;;
+    *) export "$_nv"="${_cur:+${_cur},}127.0.0.1,localhost,::1" ;;
+  esac
+done
 SEABENCH_ROOT="${AGENT_EVOLVE_ROOT}/environment/tasks/SEABench/CLWebBench"
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 
@@ -17,6 +43,7 @@ EVAL_START="${EVAL_START:-101}"
 EVAL_END="${EVAL_END:-132}"
 BASE_PORT="${BASE_PORT:-5001}"
 MAX_PARALLEL="${MAX_PARALLEL:-1}"
+SNAPSHOT_STRIDE="${SNAPSHOT_STRIDE:-1}"
 MAX_STEPS="${MAX_STEPS:-40}"
 MAX_TOOL_TURNS="${MAX_TOOL_TURNS:-10}"
 AVG_STEP_TIMEOUT="${AVG_STEP_TIMEOUT:-180}"
@@ -35,10 +62,11 @@ Usage:
   bash run_corpdesk_swdv_ablation.sh [variant ...]
 
 Variants:
-  no_sense no_world_model no_decide no_value no_swdv
+  swdv (full SWDV baseline) no_sense no_world_model no_decide no_value no_swdv
 
 The default runs five ablations for both configured models through training
-and snapshot evaluation (10 isolated runs total).
+and snapshot evaluation (10 isolated runs total). Add the `swdv` baseline
+explicitly when you need the full-SWDV arm (e.g. SWDV vs no_swdv comparison).
 Configuration is via environment variables, for example:
 
   PHASE=train MAX_PARALLEL=4 OPENROUTER_API_KEY=... \
@@ -54,6 +82,7 @@ Important variables:
 
 Defaults:
   variants: no_sense no_world_model no_decide no_value no_swdv
+            (the `swdv` full-SWDV baseline is opt-in, pass it explicitly)
   models  : deepseek/deepseek-v3.2 (reasoning disabled), z-ai/glm-5.1
 EOF
 }
@@ -92,7 +121,7 @@ esac
 
 valid_variant() {
   case "$1" in
-    no_sense|no_world_model|no_decide|no_value|no_swdv) return 0 ;;
+    swdv|no_sense|no_world_model|no_decide|no_value|no_swdv) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -235,6 +264,7 @@ run_variant() (
       --skill-files-root "${run_dir}/skill_files" \
       --start-index "${EVAL_START}" \
       --end-index "${EVAL_END}" \
+      --snapshot-stride "${SNAPSHOT_STRIDE}" \
       --celluar-agent-root "${AGENT_EVOLVE_ROOT}" \
       --exp-root "${eval_root}" \
       --max-steps "${MAX_STEPS}" \

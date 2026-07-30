@@ -38,6 +38,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-tool-turns", type=int, default=10)
     parser.add_argument("--headless", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--include-initial", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument(
+        "--snapshot-stride",
+        type=int,
+        default=1,
+        help=(
+            "Evaluate only every Nth snapshot (default 1 = every snapshot). "
+            "The initial and final snapshots are always kept, so validation-based "
+            "selection and the final-vs-validation comparison stay possible. "
+            "Use this to fit the sweep into a limited time budget: tasks within a "
+            "snapshot run sequentially, so cost scales linearly with snapshot count."
+        ),
+    )
     parser.add_argument("--celluar-agent-root", default=None)
     parser.add_argument("--skip-complete", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument(
@@ -47,7 +59,9 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def discover_skill_snapshots(root: Path, include_initial: bool) -> list[Path]:
+def discover_skill_snapshots(
+    root: Path, include_initial: bool, snapshot_stride: int = 1
+) -> list[Path]:
     if not root.exists():
         raise FileNotFoundError(f"Skill files root does not exist: {root}")
     snapshots = [path for path in sorted(root.iterdir()) if path.is_dir()]
@@ -56,6 +70,13 @@ def discover_skill_snapshots(root: Path, include_initial: bool) -> list[Path]:
     snapshots = [path for path in snapshots if any(path.rglob("*.md"))]
     if not snapshots:
         raise ValueError(f"No skill snapshot directories with markdown skills found under {root}")
+    if snapshot_stride > 1:
+        last = len(snapshots) - 1
+        snapshots = [
+            path
+            for index, path in enumerate(snapshots)
+            if index % snapshot_stride == 0 or index == last or "initial" in path.name
+        ]
     return snapshots
 
 
@@ -127,7 +148,11 @@ def main() -> int:
 
     task_ids = select_pack_task_ids("corpdesk_v1_", env="corpdesk")
     test_ids = slice_task_ids(task_ids, args.start_index, args.end_index)
-    snapshots = discover_skill_snapshots(Path(args.skill_files_root).expanduser(), args.include_initial)
+    snapshots = discover_skill_snapshots(
+        Path(args.skill_files_root).expanduser(),
+        args.include_initial,
+        args.snapshot_stride,
+    )
 
     output_root = Path(args.exp_root).expanduser()
     output_root.mkdir(parents=True, exist_ok=True)
